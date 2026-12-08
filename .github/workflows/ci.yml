@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.23.0
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Pin npm
+        run: npm install --global npm@11.21.3
+
+      - name: Restore frontend dependencies
+        run: npm ci --prefix web
+
+      - name: Lint and generate Protocol Buffers
+        run: |
+          npm exec --prefix web -- buf lint
+          npm exec --prefix web -- buf generate
+          git diff --exit-code -- buf.lock gen/go web/src/app/gen
+
+      - name: Check Go formatting
+        run: test -z "$(gofmt -l $(git ls-files '*.go'))"
+
+      - name: Vet and build Go services
+        run: |
+          go vet ./...
+          go build ./cmd/api ./cmd/tenant-rls-spike
+
+      - name: Build Angular development bundle
+        run: npm --prefix web run build -- --configuration development
+
+      - name: Check protobuf compatibility
+        run: npm exec --prefix web -- buf breaking --against '.git#branch=main'
