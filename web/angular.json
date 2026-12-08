@@ -1,0 +1,187 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "web": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.scss"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "localize": true,
+              "i18nMissingTranslation": "error"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "web:build:production"
+            },
+            "development": {
+              "buildTarget": "web:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
+        }
+      },
+      "i18n": {
+        "sourceLocale": {
+          "baseHref": "/",
+          "code": "pt-BR"
+        },
+        "locales": {
+          "bg-BG": {
+            "subPath": "bg-BG",
+            "translation": "src/locale/messages.bg-BG.xlf"
+          },
+          "hr-HR": {
+            "subPath": "hr-HR",
+            "translation": "src/locale/messages.hr-HR.xlf"
+          },
+          "cs-CZ": {
+            "subPath": "cs-CZ",
+            "translation": "src/locale/messages.cs-CZ.xlf"
+          },
+          "da-DK": {
+            "subPath": "da-DK",
+            "translation": "src/locale/messages.da-DK.xlf"
+          },
+          "nl-NL": {
+            "subPath": "nl-NL",
+            "translation": "src/locale/messages.nl-NL.xlf"
+          },
+          "en-GB": {
+            "subPath": "en-GB",
+            "translation": "src/locale/messages.en-GB.xlf"
+          },
+          "et-EE": {
+            "subPath": "et-EE",
+            "translation": "src/locale/messages.et-EE.xlf"
+          },
+          "fi-FI": {
+            "subPath": "fi-FI",
+            "translation": "src/locale/messages.fi-FI.xlf"
+          },
+          "fr-FR": {
+            "subPath": "fr-FR",
+            "translation": "src/locale/messages.fr-FR.xlf"
+          },
+          "de-DE": {
+            "subPath": "de-DE",
+            "translation": "src/locale/messages.de-DE.xlf"
+          },
+          "el-GR": {
+            "subPath": "el-GR",
+            "translation": "src/locale/messages.el-GR.xlf"
+          },
+          "hu-HU": {
+            "subPath": "hu-HU",
+            "translation": "src/locale/messages.hu-HU.xlf"
+          },
+          "ga-IE": {
+            "subPath": "ga-IE",
+            "translation": "src/locale/messages.ga-IE.xlf"
+          },
+          "it-IT": {
+            "subPath": "it-IT",
+            "translation": "src/locale/messages.it-IT.xlf"
+          },
+          "lv-LV": {
+            "subPath": "lv-LV",
+            "translation": "src/locale/messages.lv-LV.xlf"
+          },
+          "lt-LT": {
+            "subPath": "lt-LT",
+            "translation": "src/locale/messages.lt-LT.xlf"
+          },
+          "mt-MT": {
+            "subPath": "mt-MT",
+            "translation": "src/locale/messages.mt-MT.xlf"
+          },
+          "pl-PL": {
+            "subPath": "pl-PL",
+            "translation": "src/locale/messages.pl-PL.xlf"
+          },
+          "pt-PT": {
+            "subPath": "pt-PT",
+            "translation": "src/locale/messages.pt-PT.xlf"
+          },
+          "ro-RO": {
+            "subPath": "ro-RO",
+            "translation": "src/locale/messages.ro-RO.xlf"
+          },
+          "sk-SK": {
+            "subPath": "sk-SK",
+            "translation": "src/locale/messages.sk-SK.xlf"
+          },
+          "sl-SI": {
+            "subPath": "sl-SI",
+            "translation": "src/locale/messages.sl-SI.xlf"
+          },
+          "es-ES": {
+            "subPath": "es-ES",
+            "translation": "src/locale/messages.es-ES.xlf"
+          },
+          "sv-SE": {
+            "subPath": "sv-SE",
+            "translation": "src/locale/messages.sv-SE.xlf"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "locales": [
+    {
+      "code": "bg-BG",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Български"
+    },
+    {
+      "code": "hr-HR",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Hrvatski"
+    },
+    {
+      "code": "cs-CZ",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Čeština"
+    },
+    {
+      "code": "da-DK",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Dansk"
+    },
+    {
+      "code": "nl-NL",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Nederlands"
+    },
+    {
+      "code": "en-GB",
+      "translationStatus": "pending-human-review",
+      "nativeName": "English"
+    },
+    {
+      "code": "et-EE",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Eesti"
+    },
+    {
+      "code": "fi-FI",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Suomi"
+    },
+    {
+      "code": "fr-FR",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Français"
+    },
+    {
+      "code": "de-DE",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Deutsch"
+    },
+    {
+      "code": "el-GR",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Ελληνικά"
+    },
+    {
+      "code": "hu-HU",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Magyar"
+    },
+    {
+      "code": "ga-IE",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Gaeilge"
+    },
+    {
+      "code": "it-IT",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Italiano"
+    },
+    {
+      "code": "lv-LV",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Latviešu"
+    },
+    {
+      "code": "lt-LT",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Lietuvių"
+    },
+    {
+      "code": "mt-MT",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Malti"
+    },
+    {
+      "code": "pl-PL",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Polski"
+    },
+    {
+      "code": "pt-PT",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Português"
+    },
+    {
+      "code": "ro-RO",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Română"
+    },
+    {
+      "code": "sk-SK",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Slovenčina"
+    },
+    {
+      "code": "sl-SI",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Slovenščina"
+    },
+    {
+      "code": "es-ES",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Español"
+    },
+    {
+      "code": "sv-SE",
+      "translationStatus": "pending-human-review",
+      "nativeName": "Svenska"
+    }
+  ],
+  "sourceLocale": "pt-BR"
+}

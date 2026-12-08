@@ -1,0 +1,70 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Pure ERP" i18n-aria-label>
+      <span class="brand-mark" aria-hidden="true">PF</span>
+      <span>Pure ERP</span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="api-status" aria-live="polite" aria-label="Status da API" i18n-aria-label>
+        <span class="api-dot" [class.connected]="apiStatus() === 'connected'" [class.offline]="apiStatus() === 'offline'"></span>
+        @switch (apiStatus()) {
+          @case ('connected') { <span i18n>API conectada</span> }
+          @case ('offline') { <span i18n>API indisponível</span> }
+          @default { <span i18n>Conectando à API</span> }
+        }
+      </div>
+
+      <mat-form-field class="theme-picker" appearance="outline" subscriptSizing="dynamic">
+        <mat-label i18n>Tema</mat-label>
+        <mat-select [value]="themeMode()" (selectionChange)="setThemeMode($event.value)">
+          <mat-option value="system" i18n>Sistema</mat-option>
+          <mat-option value="light" i18n>Claro</mat-option>
+          <mat-option value="dark" i18n>Escuro</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="welcome" aria-labelledby="welcome-title">
+      <div class="eyebrow"><span class="status-dot"></span><span i18n>Fundação do projeto</span></div>
+      <h1 id="welcome-title" i18n>Estoque e vendas, com dados rastreáveis.</h1>
+      <p class="intro" i18n>
+        A base técnica do Pure ERP está pronta para receber os módulos do MVP.
+      </p>
+    </section>
+
+    <section class="foundation" aria-labelledby="foundation-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker" i18n>Etapa 1</p>
+          <h2 id="foundation-title" i18n>Fundação técnica</h2>
+        </div>
+        <span class="stage-label" i18n>Em desenvolvimento</span>
+      </div>
+
+      <div class="foundation-grid">
+        <article class="foundation-card">
+          <span class="card-index">01</span>
+          <h3 i18n>API modular</h3>
+          <p i18n>Go e Connect com contrato Protocol Buffers versionado.</p>
+        </article>
+        <article class="foundation-card">
+          <span class="card-index">02</span>
+          <h3 i18n>Dados isolados</h3>
+          <p i18n>CockroachDB com contexto de tenant e RLS como gate técnico.</p>
+        </article>
+        <article class="foundation-card">
+          <span class="card-index">03</span>
+          <h3 i18n>Interface responsiva</h3>
+          <p i18n>Angular standalone com componentes Material 3.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer" i18n>
+      Ambiente local de desenvolvimento. Nenhuma operação comercial está habilitada.
+    </footer>
+  </main>
+</div>

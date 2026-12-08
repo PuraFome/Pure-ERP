@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package stock.v1;
+
+option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
+
+service HealthService {
+  rpc Check(CheckRequest) returns (CheckResponse);
+}
+
+message CheckRequest {}
+
+message CheckResponse {
+  string status = 1;
+}
+
+service IdentityService {
+  rpc GetCurrentIdentity(GetCurrentIdentityRequest) returns (GetCurrentIdentityResponse);
+}
+
+message GetCurrentIdentityRequest {}
+
+message GetCurrentIdentityResponse {
+  string user_id = 1;
+  string tenant_id = 2;
+  repeated string role_codes = 3;
+}
