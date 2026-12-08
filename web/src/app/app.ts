@@ -1,7 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, InjectionToken, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { create } from '@bufbuild/protobuf';
-import { createClient } from '@connectrpc/connect';
+import { createClient, type Client } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-web';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -26,8 +26,16 @@ type ApiStatus = 'checking' | 'connected' | 'offline';
 type AuthView = 'loading' | 'login' | 'tenants' | 'totp' | 'totpSetup' | 'authenticated';
 
 const transport = createConnectTransport({ baseUrl: '/api', fetch: csrfFetch });
-const healthClient = createClient(HealthService, transport);
-const identityClient = createClient(IdentityService, transport);
+
+export const HEALTH_CLIENT = new InjectionToken<Pick<Client<typeof HealthService>, 'check'>>('HEALTH_CLIENT', {
+  providedIn: 'root',
+  factory: () => createClient(HealthService, transport),
+});
+
+export const IDENTITY_CLIENT = new InjectionToken<Client<typeof IdentityService>>('IDENTITY_CLIENT', {
+  providedIn: 'root',
+  factory: () => createClient(IdentityService, transport),
+});
 
 const localeOptions = [
   { code: 'pt-BR', name: 'Português (Brasil)', approved: true },
@@ -78,6 +86,8 @@ async function csrfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
   templateUrl: './app.html',
 })
 export class App {
+  private readonly healthClient = inject(HEALTH_CLIENT);
+  private readonly identityClient = inject(IDENTITY_CLIENT);
   protected readonly themeMode = signal<ThemeMode>(this.readThemeMode());
   protected readonly apiStatus = signal<ApiStatus>('checking');
   protected readonly authView = signal<AuthView>('loading');
@@ -107,7 +117,7 @@ export class App {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      const response = await identityClient.login(create(LoginRequestSchema, {
+      const response = await this.identityClient.login(create(LoginRequestSchema, {
         email: this.emailValue,
         password: this.passwordValue,
       }));
@@ -125,7 +135,7 @@ export class App {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      const response = await identityClient.selectTenant(create(SelectTenantRequestSchema, { tenantId }));
+      const response = await this.identityClient.selectTenant(create(SelectTenantRequestSchema, { tenantId }));
       if (response.nextStep === AuthenticationStep.TOTP_REQUIRED) {
         this.authView.set('totp');
       } else if (response.nextStep === AuthenticationStep.TOTP_SETUP_REQUIRED) {
@@ -146,7 +156,7 @@ export class App {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      await identityClient.completeTOTP(create(CompleteTOTPRequestSchema, { code: this.totpCode }));
+      await this.identityClient.completeTOTP(create(CompleteTOTPRequestSchema, { code: this.totpCode }));
       this.totpCode = '';
       this.totpSecret.set('');
       await this.restoreIdentity();
@@ -160,7 +170,7 @@ export class App {
   protected async logout(): Promise<void> {
     this.busy.set(true);
     try {
-      await identityClient.logout(create(LogoutRequestSchema));
+      await this.identityClient.logout(create(LogoutRequestSchema));
     } finally {
       this.identity.set(null);
       this.authView.set('login');
@@ -177,7 +187,7 @@ export class App {
 
   private async restoreIdentity(): Promise<void> {
     try {
-      const response = await identityClient.getCurrentIdentity(create(GetCurrentIdentityRequestSchema));
+      const response = await this.identityClient.getCurrentIdentity(create(GetCurrentIdentityRequestSchema));
       this.identity.set(response);
       this.authView.set('authenticated');
     } catch {
@@ -200,7 +210,7 @@ export class App {
 
   private async checkApi(): Promise<void> {
     try {
-      const response = await healthClient.check(create(CheckRequestSchema));
+      const response = await this.healthClient.check(create(CheckRequestSchema));
       this.apiStatus.set(response.status === 'healthy' ? 'connected' : 'offline');
     } catch {
       this.apiStatus.set('offline');
