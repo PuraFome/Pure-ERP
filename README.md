@@ -26,7 +26,9 @@ As dependências do frontend podem ser restauradas no container `workspace` com 
 
 As migrações versionadas ficam embutidas no comando `cmd/migrate` e são executadas pela role `migrator`, separada da role de runtime. O serviço Compose de migração é pontual e monta os certificados privilegiados apenas durante sua execução. Rode-o depois de iniciar o banco e antes da API. A primeira migração cria identidade, memberships, sessões, TOTP, convites, configuração da empresa, categorias e produtos; as tabelas tenant-scoped usam `ENABLE` e `FORCE ROW LEVEL SECURITY`.
 
-O pacote `internal/tenant` abre transações `SERIALIZABLE`, valida o UUID e associa `SET LOCAL application_name` à transação para que as políticas RLS filtrem as linhas. O chamador deve obter o tenant de uma membership autenticada; o pacote não transforma IDs de payload em autorização. Não há tenant nem empresa de demonstração provisionados. País, região, locale, moeda e fuso precisam ser fornecidos no provisionamento e validados conforme a matriz de mercados.
+O pacote `internal/tenant` abre transações `SERIALIZABLE`, valida o UUID e associa `SET LOCAL application_name` à transação para que as políticas RLS filtrem as linhas. O chamador deve obter o tenant de uma membership autenticada; o pacote não transforma IDs de payload em autorização. A tabela global `auth_user_tenant_index` contém somente IDs e existe para descobrir as lojas após a senha ser validada; qualquer tenant escolhido continua sujeito à revalidação da membership por RLS antes de emitir uma sessão. Não há tenant nem empresa de demonstração provisionados. País, região, locale, moeda e fuso precisam ser fornecidos no provisionamento e validados conforme a matriz de mercados.
+
+Operações mutáveis do Connect exigem o token no cookie `__Host-pure-erp-csrf` e no cabeçalho `X-CSRF-Token`. O cliente obtém o cookie em `GET /api/csrf`. `PUBLIC_ORIGIN` é obrigatório e deve ser a origem exata do frontend; o Compose local define `http://localhost:4200`. O proxy de desenvolvimento preserva o host original para manter essa validação.
 
 ## Reproduzir o spike de isolamento
 

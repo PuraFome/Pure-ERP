@@ -14,6 +14,7 @@ import (
 
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
 	"github.com/PuraFome/Pure-ERP/gen/go/stock/v1/stockv1connect"
+	"github.com/PuraFome/Pure-ERP/internal/security"
 )
 
 type healthService struct{}
@@ -30,18 +31,27 @@ func (identityService) GetCurrentIdentity(context.Context, *connect.Request[stoc
 
 func main() {
 	logger := log.New(os.Stdout, "", log.LstdFlags|log.LUTC)
+	publicOrigin := os.Getenv("PUBLIC_ORIGIN")
+	if publicOrigin == "" {
+		logger.Fatal("PUBLIC_ORIGIN é obrigatório para validar origens CSRF")
+	}
 	mux := http.NewServeMux()
 	mux.Handle(stockv1connect.NewHealthServiceHandler(healthService{}))
 	mux.Handle(stockv1connect.NewIdentityServiceHandler(identityService{}))
+	mux.HandleFunc("GET /csrf", security.CSRFToken)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok\n"))
 	})
 
+	handler, err := security.CSRFMiddleware(mux, publicOrigin)
+	if err != nil {
+		logger.Fatal(err)
+	}
 	server := &http.Server{
 		Addr:              ":8080",
-		Handler:           mux,
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

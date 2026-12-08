@@ -12,6 +12,7 @@ services:
       - cockroach-runtime-certs:/cockroach/runtime-certs:ro
     environment:
       DATABASE_URL: "postgres://runtime@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/runtime-certs/ca.crt&sslcert=/cockroach/runtime-certs/client.runtime.crt&sslkey=/cockroach/runtime-certs/client.runtime.key"
+      PUBLIC_ORIGIN: "http://localhost:4200"
       TZ: UTC
     ports:
       - "127.0.0.1:4200:4200"

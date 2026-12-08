@@ -11,8 +11,22 @@ type ApiStatus = 'checking' | 'connected' | 'offline';
 
 const healthClient = createClient(
   HealthService,
-  createConnectTransport({ baseUrl: '/api' }),
+  createConnectTransport({ baseUrl: '/api', fetch: csrfFetch }),
 );
+
+async function csrfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const headers = new Headers(init?.headers);
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+    await fetch('/api/csrf', { credentials: 'same-origin' });
+    const token = document.cookie
+      .split('; ')
+      .find((cookie) => cookie.startsWith('__Host-pure-erp-csrf='))
+      ?.split('=').slice(1).join('=');
+    if (token) headers.set('X-CSRF-Token', decodeURIComponent(token));
+  }
+  return fetch(input, { ...init, headers, credentials: 'same-origin' });
+}
 
 @Component({
   imports: [MatFormFieldModule, MatSelectModule],
