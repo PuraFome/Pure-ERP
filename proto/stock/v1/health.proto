@@ -15,8 +15,53 @@ message CheckResponse {
 }
 
 service IdentityService {
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc SelectTenant(SelectTenantRequest) returns (SelectTenantResponse);
+  rpc CompleteTOTP(CompleteTOTPRequest) returns (CompleteTOTPResponse);
   rpc GetCurrentIdentity(GetCurrentIdentityRequest) returns (GetCurrentIdentityResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
 }
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message TenantChoice {
+  string tenant_id = 1;
+  string slug = 2;
+}
+
+message LoginResponse {
+  repeated TenantChoice tenant_choices = 1;
+}
+
+message SelectTenantRequest {
+  string tenant_id = 1;
+}
+
+enum AuthenticationStep {
+  AUTHENTICATION_STEP_UNSPECIFIED = 0;
+  AUTHENTICATION_STEP_AUTHENTICATED = 1;
+  AUTHENTICATION_STEP_TOTP_REQUIRED = 2;
+  AUTHENTICATION_STEP_TOTP_SETUP_REQUIRED = 3;
+}
+
+message SelectTenantResponse {
+  AuthenticationStep next_step = 1;
+  string totp_provisioning_uri = 2;
+  string totp_secret = 3;
+}
+
+message CompleteTOTPRequest {
+  string code = 1;
+}
+
+message CompleteTOTPResponse {}
+
+message LogoutRequest {}
+
+message LogoutResponse {}
 
 message GetCurrentIdentityRequest {}
 

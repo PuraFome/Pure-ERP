@@ -15,6 +15,17 @@
         }
       </div>
 
+      <mat-form-field class="locale-picker" appearance="outline" subscriptSizing="dynamic">
+        <mat-label i18n>Idioma</mat-label>
+        <mat-select value="pt-BR">
+          @for (locale of locales; track locale.code) {
+            <mat-option [value]="locale.code" [disabled]="!locale.approved">
+              {{ locale.name }}{{ locale.approved ? '' : ' — tradução pendente' }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
       <mat-form-field class="theme-picker" appearance="outline" subscriptSizing="dynamic">
         <mat-label i18n>Tema</mat-label>
         <mat-select [value]="themeMode()" (selectionChange)="setThemeMode($event.value)">
@@ -27,44 +38,73 @@
   </header>
 
   <main class="content">
-    <section class="welcome" aria-labelledby="welcome-title">
-      <div class="eyebrow"><span class="status-dot"></span><span i18n>Fundação do projeto</span></div>
-      <h1 id="welcome-title" i18n>Estoque e vendas, com dados rastreáveis.</h1>
-      <p class="intro" i18n>
-        A base técnica do Pure ERP está pronta para receber os módulos do MVP.
-      </p>
-    </section>
-
-    <section class="foundation" aria-labelledby="foundation-title">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker" i18n>Etapa 1</p>
-          <h2 id="foundation-title" i18n>Fundação técnica</h2>
+    @if (authView() === 'loading') {
+      <section class="auth-card" aria-live="polite"><p i18n>Carregando sua sessão…</p></section>
+    } @else if (authView() === 'login') {
+      <section class="auth-layout" aria-labelledby="welcome-title">
+        <div class="welcome-copy">
+          <p class="eyebrow" i18n>Gestão da sua loja</p>
+          <h1 id="welcome-title" i18n>Estoque e vendas, com dados rastreáveis.</h1>
+          <p class="intro" i18n>Acesse sua conta para continuar.</p>
         </div>
-        <span class="stage-label" i18n>Em desenvolvimento</span>
-      </div>
-
-      <div class="foundation-grid">
-        <article class="foundation-card">
-          <span class="card-index">01</span>
-          <h3 i18n>API modular</h3>
-          <p i18n>Go e Connect com contrato Protocol Buffers versionado.</p>
-        </article>
-        <article class="foundation-card">
-          <span class="card-index">02</span>
-          <h3 i18n>Dados isolados</h3>
-          <p i18n>CockroachDB com contexto de tenant e RLS como gate técnico.</p>
-        </article>
-        <article class="foundation-card">
-          <span class="card-index">03</span>
-          <h3 i18n>Interface responsiva</h3>
-          <p i18n>Angular standalone com componentes Material 3.</p>
-        </article>
-      </div>
-    </section>
-
-    <footer class="footer" i18n>
-      Ambiente local de desenvolvimento. Nenhuma operação comercial está habilitada.
-    </footer>
+        <form class="auth-card" (ngSubmit)="login()">
+          <h2 i18n>Entrar</h2>
+          <mat-form-field appearance="outline">
+            <mat-label i18n>E-mail</mat-label>
+            <input matInput type="email" name="email" autocomplete="username" required [(ngModel)]="emailValue">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label i18n>Senha</mat-label>
+            <input matInput type="password" name="password" autocomplete="current-password" required [(ngModel)]="passwordValue">
+          </mat-form-field>
+          @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+          <button mat-flat-button type="submit" [disabled]="busy()" i18n>Continuar</button>
+          <p class="form-hint" i18n>O acesso é criado pela equipe administradora da loja.</p>
+        </form>
+      </section>
+    } @else if (authView() === 'tenants') {
+      <section class="auth-card choice-card" aria-labelledby="tenant-title">
+        <p class="eyebrow" i18n>Conta verificada</p>
+        <h1 id="tenant-title" i18n>Escolha uma loja</h1>
+        <p class="intro" i18n>Seu acesso será confirmado novamente para a loja selecionada.</p>
+        <div class="choice-list">
+          @for (choice of tenantChoices(); track choice.tenantId) {
+            <button mat-stroked-button type="button" [disabled]="busy()" (click)="selectTenant(choice.tenantId)">
+              {{ choice.slug }}
+            </button>
+          }
+        </div>
+        @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+        <button mat-button type="button" (click)="backToLogin()" i18n>Voltar</button>
+      </section>
+    } @else if (authView() === 'totp' || authView() === 'totpSetup') {
+      <section class="auth-card mfa-card" aria-labelledby="mfa-title">
+        <p class="eyebrow" i18n>Proteção da conta</p>
+        <h1 id="mfa-title" i18n>Verificação em duas etapas</h1>
+        @if (authView() === 'totpSetup') {
+          <p class="intro" i18n>Adicione esta chave em um aplicativo autenticador e depois informe o código gerado.</p>
+          <code class="totp-secret">{{ totpSecret() }}</code>
+        } @else {
+          <p class="intro" i18n>Informe o código atual do aplicativo autenticador.</p>
+        }
+        <form (ngSubmit)="completeTOTP()">
+          <mat-form-field appearance="outline">
+            <mat-label i18n>Código de seis dígitos</mat-label>
+            <input matInput inputmode="numeric" autocomplete="one-time-code" name="totp" maxlength="6" pattern="[0-9]{6}" required [(ngModel)]="totpCode">
+          </mat-form-field>
+          @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+          <button mat-flat-button type="submit" [disabled]="busy()" i18n>Verificar código</button>
+        </form>
+      </section>
+    } @else {
+      <section class="dashboard-card" aria-labelledby="dashboard-title">
+        <div>
+          <p class="eyebrow" i18n>Loja ativa</p>
+          <h1 id="dashboard-title" i18n>Bem-vindo ao Pure ERP</h1>
+          <p class="intro">{{ identity()?.roleCodes?.join(', ') }}</p>
+        </div>
+        <button mat-button type="button" [disabled]="busy()" (click)="logout()" i18n>Sair</button>
+      </section>
+    }
   </main>
 </div>

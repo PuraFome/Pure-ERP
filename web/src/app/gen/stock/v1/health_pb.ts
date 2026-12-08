@@ -2,15 +2,15 @@
 // @generated from file stock/v1/health.proto (package stock.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file stock/v1/health.proto.
  */
 export const file_stock_v1_health: GenFile = /*@__PURE__*/
-  fileDesc("ChVzdG9jay92MS9oZWFsdGgucHJvdG8SCHN0b2NrLnYxIg4KDENoZWNrUmVxdWVzdCIfCg1DaGVja1Jlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCSIbChlHZXRDdXJyZW50SWRlbnRpdHlSZXF1ZXN0IlQKGkdldEN1cnJlbnRJZGVudGl0eVJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSEQoJdGVuYW50X2lkGAIgASgJEhIKCnJvbGVfY29kZXMYAyADKAkySQoNSGVhbHRoU2VydmljZRI4CgVDaGVjaxIWLnN0b2NrLnYxLkNoZWNrUmVxdWVzdBoXLnN0b2NrLnYxLkNoZWNrUmVzcG9uc2UycgoPSWRlbnRpdHlTZXJ2aWNlEl8KEkdldEN1cnJlbnRJZGVudGl0eRIjLnN0b2NrLnYxLkdldEN1cnJlbnRJZGVudGl0eVJlcXVlc3QaJC5zdG9jay52MS5HZXRDdXJyZW50SWRlbnRpdHlSZXNwb25zZUI2WjRnaXRodWIuY29tL1B1cmFGb21lL1B1cmUtRVJQL2dlbi9nby9zdG9jay92MTtzdG9ja3YxYgZwcm90bzM");
+  fileDesc("ChVzdG9jay92MS9oZWFsdGgucHJvdG8SCHN0b2NrLnYxIg4KDENoZWNrUmVxdWVzdCIfCg1DaGVja1Jlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCSIvCgxMb2dpblJlcXVlc3QSDQoFZW1haWwYASABKAkSEAoIcGFzc3dvcmQYAiABKAkiLwoMVGVuYW50Q2hvaWNlEhEKCXRlbmFudF9pZBgBIAEoCRIMCgRzbHVnGAIgASgJIj8KDUxvZ2luUmVzcG9uc2USLgoOdGVuYW50X2Nob2ljZXMYASADKAsyFi5zdG9jay52MS5UZW5hbnRDaG9pY2UiKAoTU2VsZWN0VGVuYW50UmVxdWVzdBIRCgl0ZW5hbnRfaWQYASABKAkiewoUU2VsZWN0VGVuYW50UmVzcG9uc2USLwoJbmV4dF9zdGVwGAEgASgOMhwuc3RvY2sudjEuQXV0aGVudGljYXRpb25TdGVwEh0KFXRvdHBfcHJvdmlzaW9uaW5nX3VyaRgCIAEoCRITCgt0b3RwX3NlY3JldBgDIAEoCSIjChNDb21wbGV0ZVRPVFBSZXF1ZXN0EgwKBGNvZGUYASABKAkiFgoUQ29tcGxldGVUT1RQUmVzcG9uc2UiDwoNTG9nb3V0UmVxdWVzdCIQCg5Mb2dvdXRSZXNwb25zZSIbChlHZXRDdXJyZW50SWRlbnRpdHlSZXF1ZXN0IlQKGkdldEN1cnJlbnRJZGVudGl0eVJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSEQoJdGVuYW50X2lkGAIgASgJEhIKCnJvbGVfY29kZXMYAyADKAkqtAEKEkF1dGhlbnRpY2F0aW9uU3RlcBIjCh9BVVRIRU5USUNBVElPTl9TVEVQX1VOU1BFQ0lGSUVEEAASJQohQVVUSEVOVElDQVRJT05fU1RFUF9BVVRIRU5USUNBVEVEEAESJQohQVVUSEVOVElDQVRJT05fU1RFUF9UT1RQX1JFUVVJUkVEEAISKwonQVVUSEVOVElDQVRJT05fU1RFUF9UT1RQX1NFVFVQX1JFUVVJUkVEEAMySQoNSGVhbHRoU2VydmljZRI4CgVDaGVjaxIWLnN0b2NrLnYxLkNoZWNrUmVxdWVzdBoXLnN0b2NrLnYxLkNoZWNrUmVzcG9uc2UyhwMKD0lkZW50aXR5U2VydmljZRI4CgVMb2dpbhIWLnN0b2NrLnYxLkxvZ2luUmVxdWVzdBoXLnN0b2NrLnYxLkxvZ2luUmVzcG9uc2USTQoMU2VsZWN0VGVuYW50Eh0uc3RvY2sudjEuU2VsZWN0VGVuYW50UmVxdWVzdBoeLnN0b2NrLnYxLlNlbGVjdFRlbmFudFJlc3BvbnNlEk0KDENvbXBsZXRlVE9UUBIdLnN0b2NrLnYxLkNvbXBsZXRlVE9UUFJlcXVlc3QaHi5zdG9jay52MS5Db21wbGV0ZVRPVFBSZXNwb25zZRJfChJHZXRDdXJyZW50SWRlbnRpdHkSIy5zdG9jay52MS5HZXRDdXJyZW50SWRlbnRpdHlSZXF1ZXN0GiQuc3RvY2sudjEuR2V0Q3VycmVudElkZW50aXR5UmVzcG9uc2USOwoGTG9nb3V0Ehcuc3RvY2sudjEuTG9nb3V0UmVxdWVzdBoYLnN0b2NrLnYxLkxvZ291dFJlc3BvbnNlQjZaNGdpdGh1Yi5jb20vUHVyYUZvbWUvUHVyZS1FUlAvZ2VuL2dvL3N0b2NrL3YxO3N0b2NrdjFiBnByb3RvMw");
 
 /**
  * @generated from message stock.v1.CheckRequest
@@ -43,6 +43,167 @@ export const CheckResponseSchema: GenMessage<CheckResponse> = /*@__PURE__*/
   messageDesc(file_stock_v1_health, 1);
 
 /**
+ * @generated from message stock.v1.LoginRequest
+ */
+export type LoginRequest = Message<"stock.v1.LoginRequest"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+
+  /**
+   * @generated from field: string password = 2;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message stock.v1.LoginRequest.
+ * Use `create(LoginRequestSchema)` to create a new message.
+ */
+export const LoginRequestSchema: GenMessage<LoginRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 2);
+
+/**
+ * @generated from message stock.v1.TenantChoice
+ */
+export type TenantChoice = Message<"stock.v1.TenantChoice"> & {
+  /**
+   * @generated from field: string tenant_id = 1;
+   */
+  tenantId: string;
+
+  /**
+   * @generated from field: string slug = 2;
+   */
+  slug: string;
+};
+
+/**
+ * Describes the message stock.v1.TenantChoice.
+ * Use `create(TenantChoiceSchema)` to create a new message.
+ */
+export const TenantChoiceSchema: GenMessage<TenantChoice> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 3);
+
+/**
+ * @generated from message stock.v1.LoginResponse
+ */
+export type LoginResponse = Message<"stock.v1.LoginResponse"> & {
+  /**
+   * @generated from field: repeated stock.v1.TenantChoice tenant_choices = 1;
+   */
+  tenantChoices: TenantChoice[];
+};
+
+/**
+ * Describes the message stock.v1.LoginResponse.
+ * Use `create(LoginResponseSchema)` to create a new message.
+ */
+export const LoginResponseSchema: GenMessage<LoginResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 4);
+
+/**
+ * @generated from message stock.v1.SelectTenantRequest
+ */
+export type SelectTenantRequest = Message<"stock.v1.SelectTenantRequest"> & {
+  /**
+   * @generated from field: string tenant_id = 1;
+   */
+  tenantId: string;
+};
+
+/**
+ * Describes the message stock.v1.SelectTenantRequest.
+ * Use `create(SelectTenantRequestSchema)` to create a new message.
+ */
+export const SelectTenantRequestSchema: GenMessage<SelectTenantRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 5);
+
+/**
+ * @generated from message stock.v1.SelectTenantResponse
+ */
+export type SelectTenantResponse = Message<"stock.v1.SelectTenantResponse"> & {
+  /**
+   * @generated from field: stock.v1.AuthenticationStep next_step = 1;
+   */
+  nextStep: AuthenticationStep;
+
+  /**
+   * @generated from field: string totp_provisioning_uri = 2;
+   */
+  totpProvisioningUri: string;
+
+  /**
+   * @generated from field: string totp_secret = 3;
+   */
+  totpSecret: string;
+};
+
+/**
+ * Describes the message stock.v1.SelectTenantResponse.
+ * Use `create(SelectTenantResponseSchema)` to create a new message.
+ */
+export const SelectTenantResponseSchema: GenMessage<SelectTenantResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 6);
+
+/**
+ * @generated from message stock.v1.CompleteTOTPRequest
+ */
+export type CompleteTOTPRequest = Message<"stock.v1.CompleteTOTPRequest"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
+
+/**
+ * Describes the message stock.v1.CompleteTOTPRequest.
+ * Use `create(CompleteTOTPRequestSchema)` to create a new message.
+ */
+export const CompleteTOTPRequestSchema: GenMessage<CompleteTOTPRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 7);
+
+/**
+ * @generated from message stock.v1.CompleteTOTPResponse
+ */
+export type CompleteTOTPResponse = Message<"stock.v1.CompleteTOTPResponse"> & {
+};
+
+/**
+ * Describes the message stock.v1.CompleteTOTPResponse.
+ * Use `create(CompleteTOTPResponseSchema)` to create a new message.
+ */
+export const CompleteTOTPResponseSchema: GenMessage<CompleteTOTPResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 8);
+
+/**
+ * @generated from message stock.v1.LogoutRequest
+ */
+export type LogoutRequest = Message<"stock.v1.LogoutRequest"> & {
+};
+
+/**
+ * Describes the message stock.v1.LogoutRequest.
+ * Use `create(LogoutRequestSchema)` to create a new message.
+ */
+export const LogoutRequestSchema: GenMessage<LogoutRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 9);
+
+/**
+ * @generated from message stock.v1.LogoutResponse
+ */
+export type LogoutResponse = Message<"stock.v1.LogoutResponse"> & {
+};
+
+/**
+ * Describes the message stock.v1.LogoutResponse.
+ * Use `create(LogoutResponseSchema)` to create a new message.
+ */
+export const LogoutResponseSchema: GenMessage<LogoutResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 10);
+
+/**
  * @generated from message stock.v1.GetCurrentIdentityRequest
  */
 export type GetCurrentIdentityRequest = Message<"stock.v1.GetCurrentIdentityRequest"> & {
@@ -53,7 +214,7 @@ export type GetCurrentIdentityRequest = Message<"stock.v1.GetCurrentIdentityRequ
  * Use `create(GetCurrentIdentityRequestSchema)` to create a new message.
  */
 export const GetCurrentIdentityRequestSchema: GenMessage<GetCurrentIdentityRequest> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 2);
+  messageDesc(file_stock_v1_health, 11);
 
 /**
  * @generated from message stock.v1.GetCurrentIdentityResponse
@@ -80,7 +241,38 @@ export type GetCurrentIdentityResponse = Message<"stock.v1.GetCurrentIdentityRes
  * Use `create(GetCurrentIdentityResponseSchema)` to create a new message.
  */
 export const GetCurrentIdentityResponseSchema: GenMessage<GetCurrentIdentityResponse> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 3);
+  messageDesc(file_stock_v1_health, 12);
+
+/**
+ * @generated from enum stock.v1.AuthenticationStep
+ */
+export enum AuthenticationStep {
+  /**
+   * @generated from enum value: AUTHENTICATION_STEP_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: AUTHENTICATION_STEP_AUTHENTICATED = 1;
+   */
+  AUTHENTICATED = 1,
+
+  /**
+   * @generated from enum value: AUTHENTICATION_STEP_TOTP_REQUIRED = 2;
+   */
+  TOTP_REQUIRED = 2,
+
+  /**
+   * @generated from enum value: AUTHENTICATION_STEP_TOTP_SETUP_REQUIRED = 3;
+   */
+  TOTP_SETUP_REQUIRED = 3,
+}
+
+/**
+ * Describes the enum stock.v1.AuthenticationStep.
+ */
+export const AuthenticationStepSchema: GenEnum<AuthenticationStep> = /*@__PURE__*/
+  enumDesc(file_stock_v1_health, 0);
 
 /**
  * @generated from service stock.v1.HealthService
@@ -102,12 +294,44 @@ export const HealthService: GenService<{
  */
 export const IdentityService: GenService<{
   /**
+   * @generated from rpc stock.v1.IdentityService.Login
+   */
+  login: {
+    methodKind: "unary";
+    input: typeof LoginRequestSchema;
+    output: typeof LoginResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.IdentityService.SelectTenant
+   */
+  selectTenant: {
+    methodKind: "unary";
+    input: typeof SelectTenantRequestSchema;
+    output: typeof SelectTenantResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.IdentityService.CompleteTOTP
+   */
+  completeTOTP: {
+    methodKind: "unary";
+    input: typeof CompleteTOTPRequestSchema;
+    output: typeof CompleteTOTPResponseSchema;
+  },
+  /**
    * @generated from rpc stock.v1.IdentityService.GetCurrentIdentity
    */
   getCurrentIdentity: {
     methodKind: "unary";
     input: typeof GetCurrentIdentityRequestSchema;
     output: typeof GetCurrentIdentityResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.IdentityService.Logout
+   */
+  logout: {
+    methodKind: "unary";
+    input: typeof LogoutRequestSchema;
+    output: typeof LogoutResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_stock_v1_health, 1);

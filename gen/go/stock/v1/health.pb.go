@@ -21,6 +21,58 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type AuthenticationStep int32
+
+const (
+	AuthenticationStep_AUTHENTICATION_STEP_UNSPECIFIED         AuthenticationStep = 0
+	AuthenticationStep_AUTHENTICATION_STEP_AUTHENTICATED       AuthenticationStep = 1
+	AuthenticationStep_AUTHENTICATION_STEP_TOTP_REQUIRED       AuthenticationStep = 2
+	AuthenticationStep_AUTHENTICATION_STEP_TOTP_SETUP_REQUIRED AuthenticationStep = 3
+)
+
+// Enum value maps for AuthenticationStep.
+var (
+	AuthenticationStep_name = map[int32]string{
+		0: "AUTHENTICATION_STEP_UNSPECIFIED",
+		1: "AUTHENTICATION_STEP_AUTHENTICATED",
+		2: "AUTHENTICATION_STEP_TOTP_REQUIRED",
+		3: "AUTHENTICATION_STEP_TOTP_SETUP_REQUIRED",
+	}
+	AuthenticationStep_value = map[string]int32{
+		"AUTHENTICATION_STEP_UNSPECIFIED":         0,
+		"AUTHENTICATION_STEP_AUTHENTICATED":       1,
+		"AUTHENTICATION_STEP_TOTP_REQUIRED":       2,
+		"AUTHENTICATION_STEP_TOTP_SETUP_REQUIRED": 3,
+	}
+)
+
+func (x AuthenticationStep) Enum() *AuthenticationStep {
+	p := new(AuthenticationStep)
+	*p = x
+	return p
+}
+
+func (x AuthenticationStep) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AuthenticationStep) Descriptor() protoreflect.EnumDescriptor {
+	return file_stock_v1_health_proto_enumTypes[0].Descriptor()
+}
+
+func (AuthenticationStep) Type() protoreflect.EnumType {
+	return &file_stock_v1_health_proto_enumTypes[0]
+}
+
+func (x AuthenticationStep) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AuthenticationStep.Descriptor instead.
+func (AuthenticationStep) EnumDescriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{0}
+}
+
 type CheckRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -101,6 +153,410 @@ func (x *CheckResponse) GetStatus() string {
 	return ""
 }
 
+type LoginRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginRequest) Reset() {
+	*x = LoginRequest{}
+	mi := &file_stock_v1_health_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginRequest) ProtoMessage() {}
+
+func (x *LoginRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginRequest.ProtoReflect.Descriptor instead.
+func (*LoginRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *LoginRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *LoginRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type TenantChoice struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	Slug          string                 `protobuf:"bytes,2,opt,name=slug,proto3" json:"slug,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TenantChoice) Reset() {
+	*x = TenantChoice{}
+	mi := &file_stock_v1_health_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TenantChoice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TenantChoice) ProtoMessage() {}
+
+func (x *TenantChoice) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TenantChoice.ProtoReflect.Descriptor instead.
+func (*TenantChoice) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *TenantChoice) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *TenantChoice) GetSlug() string {
+	if x != nil {
+		return x.Slug
+	}
+	return ""
+}
+
+type LoginResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantChoices []*TenantChoice        `protobuf:"bytes,1,rep,name=tenant_choices,json=tenantChoices,proto3" json:"tenant_choices,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginResponse) Reset() {
+	*x = LoginResponse{}
+	mi := &file_stock_v1_health_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginResponse) ProtoMessage() {}
+
+func (x *LoginResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginResponse.ProtoReflect.Descriptor instead.
+func (*LoginResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *LoginResponse) GetTenantChoices() []*TenantChoice {
+	if x != nil {
+		return x.TenantChoices
+	}
+	return nil
+}
+
+type SelectTenantRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SelectTenantRequest) Reset() {
+	*x = SelectTenantRequest{}
+	mi := &file_stock_v1_health_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SelectTenantRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SelectTenantRequest) ProtoMessage() {}
+
+func (x *SelectTenantRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SelectTenantRequest.ProtoReflect.Descriptor instead.
+func (*SelectTenantRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SelectTenantRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+type SelectTenantResponse struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	NextStep            AuthenticationStep     `protobuf:"varint,1,opt,name=next_step,json=nextStep,proto3,enum=stock.v1.AuthenticationStep" json:"next_step,omitempty"`
+	TotpProvisioningUri string                 `protobuf:"bytes,2,opt,name=totp_provisioning_uri,json=totpProvisioningUri,proto3" json:"totp_provisioning_uri,omitempty"`
+	TotpSecret          string                 `protobuf:"bytes,3,opt,name=totp_secret,json=totpSecret,proto3" json:"totp_secret,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *SelectTenantResponse) Reset() {
+	*x = SelectTenantResponse{}
+	mi := &file_stock_v1_health_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SelectTenantResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SelectTenantResponse) ProtoMessage() {}
+
+func (x *SelectTenantResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SelectTenantResponse.ProtoReflect.Descriptor instead.
+func (*SelectTenantResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *SelectTenantResponse) GetNextStep() AuthenticationStep {
+	if x != nil {
+		return x.NextStep
+	}
+	return AuthenticationStep_AUTHENTICATION_STEP_UNSPECIFIED
+}
+
+func (x *SelectTenantResponse) GetTotpProvisioningUri() string {
+	if x != nil {
+		return x.TotpProvisioningUri
+	}
+	return ""
+}
+
+func (x *SelectTenantResponse) GetTotpSecret() string {
+	if x != nil {
+		return x.TotpSecret
+	}
+	return ""
+}
+
+type CompleteTOTPRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompleteTOTPRequest) Reset() {
+	*x = CompleteTOTPRequest{}
+	mi := &file_stock_v1_health_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompleteTOTPRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompleteTOTPRequest) ProtoMessage() {}
+
+func (x *CompleteTOTPRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompleteTOTPRequest.ProtoReflect.Descriptor instead.
+func (*CompleteTOTPRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CompleteTOTPRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type CompleteTOTPResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompleteTOTPResponse) Reset() {
+	*x = CompleteTOTPResponse{}
+	mi := &file_stock_v1_health_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompleteTOTPResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompleteTOTPResponse) ProtoMessage() {}
+
+func (x *CompleteTOTPResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompleteTOTPResponse.ProtoReflect.Descriptor instead.
+func (*CompleteTOTPResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{8}
+}
+
+type LogoutRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutRequest) Reset() {
+	*x = LogoutRequest{}
+	mi := &file_stock_v1_health_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutRequest) ProtoMessage() {}
+
+func (x *LogoutRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutRequest.ProtoReflect.Descriptor instead.
+func (*LogoutRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{9}
+}
+
+type LogoutResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutResponse) Reset() {
+	*x = LogoutResponse{}
+	mi := &file_stock_v1_health_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutResponse) ProtoMessage() {}
+
+func (x *LogoutResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutResponse.ProtoReflect.Descriptor instead.
+func (*LogoutResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{10}
+}
+
 type GetCurrentIdentityRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -109,7 +565,7 @@ type GetCurrentIdentityRequest struct {
 
 func (x *GetCurrentIdentityRequest) Reset() {
 	*x = GetCurrentIdentityRequest{}
-	mi := &file_stock_v1_health_proto_msgTypes[2]
+	mi := &file_stock_v1_health_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -121,7 +577,7 @@ func (x *GetCurrentIdentityRequest) String() string {
 func (*GetCurrentIdentityRequest) ProtoMessage() {}
 
 func (x *GetCurrentIdentityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_stock_v1_health_proto_msgTypes[2]
+	mi := &file_stock_v1_health_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -134,7 +590,7 @@ func (x *GetCurrentIdentityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCurrentIdentityRequest.ProtoReflect.Descriptor instead.
 func (*GetCurrentIdentityRequest) Descriptor() ([]byte, []int) {
-	return file_stock_v1_health_proto_rawDescGZIP(), []int{2}
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{11}
 }
 
 type GetCurrentIdentityResponse struct {
@@ -148,7 +604,7 @@ type GetCurrentIdentityResponse struct {
 
 func (x *GetCurrentIdentityResponse) Reset() {
 	*x = GetCurrentIdentityResponse{}
-	mi := &file_stock_v1_health_proto_msgTypes[3]
+	mi := &file_stock_v1_health_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -160,7 +616,7 @@ func (x *GetCurrentIdentityResponse) String() string {
 func (*GetCurrentIdentityResponse) ProtoMessage() {}
 
 func (x *GetCurrentIdentityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_stock_v1_health_proto_msgTypes[3]
+	mi := &file_stock_v1_health_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -173,7 +629,7 @@ func (x *GetCurrentIdentityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCurrentIdentityResponse.ProtoReflect.Descriptor instead.
 func (*GetCurrentIdentityResponse) Descriptor() ([]byte, []int) {
-	return file_stock_v1_health_proto_rawDescGZIP(), []int{3}
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetCurrentIdentityResponse) GetUserId() string {
@@ -204,17 +660,46 @@ const file_stock_v1_health_proto_rawDesc = "" +
 	"\x15stock/v1/health.proto\x12\bstock.v1\"\x0e\n" +
 	"\fCheckRequest\"'\n" +
 	"\rCheckResponse\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status\"\x1b\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\"@\n" +
+	"\fLoginRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"?\n" +
+	"\fTenantChoice\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x12\n" +
+	"\x04slug\x18\x02 \x01(\tR\x04slug\"N\n" +
+	"\rLoginResponse\x12=\n" +
+	"\x0etenant_choices\x18\x01 \x03(\v2\x16.stock.v1.TenantChoiceR\rtenantChoices\"2\n" +
+	"\x13SelectTenantRequest\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\"\xa6\x01\n" +
+	"\x14SelectTenantResponse\x129\n" +
+	"\tnext_step\x18\x01 \x01(\x0e2\x1c.stock.v1.AuthenticationStepR\bnextStep\x122\n" +
+	"\x15totp_provisioning_uri\x18\x02 \x01(\tR\x13totpProvisioningUri\x12\x1f\n" +
+	"\vtotp_secret\x18\x03 \x01(\tR\n" +
+	"totpSecret\")\n" +
+	"\x13CompleteTOTPRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"\x16\n" +
+	"\x14CompleteTOTPResponse\"\x0f\n" +
+	"\rLogoutRequest\"\x10\n" +
+	"\x0eLogoutResponse\"\x1b\n" +
 	"\x19GetCurrentIdentityRequest\"q\n" +
 	"\x1aGetCurrentIdentityResponse\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
 	"\ttenant_id\x18\x02 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
-	"role_codes\x18\x03 \x03(\tR\troleCodes2I\n" +
+	"role_codes\x18\x03 \x03(\tR\troleCodes*\xb4\x01\n" +
+	"\x12AuthenticationStep\x12#\n" +
+	"\x1fAUTHENTICATION_STEP_UNSPECIFIED\x10\x00\x12%\n" +
+	"!AUTHENTICATION_STEP_AUTHENTICATED\x10\x01\x12%\n" +
+	"!AUTHENTICATION_STEP_TOTP_REQUIRED\x10\x02\x12+\n" +
+	"'AUTHENTICATION_STEP_TOTP_SETUP_REQUIRED\x10\x032I\n" +
 	"\rHealthService\x128\n" +
-	"\x05Check\x12\x16.stock.v1.CheckRequest\x1a\x17.stock.v1.CheckResponse2r\n" +
-	"\x0fIdentityService\x12_\n" +
-	"\x12GetCurrentIdentity\x12#.stock.v1.GetCurrentIdentityRequest\x1a$.stock.v1.GetCurrentIdentityResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
+	"\x05Check\x12\x16.stock.v1.CheckRequest\x1a\x17.stock.v1.CheckResponse2\x87\x03\n" +
+	"\x0fIdentityService\x128\n" +
+	"\x05Login\x12\x16.stock.v1.LoginRequest\x1a\x17.stock.v1.LoginResponse\x12M\n" +
+	"\fSelectTenant\x12\x1d.stock.v1.SelectTenantRequest\x1a\x1e.stock.v1.SelectTenantResponse\x12M\n" +
+	"\fCompleteTOTP\x12\x1d.stock.v1.CompleteTOTPRequest\x1a\x1e.stock.v1.CompleteTOTPResponse\x12_\n" +
+	"\x12GetCurrentIdentity\x12#.stock.v1.GetCurrentIdentityRequest\x1a$.stock.v1.GetCurrentIdentityResponse\x12;\n" +
+	"\x06Logout\x12\x17.stock.v1.LogoutRequest\x1a\x18.stock.v1.LogoutResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
 
 var (
 	file_stock_v1_health_proto_rawDescOnce sync.Once
@@ -228,23 +713,44 @@ func file_stock_v1_health_proto_rawDescGZIP() []byte {
 	return file_stock_v1_health_proto_rawDescData
 }
 
-var file_stock_v1_health_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_stock_v1_health_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_stock_v1_health_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_stock_v1_health_proto_goTypes = []any{
-	(*CheckRequest)(nil),               // 0: stock.v1.CheckRequest
-	(*CheckResponse)(nil),              // 1: stock.v1.CheckResponse
-	(*GetCurrentIdentityRequest)(nil),  // 2: stock.v1.GetCurrentIdentityRequest
-	(*GetCurrentIdentityResponse)(nil), // 3: stock.v1.GetCurrentIdentityResponse
+	(AuthenticationStep)(0),            // 0: stock.v1.AuthenticationStep
+	(*CheckRequest)(nil),               // 1: stock.v1.CheckRequest
+	(*CheckResponse)(nil),              // 2: stock.v1.CheckResponse
+	(*LoginRequest)(nil),               // 3: stock.v1.LoginRequest
+	(*TenantChoice)(nil),               // 4: stock.v1.TenantChoice
+	(*LoginResponse)(nil),              // 5: stock.v1.LoginResponse
+	(*SelectTenantRequest)(nil),        // 6: stock.v1.SelectTenantRequest
+	(*SelectTenantResponse)(nil),       // 7: stock.v1.SelectTenantResponse
+	(*CompleteTOTPRequest)(nil),        // 8: stock.v1.CompleteTOTPRequest
+	(*CompleteTOTPResponse)(nil),       // 9: stock.v1.CompleteTOTPResponse
+	(*LogoutRequest)(nil),              // 10: stock.v1.LogoutRequest
+	(*LogoutResponse)(nil),             // 11: stock.v1.LogoutResponse
+	(*GetCurrentIdentityRequest)(nil),  // 12: stock.v1.GetCurrentIdentityRequest
+	(*GetCurrentIdentityResponse)(nil), // 13: stock.v1.GetCurrentIdentityResponse
 }
 var file_stock_v1_health_proto_depIdxs = []int32{
-	0, // 0: stock.v1.HealthService.Check:input_type -> stock.v1.CheckRequest
-	2, // 1: stock.v1.IdentityService.GetCurrentIdentity:input_type -> stock.v1.GetCurrentIdentityRequest
-	1, // 2: stock.v1.HealthService.Check:output_type -> stock.v1.CheckResponse
-	3, // 3: stock.v1.IdentityService.GetCurrentIdentity:output_type -> stock.v1.GetCurrentIdentityResponse
-	2, // [2:4] is the sub-list for method output_type
-	0, // [0:2] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	4,  // 0: stock.v1.LoginResponse.tenant_choices:type_name -> stock.v1.TenantChoice
+	0,  // 1: stock.v1.SelectTenantResponse.next_step:type_name -> stock.v1.AuthenticationStep
+	1,  // 2: stock.v1.HealthService.Check:input_type -> stock.v1.CheckRequest
+	3,  // 3: stock.v1.IdentityService.Login:input_type -> stock.v1.LoginRequest
+	6,  // 4: stock.v1.IdentityService.SelectTenant:input_type -> stock.v1.SelectTenantRequest
+	8,  // 5: stock.v1.IdentityService.CompleteTOTP:input_type -> stock.v1.CompleteTOTPRequest
+	12, // 6: stock.v1.IdentityService.GetCurrentIdentity:input_type -> stock.v1.GetCurrentIdentityRequest
+	10, // 7: stock.v1.IdentityService.Logout:input_type -> stock.v1.LogoutRequest
+	2,  // 8: stock.v1.HealthService.Check:output_type -> stock.v1.CheckResponse
+	5,  // 9: stock.v1.IdentityService.Login:output_type -> stock.v1.LoginResponse
+	7,  // 10: stock.v1.IdentityService.SelectTenant:output_type -> stock.v1.SelectTenantResponse
+	9,  // 11: stock.v1.IdentityService.CompleteTOTP:output_type -> stock.v1.CompleteTOTPResponse
+	13, // 12: stock.v1.IdentityService.GetCurrentIdentity:output_type -> stock.v1.GetCurrentIdentityResponse
+	11, // 13: stock.v1.IdentityService.Logout:output_type -> stock.v1.LogoutResponse
+	8,  // [8:14] is the sub-list for method output_type
+	2,  // [2:8] is the sub-list for method input_type
+	2,  // [2:2] is the sub-list for extension type_name
+	2,  // [2:2] is the sub-list for extension extendee
+	0,  // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_stock_v1_health_proto_init() }
@@ -257,13 +763,14 @@ func file_stock_v1_health_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_stock_v1_health_proto_rawDesc), len(file_stock_v1_health_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   4,
+			NumEnums:      1,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
 		GoTypes:           file_stock_v1_health_proto_goTypes,
 		DependencyIndexes: file_stock_v1_health_proto_depIdxs,
+		EnumInfos:         file_stock_v1_health_proto_enumTypes,
 		MessageInfos:      file_stock_v1_health_proto_msgTypes,
 	}.Build()
 	File_stock_v1_health_proto = out.File

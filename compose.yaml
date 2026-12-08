@@ -13,6 +13,9 @@ services:
     environment:
       DATABASE_URL: "postgres://runtime@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/runtime-certs/ca.crt&sslcert=/cockroach/runtime-certs/client.runtime.crt&sslkey=/cockroach/runtime-certs/client.runtime.key"
       PUBLIC_ORIGIN: "http://localhost:4200"
+      MFA_ENCRYPTION_KEY: "${MFA_ENCRYPTION_KEY:-}"
+      SESSION_IDLE_TIMEOUT: "${SESSION_IDLE_TIMEOUT:-12h}"
+      SESSION_ABSOLUTE_TIMEOUT: "${SESSION_ABSOLUTE_TIMEOUT:-168h}"
       TZ: UTC
     ports:
       - "127.0.0.1:4200:4200"
@@ -61,6 +64,25 @@ services:
       - cockroach-certs:/cockroach/certs:ro
     environment:
       MIGRATOR_DATABASE_URL: "postgres://migrator@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/certs/ca.crt&sslcert=/cockroach/certs/client.migrator.crt&sslkey=/cockroach/certs/client.migrator.key"
+      TZ: UTC
+    depends_on:
+      db:
+        condition: service_healthy
+
+  provision:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /workspace
+    command: go run ./cmd/provision-tenant
+    volumes:
+      - .:/workspace:ro
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+      - cockroach-certs:/cockroach/certs:ro
+    environment:
+      MIGRATOR_DATABASE_URL: "postgres://migrator@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/certs/ca.crt&sslcert=/cockroach/certs/client.migrator.crt&sslkey=/cockroach/certs/client.migrator.key"
+      INITIAL_ADMIN_PASSWORD: "${INITIAL_ADMIN_PASSWORD:-}"
       TZ: UTC
     depends_on:
       db:

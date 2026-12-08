@@ -6,6 +6,16 @@ Monorepo do MVP de estoque e vendas, conforme os requisitos versão 1.5.
 
 O único pré-requisito no host é Docker Desktop. A imagem de desenvolvimento fixa Go 1.26.11 e Node.js 24.23.0. O CockroachDB 26.2 inicia como nó único com TLS; o Compose cria identidades/certificados separados para `runtime` e `migrator`. CA, certificados privados e dados ficam em volumes Docker, fora do repositório.
 
+Antes de iniciar a API, gere uma chave local de 32 bytes para criptografar segredos TOTP. O arquivo `.env` é ignorado pelo Git; mantenha a chave estável para conseguir descriptografar as credenciais MFA já salvas.
+
+```powershell
+if (-not (Test-Path .env)) { New-Item -ItemType File .env | Out-Null }
+if (-not (Select-String -Path .env -Pattern '^MFA_ENCRYPTION_KEY=' -Quiet)) {
+  $key = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+  Add-Content .env "MFA_ENCRYPTION_KEY=$key"
+}
+```
+
 ```powershell
 docker compose up -d --build db workspace
 docker compose run --rm migrate
@@ -30,6 +40,22 @@ O pacote `internal/tenant` abre transações `SERIALIZABLE`, valida o UUID e ass
 
 Operações mutáveis do Connect exigem o token no cookie `__Host-pure-erp-csrf` e no cabeçalho `X-CSRF-Token`. O cliente obtém o cookie em `GET /api/csrf`. `PUBLIC_ORIGIN` é obrigatório e deve ser a origem exata do frontend; o Compose local define `http://localhost:4200`. O proxy de desenvolvimento preserva o host original para manter essa validação.
 
+O login confere a senha antes de listar as lojas do índice mínimo de descoberta e, na seleção, revalida a membership dentro da transação RLS. Senhas novas exigem 12 caracteres, sem regra de composição, e são armazenadas com Argon2id (`m=65536,t=3,p=4`) em formato versionado. A sessão usa token aleatório opaco em cookie `HttpOnly`, `Secure`, `SameSite=Lax`, com 12h de inatividade e 7 dias absolutos por padrão; `SESSION_IDLE_TIMEOUT` e `SESSION_ABSOLUTE_TIMEOUT` permitem ajustar esses prazos. Administradores precisam registrar e confirmar TOTP antes de receber a sessão. O segredo TOTP usa AES-GCM versionado com a chave `MFA_ENCRYPTION_KEY`.
+
+O provisionamento é manual e não cria valores de empresa padrão. O comando cria tenant em estado `provisioning`, o primeiro administrador, a membership e as configurações informadas. Não altera para `active`; a ativação depende da validação fiscal/operacional do mercado. Exemplo no PowerShell, com valores reais fornecidos pelo operador:
+
+```powershell
+$securePassword = Read-Host 'Senha inicial do administrador' -AsSecureString
+$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+try {
+  $env:INITIAL_ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+  docker compose run --rm provision go run ./cmd/provision-tenant --slug <slug> --admin-name <nome> --admin-email <email> --company-name <empresa> --country-code <pais> --region-code <regiao> --locale <locale> --currency-code <moeda> --timezone <fuso> --fiscal-document-required=<true-ou-false> --external-fiscal-system <emissor-ou-procedimento-validado>
+} finally {
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
+  Remove-Item Env:INITIAL_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+
 ## Reproduzir o spike de isolamento
 
 O spike executa contra a role `runtime` com certificado próprio. A role `migrator` prepara as tabelas de demonstração; em seguida, o comando Go testa isolamento A/B, ausência e reset do contexto, `WITH CHECK`, contexto inválido e retry após conflito `SERIALIZABLE`:
@@ -41,6 +67,6 @@ docker compose exec workspace go run ./cmd/tenant-rls-spike
 
 Essas tabelas são específicas do spike local; o resultado não substitui a validação de plano/região, backup, restore e isolamento no CockroachDB Cloud escolhido para o piloto.
 
-Esta interface é o scaffold da etapa de fundação. Estoque, vendas, autenticação por tenant e catálogo público ainda não estão implementados. Os arquivos de tradução dos 24 idiomas da UE são esqueletos sem tradução humana; builds de produção ficam bloqueados até a revisão completa de cada locale. Acesso/plano/região CockroachDB Cloud, backups, restauração, matrizes jurídica/fiscal por mercado e prontidão comercial continuam como gates definidos nos requisitos 1.5.
+Esta etapa ainda está em andamento: login, seleção de loja, sessão e TOTP estão conectados ao backend; provisionamento do primeiro administrador/tenant, memberships e convites, recuperação de senha e envio SMTP ainda precisam ser concluídos. O catálogo de produtos/categorias e a configuração real de cada empresa também seguem pendentes. O seletor mantém indisponíveis os 24 idiomas da UE enquanto aguardam tradução e revisão humana; builds de produção continuam bloqueados até essa revisão. Estoque, vendas e catálogo público ainda não estão implementados. Acesso/plano/região CockroachDB Cloud, backups, restauração, matrizes jurídica/fiscal por mercado e prontidão comercial continuam como gates dos requisitos 1.5.
 
 `docker compose down --volumes` remove o banco local, os certificados e os dados de desenvolvimento.

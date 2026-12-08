@@ -14,7 +14,9 @@ import (
 
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
 	"github.com/PuraFome/Pure-ERP/gen/go/stock/v1/stockv1connect"
+	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/security"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type healthService struct{}
@@ -23,21 +25,43 @@ func (healthService) Check(context.Context, *connect.Request[stockv1.CheckReques
 	return connect.NewResponse(&stockv1.CheckResponse{Status: "healthy"}), nil
 }
 
-type identityService struct{}
-
-func (identityService) GetCurrentIdentity(context.Context, *connect.Request[stockv1.GetCurrentIdentityRequest]) (*connect.Response[stockv1.GetCurrentIdentityResponse], error) {
-	return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("autenticação ainda não configurada"))
-}
-
 func main() {
 	logger := log.New(os.Stdout, "", log.LstdFlags|log.LUTC)
 	publicOrigin := os.Getenv("PUBLIC_ORIGIN")
 	if publicOrigin == "" {
 		logger.Fatal("PUBLIC_ORIGIN é obrigatório para validar origens CSRF")
 	}
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		logger.Fatal("DATABASE_URL é obrigatório")
+	}
+	mfaKey, err := auth.EncryptionKeyFromEnv(os.Getenv("MFA_ENCRYPTION_KEY"))
+	if err != nil {
+		logger.Fatal(err)
+	}
+	sessionConfig, err := auth.SessionConfigFromEnv()
+	if err != nil {
+		logger.Fatal(err)
+	}
+	dbConfig, err := pgxpool.ParseConfig(databaseURL)
+	if err != nil {
+		logger.Fatalf("DATABASE_URL inválida: %v", err)
+	}
+	pool, err := pgxpool.NewWithConfig(context.Background(), dbConfig)
+	if err != nil {
+		logger.Fatalf("não foi possível abrir o banco: %v", err)
+	}
+	defer pool.Close()
+	if err := pool.Ping(context.Background()); err != nil {
+		logger.Fatalf("não foi possível conectar ao banco: %v", err)
+	}
+	identity, err := auth.NewIdentityService(pool, mfaKey, sessionConfig, logger)
+	if err != nil {
+		logger.Fatalf("não foi possível inicializar autenticação: %v", err)
+	}
 	mux := http.NewServeMux()
 	mux.Handle(stockv1connect.NewHealthServiceHandler(healthService{}))
-	mux.Handle(stockv1connect.NewIdentityServiceHandler(identityService{}))
+	mux.Handle(stockv1connect.NewIdentityServiceHandler(identity))
 	mux.HandleFunc("GET /csrf", security.CSRFToken)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")

@@ -88,24 +88,30 @@ func TOTPProvisioningURI(secret, account string) string {
 }
 
 func VerifyTOTP(secret, code string, now time.Time) bool {
+	_, ok := MatchTOTP(secret, code, now)
+	return ok
+}
+
+func MatchTOTP(secret, code string, now time.Time) (int64, bool) {
 	if len(code) != 6 {
-		return false
+		return 0, false
 	}
 	if _, err := strconv.Atoi(code); err != nil {
-		return false
+		return 0, false
 	}
 	key, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(strings.ToUpper(strings.TrimSpace(secret)))
 	if err != nil {
-		return false
+		return 0, false
 	}
 	step := now.Unix() / 30
 	for offset := int64(-1); offset <= 1; offset++ {
-		candidate := totpCode(key, step+offset)
+		matchedStep := step + offset
+		candidate := totpCode(key, matchedStep)
 		if subtle.ConstantTimeCompare([]byte(candidate), []byte(code)) == 1 {
-			return true
+			return matchedStep, true
 		}
 	}
-	return false
+	return 0, false
 }
 
 func totpCode(key []byte, step int64) string {

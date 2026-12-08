@@ -28,6 +28,10 @@ type DB struct {
 	pool *pgxpool.Pool
 }
 
+func Wrap(pool *pgxpool.Pool) *DB {
+	return &DB{pool: pool}
+}
+
 func Open(ctx context.Context, databaseURL string) (*DB, error) {
 	config, err := pgxpool.ParseConfig(databaseURL)
 	if err != nil {

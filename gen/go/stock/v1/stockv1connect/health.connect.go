@@ -37,9 +37,19 @@ const (
 const (
 	// HealthServiceCheckProcedure is the fully-qualified name of the HealthService's Check RPC.
 	HealthServiceCheckProcedure = "/stock.v1.HealthService/Check"
+	// IdentityServiceLoginProcedure is the fully-qualified name of the IdentityService's Login RPC.
+	IdentityServiceLoginProcedure = "/stock.v1.IdentityService/Login"
+	// IdentityServiceSelectTenantProcedure is the fully-qualified name of the IdentityService's
+	// SelectTenant RPC.
+	IdentityServiceSelectTenantProcedure = "/stock.v1.IdentityService/SelectTenant"
+	// IdentityServiceCompleteTOTPProcedure is the fully-qualified name of the IdentityService's
+	// CompleteTOTP RPC.
+	IdentityServiceCompleteTOTPProcedure = "/stock.v1.IdentityService/CompleteTOTP"
 	// IdentityServiceGetCurrentIdentityProcedure is the fully-qualified name of the IdentityService's
 	// GetCurrentIdentity RPC.
 	IdentityServiceGetCurrentIdentityProcedure = "/stock.v1.IdentityService/GetCurrentIdentity"
+	// IdentityServiceLogoutProcedure is the fully-qualified name of the IdentityService's Logout RPC.
+	IdentityServiceLogoutProcedure = "/stock.v1.IdentityService/Logout"
 )
 
 // HealthServiceClient is a client for the stock.v1.HealthService service.
@@ -114,7 +124,11 @@ func (UnimplementedHealthServiceHandler) Check(context.Context, *connect.Request
 
 // IdentityServiceClient is a client for the stock.v1.IdentityService service.
 type IdentityServiceClient interface {
+	Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error)
+	SelectTenant(context.Context, *connect.Request[v1.SelectTenantRequest]) (*connect.Response[v1.SelectTenantResponse], error)
+	CompleteTOTP(context.Context, *connect.Request[v1.CompleteTOTPRequest]) (*connect.Response[v1.CompleteTOTPResponse], error)
 	GetCurrentIdentity(context.Context, *connect.Request[v1.GetCurrentIdentityRequest]) (*connect.Response[v1.GetCurrentIdentityResponse], error)
+	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 }
 
 // NewIdentityServiceClient constructs a client for the stock.v1.IdentityService service. By
@@ -128,10 +142,34 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 	baseURL = strings.TrimRight(baseURL, "/")
 	identityServiceMethods := v1.File_stock_v1_health_proto.Services().ByName("IdentityService").Methods()
 	return &identityServiceClient{
+		login: connect.NewClient[v1.LoginRequest, v1.LoginResponse](
+			httpClient,
+			baseURL+IdentityServiceLoginProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("Login")),
+			connect.WithClientOptions(opts...),
+		),
+		selectTenant: connect.NewClient[v1.SelectTenantRequest, v1.SelectTenantResponse](
+			httpClient,
+			baseURL+IdentityServiceSelectTenantProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("SelectTenant")),
+			connect.WithClientOptions(opts...),
+		),
+		completeTOTP: connect.NewClient[v1.CompleteTOTPRequest, v1.CompleteTOTPResponse](
+			httpClient,
+			baseURL+IdentityServiceCompleteTOTPProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("CompleteTOTP")),
+			connect.WithClientOptions(opts...),
+		),
 		getCurrentIdentity: connect.NewClient[v1.GetCurrentIdentityRequest, v1.GetCurrentIdentityResponse](
 			httpClient,
 			baseURL+IdentityServiceGetCurrentIdentityProcedure,
 			connect.WithSchema(identityServiceMethods.ByName("GetCurrentIdentity")),
+			connect.WithClientOptions(opts...),
+		),
+		logout: connect.NewClient[v1.LogoutRequest, v1.LogoutResponse](
+			httpClient,
+			baseURL+IdentityServiceLogoutProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("Logout")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -139,7 +177,26 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 
 // identityServiceClient implements IdentityServiceClient.
 type identityServiceClient struct {
+	login              *connect.Client[v1.LoginRequest, v1.LoginResponse]
+	selectTenant       *connect.Client[v1.SelectTenantRequest, v1.SelectTenantResponse]
+	completeTOTP       *connect.Client[v1.CompleteTOTPRequest, v1.CompleteTOTPResponse]
 	getCurrentIdentity *connect.Client[v1.GetCurrentIdentityRequest, v1.GetCurrentIdentityResponse]
+	logout             *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
+}
+
+// Login calls stock.v1.IdentityService.Login.
+func (c *identityServiceClient) Login(ctx context.Context, req *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error) {
+	return c.login.CallUnary(ctx, req)
+}
+
+// SelectTenant calls stock.v1.IdentityService.SelectTenant.
+func (c *identityServiceClient) SelectTenant(ctx context.Context, req *connect.Request[v1.SelectTenantRequest]) (*connect.Response[v1.SelectTenantResponse], error) {
+	return c.selectTenant.CallUnary(ctx, req)
+}
+
+// CompleteTOTP calls stock.v1.IdentityService.CompleteTOTP.
+func (c *identityServiceClient) CompleteTOTP(ctx context.Context, req *connect.Request[v1.CompleteTOTPRequest]) (*connect.Response[v1.CompleteTOTPResponse], error) {
+	return c.completeTOTP.CallUnary(ctx, req)
 }
 
 // GetCurrentIdentity calls stock.v1.IdentityService.GetCurrentIdentity.
@@ -147,9 +204,18 @@ func (c *identityServiceClient) GetCurrentIdentity(ctx context.Context, req *con
 	return c.getCurrentIdentity.CallUnary(ctx, req)
 }
 
+// Logout calls stock.v1.IdentityService.Logout.
+func (c *identityServiceClient) Logout(ctx context.Context, req *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
+	return c.logout.CallUnary(ctx, req)
+}
+
 // IdentityServiceHandler is an implementation of the stock.v1.IdentityService service.
 type IdentityServiceHandler interface {
+	Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error)
+	SelectTenant(context.Context, *connect.Request[v1.SelectTenantRequest]) (*connect.Response[v1.SelectTenantResponse], error)
+	CompleteTOTP(context.Context, *connect.Request[v1.CompleteTOTPRequest]) (*connect.Response[v1.CompleteTOTPResponse], error)
 	GetCurrentIdentity(context.Context, *connect.Request[v1.GetCurrentIdentityRequest]) (*connect.Response[v1.GetCurrentIdentityResponse], error)
+	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 }
 
 // NewIdentityServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -159,16 +225,48 @@ type IdentityServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	identityServiceMethods := v1.File_stock_v1_health_proto.Services().ByName("IdentityService").Methods()
+	identityServiceLoginHandler := connect.NewUnaryHandler(
+		IdentityServiceLoginProcedure,
+		svc.Login,
+		connect.WithSchema(identityServiceMethods.ByName("Login")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceSelectTenantHandler := connect.NewUnaryHandler(
+		IdentityServiceSelectTenantProcedure,
+		svc.SelectTenant,
+		connect.WithSchema(identityServiceMethods.ByName("SelectTenant")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceCompleteTOTPHandler := connect.NewUnaryHandler(
+		IdentityServiceCompleteTOTPProcedure,
+		svc.CompleteTOTP,
+		connect.WithSchema(identityServiceMethods.ByName("CompleteTOTP")),
+		connect.WithHandlerOptions(opts...),
+	)
 	identityServiceGetCurrentIdentityHandler := connect.NewUnaryHandler(
 		IdentityServiceGetCurrentIdentityProcedure,
 		svc.GetCurrentIdentity,
 		connect.WithSchema(identityServiceMethods.ByName("GetCurrentIdentity")),
 		connect.WithHandlerOptions(opts...),
 	)
+	identityServiceLogoutHandler := connect.NewUnaryHandler(
+		IdentityServiceLogoutProcedure,
+		svc.Logout,
+		connect.WithSchema(identityServiceMethods.ByName("Logout")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/stock.v1.IdentityService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case IdentityServiceLoginProcedure:
+			identityServiceLoginHandler.ServeHTTP(w, r)
+		case IdentityServiceSelectTenantProcedure:
+			identityServiceSelectTenantHandler.ServeHTTP(w, r)
+		case IdentityServiceCompleteTOTPProcedure:
+			identityServiceCompleteTOTPHandler.ServeHTTP(w, r)
 		case IdentityServiceGetCurrentIdentityProcedure:
 			identityServiceGetCurrentIdentityHandler.ServeHTTP(w, r)
+		case IdentityServiceLogoutProcedure:
+			identityServiceLogoutHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -178,6 +276,22 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 // UnimplementedIdentityServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedIdentityServiceHandler struct{}
 
+func (UnimplementedIdentityServiceHandler) Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.Login is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) SelectTenant(context.Context, *connect.Request[v1.SelectTenantRequest]) (*connect.Response[v1.SelectTenantResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.SelectTenant is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) CompleteTOTP(context.Context, *connect.Request[v1.CompleteTOTPRequest]) (*connect.Response[v1.CompleteTOTPResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.CompleteTOTP is not implemented"))
+}
+
 func (UnimplementedIdentityServiceHandler) GetCurrentIdentity(context.Context, *connect.Request[v1.GetCurrentIdentityRequest]) (*connect.Response[v1.GetCurrentIdentityResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.GetCurrentIdentity is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.Logout is not implemented"))
 }
