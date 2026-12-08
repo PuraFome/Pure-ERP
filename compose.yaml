@@ -1,0 +1,55 @@
+services:
+  workspace:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /workspace
+    command: sleep infinity
+    volumes:
+      - .:/workspace
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+      - cockroach-runtime-certs:/cockroach/runtime-certs:ro
+    environment:
+      DATABASE_URL: "postgres://runtime@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/runtime-certs/ca.crt&sslcert=/cockroach/runtime-certs/client.runtime.crt&sslkey=/cockroach/runtime-certs/client.runtime.key"
+      TZ: UTC
+    ports:
+      - "127.0.0.1:4200:4200"
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: cockroachdb/cockroach:v26.2.0
+    entrypoint: ["/bin/sh", "/docker/cockroach-entrypoint.sh"]
+    volumes:
+      - cockroach-data:/cockroach/cockroach-data
+      - cockroach-certs:/cockroach/certs
+      - cockroach-runtime-certs:/runtime-certs
+      - ./docker/cockroach-entrypoint.sh:/docker/cockroach-entrypoint.sh:ro
+      - ./db/spikes:/docker/spikes:ro
+    ports:
+      - "127.0.0.1:26257:26257"
+      - "127.0.0.1:8081:8080"
+    healthcheck:
+      test:
+        - CMD
+        - /cockroach/cockroach
+        - sql
+        - --certs-dir=/cockroach/certs
+        - --user=runtime
+        - --database=pure_erp
+        - --host=localhost:26257
+        - --execute=SELECT 1
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  cockroach-data:
+  cockroach-certs:
+  cockroach-runtime-certs:
+  go-mod-cache:
+  go-build-cache:

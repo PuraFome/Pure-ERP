@@ -1,1 +1,37 @@
-# Pure-ERP
+# Pure ERP
+
+Monorepo do MVP de estoque e vendas, conforme os requisitos versão 1.5.
+
+## Ambiente local
+
+O único pré-requisito no host é Docker Desktop. A imagem de desenvolvimento fixa Go 1.26.11 e Node.js 24.23.0. O CockroachDB 26.2 inicia como nó único com TLS; o Compose cria identidades/certificados separados para `runtime` e `migrator`. CA, certificados privados e dados ficam em volumes Docker, fora do repositório.
+
+```powershell
+docker compose up -d --build db workspace
+docker compose exec workspace go run ./cmd/api
+```
+
+Em outro terminal:
+
+```powershell
+docker compose exec workspace npm --prefix web start -- --host 0.0.0.0
+```
+
+A interface abre em `http://localhost:4200`, a verificação da API em `http://localhost:8080/healthz`, o SQL em `localhost:26257` e o painel CockroachDB em `http://localhost:8081`. O cluster local usa TLS, mas não representa uma configuração de produção.
+
+As dependências do frontend podem ser restauradas no container `workspace` com `npm ci --prefix web`. Os contratos Protocol Buffers ficam em `proto/`; os clientes Go e TypeScript gerados são versionados em `gen/go/` e `web/src/app/gen/`. Após alterar um `.proto`, gere os clientes com `npm exec --prefix web -- buf generate` na raiz.
+
+## Reproduzir o spike de isolamento
+
+O spike executa contra a role `runtime` com certificado próprio. A role `migrator` prepara as tabelas de demonstração; em seguida, o comando Go testa isolamento A/B, ausência e reset do contexto, `WITH CHECK`, contexto inválido e retry após conflito `SERIALIZABLE`:
+
+```powershell
+docker compose exec -T db /cockroach/cockroach sql --certs-dir=/cockroach/certs --user=migrator --database=pure_erp --host=localhost:26257 --file=/docker/spikes/tenant_rls.sql
+docker compose exec workspace go run ./cmd/tenant-rls-spike
+```
+
+Essas tabelas são específicas do spike local; o resultado não substitui a validação de plano/região, backup, restore e isolamento no CockroachDB Cloud escolhido para o piloto.
+
+Esta interface é o scaffold da etapa de fundação. Estoque, vendas, autenticação por tenant e catálogo público ainda não estão implementados. Os arquivos de tradução dos 24 idiomas da UE são esqueletos sem tradução humana; builds de produção ficam bloqueados até a revisão completa de cada locale. Acesso/plano/região CockroachDB Cloud, backups, restauração, matrizes jurídica/fiscal por mercado e prontidão comercial continuam como gates definidos nos requisitos 1.5.
+
+`docker compose down --volumes` remove o banco local, os certificados e os dados de desenvolvimento.

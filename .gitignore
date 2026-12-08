@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+/bin/
+/tmp/
+/coverage/
+/web/.angular/
+/web/node_modules/
+/web/dist/
+/web/coverage/

@@ -1,0 +1,11 @@
+.git
+.github
+.angular
+web/.angular
+web/node_modules
+web/dist
+web/coverage
+**/*.log
+.env
+.env.*
+!.env.example
