@@ -21,6 +21,8 @@ const lastSectionHasMvpSteps = (page) => {
 
 const root = readFileSync(join(docsRoot, 'index.md'), 'utf8');
 const controls = readFileSync(join(docsRoot, '_includes', 'docs-controls.html'), 'utf8');
+assert.match(controls, /docs\.css' \| relative_url \}\}\?v=\{\{ site\.time/, 'The stylesheet URL must change on each Pages build.');
+assert.match(controls, /docs\.js' \| relative_url \}\}\?v=\{\{ site\.time/, 'The controls script URL must change on each Pages build.');
 const config = readFileSync(join(docsRoot, '_config.yml'), 'utf8');
 const selectorLocales = [...controls.matchAll(/value="\{\{ '\/([a-z]{2}-[A-Z]{2})\//g)].map((match) => match[1]);
 assert.equal(selectorLocales.length, 24, 'The language selector must contain 24 EU locales.');
