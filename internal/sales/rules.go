@@ -7,6 +7,7 @@ import (
 	"math/big"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 var (
@@ -22,6 +23,11 @@ var (
 	ErrCashAmountOverflow     = errors.New("valor de caixa excede o limite suportado")
 	ErrInvalidCashCount       = errors.New("contagem de numerário inválida")
 	ErrFiscalDocumentsPending = errors.New("há documentos fiscais pendentes ou rejeitados")
+	ErrInvalidCashRegister    = errors.New("terminal de caixa inválido")
+	ErrCashRegisterCodeInUse  = errors.New("código do terminal já está em uso")
+	ErrCashRegisterInactive   = errors.New("terminal de caixa inativo")
+	ErrCashSessionAlreadyOpen = errors.New("já existe sessão aberta neste terminal")
+	ErrInvalidOpeningFloat    = errors.New("fundo inicial inválido")
 	ErrInvalidSaleItem        = errors.New("item de venda inválido")
 	ErrInvalidPrice           = errors.New("preço de venda inválido")
 	ErrEmptySale              = errors.New("venda precisa ter ao menos um item")
@@ -331,4 +337,54 @@ func CloseCashSession(session CashSession, counted int64, hasUnresolvedFiscalDoc
 		return 0, err
 	}
 	return CashDifference(expected, counted), nil
+}
+
+func ValidateCashRegisterInput(code, label string, codeInUse bool) (string, string, error) {
+	code = strings.TrimSpace(code)
+	label = strings.TrimSpace(label)
+	if !validCashRegisterCode(code) || !validCashRegisterLabel(label) {
+		return "", "", ErrInvalidCashRegister
+	}
+	if codeInUse {
+		return "", "", ErrCashRegisterCodeInUse
+	}
+	return strings.ToUpper(code), label, nil
+}
+
+func validCashRegisterCode(code string) bool {
+	if len(code) < 1 || len(code) > 24 {
+		return false
+	}
+	for i, char := range code {
+		if char >= 'a' && char <= 'z' || char >= 'A' && char <= 'Z' || char >= '0' && char <= '9' || i > 0 && (char == '-' || char == '_') {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+func validCashRegisterLabel(label string) bool {
+	if utf8.RuneCountInString(label) < 1 || utf8.RuneCountInString(label) > 80 {
+		return false
+	}
+	for _, char := range label {
+		if char < ' ' || char == 0x7f {
+			return false
+		}
+	}
+	return true
+}
+
+func CanOpenCashSession(registerActive, hasOpenSession bool, openingFloat int64) error {
+	if !registerActive {
+		return ErrCashRegisterInactive
+	}
+	if hasOpenSession {
+		return ErrCashSessionAlreadyOpen
+	}
+	if openingFloat < 0 {
+		return ErrInvalidOpeningFloat
+	}
+	return nil
 }
