@@ -62,15 +62,30 @@ describe('route /catalog/products', () => {
   it('requires the sale price and sends the tenant currency for every new product', async () => {
     const fixture = await render();
     const page = fixture.componentInstance as unknown as {
-      productForm: { sku: string; name: string; salePrice: string; lowStockThreshold: number; categoryId: string };
+      productForm: { sku: string; name: string; salePrice: string; lowStockThreshold: string; categoryId: string };
       saveProduct(): Promise<void>;
     };
-    page.productForm = { sku: 'CHA-002', name: 'Chá', salePrice: '12,50', lowStockThreshold: 0, categoryId: '' };
+    page.productForm = { sku: 'CHA-002', name: 'Chá', salePrice: '12,50', lowStockThreshold: '0', categoryId: '' };
     await page.saveProduct();
     expect(catalogClient.createProduct).toHaveBeenCalledWith(expect.objectContaining({
       sku: 'CHA-002',
       salePrice: expect.objectContaining({ currencyCode: 'BRL', units: 12n, nanos: 500000000 }),
     }));
+  });
+
+  it('allows disabling the low-stock alert while preserving an explicit zero threshold', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance as unknown as {
+      productForm: { sku: string; name: string; salePrice: string; lowStockThreshold: string; categoryId: string };
+      saveProduct(): Promise<void>;
+    };
+    page.productForm = { sku: 'SEM-ALERTA', name: 'Sem alerta', salePrice: '0', lowStockThreshold: '', categoryId: '' };
+    await page.saveProduct();
+    expect(catalogClient.createProduct.mock.calls.at(-1)?.[0].lowStockThreshold).toBeUndefined();
+
+    page.productForm = { sku: 'ALERTA-ZERO', name: 'Alerta zero', salePrice: '0', lowStockThreshold: '0', categoryId: '' };
+    await page.saveProduct();
+    expect(catalogClient.createProduct).toHaveBeenLastCalledWith(expect.objectContaining({ lowStockThreshold: 0n }));
   });
 
   it('lets stock users manage products but not alter existing prices', async () => {

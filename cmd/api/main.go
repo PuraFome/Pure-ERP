@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/Pure-ERP/gen/go/stock/v1/stockv1connect"
 	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/catalog"
+	"github.com/PuraFome/Pure-ERP/internal/inventory"
 	"github.com/PuraFome/Pure-ERP/internal/security"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -66,6 +67,8 @@ func main() {
 	mux.Handle(stockv1connect.NewIdentityServiceHandler(identity))
 	catalogService := catalog.NewService(identity, tenant.Wrap(pool))
 	mux.Handle(stockv1connect.NewCatalogServiceHandler(catalogService))
+	inventoryService := inventory.NewService(identity, tenant.Wrap(pool))
+	mux.Handle(stockv1connect.NewInventoryServiceHandler(inventoryService))
 	mux.HandleFunc("POST /uploads/product-images", catalogService.UploadProductImage)
 	mux.HandleFunc("GET /uploads/product-images/{filename}", catalogService.ServeProductImage)
 	mux.HandleFunc("GET /csrf", security.CSRFToken)

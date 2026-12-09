@@ -113,6 +113,9 @@ func main() {
 	if _, err := tx.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id, user_id, role_code) VALUES ($1, $2, 'admin')`, tenantID, userID); err != nil {
 		log.Fatal("não foi possível registrar o perfil administrador")
 	}
+	if _, err := tx.Exec(ctx, `INSERT INTO stock_locations (tenant_id) VALUES ($1)`, tenantID); err != nil {
+		log.Fatal("não foi possível criar o depósito principal")
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO auth_user_tenant_index (user_id, tenant_id) VALUES ($1, $2)`, userID, tenantID); err != nil {
 		log.Fatal("não foi possível registrar a loja para seleção no login")
 	}

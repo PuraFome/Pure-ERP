@@ -9,4 +9,10 @@ describe('product interface translations', () => {
       }
     }
   });
+
+  it('explains the optional low-stock threshold in all supported locales', () => {
+    for (const locale of interfaceLocaleOptions()) {
+      expect(getProductMessage(locale.code, 'thresholdHint'), `${locale.code}.thresholdHint`).toBeTruthy();
+    }
+  });
 });

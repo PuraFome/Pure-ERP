@@ -62,7 +62,7 @@ message Product {
   string category_id = 6;
   google.type.Money sale_price = 7;
   string unit = 8;
-  int64 low_stock_threshold = 9;
+  optional int64 low_stock_threshold = 9;
   string image_url = 10;
   bool active = 11;
   google.protobuf.Timestamp created_at = 12;
@@ -96,7 +96,7 @@ message CreateProductRequest {
   string description = 3;
   string content_locale = 4;
   string category_id = 5;
-  int64 low_stock_threshold = 6;
+  optional int64 low_stock_threshold = 6;
   string image_url = 7;
   google.type.Money sale_price = 8;
 }
@@ -112,7 +112,7 @@ message UpdateProductRequest {
   string description = 4;
   string content_locale = 5;
   string category_id = 6;
-  int64 low_stock_threshold = 7;
+  optional int64 low_stock_threshold = 7;
   string image_url = 8;
   bool active = 9;
 }

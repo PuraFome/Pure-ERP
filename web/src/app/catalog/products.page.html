@@ -57,7 +57,8 @@
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>{{ message('lowStock') }}</mat-label>
-          <input matInput type="number" min="0" step="1" name="lowStockThreshold" [(ngModel)]="productForm.lowStockThreshold">
+          <input matInput type="number" min="0" step="1" name="lowStockThreshold" placeholder="—" [(ngModel)]="productForm.lowStockThreshold">
+          <mat-hint>{{ message('thresholdHint') }}</mat-hint>
         </mat-form-field>
         <label class="image-field">
           <span>{{ message('image') }}</span>
@@ -103,7 +104,7 @@
           </div>
           <div class="product-meta">
             <strong>{{ displayPrice(product) }}</strong>
-            <span>{{ message('lowStock') }}: {{ product.lowStockThreshold }}</span>
+            <span>{{ message('lowStock') }}: {{ displayThreshold(product) }}</span>
           </div>
           @if (canManage()) {
             <div class="row-actions">

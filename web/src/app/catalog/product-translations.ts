@@ -1,7 +1,35 @@
 import { interfaceLocaleOptions } from '../locale-translations';
 
 const keys = ['title','search','new','sku','name','description','category','allCategories','salePrice','lowStock','image','chooseImage','save','none','loading','loadError','saveError','imageHint','updatePrice'] as const;
-type Key = (typeof keys)[number];
+type Key = (typeof keys)[number] | 'thresholdHint';
+
+const thresholdHints: Record<string, string> = {
+  'pt-BR': 'Deixe em branco para desativar o alerta.',
+  'bg-BG': 'Оставете празно, за да изключите известието.',
+  'hr-HR': 'Ostavite prazno za isključivanje upozorenja.',
+  'cs-CZ': 'Ponechte prázdné, chcete-li upozornění vypnout.',
+  'da-DK': 'Lad feltet være tomt for at deaktivere advarslen.',
+  'nl-NL': 'Laat leeg om de waarschuwing uit te schakelen.',
+  'en-GB': 'Leave blank to disable the alert.',
+  'et-EE': 'Hoiatuse väljalülitamiseks jätke väli tühjaks.',
+  'fi-FI': 'Jätä tyhjäksi, jos haluat poistaa hälytyksen käytöstä.',
+  'fr-FR': 'Laissez vide pour désactiver l’alerte.',
+  'de-DE': 'Leer lassen, um den Hinweis zu deaktivieren.',
+  'el-GR': 'Αφήστε το κενό για να απενεργοποιήσετε την ειδοποίηση.',
+  'hu-HU': 'Hagyja üresen a riasztás kikapcsolásához.',
+  'ga-IE': 'Fág folamh é chun an foláireamh a dhíchumasú.',
+  'it-IT': 'Lascia vuoto per disattivare l’avviso.',
+  'lv-LV': 'Atstājiet tukšu, lai izslēgtu brīdinājumu.',
+  'lt-LT': 'Palikite tuščią, kad išjungtumėte įspėjimą.',
+  'mt-MT': 'Ħallih vojt biex tiddiżattiva t-twissija.',
+  'pl-PL': 'Pozostaw puste, aby wyłączyć alert.',
+  'pt-PT': 'Deixe em branco para desativar o alerta.',
+  'ro-RO': 'Lăsați necompletat pentru a dezactiva alerta.',
+  'sk-SK': 'Ak chcete vypnúť upozornenie, nechajte pole prázdne.',
+  'sl-SI': 'Pustite prazno, da izklopite opozorilo.',
+  'es-ES': 'Déjalo en blanco para desactivar el aviso.',
+  'sv-SE': 'Lämna tomt för att inaktivera varningen.',
+};
 
 const ptBR = ['Produtos','Buscar produtos','Novo produto','SKU','Nome','Descrição','Categoria','Todas as categorias','Preço de venda','Alerta de estoque baixo','Imagem do produto (opcional)','Escolher imagem','Salvar produto','Nenhum produto encontrado.','Carregando produtos…','Não foi possível carregar os produtos.','Não foi possível salvar o produto.','JPG, PNG ou WebP, até 5 MB','Alterar preço'];
 const translations: Record<string, readonly string[]> = {
@@ -32,6 +60,7 @@ const translations: Record<string, readonly string[]> = {
 };
 
 export function getProductMessage(locale: string, key: Key): string {
+  if (key === 'thresholdHint') return thresholdHints[locale] ?? thresholdHints['pt-BR'];
   const index = keys.indexOf(key);
   if (locale === 'pt-BR') return ptBR[index];
   const row = translations[locale];

@@ -30,7 +30,7 @@ type ProductForm = {
   contentLocale: string;
   categoryId: string;
   salePrice: string;
-  lowStockThreshold: number;
+  lowStockThreshold: string | number;
 };
 
 @Component({
@@ -102,7 +102,7 @@ export class ProductsPage {
       contentLocale: product.contentLocale,
       categoryId: product.categoryId,
       salePrice: this.moneyInput(product.salePrice),
-      lowStockThreshold: Number(product.lowStockThreshold),
+      lowStockThreshold: product.lowStockThreshold?.toString() ?? '',
     };
   }
 
@@ -151,7 +151,7 @@ export class ProductsPage {
           description: this.productForm.description,
           contentLocale: this.productForm.contentLocale || this.contentLocale(),
           categoryId: this.productForm.categoryId,
-          lowStockThreshold: BigInt(this.productForm.lowStockThreshold || 0),
+          ...this.stockThresholdField(),
           imageUrl,
           active: this.editing.active,
         }));
@@ -165,7 +165,7 @@ export class ProductsPage {
           description: this.productForm.description,
           contentLocale: this.productForm.contentLocale || this.contentLocale(),
           categoryId: this.productForm.categoryId,
-          lowStockThreshold: BigInt(this.productForm.lowStockThreshold || 0),
+          ...this.stockThresholdField(),
           imageUrl,
           salePrice,
         }));
@@ -233,7 +233,7 @@ export class ProductsPage {
         description: product.description,
         contentLocale: product.contentLocale,
         categoryId: product.categoryId,
-        lowStockThreshold: product.lowStockThreshold,
+        ...(product.lowStockThreshold === undefined ? {} : { lowStockThreshold: product.lowStockThreshold }),
         imageUrl: product.imageUrl,
         active: true,
       }));
@@ -252,6 +252,15 @@ export class ProductsPage {
     } catch {
       return `${this.currency()} ${amount.toFixed(2)}`;
     }
+  }
+
+  protected displayThreshold(product: Product): string {
+    return product.lowStockThreshold?.toString() ?? '—';
+  }
+
+  private stockThresholdField(): { lowStockThreshold?: bigint } {
+    const value = String(this.productForm.lowStockThreshold ?? '').trim();
+    return value === '' ? {} : { lowStockThreshold: BigInt(value) };
   }
 
   private async initialize(): Promise<void> {
@@ -312,7 +321,7 @@ export class ProductsPage {
   }
 
   private emptyForm(): ProductForm {
-    return { sku: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: 0 };
+    return { sku: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: '' };
   }
 
   private generalMessage(id: string): string {

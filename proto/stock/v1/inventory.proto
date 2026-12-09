@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package stock.v1;
+
+import "google/protobuf/timestamp.proto";
+import "stock/v1/catalog.proto";
+
+option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
+
+service InventoryService {
+  rpc ListStock(ListStockRequest) returns (ListStockResponse);
+  rpc ListMovements(ListMovementsRequest) returns (ListMovementsResponse);
+  rpc RecordMovement(RecordMovementRequest) returns (RecordMovementResponse);
+  rpc ReconcileStock(ReconcileStockRequest) returns (ReconcileStockResponse);
+}
+
+enum MovementKind {
+  MOVEMENT_KIND_UNSPECIFIED = 0;
+  MOVEMENT_KIND_OPENING_BALANCE = 1;
+  MOVEMENT_KIND_MANUAL_RECEIPT = 2;
+  MOVEMENT_KIND_ADJUSTMENT = 3;
+}
+
+message StockItem {
+  Product product = 1;
+  int64 physical_balance = 2;
+  bool low_stock = 3;
+}
+
+message StockMovement {
+  string id = 1;
+  string product_id = 2;
+  string product_name = 3;
+  string sku = 4;
+  MovementKind kind = 5;
+  int64 quantity_delta = 6;
+  optional int64 counted_quantity = 7;
+  string reason = 8;
+  string source_reference = 9;
+  string idempotency_key = 10;
+  string actor_user_id = 11;
+  google.protobuf.Timestamp created_at = 12;
+}
+
+message ListStockRequest {
+  string search_query = 1;
+  bool low_stock_only = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message ListStockResponse {
+  repeated StockItem items = 1;
+  int64 total_count = 2;
+}
+
+message ListMovementsRequest {
+  string product_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message ListMovementsResponse {
+  repeated StockMovement movements = 1;
+  int64 total_count = 2;
+}
+
+message RecordMovementRequest {
+  string product_id = 1;
+  MovementKind kind = 2;
+  int64 quantity = 3;
+  optional int64 counted_quantity = 4;
+  string reason = 5;
+  string source_reference = 6;
+  string idempotency_key = 7;
+}
+
+message RecordMovementResponse {
+  StockMovement movement = 1;
+  int64 new_balance = 2;
+  bool replayed = 3;
+}
+
+message ReconcileStockRequest {}
+
+message StockDiscrepancy {
+  string product_id = 1;
+  string sku = 2;
+  string product_name = 3;
+  int64 ledger_balance = 4;
+  int64 projected_balance = 5;
+}
+
+message ReconcileStockResponse {
+  repeated StockDiscrepancy discrepancies = 1;
+  google.protobuf.Timestamp checked_at = 2;
+}

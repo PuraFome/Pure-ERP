@@ -18,6 +18,7 @@
       @if (authView() === 'authenticated') {
         <a class="catalog-link" routerLink="/catalog/categories" i18n>Categorias</a>
         <a class="catalog-link" routerLink="/catalog/products">{{ productNavLabel() }}</a>
+        <a class="catalog-link" routerLink="/inventory">{{ inventoryNavLabel() }}</a>
       }
 
       <mat-form-field class="locale-picker" appearance="outline" subscriptSizing="dynamic">
@@ -100,7 +101,7 @@
         </form>
       </section>
     } @else {
-      @if (router.url.split('?')[0] === '/catalog/categories' || router.url.split('?')[0] === '/catalog/products') {
+      @if (router.url.split('?')[0] === '/catalog/categories' || router.url.split('?')[0] === '/catalog/products' || router.url.split('?')[0] === '/inventory') {
         <router-outlet />
       } @else {
         <section class="dashboard-card" aria-labelledby="dashboard-title">

@@ -389,7 +389,7 @@ type Product struct {
 	CategoryId        string                 `protobuf:"bytes,6,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
 	SalePrice         *money.Money           `protobuf:"bytes,7,opt,name=sale_price,json=salePrice,proto3" json:"sale_price,omitempty"`
 	Unit              string                 `protobuf:"bytes,8,opt,name=unit,proto3" json:"unit,omitempty"`
-	LowStockThreshold int64                  `protobuf:"varint,9,opt,name=low_stock_threshold,json=lowStockThreshold,proto3" json:"low_stock_threshold,omitempty"`
+	LowStockThreshold *int64                 `protobuf:"varint,9,opt,name=low_stock_threshold,json=lowStockThreshold,proto3,oneof" json:"low_stock_threshold,omitempty"`
 	ImageUrl          string                 `protobuf:"bytes,10,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
 	Active            bool                   `protobuf:"varint,11,opt,name=active,proto3" json:"active,omitempty"`
 	CreatedAt         *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
@@ -485,8 +485,8 @@ func (x *Product) GetUnit() string {
 }
 
 func (x *Product) GetLowStockThreshold() int64 {
-	if x != nil {
-		return x.LowStockThreshold
+	if x != nil && x.LowStockThreshold != nil {
+		return *x.LowStockThreshold
 	}
 	return 0
 }
@@ -742,7 +742,7 @@ type CreateProductRequest struct {
 	Description       string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	ContentLocale     string                 `protobuf:"bytes,4,opt,name=content_locale,json=contentLocale,proto3" json:"content_locale,omitempty"`
 	CategoryId        string                 `protobuf:"bytes,5,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
-	LowStockThreshold int64                  `protobuf:"varint,6,opt,name=low_stock_threshold,json=lowStockThreshold,proto3" json:"low_stock_threshold,omitempty"`
+	LowStockThreshold *int64                 `protobuf:"varint,6,opt,name=low_stock_threshold,json=lowStockThreshold,proto3,oneof" json:"low_stock_threshold,omitempty"`
 	ImageUrl          string                 `protobuf:"bytes,7,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
 	SalePrice         *money.Money           `protobuf:"bytes,8,opt,name=sale_price,json=salePrice,proto3" json:"sale_price,omitempty"`
 	unknownFields     protoimpl.UnknownFields
@@ -815,8 +815,8 @@ func (x *CreateProductRequest) GetCategoryId() string {
 }
 
 func (x *CreateProductRequest) GetLowStockThreshold() int64 {
-	if x != nil {
-		return x.LowStockThreshold
+	if x != nil && x.LowStockThreshold != nil {
+		return *x.LowStockThreshold
 	}
 	return 0
 }
@@ -887,7 +887,7 @@ type UpdateProductRequest struct {
 	Description       string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	ContentLocale     string                 `protobuf:"bytes,5,opt,name=content_locale,json=contentLocale,proto3" json:"content_locale,omitempty"`
 	CategoryId        string                 `protobuf:"bytes,6,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
-	LowStockThreshold int64                  `protobuf:"varint,7,opt,name=low_stock_threshold,json=lowStockThreshold,proto3" json:"low_stock_threshold,omitempty"`
+	LowStockThreshold *int64                 `protobuf:"varint,7,opt,name=low_stock_threshold,json=lowStockThreshold,proto3,oneof" json:"low_stock_threshold,omitempty"`
 	ImageUrl          string                 `protobuf:"bytes,8,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
 	Active            bool                   `protobuf:"varint,9,opt,name=active,proto3" json:"active,omitempty"`
 	unknownFields     protoimpl.UnknownFields
@@ -967,8 +967,8 @@ func (x *UpdateProductRequest) GetCategoryId() string {
 }
 
 func (x *UpdateProductRequest) GetLowStockThreshold() int64 {
-	if x != nil {
-		return x.LowStockThreshold
+	if x != nil && x.LowStockThreshold != nil {
+		return *x.LowStockThreshold
 	}
 	return 0
 }
@@ -1243,7 +1243,7 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06active\x18\x03 \x01(\bR\x06active\"H\n" +
 	"\x16UpdateCategoryResponse\x12.\n" +
-	"\bcategory\x18\x01 \x01(\v2\x12.stock.v1.CategoryR\bcategory\"\xcb\x03\n" +
+	"\bcategory\x18\x01 \x01(\v2\x12.stock.v1.CategoryR\bcategory\"\xe8\x03\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -1254,15 +1254,16 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"categoryId\x121\n" +
 	"\n" +
 	"sale_price\x18\a \x01(\v2\x12.google.type.MoneyR\tsalePrice\x12\x12\n" +
-	"\x04unit\x18\b \x01(\tR\x04unit\x12.\n" +
-	"\x13low_stock_threshold\x18\t \x01(\x03R\x11lowStockThreshold\x12\x1b\n" +
+	"\x04unit\x18\b \x01(\tR\x04unit\x123\n" +
+	"\x13low_stock_threshold\x18\t \x01(\x03H\x00R\x11lowStockThreshold\x88\x01\x01\x12\x1b\n" +
 	"\timage_url\x18\n" +
 	" \x01(\tR\bimageUrl\x12\x16\n" +
 	"\x06active\x18\v \x01(\bR\x06active\x129\n" +
 	"\n" +
 	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xb2\x01\n" +
+	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\x16\n" +
+	"\x14_low_stock_threshold\"\xb2\x01\n" +
 	"\x13ListProductsRequest\x12)\n" +
 	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
@@ -1277,20 +1278,21 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x11GetProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"A\n" +
 	"\x12GetProductResponse\x12+\n" +
-	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xa6\x02\n" +
+	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xc3\x02\n" +
 	"\x14CreateProductRequest\x12\x10\n" +
 	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12%\n" +
 	"\x0econtent_locale\x18\x04 \x01(\tR\rcontentLocale\x12\x1f\n" +
 	"\vcategory_id\x18\x05 \x01(\tR\n" +
-	"categoryId\x12.\n" +
-	"\x13low_stock_threshold\x18\x06 \x01(\x03R\x11lowStockThreshold\x12\x1b\n" +
+	"categoryId\x123\n" +
+	"\x13low_stock_threshold\x18\x06 \x01(\x03H\x00R\x11lowStockThreshold\x88\x01\x01\x12\x1b\n" +
 	"\timage_url\x18\a \x01(\tR\bimageUrl\x121\n" +
 	"\n" +
-	"sale_price\x18\b \x01(\v2\x12.google.type.MoneyR\tsalePrice\"D\n" +
+	"sale_price\x18\b \x01(\v2\x12.google.type.MoneyR\tsalePriceB\x16\n" +
+	"\x14_low_stock_threshold\"D\n" +
 	"\x15CreateProductResponse\x12+\n" +
-	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\x9b\x02\n" +
+	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xb8\x02\n" +
 	"\x14UpdateProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -1298,10 +1300,11 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12%\n" +
 	"\x0econtent_locale\x18\x05 \x01(\tR\rcontentLocale\x12\x1f\n" +
 	"\vcategory_id\x18\x06 \x01(\tR\n" +
-	"categoryId\x12.\n" +
-	"\x13low_stock_threshold\x18\a \x01(\x03R\x11lowStockThreshold\x12\x1b\n" +
+	"categoryId\x123\n" +
+	"\x13low_stock_threshold\x18\a \x01(\x03H\x00R\x11lowStockThreshold\x88\x01\x01\x12\x1b\n" +
 	"\timage_url\x18\b \x01(\tR\bimageUrl\x12\x16\n" +
-	"\x06active\x18\t \x01(\bR\x06active\"D\n" +
+	"\x06active\x18\t \x01(\bR\x06activeB\x16\n" +
+	"\x14_low_stock_threshold\"D\n" +
 	"\x15UpdateProductResponse\x12+\n" +
 	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"[\n" +
 	"\x16SetProductPriceRequest\x12\x0e\n" +
@@ -1410,6 +1413,9 @@ func file_stock_v1_catalog_proto_init() {
 	if File_stock_v1_catalog_proto != nil {
 		return
 	}
+	file_stock_v1_catalog_proto_msgTypes[7].OneofWrappers = []any{}
+	file_stock_v1_catalog_proto_msgTypes[12].OneofWrappers = []any{}
+	file_stock_v1_catalog_proto_msgTypes[14].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

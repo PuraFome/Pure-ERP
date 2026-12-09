@@ -248,7 +248,7 @@ func (s *Service) CreateProduct(ctx context.Context, req *connect.Request[stockv
 	if err != nil {
 		return nil, err
 	}
-	input, err := productInput(req.Msg.GetSku(), req.Msg.GetName(), req.Msg.GetDescription(), req.Msg.GetContentLocale(), req.Msg.GetCategoryId(), req.Msg.GetLowStockThreshold(), req.Msg.GetImageUrl())
+	input, err := productInput(req.Msg.GetSku(), req.Msg.GetName(), req.Msg.GetDescription(), req.Msg.GetContentLocale(), req.Msg.GetCategoryId(), req.Msg.LowStockThreshold, req.Msg.GetImageUrl())
 	if err != nil {
 		return nil, err
 	}
@@ -299,7 +299,7 @@ func (s *Service) UpdateProduct(ctx context.Context, req *connect.Request[stockv
 	if err != nil {
 		return nil, invalidArgument("produto inválido")
 	}
-	input, err := productInput(req.Msg.GetSku(), req.Msg.GetName(), req.Msg.GetDescription(), req.Msg.GetContentLocale(), req.Msg.GetCategoryId(), req.Msg.GetLowStockThreshold(), req.Msg.GetImageUrl())
+	input, err := productInput(req.Msg.GetSku(), req.Msg.GetName(), req.Msg.GetDescription(), req.Msg.GetContentLocale(), req.Msg.GetCategoryId(), req.Msg.LowStockThreshold, req.Msg.GetImageUrl())
 	if err != nil {
 		return nil, err
 	}
@@ -429,17 +429,17 @@ type productFields struct {
 	description       string
 	locale            string
 	categoryID        string
-	lowStockThreshold int64
+	lowStockThreshold *int64
 	imageURL          string
 }
 
-func productInput(sku, name, description, locale, categoryID string, lowStockThreshold int64, imageURL string) (productFields, error) {
+func productInput(sku, name, description, locale, categoryID string, lowStockThreshold *int64, imageURL string) (productFields, error) {
 	fields := productFields{
 		sku: strings.TrimSpace(sku), name: strings.TrimSpace(name), description: strings.TrimSpace(description),
 		locale: strings.TrimSpace(locale), categoryID: strings.TrimSpace(categoryID),
 		lowStockThreshold: lowStockThreshold, imageURL: strings.TrimSpace(imageURL),
 	}
-	if fields.sku == "" || utf8.RuneCountInString(fields.sku) > 80 || fields.name == "" || utf8.RuneCountInString(fields.name) > 160 || utf8.RuneCountInString(fields.description) > 5000 || lowStockThreshold < 0 {
+	if fields.sku == "" || utf8.RuneCountInString(fields.sku) > 80 || fields.name == "" || utf8.RuneCountInString(fields.name) > 160 || utf8.RuneCountInString(fields.description) > 5000 || lowStockThreshold != nil && *lowStockThreshold < 0 {
 		return productFields{}, invalidArgument("dados do produto inválidos")
 	}
 	if fields.categoryID != "" {
@@ -501,10 +501,12 @@ func loadProduct(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, productID, 
 func scanProduct(row interface{ Scan(...any) error }, currency string) (*stockv1.Product, error) {
 	var product stockv1.Product
 	var price string
+	var lowStockThreshold *int64
 	var createdAt, updatedAt time.Time
-	if err := row.Scan(&product.Id, &product.Sku, &product.Name, &product.Description, &product.ContentLocale, &product.CategoryId, &price, &product.Unit, &product.LowStockThreshold, &product.ImageUrl, &product.Active, &createdAt, &updatedAt); err != nil {
+	if err := row.Scan(&product.Id, &product.Sku, &product.Name, &product.Description, &product.ContentLocale, &product.CategoryId, &price, &product.Unit, &lowStockThreshold, &product.ImageUrl, &product.Active, &createdAt, &updatedAt); err != nil {
 		return nil, err
 	}
+	product.LowStockThreshold = lowStockThreshold
 	moneyValue, err := decimalToMoney(price, currency)
 	if err != nil {
 		return nil, err

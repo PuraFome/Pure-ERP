@@ -19,6 +19,12 @@ import {
   UpdateCategoryResponseSchema,
   UpdateProductResponseSchema,
 } from '../src/app/gen/stock/v1/catalog_pb';
+import {
+  ListMovementsResponseSchema,
+  ListStockResponseSchema,
+  ReconcileStockResponseSchema,
+  RecordMovementResponseSchema,
+} from '../src/app/gen/stock/v1/inventory_pb';
 
 const identity = {
   userId: '11111111-1111-4111-8111-111111111111',
@@ -37,6 +43,17 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
     categoryId: 'cat-1', salePrice: { currencyCode: 'BRL', units: 18n, nanos: 900000000 }, unit: 'un',
     lowStockThreshold: 2n, imageUrl: '', active: true,
   }];
+  const stockItems = [{ product: products[0], physicalBalance: 3n, lowStock: false }];
+  const movements: Record<string, unknown>[] = [];
+  const normalizeProduct = (base: (typeof products)[number], body: Record<string, unknown>) => {
+    const rawPrice = body.salePrice as { currencyCode: string; units: string | number | bigint; nanos: number } | undefined;
+    return {
+      ...base,
+      ...body,
+      lowStockThreshold: body.lowStockThreshold === undefined ? undefined : BigInt(String(body.lowStockThreshold)),
+      ...(rawPrice ? { salePrice: { ...rawPrice, units: BigInt(String(rawPrice.units)) } } : {}),
+    } as (typeof products)[number];
+  };
   await page.route('**/api/csrf', (route) => route.fulfill({ status: 204 }));
   await page.route('**/api/uploads/product-images', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ imageUrl: '/api/uploads/product-images/0123456789abcdef0123456789abcdef.png' }) });
@@ -93,15 +110,15 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
         }
         case 'CreateProduct': {
           const body = route.request().postDataJSON() as Record<string, unknown>;
-          const product = { ...products[0], ...body, id: `product-${products.length + 1}`, active: true };
-          products.push(product as (typeof products)[number]);
+          const product = { ...normalizeProduct(products[0], body), id: `product-${products.length + 1}`, active: true };
+          products.push(product);
           return [CreateProductResponseSchema, { product }];
         }
         case 'UpdateProduct': {
           const body = route.request().postDataJSON() as { id: string } & Record<string, unknown>;
           const index = products.findIndex(product => product.id === body.id);
           if (index < 0) return undefined;
-          products[index] = { ...products[index], ...body } as (typeof products)[number];
+          products[index] = normalizeProduct(products[index], body);
           return [UpdateProductResponseSchema, { product: products[index] }];
         }
         case 'SetProductPrice': {
@@ -117,6 +134,30 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
           if (index < 0) return undefined;
           products[index] = { ...products[index], active: false };
           return [DeactivateProductResponseSchema, { product: products[index] }];
+        }
+        case 'ListStock':
+          return [ListStockResponseSchema, { items: stockItems, totalCount: BigInt(stockItems.length) }];
+        case 'ListMovements':
+          return [ListMovementsResponseSchema, { movements: [...movements].reverse(), totalCount: BigInt(movements.length) }];
+        case 'ReconcileStock':
+          return [ReconcileStockResponseSchema, { discrepancies: [], checkedAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 } }];
+        case 'RecordMovement': {
+          const body = route.request().postDataJSON() as Record<string, unknown>;
+          const index = stockItems.findIndex(item => item.product.id === body.productId);
+          if (index < 0) return undefined;
+          const quantity = BigInt(String(body.quantity ?? '0'));
+          const counted = body.countedQuantity === undefined ? undefined : BigInt(String(body.countedQuantity));
+          const delta = counted === undefined ? quantity : counted - stockItems[index].physicalBalance;
+          stockItems[index] = { ...stockItems[index], physicalBalance: stockItems[index].physicalBalance + delta, lowStock: false };
+          const movement = {
+            id: `movement-${movements.length + 1}`, productId: String(body.productId), productName: stockItems[index].product.name,
+            sku: stockItems[index].product.sku, kind: Number(body.kind), quantityDelta: delta,
+            ...(counted === undefined ? {} : { countedQuantity: counted }), reason: String(body.reason),
+            sourceReference: String(body.sourceReference ?? ''), idempotencyKey: String(body.idempotencyKey),
+            actorUserId: identity.userId, createdAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 },
+          };
+          movements.push(movement);
+          return [RecordMovementResponseSchema, { movement, newBalance: stockItems[index].physicalBalance, replayed: false }];
         }
         default:
           return undefined;

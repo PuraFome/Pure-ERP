@@ -1,0 +1,125 @@
+<section class="inventory-page" aria-labelledby="inventory-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">{{ message('title') }}</p>
+      <h1 id="inventory-title">{{ message('title') }}</h1>
+    </div>
+    <a class="back-link" routerLink="/">{{ backLabel() }}</a>
+  </header>
+
+  <div class="inventory-filters">
+    <form class="search-form" (ngSubmit)="search()">
+      <label>
+        <span>{{ common('search') }}</span>
+        <input name="searchQuery" [(ngModel)]="searchQuery" autocomplete="off">
+      </label>
+      <button type="submit" [disabled]="loading()">{{ common('search') }}</button>
+    </form>
+    <label class="low-only">
+      <input type="checkbox" name="lowStockOnly" [(ngModel)]="lowStockOnly" (change)="search()">
+      <span>{{ message('lowOnly') }}</span>
+    </label>
+  </div>
+
+  @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+  @if (canRecord()) {
+    <div class="reconciliation">
+      <button type="button" data-testid="reconcile-stock" [disabled]="checking()" (click)="reconcile()">{{ message('reconcile') }}</button>
+      @if (reconciled() && discrepancies().length === 0) { <p role="status">{{ message('noDiscrepancies') }}</p> }
+      @if (reconciled() && discrepancies().length > 0) {
+        <p role="alert">{{ message('discrepancies') }}</p>
+        <ul>
+          @for (discrepancy of discrepancies(); track discrepancy.productId) {
+            <li>{{ discrepancy.sku }} · {{ discrepancy.productName }}: {{ discrepancy.ledgerBalance }} / {{ discrepancy.projectedBalance }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite">{{ common('loading') }}</p>
+  } @else if (items().length === 0) {
+    <p class="empty-state">{{ message('noItems') }}</p>
+  } @else {
+    <ul class="stock-list" aria-label="{{ message('title') }}">
+      @for (item of items(); track item.product?.id) {
+        <li class="stock-row" [class.low-stock]="item.lowStock">
+          <button class="stock-product" type="button" [attr.data-testid]="'select-' + item.product?.id" (click)="selectProduct(item.product?.id ?? '')">
+            <strong>{{ item.product?.name }}</strong>
+            <span>{{ common('sku') }}: {{ item.product?.sku }}</span>
+            <span class="product-status" [class.inactive]="!item.product?.active">{{ activeLabel(!!item.product?.active) }}</span>
+          </button>
+          <div class="stock-balance">
+            <span>{{ message('balance') }}</span>
+            <strong>{{ item.physicalBalance }}</strong>
+            @if (item.lowStock) { <span class="status-pill">{{ common('lowStock') }}</span> }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (canRecord() && items().length > 0) {
+    <form class="movement-form" (ngSubmit)="saveMovement()">
+      <h2>{{ message('record') }}</h2>
+      <div class="form-grid">
+        <label>
+          <span>{{ message('product') }}</span>
+          <select name="productId" [(ngModel)]="form.productId" (ngModelChange)="selectProduct($event)">
+            @for (item of items(); track item.product?.id) {
+              <option [value]="item.product?.id">{{ item.product?.name }} · {{ item.product?.sku }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>{{ message('movementKind') }}</span>
+          <select name="kind" [(ngModel)]="form.kind">
+            <option [ngValue]="movementKinds.OPENING_BALANCE">{{ message('opening') }}</option>
+            <option [ngValue]="movementKinds.MANUAL_RECEIPT">{{ message('receipt') }}</option>
+            <option [ngValue]="movementKinds.ADJUSTMENT">{{ message('adjustment') }}</option>
+          </select>
+        </label>
+        @if (form.kind === movementKinds.ADJUSTMENT) {
+          <label>
+            <span>{{ message('physicalCount') }}</span>
+            <input type="number" min="0" step="1" name="countedQuantity" required [(ngModel)]="form.countedQuantity">
+          </label>
+        } @else {
+          <label>
+            <span>{{ message('quantity') }}</span>
+            <input type="number" min="1" step="1" name="quantity" required [(ngModel)]="form.quantity">
+          </label>
+        }
+        <label>
+          <span>{{ message('reason') }}</span>
+          <input name="reason" maxlength="300" required minlength="3" [(ngModel)]="form.reason">
+        </label>
+        <label>
+          <span>{{ message('reference') }}</span>
+          <input name="sourceReference" maxlength="120" [(ngModel)]="form.sourceReference">
+        </label>
+      </div>
+      <button data-testid="record-movement" type="submit" [disabled]="busy()">{{ message('record') }}</button>
+      @if (!isAdmin()) { <p class="form-hint">{{ message('adminApproval') }}</p> }
+    </form>
+  }
+
+  <section class="movement-history" aria-labelledby="movement-history-title">
+    <h2 id="movement-history-title">{{ message('history') }}</h2>
+    @if (movements().length === 0) {
+      <p class="empty-state">{{ message('noMovements') }}</p>
+    } @else {
+      <ul>
+        @for (movement of movements(); track movement.id) {
+          <li>
+            <span>{{ movementLabel(movement.kind) }}</span>
+            <strong>{{ formatDelta(movement.quantityDelta) }}</strong>
+            <span>{{ movement.reason }}</span>
+            @if (movement.sourceReference) { <span>{{ movement.sourceReference }}</span> }
+            <time [attr.datetime]="movementDate(movement)?.toISOString()">{{ movementDate(movement)?.toLocaleString(locale()) }}</time>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</section>

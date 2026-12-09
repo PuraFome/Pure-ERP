@@ -32,3 +32,29 @@ func TestRequiredProductPrice(t *testing.T) {
 		})
 	}
 }
+
+func TestProductInputOptionalLowStockThreshold(t *testing.T) {
+	threshold := int64(0)
+	tests := []struct {
+		name      string
+		threshold *int64
+		wantErr   bool
+	}{
+		{name: "omitted threshold disables alert"},
+		{name: "zero threshold is explicit", threshold: &threshold},
+		{name: "negative threshold is invalid", threshold: int64Pointer(-1), wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := productInput("SKU-1", "Produto", "", "pt-BR", "", tt.threshold, "")
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("productInput() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if err == nil && (got.lowStockThreshold == nil) != (tt.threshold == nil) {
+				t.Fatalf("productInput() threshold = %v, want %v", got.lowStockThreshold, tt.threshold)
+			}
+		})
+	}
+}
+
+func int64Pointer(value int64) *int64 { return &value }
