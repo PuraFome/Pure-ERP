@@ -23,6 +23,7 @@ var (
 	ErrInvalidSaleItem       = errors.New("item de venda inválido")
 	ErrInvalidPrice          = errors.New("preço de venda inválido")
 	ErrEmptySale             = errors.New("venda precisa ter ao menos um item")
+	ErrPriceChanged          = errors.New("preço ou estado do produto mudou; confirme o carrinho novamente")
 )
 
 type SaleItem struct {
@@ -34,6 +35,68 @@ type PricedSaleItem struct {
 	ProductID string
 	Quantity  int64
 	UnitPrice string
+}
+
+type PriceConfirmation struct {
+	ProductID string
+	UnitPrice string
+}
+
+type CurrentProductPrice struct {
+	ProductID string
+	UnitPrice string
+	Active    bool
+}
+
+// ValidatePriceConfirmation prevents completion with a stale cart price.
+func ValidatePriceConfirmation(confirmed []PriceConfirmation, current []CurrentProductPrice, scale int) error {
+	if len(confirmed) == 0 {
+		return ErrEmptySale
+	}
+	if len(current) == 0 {
+		return ErrInactiveProduct
+	}
+	if scale < 0 || scale > 9 {
+		return ErrPriceChanged
+	}
+	currentByID := make(map[string]CurrentProductPrice, len(current))
+	for _, product := range current {
+		id := strings.TrimSpace(product.ProductID)
+		if id == "" {
+			return ErrInvalidSaleItem
+		}
+		if _, exists := currentByID[id]; exists {
+			return ErrInvalidSaleItem
+		}
+		currentByID[id] = product
+	}
+	seen := make(map[string]struct{}, len(confirmed))
+	for _, confirmation := range confirmed {
+		id := strings.TrimSpace(confirmation.ProductID)
+		if id == "" {
+			return ErrInvalidSaleItem
+		}
+		if _, exists := seen[id]; exists {
+			return ErrInvalidSaleItem
+		}
+		seen[id] = struct{}{}
+		product, exists := currentByID[id]
+		if !exists || !product.Active {
+			return ErrInactiveProduct
+		}
+		confirmedMinor, err := parsePriceMinor(confirmation.UnitPrice, scale)
+		if err != nil {
+			return err
+		}
+		currentMinor, err := parsePriceMinor(product.UnitPrice, scale)
+		if err != nil {
+			return err
+		}
+		if confirmedMinor.Cmp(currentMinor) != 0 {
+			return ErrPriceChanged
+		}
+	}
+	return nil
 }
 
 // AggregateItems combines repeated products before stock is checked.

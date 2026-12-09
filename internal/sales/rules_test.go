@@ -161,3 +161,37 @@ func TestCalculateTotalRejectsScaleAndQuantityErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestValidatePriceConfirmationAcceptsUnchangedProducts(t *testing.T) {
+	err := ValidatePriceConfirmation(
+		[]PriceConfirmation{{ProductID: "p1", UnitPrice: "1.2"}},
+		[]CurrentProductPrice{{ProductID: "p1", UnitPrice: "1.20", Active: true}},
+		2,
+	)
+	if err != nil {
+		t.Fatalf("unchanged price was rejected: %v", err)
+	}
+}
+
+func TestValidatePriceConfirmationRequiresReconfirmationAfterPriceChange(t *testing.T) {
+	err := ValidatePriceConfirmation(
+		[]PriceConfirmation{{ProductID: "p1", UnitPrice: "1.20"}},
+		[]CurrentProductPrice{{ProductID: "p1", UnitPrice: "1.21", Active: true}},
+		2,
+	)
+	if !errors.Is(err, ErrPriceChanged) {
+		t.Fatalf("price change error = %v, want %v", err, ErrPriceChanged)
+	}
+}
+
+func TestValidatePriceConfirmationRejectsInactiveOrMissingProducts(t *testing.T) {
+	for _, current := range [][]CurrentProductPrice{
+		{{ProductID: "p1", UnitPrice: "1.20", Active: false}},
+		{},
+	} {
+		err := ValidatePriceConfirmation([]PriceConfirmation{{ProductID: "p1", UnitPrice: "1.20"}}, current, 2)
+		if !errors.Is(err, ErrInactiveProduct) {
+			t.Fatalf("inactive or missing product error = %v, want %v", err, ErrInactiveProduct)
+		}
+	}
+}
