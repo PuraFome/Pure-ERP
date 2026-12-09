@@ -25,6 +25,11 @@ import {
   ReconcileStockResponseSchema,
   RecordMovementResponseSchema,
 } from '../src/app/gen/stock/v1/inventory_pb';
+import {
+  CreateCashRegisterResponseSchema,
+  ListCashRegistersResponseSchema,
+  UpdateCashRegisterResponseSchema,
+} from '../src/app/gen/stock/v1/cash_register_pb';
 
 const identity = {
   userId: '11111111-1111-4111-8111-111111111111',
@@ -45,6 +50,7 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
   }];
   const stockItems = [{ product: products[0], physicalBalance: 3n, lowStock: false }];
   const movements: Record<string, unknown>[] = [];
+  const cashRegisters = [{ id: 'register-1', code: 'CX-01', name: 'Caixa principal', active: true }];
   const normalizeProduct = (base: (typeof products)[number], body: Record<string, unknown>) => {
     const rawPrice = body.salePrice as { currencyCode: string; units: string | number | bigint; nanos: number } | undefined;
     return {
@@ -158,6 +164,23 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
           };
           movements.push(movement);
           return [RecordMovementResponseSchema, { movement, newBalance: stockItems[index].physicalBalance, replayed: false }];
+        }
+        case 'ListCashRegisters': {
+          const body = route.request().postDataJSON() as { includeInactive?: boolean };
+          return [ListCashRegistersResponseSchema, { registers: cashRegisters.filter(register => body.includeInactive || register.active) }];
+        }
+        case 'CreateCashRegister': {
+          const body = route.request().postDataJSON() as { code: string; name: string };
+          const register = { id: `register-${cashRegisters.length + 1}`, code: body.code.toUpperCase(), name: body.name, active: true };
+          cashRegisters.push(register);
+          return [CreateCashRegisterResponseSchema, { register }];
+        }
+        case 'UpdateCashRegister': {
+          const body = route.request().postDataJSON() as { id: string; name: string; active: boolean };
+          const index = cashRegisters.findIndex(register => register.id === body.id);
+          if (index < 0) return undefined;
+          cashRegisters[index] = { ...cashRegisters[index], name: body.name, active: body.active };
+          return [UpdateCashRegisterResponseSchema, { register: cashRegisters[index] }];
         }
         default:
           return undefined;

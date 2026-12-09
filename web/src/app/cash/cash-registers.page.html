@@ -1,0 +1,60 @@
+<section class="cash-registers-page" aria-labelledby="cash-registers-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">{{ message('title') }}</p>
+      <h1 id="cash-registers-title">{{ message('title') }}</h1>
+      <p class="intro">{{ message('intro') }}</p>
+    </div>
+    <a class="back-link" routerLink="/">{{ interfaceMessage('1515214639919547148') }}</a>
+  </div>
+
+  @if (canManage()) {
+    <form class="register-form" (ngSubmit)="save()">
+      @if (!editing) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('code') }}</mat-label>
+          <input matInput name="registerCode" required maxlength="24" pattern="[A-Za-z0-9][A-Za-z0-9_-]*" [(ngModel)]="form.code">
+        </mat-form-field>
+      } @else {
+        <p class="register-code"><span>{{ message('code') }}</span>: <strong>{{ editing.code }}</strong></p>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>{{ message('name') }}</mat-label>
+        <input matInput name="registerName" required maxlength="80" [(ngModel)]="form.name">
+      </mat-form-field>
+      @if (editing) {
+        <button mat-flat-button type="submit" [disabled]="busy() || !form.name.trim()">{{ interfaceMessage('3342869446480915530') }}</button>
+        <button mat-button type="button" [disabled]="busy()" (click)="cancelEdit()">{{ interfaceMessage('6402951927316857780') }}</button>
+      } @else {
+        <button mat-flat-button type="submit" data-testid="new-cash-register" [disabled]="busy() || !form.code.trim() || !form.name.trim()">{{ message('create') }}</button>
+      }
+    </form>
+  }
+
+  @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite">{{ message('loading') }}</p>
+  } @else if (!canRead()) {
+    <p class="empty-state">{{ message('noAccess') }}</p>
+  } @else if (registers().length === 0) {
+    <p class="empty-state">{{ message('empty') }}</p>
+  } @else {
+    <ul class="register-list">
+      @for (register of registers(); track register.id) {
+        <li class="register-row" [class.inactive]="!register.active">
+          <div class="register-info">
+            <strong>{{ register.name }}</strong>
+            <span class="register-code">{{ register.code }}</span>
+            @if (!register.active) { <span class="status-pill">{{ message('inactive') }}</span> }
+          </div>
+          @if (canManage()) {
+            <div class="row-actions">
+              <button mat-button type="button" [disabled]="busy()" (click)="rename(register)" [attr.aria-label]="editLabel(register.name)">{{ interfaceMessage('5324892388519202446').replace('{$PH}', '') }}</button>
+              <button mat-button type="button" [disabled]="busy()" (click)="toggle(register)" [attr.aria-label]="actionLabel(register)">{{ actionText(register.active) }}</button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

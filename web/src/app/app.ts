@@ -11,6 +11,7 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { interfaceLocaleOptions, supportedInterfaceLocales } from './locale-translations';
 import { getProductMessage } from './catalog/product-translations';
 import { getInventoryMessage } from './inventory/inventory-translations';
+import { getCashRegisterMessage } from './cash/cash-register-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
@@ -108,6 +109,10 @@ export class App {
 
   protected inventoryNavLabel(): string {
     return getInventoryMessage(this.selectedLocale(), 'title');
+  }
+
+  protected cashRegisterNavLabel(): string {
+    return getCashRegisterMessage(this.selectedLocale(), 'title');
   }
 
   protected async login(): Promise<void> {

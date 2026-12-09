@@ -1,0 +1,12 @@
+.cash-registers-page { display: grid; gap: 1rem; }
+.cash-registers-page .back-link { color: var(--mat-sys-primary); }
+.register-form { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: 1rem; background: var(--mat-sys-surface-container-low); }
+.register-form mat-form-field { min-width: min(100%, 15rem); }
+.register-code { color: var(--mat-sys-on-surface-variant); }
+.register-list { display: grid; gap: .75rem; padding: 0; list-style: none; }
+.register-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: .9rem; background: var(--mat-sys-surface-container-low); }
+.register-row.inactive { opacity: .78; }
+.register-info, .row-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.register-code { font-family: monospace; }
+.status-pill { padding: .2rem .55rem; border-radius: 2rem; color: var(--mat-sys-on-surface-variant); background: var(--mat-sys-surface-container-high); }
+@media (max-width: 600px) { .register-row { align-items: flex-start; flex-direction: column; } }

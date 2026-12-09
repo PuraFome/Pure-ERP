@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package stock.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
+
+service CashRegisterService {
+  rpc ListCashRegisters(ListCashRegistersRequest) returns (ListCashRegistersResponse);
+  rpc CreateCashRegister(CreateCashRegisterRequest) returns (CreateCashRegisterResponse);
+  rpc UpdateCashRegister(UpdateCashRegisterRequest) returns (UpdateCashRegisterResponse);
+}
+
+message CashRegister {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  bool active = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message ListCashRegistersRequest {
+  bool include_inactive = 1;
+}
+
+message ListCashRegistersResponse {
+  repeated CashRegister registers = 1;
+}
+
+message CreateCashRegisterRequest {
+  string code = 1;
+  string name = 2;
+}
+
+message CreateCashRegisterResponse {
+  CashRegister register = 1;
+}
+
+message UpdateCashRegisterRequest {
+  string id = 1;
+  string name = 2;
+  bool active = 3;
+}
+
+message UpdateCashRegisterResponse {
+  CashRegister register = 1;
+}

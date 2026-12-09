@@ -16,9 +16,10 @@ O ambiente local usa Docker Compose, CockroachDB com TLS e uma role separada par
 | Categorias | Listagem, criação e alteração de estado | [tela](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/catalog/categories.page.ts), [serviço de catálogo](https://github.com/PuraFome/Pure-ERP/blob/main/internal/catalog/service.go) |
 | Produtos | Cadastro, busca, edição, inativação, preço e imagem local até 5 MB | [tela](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/catalog/products.page.ts), [serviço de catálogo](https://github.com/PuraFome/Pure-ERP/blob/main/internal/catalog/service.go) |
 | Estoque | Saldo inicial, entrada, ajuste por contagem, histórico e reconciliação | [tela](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/inventory/inventory.page.ts), [serviço](https://github.com/PuraFome/Pure-ERP/blob/main/internal/inventory/service.go), [migração do ledger](https://github.com/PuraFome/Pure-ERP/blob/main/internal/migrate/migrations/000008_inventory_ledger.sql) |
+| Terminais de caixa | Administrador cadastra, renomeia e desativa terminais; vendedor consulta os ativos; uma sessão simultânea por terminal | [tela](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/cash/cash-registers.page.ts), [API e persistência](https://github.com/PuraFome/Pure-ERP/blob/main/internal/sales/cash_register_service.go), [migração](https://github.com/PuraFome/Pure-ERP/blob/main/internal/migrate/migrations/000011_cash_registers.sql) |
 | Temas e idiomas | Alternância claro/escuro/sistema e interface preparada para 25 locales | [shell da aplicação](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts), [locales](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/locale-translations.ts) |
 
-As rotas atuais são `/catalog/categories`, `/catalog/products` e `/inventory`. A API revalida a função do usuário, mesmo quando o frontend oculta ações sem permissão. O estoque não aceita saldo negativo; os movimentos confirmados são imutáveis e as chaves de idempotência impedem duplicação em repetição da mesma operação.
+As rotas atuais são `/catalog/categories`, `/catalog/products`, `/inventory` e `/settings/cash-registers`. A API revalida a função do usuário, mesmo quando o frontend oculta ações sem permissão. O estoque não aceita saldo negativo; os movimentos confirmados são imutáveis e as chaves de idempotência impedem duplicação em repetição da mesma operação. O admin configura cada caixa físico em Configurações; vendedores podem consultar os terminais ativos, e o banco impede mais de uma sessão aberta por terminal.
 
 ## Telas atuais
 
@@ -36,7 +37,13 @@ As imagens abaixo foram capturadas pelo Playwright com dados simulados. Elas mos
 
 ![Tela de estoque do Pure ERP](screenshots/inventory.png)
 
-O teste que gera as imagens está em [docs-screenshots.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/docs-screenshots.spec.ts). Os fluxos de navegador estão em [catalog.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/catalog.spec.ts), [products.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/products.spec.ts) e [inventory.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/inventory.spec.ts).
+### Terminais de caixa
+
+![Configuração dos terminais de caixa](screenshots/cash-registers.png)
+
+O admin mantém os códigos e nomes dos terminais em `/settings/cash-registers`. Um terminal com sessão aberta não pode ser desativado. A regra de sessão única é reforçada por índice único no banco, além da validação da API.
+
+O teste que gera as imagens está em [docs-screenshots.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/docs-screenshots.spec.ts). Os fluxos de navegador estão em [catalog.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/catalog.spec.ts), [products.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/products.spec.ts), [inventory.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/inventory.spec.ts) e [cash-registers.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/cash-registers.spec.ts).
 
 ## Testes e limites da validação atual
 
@@ -50,7 +57,7 @@ Na revisão do repositório, encontrei dois desvios de validação e corrigi amb
 
 ## Próxima etapa: vendas e NFC-e no Brasil
 
-O próximo trabalho é implementar venda e caixa com TDD: composição do carrinho, cálculo de total no servidor, validação agregada de quantidades repetidas, pagamentos divididos, idempotência, baixa de estoque atômica, abertura/fechamento do caixa, devolução, reaproveitamento ou descarte de itens e reembolso.
+O cadastro de terminais está implementado; a próxima etapa é implementar a operação das sessões e vendas com TDD: abertura/fechamento por terminal e operador, composição do carrinho, cálculo de total no servidor, validação agregada de quantidades repetidas, pagamentos divididos, idempotência, baixa de estoque atômica, devolução, reaproveitamento ou descarte de itens e reembolso.
 
 Também foi decidido incluir no MVP a emissão de **NFC-e modelo 65 no Brasil**, para operações que possam usar esse documento conforme a situação do contribuinte e a regra da UF. **São Paulo será a primeira UF de homologação.** O admin cadastrará dados e códigos fiscais dos produtos fornecidos e validados pelo contador; o ERP não escolherá enquadramentos tributários por conta própria. A integração será feita com base nos manuais e serviços oficiais da NF-e/SEFAZ. Uma operação que exija outro documento, como a NF-e modelo 55, não poderá ser tratada como NFC-e. Para os outros países, a interface deverá avisar que a emissão fiscal ainda está em desenvolvimento e impedir sua ativação.
 
@@ -67,6 +74,6 @@ O caminho de emissão deve cobrir geração e assinatura do XML, envio em homolo
 
 ## Ainda fora do MVP implementado
 
-Vendas e caixa, emissão NFC-e, catálogo público, solicitações de reposição, painel e relatórios, exportação CSV, importação CSV e convites/recuperação por e-mail ainda não estão concluídos. O cadastro do tenant continua manual. A infraestrutura local não substitui a escolha de região/plano CockroachDB Cloud, backups, restauração, monitoramento ou revisão fiscal e jurídica.
+Vendas, sessões de caixa, emissão NFC-e, catálogo público, solicitações de reposição, painel e relatórios, exportação CSV, importação CSV e convites/recuperação por e-mail ainda não estão concluídos. O cadastro do tenant continua manual. A infraestrutura local não substitui a escolha de região/plano CockroachDB Cloud, backups, restauração, monitoramento ou revisão fiscal e jurídica.
 
 O contrato de referência do projeto permanece em `requisitos_mvp_estoque_vendas_v1_5.docx`, fornecido ao desenvolvimento. As decisões posteriores sobre NFC-e no Brasil e aviso para os demais países ampliam o plano fiscal daquela versão.
