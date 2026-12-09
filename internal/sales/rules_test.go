@@ -87,3 +87,77 @@ func TestCashDifferenceIsCountedMinusExpected(t *testing.T) {
 		t.Fatalf("CashDifference() = %d, want -200", got)
 	}
 }
+
+func TestAggregateItemsSumsRepeatedProductsBeforeValidation(t *testing.T) {
+	got, err := AggregateItems([]SaleItem{{ProductID: "b", Quantity: 1}, {ProductID: "a", Quantity: 2}, {ProductID: "b", Quantity: 3}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []SaleItem{{ProductID: "a", Quantity: 2}, {ProductID: "b", Quantity: 4}}
+	if len(got) != len(want) {
+		t.Fatalf("AggregateItems() = %#v, want %#v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("AggregateItems() = %#v, want %#v", got, want)
+		}
+	}
+}
+
+func TestAggregateItemsRejectsInvalidAndOverflowingQuantities(t *testing.T) {
+	for _, items := range [][]SaleItem{
+		{{ProductID: "p", Quantity: 0}},
+		{{ProductID: "", Quantity: 1}},
+		{{ProductID: "p", Quantity: int64(^uint64(0) >> 1)}, {ProductID: "p", Quantity: 1}},
+	} {
+		if _, err := AggregateItems(items); err == nil {
+			t.Fatalf("AggregateItems(%#v) unexpectedly succeeded", items)
+		}
+	}
+}
+
+func TestCalculateTotalUsesExactCurrencyScale(t *testing.T) {
+	got, err := CalculateTotal([]PricedSaleItem{{ProductID: "p1", Quantity: 2, UnitPrice: "1.25"}, {ProductID: "p2", Quantity: 1, UnitPrice: "2.40"}}, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != "4.90" {
+		t.Fatalf("CalculateTotal() = %q, want 4.90", got)
+	}
+}
+
+func TestCalculateTotalSupportsZeroDecimalAndZeroPriceCurrencies(t *testing.T) {
+	got, err := CalculateTotal([]PricedSaleItem{{ProductID: "p1", Quantity: 2, UnitPrice: "200"}, {ProductID: "p2", Quantity: 4, UnitPrice: "0"}}, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != "400" {
+		t.Fatalf("CalculateTotal() = %q, want 400", got)
+	}
+}
+
+func TestCalculateTotalPadsFractionToCurrencyScale(t *testing.T) {
+	got, err := CalculateTotal([]PricedSaleItem{{ProductID: "p1", Quantity: 1, UnitPrice: "1.2"}}, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != "1.20" {
+		t.Fatalf("CalculateTotal() = %q, want 1.20", got)
+	}
+}
+
+func TestCalculateTotalRejectsScaleAndQuantityErrors(t *testing.T) {
+	for _, tc := range []struct {
+		items []PricedSaleItem
+		scale int
+	}{
+		{items: []PricedSaleItem{{ProductID: "p", Quantity: 1, UnitPrice: "1.001"}}, scale: 2},
+		{items: []PricedSaleItem{{ProductID: "p", Quantity: 1, UnitPrice: "-1.00"}}, scale: 2},
+		{items: []PricedSaleItem{{ProductID: "p", Quantity: 0, UnitPrice: "1.00"}}, scale: 2},
+		{items: []PricedSaleItem{{ProductID: "p", Quantity: 1, UnitPrice: "1.00"}}, scale: 10},
+	} {
+		if _, err := CalculateTotal(tc.items, tc.scale); err == nil {
+			t.Fatalf("CalculateTotal(%#v, %d) unexpectedly succeeded", tc.items, tc.scale)
+		}
+	}
+}

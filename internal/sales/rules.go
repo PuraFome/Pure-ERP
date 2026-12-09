@@ -2,6 +2,11 @@ package sales
 
 import (
 	"errors"
+	"fmt"
+	"math"
+	"math/big"
+	"sort"
+	"strings"
 )
 
 var (
@@ -15,7 +20,111 @@ var (
 	ErrRefundExceedsReceipts = errors.New("reembolso excede recebimentos")
 	ErrCashWouldBeNegative   = errors.New("movimentação deixaria o numerário negativo")
 	ErrCashAmountOverflow    = errors.New("valor de caixa excede o limite suportado")
+	ErrInvalidSaleItem       = errors.New("item de venda inválido")
+	ErrInvalidPrice          = errors.New("preço de venda inválido")
+	ErrEmptySale             = errors.New("venda precisa ter ao menos um item")
 )
+
+type SaleItem struct {
+	ProductID string
+	Quantity  int64
+}
+
+type PricedSaleItem struct {
+	ProductID string
+	Quantity  int64
+	UnitPrice string
+}
+
+// AggregateItems combines repeated products before stock is checked.
+func AggregateItems(items []SaleItem) ([]SaleItem, error) {
+	if len(items) == 0 {
+		return nil, ErrEmptySale
+	}
+	quantities := make(map[string]int64, len(items))
+	for _, item := range items {
+		id := strings.TrimSpace(item.ProductID)
+		if id == "" || item.Quantity <= 0 {
+			return nil, ErrInvalidSaleItem
+		}
+		if quantities[id] > math.MaxInt64-item.Quantity {
+			return nil, ErrInvalidQuantity
+		}
+		quantities[id] += item.Quantity
+	}
+	result := make([]SaleItem, 0, len(quantities))
+	for id, quantity := range quantities {
+		result = append(result, SaleItem{ProductID: id, Quantity: quantity})
+	}
+	sort.Slice(result, func(i, j int) bool { return result[i].ProductID < result[j].ProductID })
+	return result, nil
+}
+
+// CalculateTotal performs exact arithmetic in the tenant currency's minor units.
+func CalculateTotal(items []PricedSaleItem, scale int) (string, error) {
+	if len(items) == 0 {
+		return "", ErrEmptySale
+	}
+	if scale < 0 || scale > 9 {
+		return "", ErrInvalidPrice
+	}
+	unit := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(scale)), nil)
+	total := new(big.Int)
+	for _, item := range items {
+		if strings.TrimSpace(item.ProductID) == "" || item.Quantity <= 0 {
+			return "", ErrInvalidSaleItem
+		}
+		minor, err := parsePriceMinor(item.UnitPrice, scale)
+		if err != nil {
+			return "", err
+		}
+		lineTotal := new(big.Int).Mul(minor, big.NewInt(item.Quantity))
+		total.Add(total, lineTotal)
+	}
+	return formatMinor(total, unit, scale), nil
+}
+
+func parsePriceMinor(price string, scale int) (*big.Int, error) {
+	parts := strings.Split(price, ".")
+	if len(parts) > 2 || parts[0] == "" || len(parts) == 2 && (parts[1] == "" || len(parts[1]) > scale) {
+		return nil, ErrInvalidPrice
+	}
+	for _, part := range parts {
+		for _, char := range part {
+			if char < '0' || char > '9' {
+				return nil, ErrInvalidPrice
+			}
+		}
+	}
+	whole, ok := new(big.Int).SetString(parts[0], 10)
+	if !ok {
+		return nil, ErrInvalidPrice
+	}
+	fraction := ""
+	if len(parts) == 2 {
+		fraction = parts[1]
+	}
+	fraction += strings.Repeat("0", scale-len(fraction))
+	fractional, ok := new(big.Int).SetString(fraction, 10)
+	if scale == 0 && fraction == "" {
+		fractional, ok = new(big.Int), true
+	}
+	if !ok {
+		return nil, ErrInvalidPrice
+	}
+	unit := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(scale)), nil)
+	minor := new(big.Int).Mul(whole, unit)
+	return minor.Add(minor, fractional), nil
+}
+
+func formatMinor(minor, unit *big.Int, scale int) string {
+	if scale == 0 {
+		return minor.String()
+	}
+	whole, fraction := new(big.Int), new(big.Int)
+	whole.QuoRem(minor, unit, fraction)
+	return fmt.Sprintf("%s.%0*s", whole.String(), scale, fraction.String())
+}
 
 type SaleLine struct {
 	ProductID string
