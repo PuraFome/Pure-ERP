@@ -38,9 +38,9 @@
         </div>
         <p class="opening-float"><span>{{ message('openingFloat') }}</span> {{ formatMoney(openingFloatValue()) }}</p>
 
-        @if (isAdmin()) {
-          <form class="movement-form" (ngSubmit)="record(CashMovementKind.SUPPLY)">
-            <h3>{{ message('supply') }} / {{ message('withdrawal') }}</h3>
+        @if (canOperate()) {
+          <form class="movement-form" (ngSubmit)="isAdmin() ? record(CashMovementKind.SUPPLY) : requestMovement(CashMovementKind.SUPPLY)">
+            <h3>{{ isAdmin() ? approvalMessage('direct') : approvalMessage('requestTitle') }}</h3>
             <mat-form-field appearance="outline">
               <mat-label>{{ message('amount') }} ({{ currency }})</mat-label>
               <input matInput name="movementAmount" inputmode="decimal" required [(ngModel)]="amount">
@@ -50,11 +50,26 @@
               <input matInput name="movementReason" required minlength="3" maxlength="300" [(ngModel)]="reason">
             </mat-form-field>
             <div class="movement-actions">
-              <button mat-stroked-button type="submit" data-testid="cash-movement" [disabled]="busy() || !amount.trim() || reason.trim().length < 3">{{ message('supply') }}</button>
-              <button mat-stroked-button type="button" [disabled]="busy() || !amount.trim() || reason.trim().length < 3" (click)="record(CashMovementKind.WITHDRAWAL)">{{ message('withdrawal') }}</button>
+              <button mat-stroked-button type="submit" [attr.data-testid]="isAdmin() ? 'cash-movement' : 'cash-request'" [disabled]="busy() || !amount.trim() || reason.trim().length < 3">{{ isAdmin() ? message('supply') : approvalMessage('requestSupply') }}</button>
+              <button mat-stroked-button type="button" [disabled]="busy() || !amount.trim() || reason.trim().length < 3" (click)="isAdmin() ? record(CashMovementKind.WITHDRAWAL) : requestMovement(CashMovementKind.WITHDRAWAL)">{{ isAdmin() ? message('withdrawal') : approvalMessage('requestWithdrawal') }}</button>
             </div>
           </form>
         }
+
+        <section class="request-list" aria-labelledby="cash-requests-title">
+          <h3 id="cash-requests-title">{{ approvalMessage('requests') }}</h3>
+          @if (requests().length === 0) { <p>{{ approvalMessage('empty') }}</p> }
+          @for (request of requests(); track request.id) {
+            <article class="request-item">
+              <strong>{{ request.kind === CashMovementKind.SUPPLY ? message('supply') : message('withdrawal') }} · {{ formatMoney(request.amount) }}</strong>
+              <span>{{ request.reason }} · {{ approvalMessage(request.status === 'pending' ? 'pending' : request.status === 'approved' ? 'approved' : 'rejected') }}</span>
+              @if (isAdmin() && request.status === 'pending') {
+                <button mat-stroked-button type="button" [disabled]="busy()" (click)="decide(request, true)">{{ approvalMessage('approve') }}</button>
+                <button mat-stroked-button type="button" [disabled]="busy()" (click)="decide(request, false)">{{ approvalMessage('reject') }}</button>
+              }
+            </article>
+          }
+        </section>
 
         <form class="closing-form" (ngSubmit)="closeSession()">
           <mat-form-field appearance="outline">

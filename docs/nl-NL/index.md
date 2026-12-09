@@ -15,7 +15,7 @@ Deze documentatie laat zien wat het ERP nu al kan, waar de bijbehorende code sta
 - **Technische basis en toegang:** Go, Connect, Protocol Buffers, Angular Material en CockroachDB met TLS. Inloggen, een winkel kiezen nadat het wachtwoord is gecontroleerd, lidmaatschap opnieuw valideren, verplichte TOTP voor beheerders en rechten die ook door de API worden gecontroleerd. Nieuwe wachtwoorden zijn minimaal 12 tekens lang. Uitnodigingen en wachtwoordherstel ontbreken nog; SMTP wordt instelbaar.
 - **Categorieën en producten:** categorieën aanmaken en bewerken; producten zoeken, aanpassen, activeren en deactiveren. Een verkoopprijs is verplicht, ook als die nul is. JPG-, PNG- en WebP-afbeeldingen mogen maximaal 5 MB zijn. Wijzigingen komen in het auditlog.
 - **Voorraad:** beginvoorraad, handmatige ontvangst, correcties op basis van een fysieke telling, een onveranderbaar mutatielog, geschiedenis en reconciliatie. Een verlaging vereist een beheerder; negatieve voorraad is niet toegestaan. Idempotentiesleutels beschermen schrijfacties.
-- **Kassa's en sessies:** de beheerder registreert fysieke kassa's bij Instellingen. Beheerders en verkopers kunnen actieve terminals bekijken en een sessie openen of sluiten. Per terminal kan maar één sessie tegelijk openstaan. Alleen een beheerder kan een storting of opname rechtstreeks boeken; een verkopersverzoek met aparte goedkeuring bestaat nog niet.
+- **Kassa's en sessies:** de beheerder registreert fysieke kassa's bij Instellingen. Beheerders en verkopers kunnen actieve terminals bekijken en een sessie openen of sluiten. Per terminal kan maar één sessie tegelijk openstaan. Alleen een beheerder kan een storting of opname rechtstreeks boeken. De verkoper kan een storting of opname aanvragen; de beheerder keurt het verzoek goed of wijst het af. Een openstaand verzoek blokkeert het sluiten van de kassa.
 - **Interface:** de routes zijn `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` en `/cash`. De app biedt 25 talen: de 24 officiële EU-talen en Braziliaans-Portugees. Het thema volgt het systeem of is licht/donker in te stellen; de keuze wordt bewaard.
 
 **Codereferenties:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Verkopen werken nog niet door in het kassaldo. De service weigert een sessie te 
 
 ## Huidig MVP-plan
 
-1. Een verkoper een storting of opname laten aanvragen en de beheerder apart laten goedkeuren; verkopen en fiscale statussen aan het kassasluiten koppelen.
+1. Verkopen en fiscale statussen aan het kassasaldo en de afsluiting koppelen; verzoeken en goedkeuring werken al.
 2. Interne verkoop toevoegen met winkelmand, prijsberekening op de server, gesplitste betalingen, idempotentie en een atomaire voorraadboeking.
 3. Gedeeltelijke en volledige retouren ondersteunen, met reden, keuze voor herverkoop of afschrijving en een terugbetaling die niet hoger is dan het ontvangen bedrag.
 4. NFC-e model 65 voor Brazilië volledig realiseren: door de accountant gecontroleerde fiscale gegevens, beveiligd certificaat en CSC, XML opbouwen en ondertekenen, eerst testen in São Paulo, SEFAZ-antwoorden en afwijzingen verwerken, XML/protocol bewaren, DANFE met QR-code, annulering en toegestane noodprocedure.

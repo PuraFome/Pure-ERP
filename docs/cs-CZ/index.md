@@ -15,7 +15,7 @@ Tato stránka popisuje, co ERP již umí, kde je příslušný kód a co zbývá
 - **Základ a přístup:** Go, Connect, Protocol Buffers, Angular Material a CockroachDB s TLS. Přihlášení, výběr prodejny po ověření hesla, opětovná kontrola členství, povinné TOTP pro správce a oprávnění ověřovaná na API. Nová hesla musí mít alespoň 12 znaků. Pozvánky a obnova hesla zatím chybí; SMTP bude možné nakonfigurovat.
 - **Kategorie a produkty:** vytváření a úpravy kategorií; vyhledávání, úpravy, aktivace a deaktivace produktů. Prodejní cena je povinná, včetně nulové. Nahrávat lze JPG, PNG a WebP do 5 MB. Změny se zapisují do auditní stopy.
 - **Zásoby:** počáteční stav, ruční příjem, úprava podle fyzické inventury, neměnná účetní kniha pohybů, historie a kontrolní porovnání. Snížení stavu vyžaduje správce; záporný stav není povolen. Zápisy chrání idempotentní klíče.
-- **Pokladní terminály a směny:** správce registruje fyzické pokladny v Nastavení. Správce i prodavač vidí aktivní terminály a mohou směnu otevřít nebo uzavřít. Na terminálu smí být otevřená jen jedna směna. Přímé zadání vkladu či výběru smí provést pouze správce; samostatný požadavek prodavače s následným schválením zatím hotový není.
+- **Pokladní terminály a směny:** správce registruje fyzické pokladny v Nastavení. Správce i prodavač vidí aktivní terminály a mohou směnu otevřít nebo uzavřít. Na terminálu smí být otevřená jen jedna směna. Přímé zadání vkladu či výběru smí provést pouze správce. Prodavač může požádat o vklad nebo výběr a správce žádost schválí či zamítne. Nevyřízená žádost brání uzavření směny.
 - **Rozhraní:** dostupné trasy jsou `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` a `/cash`. Aplikace nabízí 25 lokalizací: 24 úředních jazyků EU a brazilskou portugalštinu. Motiv lze nastavit podle systému, na světlý nebo tmavý a volba se ukládá.
 
 **Odkazy na kód:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Prodeje zatím nemění stav pokladny. Služba odmítne uzavření, pokud je č�
 
 ## Aktuální plán MVP
 
-1. Přidat žádost prodavače o vklad/výběr a samostatné schválení správcem; propojit prodeje a daňové stavy s uzavřením pokladny.
+1. Propojit prodeje a daňové stavy se zůstatkem a uzavřením pokladny; žádosti a schvalování už fungují.
 2. Dokončit interní prodej: košík, přepočet cen na serveru, rozdělené platby, idempotence a atomické snížení zásob.
 3. Přidat částečné i úplné vratky s důvodem, rozhodnutím o opětovném prodeji či vyřazení a refundací nejvýše do přijaté částky.
 4. Implementovat NFC-e model 65 pro Brazílii: účetním ověřené daňové údaje, zabezpečený certifikát a CSC, tvorbu a podpis XML, první testy v São Paulu, odpovědi a odmítnutí SEFAZ, uložení XML/protokolu, DANFE s QR kódem, storno a povolený nouzový režim.

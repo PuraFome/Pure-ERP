@@ -11,6 +11,10 @@
 .movement-form h3 { flex-basis: 100%; }
 .movement-form mat-form-field, .closing-form mat-form-field, .opening-form mat-form-field { min-width: min(100%, 14rem); }
 .movement-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.request-list { display: grid; gap: .75rem; border-top: 1px solid var(--mat-sys-outline-variant); padding-top: 1rem; }
+.request-list h3 { margin: 0; }
+.request-item { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .75rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: .75rem; }
+.request-item span { flex: 1 1 15rem; }
 .closing-form, .opening-form { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .closed-card { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); align-items: center; color: var(--mat-sys-on-surface-variant); }
 @media (max-width: 600px) { .expected-cash { text-align: left; } }

@@ -15,7 +15,7 @@ This page describes what the ERP can do today, where the code lives and what rem
 - **Platform and access:** Go, Connect, Protocol Buffers, Angular Material and CockroachDB over TLS. Sign-in, shop selection after password verification, membership revalidation, mandatory TOTP for administrators and API-side permission checks. New passwords must be at least 12 characters. User invitations and password recovery are not implemented; SMTP will be configurable.
 - **Categories and products:** create and edit categories; search, edit, activate and deactivate products. A sale price is required, including zero. JPG, PNG and WebP uploads are limited to 5 MB. Changes are recorded in the audit trail.
 - **Stock:** opening balance, manual receipts, physical-count adjustments, an immutable movement ledger, history and reconciliation. Reductions require an administrator; negative stock is rejected. Idempotency keys protect writes.
-- **Till terminals and sessions:** an administrator registers physical tills in Settings. Administrators and sales staff can view active terminals and open or close a session. Each terminal can have only one open session. Only an administrator can post a cash supply or withdrawal directly; a staff request with separate approval is not available yet.
+- **Till terminals and sessions:** an administrator registers physical tills in Settings. Administrators and sales staff can view active terminals and open or close a session. Each terminal can have only one open session. Staff can request a cash supply or withdrawal; an administrator approves or rejects it. An unresolved request blocks closing. Administrators can also post a movement directly.
 - **Interface:** routes are `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` and `/cash`. The app supports 25 locales: the 24 official EU languages plus Brazilian Portuguese. The theme follows the system by default; users can also choose light or dark, and the preference is saved.
 
 **Code references:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Sales do not yet change the till balance. The service prevents closing while the
 
 ## Current MVP plan
 
-1. Let sales staff request a cash supply or withdrawal and require separate administrator approval; connect sales and fiscal states to till closing.
+1. Connect sales and fiscal states to till balances and closing. Staff requests, administrator decisions and the pending-request closing block are implemented.
 2. Build internal sales with a basket, server-side price calculation, split payments, idempotency and an atomic stock deduction.
 3. Add partial and full returns with a reason, a resale-or-discard decision and refunds capped at the amount received.
 4. Deliver Brazil’s NFC-e model 65 flow: accountant-validated tax data, protected certificate and CSC, XML generation and signing, São Paulo sandbox testing, SEFAZ responses and rejections, XML/protocol storage, DANFE with QR code, cancellation and the contingency procedure allowed by the state.

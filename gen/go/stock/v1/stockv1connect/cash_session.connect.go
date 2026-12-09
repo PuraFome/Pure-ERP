@@ -42,6 +42,15 @@ const (
 	// CashSessionServiceRecordCashMovementProcedure is the fully-qualified name of the
 	// CashSessionService's RecordCashMovement RPC.
 	CashSessionServiceRecordCashMovementProcedure = "/stock.v1.CashSessionService/RecordCashMovement"
+	// CashSessionServiceRequestCashMovementProcedure is the fully-qualified name of the
+	// CashSessionService's RequestCashMovement RPC.
+	CashSessionServiceRequestCashMovementProcedure = "/stock.v1.CashSessionService/RequestCashMovement"
+	// CashSessionServiceListCashMovementRequestsProcedure is the fully-qualified name of the
+	// CashSessionService's ListCashMovementRequests RPC.
+	CashSessionServiceListCashMovementRequestsProcedure = "/stock.v1.CashSessionService/ListCashMovementRequests"
+	// CashSessionServiceDecideCashMovementRequestProcedure is the fully-qualified name of the
+	// CashSessionService's DecideCashMovementRequest RPC.
+	CashSessionServiceDecideCashMovementRequestProcedure = "/stock.v1.CashSessionService/DecideCashMovementRequest"
 	// CashSessionServiceCloseCashSessionProcedure is the fully-qualified name of the
 	// CashSessionService's CloseCashSession RPC.
 	CashSessionServiceCloseCashSessionProcedure = "/stock.v1.CashSessionService/CloseCashSession"
@@ -52,6 +61,9 @@ type CashSessionServiceClient interface {
 	GetActiveCashSession(context.Context, *connect.Request[v1.GetActiveCashSessionRequest]) (*connect.Response[v1.GetActiveCashSessionResponse], error)
 	OpenCashSession(context.Context, *connect.Request[v1.OpenCashSessionRequest]) (*connect.Response[v1.OpenCashSessionResponse], error)
 	RecordCashMovement(context.Context, *connect.Request[v1.RecordCashMovementRequest]) (*connect.Response[v1.RecordCashMovementResponse], error)
+	RequestCashMovement(context.Context, *connect.Request[v1.RequestCashMovementRequest]) (*connect.Response[v1.RequestCashMovementResponse], error)
+	ListCashMovementRequests(context.Context, *connect.Request[v1.ListCashMovementRequestsRequest]) (*connect.Response[v1.ListCashMovementRequestsResponse], error)
+	DecideCashMovementRequest(context.Context, *connect.Request[v1.DecideCashMovementRequestRequest]) (*connect.Response[v1.DecideCashMovementRequestResponse], error)
 	CloseCashSession(context.Context, *connect.Request[v1.CloseCashSessionRequest]) (*connect.Response[v1.CloseCashSessionResponse], error)
 }
 
@@ -84,6 +96,24 @@ func NewCashSessionServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			connect.WithSchema(cashSessionServiceMethods.ByName("RecordCashMovement")),
 			connect.WithClientOptions(opts...),
 		),
+		requestCashMovement: connect.NewClient[v1.RequestCashMovementRequest, v1.RequestCashMovementResponse](
+			httpClient,
+			baseURL+CashSessionServiceRequestCashMovementProcedure,
+			connect.WithSchema(cashSessionServiceMethods.ByName("RequestCashMovement")),
+			connect.WithClientOptions(opts...),
+		),
+		listCashMovementRequests: connect.NewClient[v1.ListCashMovementRequestsRequest, v1.ListCashMovementRequestsResponse](
+			httpClient,
+			baseURL+CashSessionServiceListCashMovementRequestsProcedure,
+			connect.WithSchema(cashSessionServiceMethods.ByName("ListCashMovementRequests")),
+			connect.WithClientOptions(opts...),
+		),
+		decideCashMovementRequest: connect.NewClient[v1.DecideCashMovementRequestRequest, v1.DecideCashMovementRequestResponse](
+			httpClient,
+			baseURL+CashSessionServiceDecideCashMovementRequestProcedure,
+			connect.WithSchema(cashSessionServiceMethods.ByName("DecideCashMovementRequest")),
+			connect.WithClientOptions(opts...),
+		),
 		closeCashSession: connect.NewClient[v1.CloseCashSessionRequest, v1.CloseCashSessionResponse](
 			httpClient,
 			baseURL+CashSessionServiceCloseCashSessionProcedure,
@@ -95,10 +125,13 @@ func NewCashSessionServiceClient(httpClient connect.HTTPClient, baseURL string, 
 
 // cashSessionServiceClient implements CashSessionServiceClient.
 type cashSessionServiceClient struct {
-	getActiveCashSession *connect.Client[v1.GetActiveCashSessionRequest, v1.GetActiveCashSessionResponse]
-	openCashSession      *connect.Client[v1.OpenCashSessionRequest, v1.OpenCashSessionResponse]
-	recordCashMovement   *connect.Client[v1.RecordCashMovementRequest, v1.RecordCashMovementResponse]
-	closeCashSession     *connect.Client[v1.CloseCashSessionRequest, v1.CloseCashSessionResponse]
+	getActiveCashSession      *connect.Client[v1.GetActiveCashSessionRequest, v1.GetActiveCashSessionResponse]
+	openCashSession           *connect.Client[v1.OpenCashSessionRequest, v1.OpenCashSessionResponse]
+	recordCashMovement        *connect.Client[v1.RecordCashMovementRequest, v1.RecordCashMovementResponse]
+	requestCashMovement       *connect.Client[v1.RequestCashMovementRequest, v1.RequestCashMovementResponse]
+	listCashMovementRequests  *connect.Client[v1.ListCashMovementRequestsRequest, v1.ListCashMovementRequestsResponse]
+	decideCashMovementRequest *connect.Client[v1.DecideCashMovementRequestRequest, v1.DecideCashMovementRequestResponse]
+	closeCashSession          *connect.Client[v1.CloseCashSessionRequest, v1.CloseCashSessionResponse]
 }
 
 // GetActiveCashSession calls stock.v1.CashSessionService.GetActiveCashSession.
@@ -116,6 +149,21 @@ func (c *cashSessionServiceClient) RecordCashMovement(ctx context.Context, req *
 	return c.recordCashMovement.CallUnary(ctx, req)
 }
 
+// RequestCashMovement calls stock.v1.CashSessionService.RequestCashMovement.
+func (c *cashSessionServiceClient) RequestCashMovement(ctx context.Context, req *connect.Request[v1.RequestCashMovementRequest]) (*connect.Response[v1.RequestCashMovementResponse], error) {
+	return c.requestCashMovement.CallUnary(ctx, req)
+}
+
+// ListCashMovementRequests calls stock.v1.CashSessionService.ListCashMovementRequests.
+func (c *cashSessionServiceClient) ListCashMovementRequests(ctx context.Context, req *connect.Request[v1.ListCashMovementRequestsRequest]) (*connect.Response[v1.ListCashMovementRequestsResponse], error) {
+	return c.listCashMovementRequests.CallUnary(ctx, req)
+}
+
+// DecideCashMovementRequest calls stock.v1.CashSessionService.DecideCashMovementRequest.
+func (c *cashSessionServiceClient) DecideCashMovementRequest(ctx context.Context, req *connect.Request[v1.DecideCashMovementRequestRequest]) (*connect.Response[v1.DecideCashMovementRequestResponse], error) {
+	return c.decideCashMovementRequest.CallUnary(ctx, req)
+}
+
 // CloseCashSession calls stock.v1.CashSessionService.CloseCashSession.
 func (c *cashSessionServiceClient) CloseCashSession(ctx context.Context, req *connect.Request[v1.CloseCashSessionRequest]) (*connect.Response[v1.CloseCashSessionResponse], error) {
 	return c.closeCashSession.CallUnary(ctx, req)
@@ -126,6 +174,9 @@ type CashSessionServiceHandler interface {
 	GetActiveCashSession(context.Context, *connect.Request[v1.GetActiveCashSessionRequest]) (*connect.Response[v1.GetActiveCashSessionResponse], error)
 	OpenCashSession(context.Context, *connect.Request[v1.OpenCashSessionRequest]) (*connect.Response[v1.OpenCashSessionResponse], error)
 	RecordCashMovement(context.Context, *connect.Request[v1.RecordCashMovementRequest]) (*connect.Response[v1.RecordCashMovementResponse], error)
+	RequestCashMovement(context.Context, *connect.Request[v1.RequestCashMovementRequest]) (*connect.Response[v1.RequestCashMovementResponse], error)
+	ListCashMovementRequests(context.Context, *connect.Request[v1.ListCashMovementRequestsRequest]) (*connect.Response[v1.ListCashMovementRequestsResponse], error)
+	DecideCashMovementRequest(context.Context, *connect.Request[v1.DecideCashMovementRequestRequest]) (*connect.Response[v1.DecideCashMovementRequestResponse], error)
 	CloseCashSession(context.Context, *connect.Request[v1.CloseCashSessionRequest]) (*connect.Response[v1.CloseCashSessionResponse], error)
 }
 
@@ -154,6 +205,24 @@ func NewCashSessionServiceHandler(svc CashSessionServiceHandler, opts ...connect
 		connect.WithSchema(cashSessionServiceMethods.ByName("RecordCashMovement")),
 		connect.WithHandlerOptions(opts...),
 	)
+	cashSessionServiceRequestCashMovementHandler := connect.NewUnaryHandler(
+		CashSessionServiceRequestCashMovementProcedure,
+		svc.RequestCashMovement,
+		connect.WithSchema(cashSessionServiceMethods.ByName("RequestCashMovement")),
+		connect.WithHandlerOptions(opts...),
+	)
+	cashSessionServiceListCashMovementRequestsHandler := connect.NewUnaryHandler(
+		CashSessionServiceListCashMovementRequestsProcedure,
+		svc.ListCashMovementRequests,
+		connect.WithSchema(cashSessionServiceMethods.ByName("ListCashMovementRequests")),
+		connect.WithHandlerOptions(opts...),
+	)
+	cashSessionServiceDecideCashMovementRequestHandler := connect.NewUnaryHandler(
+		CashSessionServiceDecideCashMovementRequestProcedure,
+		svc.DecideCashMovementRequest,
+		connect.WithSchema(cashSessionServiceMethods.ByName("DecideCashMovementRequest")),
+		connect.WithHandlerOptions(opts...),
+	)
 	cashSessionServiceCloseCashSessionHandler := connect.NewUnaryHandler(
 		CashSessionServiceCloseCashSessionProcedure,
 		svc.CloseCashSession,
@@ -168,6 +237,12 @@ func NewCashSessionServiceHandler(svc CashSessionServiceHandler, opts ...connect
 			cashSessionServiceOpenCashSessionHandler.ServeHTTP(w, r)
 		case CashSessionServiceRecordCashMovementProcedure:
 			cashSessionServiceRecordCashMovementHandler.ServeHTTP(w, r)
+		case CashSessionServiceRequestCashMovementProcedure:
+			cashSessionServiceRequestCashMovementHandler.ServeHTTP(w, r)
+		case CashSessionServiceListCashMovementRequestsProcedure:
+			cashSessionServiceListCashMovementRequestsHandler.ServeHTTP(w, r)
+		case CashSessionServiceDecideCashMovementRequestProcedure:
+			cashSessionServiceDecideCashMovementRequestHandler.ServeHTTP(w, r)
 		case CashSessionServiceCloseCashSessionProcedure:
 			cashSessionServiceCloseCashSessionHandler.ServeHTTP(w, r)
 		default:
@@ -189,6 +264,18 @@ func (UnimplementedCashSessionServiceHandler) OpenCashSession(context.Context, *
 
 func (UnimplementedCashSessionServiceHandler) RecordCashMovement(context.Context, *connect.Request[v1.RecordCashMovementRequest]) (*connect.Response[v1.RecordCashMovementResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.CashSessionService.RecordCashMovement is not implemented"))
+}
+
+func (UnimplementedCashSessionServiceHandler) RequestCashMovement(context.Context, *connect.Request[v1.RequestCashMovementRequest]) (*connect.Response[v1.RequestCashMovementResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.CashSessionService.RequestCashMovement is not implemented"))
+}
+
+func (UnimplementedCashSessionServiceHandler) ListCashMovementRequests(context.Context, *connect.Request[v1.ListCashMovementRequestsRequest]) (*connect.Response[v1.ListCashMovementRequestsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.CashSessionService.ListCashMovementRequests is not implemented"))
+}
+
+func (UnimplementedCashSessionServiceHandler) DecideCashMovementRequest(context.Context, *connect.Request[v1.DecideCashMovementRequestRequest]) (*connect.Response[v1.DecideCashMovementRequestResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.CashSessionService.DecideCashMovementRequest is not implemented"))
 }
 
 func (UnimplementedCashSessionServiceHandler) CloseCashSession(context.Context, *connect.Request[v1.CloseCashSessionRequest]) (*connect.Response[v1.CloseCashSessionResponse], error) {

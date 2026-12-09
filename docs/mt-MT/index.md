@@ -15,7 +15,7 @@ Din id-dokumentazzjoni tispjega x’diġà jaħdem, fejn jinsab il-kodiċi relat
 - **Bażi u aċċess:** Go, Connect, Protocol Buffers, Angular Material u CockroachDB b’TLS. Dħul, għażla tal-ħanut wara verifika tal-password, verifika mill-ġdid tas-sħubija, TOTP obbligatorju għall-amministraturi u permessi kkontrollati mill-API. Passwords ġodda jeħtieġu mill-inqas 12-il karattru. L-istediniet u l-irkupru tal-password għadhom neqsin; SMTP se jkun konfigurabbli.
 - **Kategoriji u prodotti:** ħolqien u tibdil tal-kategoriji; tiftix, editjar, attivazzjoni u diżattivazzjoni tal-prodotti. Il-prezz tal-bejgħ huwa obbligatorju, anki jekk żero. Stampi JPG, PNG u WebP sa 5 MB. Il-bidliet jiġu rreġistrati.
 - **Stokk:** bilanċ tal-ftuħ, riċevimenti, korrezzjonijiet minn għadd fiżiku, reġistru tal-movimenti li ma jinbidilx, storja u rikonċiljazzjoni. Tnaqqis jeħtieġ amministratur; bilanċ negattiv jiġi miċħud. Iċ-ċwievet tal-idempotenza jipproteġu l-kitbiet.
-- **Kaxxijiet:** l-amministratur jirreġistra t-terminals fiżiċi fis-Settings. L-amministraturi u l-bejjiegħa jaraw it-terminals attivi u jistgħu jiftħu jew jagħlqu sessjoni; terminal jista’ jkollu sessjoni waħda miftuħa. Amministratur biss jista’ jirreġistra direttament dħul jew ħruġ ta’ flus. It-talba tal-bejjiegħ u l-approvazzjoni separata għadhom ma jeżistux.
+- **Kaxxijiet:** l-amministratur jirreġistra t-terminals fiżiċi fis-Settings. L-amministraturi u l-bejjiegħa jaraw it-terminals attivi u jistgħu jiftħu jew jagħlqu sessjoni; terminal jista’ jkollu sessjoni waħda miftuħa. Amministratur biss jista’ jirreġistra direttament dħul jew ħruġ ta’ flus. Il-bejjiegħ jista’ jitlob dħul jew ħruġ ta’ flus; l-amministratur japprova jew jiċħad it-talba. Talba pendenti twaqqaf l-għeluq tal-kaxxa.
 - **Interface:** rotot `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` u `/cash`. L-app tappoġġa 25 lokalità: l-24 lingwa uffiċjali tal-UE u l-Portugiż Brażiljan. It-tema ssegwi s-sistema b’mod awtomatiku; tista’ tintgħażel u tinżamm tema ċara jew skura.
 
 **Referenzi għall-kodiċi:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Il-bejgħ għadu ma jbiddilx il-bilanċ tar-reġistru tal-flus. Is-servizz jimbl
 
 ## Pjan attwali tal-MVP
 
-1. Żid talba ta’ dħul jew ħruġ mill-bejjiegħ u approvazzjoni separata mill-amministratur; rabat il-bejgħ u l-istatus fiskali mal-għeluq tar-reġistru tal-flus.
+1. Rabat il-bejgħ u l-istatus fiskali mal-bilanċ u l-għeluq tal-kaxxa; it-talbiet u l-approvazzjonijiet diġà jaħdmu.
 2. Ibni bejgħ intern b’basket, kalkolu tal-prezz fuq is-server, pagamenti maqsuma, idempotenza u tnaqqis atomiku tal-istokk.
 3. Appoġġja prospetti parzjali u sħaħ b’raġuni, għażla ta’ bejgħ mill-ġdid jew skartar u rifużjoni limitata għall-ħlasijiet riċevuti.
 4. Implimenta NFC-e mudell 65 fil-Brażil: dejta fiskali vvalidata mill-accountant, ċertifikat u CSC protetti, ġenerazzjoni u firma XML, prova ta’ homologação f’São Paulo, tweġibiet u rifjuti SEFAZ, ħażna tal-XML/protokoll, DANFE b’QR, kanċellazzjoni u proċedura ta’ kontinġenza permessa mill-istat.

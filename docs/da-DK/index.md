@@ -15,7 +15,7 @@ Denne side beskriver, hvad ERP-systemet kan nu, hvor koden findes, og hvad der m
 - **Grundlag og adgang:** Go, Connect, Protocol Buffers, Angular Material og CockroachDB med TLS. Login, valg af butik efter adgangskodekontrol, ny kontrol af medlemskab, obligatorisk TOTP for administratorer og rettigheder, der kontrolleres af API'et. Nye adgangskoder skal have mindst 12 tegn. Invitationer og nulstilling af adgangskoder mangler; SMTP gøres konfigurerbart.
 - **Kategorier og produkter:** oprettelse og redigering af kategorier; søgning, redigering, aktivering og deaktivering af produkter. Salgspris er obligatorisk, også når den er nul. JPG-, PNG- og WebP-billeder kan være op til 5 MB. Ændringer registreres i revisionssporet.
 - **Lager:** startsaldo, manuelle tilgange, regulering efter fysisk optælling, uforanderlig lagerbog, historik og afstemning. Reduktioner kræver en administrator; lageret kan ikke blive negativt. Idempotensnøgler beskytter skrivninger.
-- **Kasseterminaler og sessioner:** Administratoren opretter fysiske kasser under Indstillinger. Administratorer og sælgere kan se aktive terminaler og åbne eller lukke en session. Hver terminal har højst én åben session. Kun en administrator må registrere indbetalinger og hævninger direkte; en særskilt sælgeranmodning med efterfølgende godkendelse er endnu ikke implementeret.
+- **Kasseterminaler og sessioner:** Administratoren opretter fysiske kasser under Indstillinger. Administratorer og sælgere kan se aktive terminaler og åbne eller lukke en session. Hver terminal har højst én åben session. Kun en administrator må registrere indbetalinger og hævninger direkte. Sælgeren kan anmode om indbetaling eller udbetaling, som administratoren godkender eller afviser. En uafklaret anmodning blokerer lukning.
 - **Grænseflade:** ruterne er `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` og `/cash`. Appen har 25 sprogvarianter: EU's 24 officielle sprog samt brasiliansk portugisisk. Temaet kan følge systemet eller vælges som lyst eller mørkt, og valget gemmes.
 
 **Kodreferencer:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Salg påvirker endnu ikke kassens saldo. Servicen afviser lukning, når tællere
 
 ## Aktuel MVP-plan
 
-1. Tilføj en sælgeranmodning om indbetaling/hævning og en separat administratorgodkendelse; knyt salg og skattedokumenters status til kasselukningen.
+1. Knyt salg og skattedokumenters status til kassebeholdning og lukning; anmodninger og godkendelse fungerer allerede.
 2. Implementér internt salg med kurv, serverberegnede priser, delte betalinger, idempotens og atomisk lagerreduktion.
 3. Tilføj delvise og fulde returneringer med årsag, valg af videresalg eller kassation og tilbagebetaling begrænset til modtagne betalinger.
 4. Implementér NFC-e model 65 i Brasilien: skattedata valideret af revisor, beskyttet certifikat og CSC, XML-generering og signering, første test i São Paulo, SEFAZ-svar og afvisninger, opbevaring af XML/protokol, DANFE med QR-kode, annullering og tilladt beredskabsdrift.

@@ -15,7 +15,7 @@ Dokumentácia opisuje už dostupné funkcie, súvisiace odkazy na kód a zostáv
 - **Základ a prístup:** Go, Connect, Protocol Buffers, Angular Material a CockroachDB s TLS. Prihlásenie, výber predajne po overení hesla, opätovné overenie členstva, povinné TOTP pre správcov a oprávnenia kontrolované API. Nové heslá musia mať aspoň 12 znakov. Pozvánky a obnova hesla ešte nie sú hotové; SMTP bude konfigurovateľné.
 - **Kategórie a produkty:** vytváranie a úprava kategórií; vyhľadávanie, úprava, aktivácia a deaktivácia produktov. Predajná cena je povinná, aj keď je nulová. Obrázky JPG, PNG a WebP do 5 MB. Zmeny sa zaznamenávajú v audite.
 - **Zásoby:** počiatočný stav, príjem, úpravy podľa fyzickej inventúry, nemenný denník pohybov, história a zosúladenie. Zníženie vyžaduje správcu; záporný stav sa odmietne. Zápisy chránia idempotentné kľúče.
-- **Pokladnice:** správca registruje fyzické terminály v Nastaveniach. Správcovia a predajcovia vidia aktívne terminály a môžu otvoriť alebo zavrieť reláciu; na termináli môže byť otvorená iba jedna relácia. Priamy vklad alebo výber zaznamenáva iba správca. Žiadosť predajcu a samostatné schválenie zatiaľ nie sú k dispozícii.
+- **Pokladnice:** správca registruje fyzické terminály v Nastaveniach. Správcovia a predajcovia vidia aktívne terminály a môžu otvoriť alebo zavrieť reláciu; na termináli môže byť otvorená iba jedna relácia. Priamy vklad alebo výber zaznamenáva iba správca. Predajca môže požiadať o vklad alebo výber a správca žiadosť schváli či zamietne. Nevybavená žiadosť bráni uzavretiu pokladnice.
 - **Rozhranie:** trasy `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` a `/cash`. Aplikácia podporuje 25 lokalizácií: 24 úradných jazykov EÚ a brazílsku portugalčinu. Téma sa predvolene riadi systémom; možno vybrať a uložiť aj svetlú alebo tmavú.
 
 **Odkazy na kód:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Predaj zatiaľ nemení zostatok pokladnice. Služba blokuje zatvorenie, keď je 
 
 ## Aktuálny plán MVP
 
-1. Pridať žiadosť predajcu o vklad/výber so samostatným schválením správcom; prepojiť predaj a daňové stavy so zatvorením pokladnice.
+1. Prepojiť predaj a daňové stavy so zostatkom a zatvorením pokladnice; žiadosti a schvaľovanie už fungujú.
 2. Vybudovať interný predaj s košíkom, cenou prepočítanou na serveri, rozdelenými platbami, idempotenciou a atómovým odpočítaním zásob.
 3. Podporiť čiastočné a úplné vrátenie s dôvodom, rozhodnutím o opätovnom predaji alebo odpise a refundáciou najviac do výšky prijatých platieb.
 4. Implementovať brazílske NFC-e model 65: daňové údaje overené účtovníkom, chránený certifikát a CSC, vytvorenie a podpis XML, homologácia v São Paule, odpovede a zamietnutia SEFAZ, uchovanie XML/protokolu, DANFE s QR kódom, zrušenie a štátom povolený núdzový postup.

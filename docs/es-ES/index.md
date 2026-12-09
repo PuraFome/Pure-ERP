@@ -15,7 +15,7 @@ Esta documentación describe las funciones disponibles, dónde consultar el cód
 - **Base y acceso:** Go, Connect, Protocol Buffers, Angular Material y CockroachDB con TLS. Inicio de sesión, selección de tienda después de validar la contraseña, nueva validación de la membresía, TOTP obligatorio para administradores y permisos comprobados por la API. Las nuevas contraseñas requieren al menos 12 caracteres. Las invitaciones y la recuperación de contraseña aún no están implementadas; SMTP será configurable.
 - **Categorías y productos:** creación y edición de categorías; búsqueda, edición, activación y desactivación de productos. El precio de venta es obligatorio, incluso si es cero. Imágenes JPG, PNG y WebP de hasta 5 MB. Los cambios quedan registrados en auditoría.
 - **Inventario:** saldo inicial, recepciones, ajustes por recuento físico, registro inmutable de movimientos, historial y conciliación. Para reducir existencias se necesita un administrador; se rechazan saldos negativos. Las claves de idempotencia protegen las escrituras.
-- **Cajas:** el administrador registra los terminales físicos en Configuración. Administradores y vendedores consultan terminales activos y pueden abrir o cerrar una sesión; cada terminal admite una sola sesión abierta. Solo un administrador puede registrar directamente una entrada o retirada de efectivo. Aún no existe una solicitud del vendedor con aprobación independiente.
+- **Cajas:** el administrador registra los terminales físicos en Configuración. Administradores y vendedores consultan terminales activos y pueden abrir o cerrar una sesión; cada terminal admite una sola sesión abierta. Solo un administrador puede registrar directamente una entrada o retirada de efectivo. El vendedor puede solicitar una entrada o retirada de efectivo; un administrador la aprueba o rechaza. Una solicitud pendiente impide cerrar la caja.
 - **Interfaz:** rutas `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` y `/cash`. La aplicación admite 25 idiomas: los 24 oficiales de la UE y portugués de Brasil. El tema sigue al sistema de forma predeterminada; también se puede elegir y guardar el modo claro u oscuro.
 
 **Referencias al código:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Las ventas todavía no modifican el saldo de caja. El servicio impide cerrar cua
 
 ## Plan actual del MVP
 
-1. Añadir solicitudes de entrada/retirada de efectivo del vendedor con aprobación independiente del administrador; conectar ventas y estados fiscales con el cierre de caja.
+1. Conectar ventas y estados fiscales con el saldo y el cierre de caja; las solicitudes y aprobaciones ya funcionan.
 2. Crear ventas internas con carrito, precio recalculado en el servidor, pagos divididos, idempotencia y descuento atómico del inventario.
 3. Admitir devoluciones parciales y totales con motivo, decisión entre reventa o descarte y reembolso limitado a los pagos recibidos.
 4. Implementar NFC-e modelo 65 en Brasil: datos fiscales validados por el contable, certificado y CSC protegidos, generación y firma del XML, homologación en São Paulo, respuestas y rechazos de SEFAZ, conservación del XML/protocolo, DANFE con QR, cancelación y contingencia permitida por el estado.

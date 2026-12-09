@@ -74,3 +74,26 @@ test('captures all documented screens after their data loads', async ({ page }) 
     await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${filename}`), fullPage: true });
   }
 });
+
+test('captures the cash session in every locale and theme', async ({ page }) => {
+  test.setTimeout(180_000);
+  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['admin']);
+  await page.goto('/');
+  await page.getByLabel('E-mail').fill(testCredentials.email);
+  await page.getByLabel('Senha').fill(testCredentials.password);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'loja-demo' }).click();
+  await page.goto('/cash');
+  await page.getByLabel(`${getCashSessionMessage('pt-BR', 'openingFloat')} (BRL)`).fill('100,00');
+  await page.getByRole('button', { name: getCashSessionMessage('pt-BR', 'openSession') }).click();
+  for (const locale of supportedInterfaceLocales) {
+    await mkdir(resolve(process.cwd(), `../docs/screenshots/${locale}`), { recursive: true });
+    for (const theme of ['light', 'dark'] as const) {
+      await page.evaluate(value => localStorage.setItem('pure-erp.theme', value), theme);
+      await page.goto(`/cash?locale=${locale}`);
+      await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
+      await expect(page.getByRole('heading', { name: /CX-01/ })).toBeVisible();
+      await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/cash-session-${theme}.png`), fullPage: true });
+    }
+  }
+});

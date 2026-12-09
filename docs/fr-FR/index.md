@@ -15,7 +15,7 @@ Cette documentation présente les fonctions déjà disponibles, leurs référenc
 - **Socle et accès :** services Go avec Connect et Protocol Buffers, interface Angular Material, CockroachDB avec TLS. Connexion, sélection du magasin après vérification du mot de passe, nouvelle validation de l’adhésion, TOTP obligatoire pour les administrateurs et autorisations vérifiées par l’API. Les nouveaux mots de passe font au moins 12 caractères. Invitations et récupération de mot de passe restent à faire; SMTP sera configurable.
 - **Catégories et produits :** création et modification des catégories; recherche, modification, activation et désactivation des produits. Le prix de vente est obligatoire, y compris à zéro. Images JPG, PNG ou WebP jusqu’à 5 Mo. Les changements sont audités.
 - **Stock :** solde initial, réceptions, corrections par inventaire physique, journal immuable, historique et rapprochement. Une baisse nécessite un administrateur; le stock négatif est refusé. Les écritures sont protégées contre les doublons par idempotence.
-- **Caisses :** l’administrateur configure les terminaux dans Paramètres. Administrateurs et vendeurs voient les terminaux actifs et peuvent ouvrir ou fermer une session; une seule session ouverte est permise par terminal. Seul l’administrateur inscrit directement un apport ou un retrait. La demande du vendeur avec approbation distincte reste à développer.
+- **Caisses :** l’administrateur configure les terminaux dans Paramètres. Administrateurs et vendeurs voient les terminaux actifs et peuvent ouvrir ou fermer une session; une seule session ouverte est permise par terminal. Seul l’administrateur inscrit directement un apport ou un retrait. Le vendeur peut demander un apport ou un retrait; l’administrateur accepte ou refuse la demande. Une demande en attente empêche la fermeture de la caisse.
 - **Interface :** routes `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` et `/cash`. L’application offre 25 langues (les 24 langues officielles de l’UE et le portugais du Brésil). Le thème suit le système par défaut; les choix clair et sombre sont aussi disponibles et mémorisés.
 
 **Références du code:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Les ventes ne modifient pas encore le solde de caisse. La fermeture est bloquée
 
 ## Plan actuel du MVP
 
-1. Ajouter les demandes d’apport ou de retrait par le vendeur, l’approbation distincte par un administrateur et relier ventes et états fiscaux à la fermeture.
+1. Relier ventes et états fiscaux au solde et à la fermeture de la caisse; les demandes et décisions fonctionnent déjà.
 2. Créer les ventes internes : panier, prix recalculé côté serveur, paiements fractionnés, idempotence et déduction atomique du stock.
 3. Gérer les retours partiels ou complets avec motif, décision de remise en vente ou rebut et remboursement plafonné aux paiements reçus.
 4. Réaliser NFC-e modèle 65 au Brésil : données fiscales validées par le comptable, certificat et CSC protégés, génération et signature XML, homologation à São Paulo, réponses et rejets SEFAZ, conservation XML/protocole, DANFE avec QR, annulation et contingence permise par l’État.

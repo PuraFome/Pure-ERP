@@ -15,7 +15,7 @@ Míníonn an leathanach seo na gnéithe atá ag obair cheana, na tagairtí cód 
 - **Bunús agus rochtain:** Go, Connect, Protocol Buffers, Angular Material agus CockroachDB le TLS. Logáil isteach, siopa a roghnú tar éis an pasfhocal a fhíorú, ballraíocht a athsheiceáil, TOTP éigeantach do riarthóirí agus ceadanna á bhfíorú ag an API. Caithfidh 12 charachtar ar a laghad a bheith i bpasfhocail nua. Níl cuirí ná athshocrú pasfhocail ar fáil fós; beidh SMTP inchumraithe.
 - **Catagóirí agus táirgí:** catagóirí a chruthú agus a chur in eagar; táirgí a chuardach, a chur in eagar, a ghníomhachtú agus a dhíghníomhachtú. Tá praghas díola riachtanach, fiú más nialas é. Íomhánna JPG, PNG agus WebP suas le 5 MB. Cuirtear athruithe san iniúchadh.
 - **Stoc:** iarmhéid tosaigh, earraí isteach, coigeartú bunaithe ar chomhaireamh fisiciúil, mórleabhar gluaiseachta do-athraithe, stair agus réiteach. Tá riarthóir riachtanach chun an stoc a laghdú; diúltaítear d’iarmhéid diúltach. Cosnaíonn eochracha idempotency scríbhinní.
-- **Cláir airgid:** cláraíonn an riarthóir na teirminéil fhisiciúla sna Socruithe. Is féidir le riarthóirí agus díoltóirí teirminéil ghníomhacha a fheiceáil agus seisiún a oscailt nó a dhúnadh. Ní cheadaítear ach seisiún oscailte amháin in aghaidh an teirminéil. Ní féidir ach le riarthóir breisiú nó aistarraingt a thaifeadadh go díreach; níl iarratas díoltóra agus ceadú ar leith ann fós.
+- **Cláir airgid:** cláraíonn an riarthóir na teirminéil fhisiciúla sna Socruithe. Is féidir le riarthóirí agus díoltóirí teirminéil ghníomhacha a fheiceáil agus seisiún a oscailt nó a dhúnadh. Ní cheadaítear ach seisiún oscailte amháin in aghaidh an teirminéil. Ní féidir ach le riarthóir breisiú nó aistarraingt a thaifeadadh go díreach. Is féidir leis an díoltóir breisiú nó aistarraingt a iarraidh; ceadaíonn nó diúltaíonn an riarthóir don iarratas. Cuireann iarratas ar feitheamh cosc ar dhúnadh an chláir.
 - **Comhéadan:** na bealaí `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` agus `/cash`. Tá 25 locale san aip: 24 theanga oifigiúla an AE agus Portaingéilis na Brasaíle. Leanann an téama socrú an chórais mar réamhshocrú; is féidir solas nó dorcha a roghnú agus an rogha a shábháil.
 
 **Tagairtí cód:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Ní athraíonn díolacháin iarmhéid an chláir airgid fós. Cuirtear cosc ar d
 
 ## Plean reatha an MVP
 
-1. Iarratais díoltóra ar bhreisiú/aistarraingt agus ceadú ar leith ó riarthóir; díolacháin agus stádas cánach a nascadh le dúnadh an chláir.
+1. Díolacháin agus stádas cánach a nascadh le hiarmhéid agus dúnadh an chláir; tá iarratais agus ceadú ar fáil cheana.
 2. Díolacháin inmheánacha le ciseán, praghsáil ar an bhfreastalaí, íocaíochtaí roinnte, idempotency agus laghdú stoic adamhach.
 3. Tuairisceáin pháirteacha agus iomlána le cúis, cinneadh athdhíola nó diúscartha, agus aisíocaíocht nach sáraíonn an méid a fuarthas.
 4. NFC-e samhail 65 sa Bhrasaíl: sonraí cánach fíoraithe ag cuntasóir, deimhniú agus CSC cosanta, XML a ghiniúint agus a shíniú, tástáil homologação i São Paulo, freagraí/diúltuithe SEFAZ, XML/prótacal a stóráil, DANFE le QR, cealú agus nós imeachta teagmhais a cheadaíonn an stát.

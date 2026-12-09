@@ -5,8 +5,13 @@ import { CASH_REGISTER_CLIENT } from './cash-register-client';
 import { CASH_SESSION_CLIENT } from './cash-session-client';
 import { CashSessionPage } from './cash-session.page';
 import { CashMovementKind } from '../gen/stock/v1/cash_session_pb';
+import { supportedInterfaceLocales } from '../locale-translations';
+import { hasCashApprovalLocale } from './cash-approval-translations';
 
 describe('route /cash', () => {
+  it('provides the approval labels for every supported locale', () => {
+    for (const locale of supportedInterfaceLocales) expect(hasCashApprovalLocale(locale)).toBe(true);
+  });
   const register = { id: 'register-1', code: 'CX-01', name: 'Caixa principal', active: true };
   const activeSession = {
     id: 'session-1', registerId: register.id, registerCode: register.code, registerName: register.name,
@@ -16,6 +21,9 @@ describe('route /cash', () => {
     getActiveCashSession: ReturnType<typeof vi.fn>;
     openCashSession: ReturnType<typeof vi.fn>;
     recordCashMovement: ReturnType<typeof vi.fn>;
+    requestCashMovement: ReturnType<typeof vi.fn>;
+    listCashMovementRequests: ReturnType<typeof vi.fn>;
+    decideCashMovementRequest: ReturnType<typeof vi.fn>;
     closeCashSession: ReturnType<typeof vi.fn>;
   };
   let registerClient: { listCashRegisters: ReturnType<typeof vi.fn> };
@@ -26,6 +34,9 @@ describe('route /cash', () => {
       getActiveCashSession: vi.fn().mockResolvedValue({ session: activeSession }),
       openCashSession: vi.fn().mockResolvedValue({ session: activeSession, replayed: false }),
       recordCashMovement: vi.fn().mockResolvedValue({ movement: {}, expectedCash: 12500n, replayed: false }),
+      requestCashMovement: vi.fn().mockResolvedValue({ request: { status: 'pending' }, replayed: false }),
+      listCashMovementRequests: vi.fn().mockResolvedValue({ requests: [] }),
+      decideCashMovementRequest: vi.fn().mockResolvedValue({ request: { status: 'approved' }, replayed: false }),
       closeCashSession: vi.fn().mockResolvedValue({ session: { ...activeSession, closedAt: { seconds: 1n, nanos: 0 }, countedCash: 12400n, cashDifference: -100n } }),
     };
     registerClient = { listCashRegisters: vi.fn().mockResolvedValue({ registers: [register] }) };
@@ -79,7 +90,26 @@ describe('route /cash', () => {
     const fixture = await render();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('[data-testid="cash-movement"]')).toBeNull();
+    expect(root.querySelector('[data-testid="cash-request"]')).toBeTruthy();
     expect(root.querySelector('[data-testid="close-session"]')).toBeTruthy();
+  });
+
+  it('sends a seller request and lets an admin decide a pending request', async () => {
+    identity.getCurrentIdentity.mockResolvedValue({ roleCodes: ['sales'], currencyCode: 'BRL', defaultLocale: 'pt-BR' });
+    const sellerFixture = await render();
+    const seller = sellerFixture.componentInstance as unknown as { amount: string; reason: string; requestMovement(kind: CashMovementKind): Promise<void> };
+    seller.amount = '5,00'; seller.reason = 'Troco adicional';
+    await seller.requestMovement(CashMovementKind.SUPPLY);
+    expect(sessionClient.requestCashMovement).toHaveBeenCalledWith(expect.objectContaining({ amount: 500n, kind: CashMovementKind.SUPPLY }));
+    sellerFixture.destroy();
+
+    identity.getCurrentIdentity.mockResolvedValue({ roleCodes: ['admin'], currencyCode: 'BRL', defaultLocale: 'pt-BR' });
+    const request = { id: 'request-1', status: 'pending', amount: 500n, kind: CashMovementKind.SUPPLY, reason: 'Troco adicional' };
+    sessionClient.listCashMovementRequests.mockResolvedValue({ requests: [request] });
+    const adminFixture = await render();
+    const admin = adminFixture.componentInstance as unknown as { decide(request: unknown, approve: boolean): Promise<void> };
+    await admin.decide(request, true);
+    expect(sessionClient.decideCashMovementRequest).toHaveBeenCalledWith(expect.objectContaining({ requestId: request.id, approve: true }));
   });
 
   it('blocks closing when fiscal documents remain unresolved', async () => {

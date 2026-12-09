@@ -15,7 +15,7 @@ Siin on kirjas, mida ERP praegu teeb, kust vastav kood leitakse ja mis on MVP ja
 - **Platvorm ja ligipääs:** Go, Connect, Protocol Buffers, Angular Material ja TLS-iga CockroachDB. Sisselogimine, poe valimine pärast parooli kontrolli, liikmesuse korduskontroll, administraatorite kohustuslik TOTP ning API-põhine õiguste kontroll. Uus parool peab olema vähemalt 12 märki pikk. Kutseid ja parooli taastamist veel pole; SMTP on kavandatud seadistatavana.
 - **Kategooriad ja tooted:** kategooriate lisamine ja muutmine; toodete otsimine, muutmine, aktiveerimine ja sulgemine. Müügihind on kohustuslik, ka null. JPG-, PNG- ja WebP-pilt võib olla kuni 5 MB. Muudatused lähevad auditilogisse.
 - **Ladu:** algsaldo, käsitsi vastuvõtt, füüsilise loenduse järgi korrigeerimine, muutmatu liikumisregister, ajalugu ja kooskõlastus. Vähendamiseks on vaja administraatori õigust; negatiivne laoseis lükatakse tagasi. Kirjutusi kaitsevad idempotentsusvõtmed.
-- **Kassaterminalid ja vahetused:** administraator lisab füüsilised kassad seadetes. Administraator ja müüja näevad aktiivseid terminale ning saavad vahetuse avada või sulgeda. Ühes terminalis saab korraga olla vaid üks avatud vahetus. Ainult administraator saab sissemakse või väljavõtte otse kirja panna; müüja taotlus ja eraldi kinnitamine pole veel olemas.
+- **Kassaterminalid ja vahetused:** administraator lisab füüsilised kassad seadetes. Administraator ja müüja näevad aktiivseid terminale ning saavad vahetuse avada või sulgeda. Ühes terminalis saab korraga olla vaid üks avatud vahetus. Ainult administraator saab sissemakse või väljavõtte otse kirja panna. Müüja saab taotleda sissemakset või väljamakset ning administraator kinnitab või lükkab taotluse tagasi. Ootel taotlus takistab kassa sulgemist.
 - **Liides:** kasutusel on marsruudid `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` ja `/cash`. Rakendus toetab 25 keelevarianti: EL-i 24 ametlikku keelt ja Brasiilia portugali keelt. Teema järgib vaikimisi süsteemi, kuid valida saab ka heleda või tumeda vaate; valik salvestatakse.
 
 **Koodiviited:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Müük ei mõjuta veel kassajääki. Teenus keeldub sulgemisest, kui lahendamata
 
 ## MVP praegune plaan
 
-1. Lisada müüja sissemakse- või väljamaksetaotlus ning administraatori eraldi kinnitus; siduda müük ja maksustaatused kassa sulgemisega.
+1. Siduda müük ja maksustaatused kassajäägi ning sulgemisega; taotlused ja kinnitused juba toimivad.
 2. Valmis teha sisemüük koos ostukorvi, serveripoolse hinnastamise, osamaksete, idempotentsuse ja aatomse laoseisu vähendamisega.
 3. Lisada osaline ja täielik tagastus põhjuse, uuesti müügi või mahakandmise otsuse ning saadud summaga piiratud tagasimaksega.
 4. Rakendada Brasiilia NFC-e mudel 65: raamatupidaja kinnitatud maksuandmed, kaitstud sertifikaat ja CSC, XML-i loomine ja allkirjastamine, São Paulo testkeskkond, SEFAZ-i vastused ja keeldumised, XML-i/protokolli säilitamine, QR-koodiga DANFE, tühistamine ning osariigi lubatud katkestusprotseduur.

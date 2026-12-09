@@ -10,6 +10,9 @@ service CashSessionService {
   rpc GetActiveCashSession(GetActiveCashSessionRequest) returns (GetActiveCashSessionResponse);
   rpc OpenCashSession(OpenCashSessionRequest) returns (OpenCashSessionResponse);
   rpc RecordCashMovement(RecordCashMovementRequest) returns (RecordCashMovementResponse);
+  rpc RequestCashMovement(RequestCashMovementRequest) returns (RequestCashMovementResponse);
+  rpc ListCashMovementRequests(ListCashMovementRequestsRequest) returns (ListCashMovementRequestsResponse);
+  rpc DecideCashMovementRequest(DecideCashMovementRequestRequest) returns (DecideCashMovementRequestResponse);
   rpc CloseCashSession(CloseCashSessionRequest) returns (CloseCashSessionResponse);
 }
 
@@ -74,6 +77,46 @@ message CashMovement {
 message RecordCashMovementResponse {
   CashMovement movement = 1;
   int64 expected_cash = 2;
+  bool replayed = 3;
+}
+
+message CashMovementRequest {
+  string id = 1;
+  string session_id = 2;
+  CashMovementKind kind = 3;
+  int64 amount = 4;
+  string reason = 5;
+  string requested_by = 6;
+  string status = 7;
+  string decided_by = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp decided_at = 10;
+}
+
+message RequestCashMovementRequest {
+  string session_id = 1;
+  CashMovementKind kind = 2;
+  int64 amount = 3;
+  string reason = 4;
+  string idempotency_key = 5;
+}
+
+message RequestCashMovementResponse {
+  CashMovementRequest request = 1;
+  bool replayed = 2;
+}
+
+message ListCashMovementRequestsRequest { string session_id = 1; }
+message ListCashMovementRequestsResponse { repeated CashMovementRequest requests = 1; }
+
+message DecideCashMovementRequestRequest {
+  string request_id = 1;
+  bool approve = 2;
+  string idempotency_key = 3;
+}
+message DecideCashMovementRequestResponse {
+  CashMovementRequest request = 1;
+  CashMovement movement = 2;
   bool replayed = 3;
 }
 

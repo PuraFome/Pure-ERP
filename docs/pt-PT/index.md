@@ -15,7 +15,7 @@ Esta documentação descreve as funcionalidades já disponíveis, as referência
 - **Base e acesso:** Go, Connect, Protocol Buffers, Angular Material e CockroachDB com TLS. Início de sessão, selecção da loja depois da validação da palavra-passe, revalidação da adesão, TOTP obrigatório para administradores e permissões verificadas pela API. As novas palavras-passe têm pelo menos 12 caracteres. Os convites e a recuperação de palavra-passe ainda não estão implementados; o SMTP será configurável.
 - **Categorias e produtos:** criação e edição de categorias; pesquisa, edição, activação e desactivação de produtos. O preço de venda é obrigatório, incluindo zero. Imagens JPG, PNG e WebP até 5 MB. As alterações ficam registadas na auditoria.
 - **Stock:** saldo inicial, entradas, correcções por contagem física, registo imutável de movimentos, histórico e reconciliação. Uma redução exige um administrador; o stock negativo é recusado. Chaves de idempotência protegem as operações de escrita.
-- **Caixas:** o administrador regista terminais físicos nas Definições. Administradores e vendedores consultam terminais activos e podem abrir ou fechar uma sessão; cada terminal só pode ter uma sessão aberta. Só o administrador pode lançar directamente um reforço ou levantamento. Ainda não existe pedido do vendedor com aprovação separada.
+- **Caixas:** o administrador regista terminais físicos nas Definições. Administradores e vendedores consultam terminais activos e podem abrir ou fechar uma sessão; cada terminal só pode ter uma sessão aberta. Só o administrador pode lançar directamente um reforço ou levantamento. O vendedor pode pedir um reforço ou levantamento; o administrador aprova ou rejeita o pedido. Um pedido pendente impede o fecho da caixa.
 - **Interface:** rotas `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` e `/cash`. A aplicação suporta 25 idiomas: os 24 idiomas oficiais da UE e português do Brasil. Por omissão, o tema segue o sistema; também se pode escolher claro ou escuro e guardar a opção.
 
 **Referências ao código:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ As vendas ainda não alteram o saldo da caixa. O serviço impede o fecho se o co
 
 ## Plano actual do MVP
 
-1. Criar pedidos de reforço/levantamento pelo vendedor com aprovação separada do administrador; ligar vendas e estados fiscais ao fecho da caixa.
+1. Ligar vendas e estados fiscais ao saldo e ao fecho da caixa; os pedidos e as aprovações já funcionam.
 2. Implementar vendas internas com carrinho, preço recalculado no servidor, pagamentos divididos, idempotência e baixa atómica de stock.
 3. Suportar devoluções parciais e totais com motivo, decisão entre revenda ou abate e reembolso limitado aos pagamentos recebidos.
 4. Implementar NFC-e modelo 65 no Brasil: dados fiscais validados pelo contabilista, certificado e CSC protegidos, geração e assinatura XML, homologação em São Paulo, respostas e rejeições SEFAZ, arquivo de XML/protocolo, DANFE com QR, cancelamento e contingência permitida pelo estado.

@@ -17,12 +17,17 @@ import {
   GetActiveCashSessionRequestSchema,
   OpenCashSessionRequestSchema,
   RecordCashMovementRequestSchema,
+  RequestCashMovementRequestSchema,
+  ListCashMovementRequestsRequestSchema,
+  DecideCashMovementRequestRequestSchema,
+  type CashMovementRequest,
   type CashSession,
 } from '../gen/stock/v1/cash_session_pb';
 import { CASH_REGISTER_CLIENT } from './cash-register-client';
 import { CASH_SESSION_CLIENT } from './cash-session-client';
 import { getCashRegisterMessage } from './cash-register-translations';
 import { getCashSessionMessage } from './cash-session-translations';
+import { getCashApprovalMessage } from './cash-approval-translations';
 
 @Component({
   selector: 'app-cash-session-page',
@@ -37,6 +42,7 @@ export class CashSessionPage {
   private readonly identityClient = inject(IDENTITY_CLIENT);
   protected readonly registers = signal<CashRegister[]>([]);
   protected readonly session = signal<CashSession | null>(null);
+  protected readonly requests = signal<CashMovementRequest[]>([]);
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
   protected readonly canOperate = signal(false);
@@ -56,6 +62,8 @@ export class CashSessionPage {
   protected message(key: Parameters<typeof getCashSessionMessage>[1]): string {
     return getCashSessionMessage(this.locale(), key);
   }
+
+  protected approvalMessage(key: Parameters<typeof getCashApprovalMessage>[1]): string { return getCashApprovalMessage(this.locale(), key); }
 
   protected registerMessage(key: Parameters<typeof getCashRegisterMessage>[1]): string {
     return getCashRegisterMessage(this.locale(), key);
@@ -131,6 +139,38 @@ export class CashSessionPage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  protected async requestMovement(kind: CashMovementKind): Promise<void> {
+    const active = this.session();
+    if (!this.canOperate() || !active || !this.isOpen()) return;
+    const amount = this.parseMinor(this.amount);
+    const reason = this.reason.trim();
+    if (amount === undefined || amount <= 0n || reason.length < 3) { this.errorMessage.set(this.message('error')); return; }
+    this.busy.set(true);
+    this.errorMessage.set('');
+    try {
+      await this.sessionClient.requestCashMovement(create(RequestCashMovementRequestSchema, {
+        sessionId: active.id, kind, amount, reason, idempotencyKey: crypto.randomUUID(),
+      }));
+      this.amount = '';
+      this.reason = '';
+      await this.loadRequests(active.id);
+    } catch { this.errorMessage.set(this.message('error')); }
+    finally { this.busy.set(false); }
+  }
+
+  protected async decide(request: CashMovementRequest, approve: boolean): Promise<void> {
+    if (!this.isAdmin() || request.status !== 'pending') return;
+    this.busy.set(true);
+    this.errorMessage.set('');
+    try {
+      await this.sessionClient.decideCashMovementRequest(create(DecideCashMovementRequestRequestSchema, {
+        requestId: request.id, approve, idempotencyKey: crypto.randomUUID(),
+      }));
+      await this.loadSession();
+    } catch { this.errorMessage.set(this.message('error')); }
+    finally { this.busy.set(false); }
   }
 
   protected async closeSession(): Promise<void> {
@@ -224,11 +264,18 @@ export class CashSessionPage {
     try {
       const response = await this.sessionClient.getActiveCashSession(create(GetActiveCashSessionRequestSchema, { registerId: this.selectedRegisterId }));
       this.session.set(response.session ?? null);
+      if (response.session && !response.session.closedAt) await this.loadRequests(response.session.id);
+      else this.requests.set([]);
     } catch {
       this.errorMessage.set(this.message('error'));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private async loadRequests(sessionId: string): Promise<void> {
+    const response = await this.sessionClient.listCashMovementRequests(create(ListCashMovementRequestsRequestSchema, { sessionId }));
+    this.requests.set(response.requests);
   }
 
   private readLocale(): string {

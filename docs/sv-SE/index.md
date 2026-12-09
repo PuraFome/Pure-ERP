@@ -15,7 +15,7 @@ Dokumentationen beskriver funktionerna som redan finns, var den tillhörande kod
 - **Grund och åtkomst:** Go, Connect, Protocol Buffers, Angular Material och CockroachDB med TLS. Inloggning, val av butik efter lösenordskontroll, ny kontroll av medlemskap, obligatorisk TOTP för administratörer och behörigheter som kontrolleras av API:t. Nya lösenord måste vara minst 12 tecken. Inbjudningar och lösenordsåterställning saknas ännu; SMTP ska kunna konfigureras.
 - **Kategorier och produkter:** skapa och ändra kategorier; söka, redigera, aktivera och inaktivera produkter. Försäljningspris krävs, även noll. JPG-, PNG- och WebP-bilder får vara högst 5 MB. Ändringar loggas.
 - **Lager:** ingående saldo, mottagningar, justeringar efter fysisk inventering, oföränderlig rörelselog, historik och avstämning. En minskning kräver administratör; negativt lagersaldo nekas. Idempotensnycklar skyddar skrivningar.
-- **Kassor:** administratören registrerar fysiska terminaler under Inställningar. Administratörer och säljare kan se aktiva terminaler och öppna eller stänga ett pass; varje terminal kan ha högst ett öppet pass. Endast administratören får bokföra en direkt insättning eller ett uttag. Säljarens begäran med separat godkännande är inte klar.
+- **Kassor:** administratören registrerar fysiska terminaler under Inställningar. Administratörer och säljare kan se aktiva terminaler och öppna eller stänga ett pass; varje terminal kan ha högst ett öppet pass. Endast administratören får bokföra en direkt insättning eller ett uttag. Säljaren kan begära insättning eller uttag; administratören godkänner eller avslår begäran. En väntande begäran hindrar kassastängning.
 - **Gränssnitt:** rutterna `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` och `/cash`. Appen stöder 25 språk: EU:s 24 officiella språk och brasiliansk portugisiska. Temat följer systemet som standard; ljust eller mörkt läge kan också väljas och sparas.
 
 **Kodreferenser:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Försäljningar ändrar ännu inte kassans saldo. Tjänsten hindrar stängning n
 
 ## Aktuell MVP-plan
 
-1. Lägga till säljarens begäran om insättning/uttag med separat administratörsgodkännande; koppla försäljningar och skattehändelser till kassastängningen.
+1. Koppla försäljningar och skattehändelser till kassasaldo och stängning; begäranden och godkännanden fungerar redan.
 2. Bygga intern försäljning med varukorg, serverberäknat pris, delade betalningar, idempotens och atomisk lagerminskning.
 3. Hantera partiella och fullständiga returer med orsak, beslut om återförsäljning eller kassering och återbetalning som inte överstiger mottagna betalningar.
 4. Implementera brasiliansk NFC-e modell 65: skatteuppgifter som godkänts av redovisningskonsult, skyddat certifikat och CSC, generering och signering av XML, homologering i São Paulo, SEFAZ-svar och avslag, lagring av XML/protokoll, DANFE med QR-kod, annullering och den reservrutin som delstaten tillåter.

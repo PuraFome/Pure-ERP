@@ -631,6 +631,458 @@ func (x *RecordCashMovementResponse) GetReplayed() bool {
 	return false
 }
 
+type CashMovementRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	SessionId     string                 `protobuf:"bytes,2,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	Kind          CashMovementKind       `protobuf:"varint,3,opt,name=kind,proto3,enum=stock.v1.CashMovementKind" json:"kind,omitempty"`
+	Amount        int64                  `protobuf:"varint,4,opt,name=amount,proto3" json:"amount,omitempty"`
+	Reason        string                 `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
+	RequestedBy   string                 `protobuf:"bytes,6,opt,name=requested_by,json=requestedBy,proto3" json:"requested_by,omitempty"`
+	Status        string                 `protobuf:"bytes,7,opt,name=status,proto3" json:"status,omitempty"`
+	DecidedBy     string                 `protobuf:"bytes,8,opt,name=decided_by,json=decidedBy,proto3" json:"decided_by,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	DecidedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=decided_at,json=decidedAt,proto3" json:"decided_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CashMovementRequest) Reset() {
+	*x = CashMovementRequest{}
+	mi := &file_stock_v1_cash_session_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CashMovementRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CashMovementRequest) ProtoMessage() {}
+
+func (x *CashMovementRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_cash_session_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CashMovementRequest.ProtoReflect.Descriptor instead.
+func (*CashMovementRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *CashMovementRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CashMovementRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *CashMovementRequest) GetKind() CashMovementKind {
+	if x != nil {
+		return x.Kind
+	}
+	return CashMovementKind_CASH_MOVEMENT_KIND_UNSPECIFIED
+}
+
+func (x *CashMovementRequest) GetAmount() int64 {
+	if x != nil {
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *CashMovementRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *CashMovementRequest) GetRequestedBy() string {
+	if x != nil {
+		return x.RequestedBy
+	}
+	return ""
+}
+
+func (x *CashMovementRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *CashMovementRequest) GetDecidedBy() string {
+	if x != nil {
+		return x.DecidedBy
+	}
+	return ""
+}
+
+func (x *CashMovementRequest) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *CashMovementRequest) GetDecidedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DecidedAt
+	}
+	return nil
+}
+
+type RequestCashMovementRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SessionId      string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	Kind           CashMovementKind       `protobuf:"varint,2,opt,name=kind,proto3,enum=stock.v1.CashMovementKind" json:"kind,omitempty"`
+	Amount         int64                  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`
+	Reason         string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,5,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RequestCashMovementRequest) Reset() {
+	*x = RequestCashMovementRequest{}
+	mi := &file_stock_v1_cash_session_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestCashMovementRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestCashMovementRequest) ProtoMessage() {}
+
+func (x *RequestCashMovementRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_cash_session_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestCashMovementRequest.ProtoReflect.Descriptor instead.
+func (*RequestCashMovementRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *RequestCashMovementRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *RequestCashMovementRequest) GetKind() CashMovementKind {
+	if x != nil {
+		return x.Kind
+	}
+	return CashMovementKind_CASH_MOVEMENT_KIND_UNSPECIFIED
+}
+
+func (x *RequestCashMovementRequest) GetAmount() int64 {
+	if x != nil {
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *RequestCashMovementRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *RequestCashMovementRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type RequestCashMovementResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Request       *CashMovementRequest   `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
+	Replayed      bool                   `protobuf:"varint,2,opt,name=replayed,proto3" json:"replayed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestCashMovementResponse) Reset() {
+	*x = RequestCashMovementResponse{}
+	mi := &file_stock_v1_cash_session_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestCashMovementResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestCashMovementResponse) ProtoMessage() {}
+
+func (x *RequestCashMovementResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_cash_session_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestCashMovementResponse.ProtoReflect.Descriptor instead.
+func (*RequestCashMovementResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *RequestCashMovementResponse) GetRequest() *CashMovementRequest {
+	if x != nil {
+		return x.Request
+	}
+	return nil
+}
+
+func (x *RequestCashMovementResponse) GetReplayed() bool {
+	if x != nil {
+		return x.Replayed
+	}
+	return false
+}
+
+type ListCashMovementRequestsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCashMovementRequestsRequest) Reset() {
+	*x = ListCashMovementRequestsRequest{}
+	mi := &file_stock_v1_cash_session_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCashMovementRequestsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCashMovementRequestsRequest) ProtoMessage() {}
+
+func (x *ListCashMovementRequestsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_cash_session_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCashMovementRequestsRequest.ProtoReflect.Descriptor instead.
+func (*ListCashMovementRequestsRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ListCashMovementRequestsRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+type ListCashMovementRequestsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Requests      []*CashMovementRequest `protobuf:"bytes,1,rep,name=requests,proto3" json:"requests,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCashMovementRequestsResponse) Reset() {
+	*x = ListCashMovementRequestsResponse{}
+	mi := &file_stock_v1_cash_session_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCashMovementRequestsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCashMovementRequestsResponse) ProtoMessage() {}
+
+func (x *ListCashMovementRequestsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_cash_session_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCashMovementRequestsResponse.ProtoReflect.Descriptor instead.
+func (*ListCashMovementRequestsResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ListCashMovementRequestsResponse) GetRequests() []*CashMovementRequest {
+	if x != nil {
+		return x.Requests
+	}
+	return nil
+}
+
+type DecideCashMovementRequestRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	RequestId      string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Approve        bool                   `protobuf:"varint,2,opt,name=approve,proto3" json:"approve,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,3,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *DecideCashMovementRequestRequest) Reset() {
+	*x = DecideCashMovementRequestRequest{}
+	mi := &file_stock_v1_cash_session_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DecideCashMovementRequestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DecideCashMovementRequestRequest) ProtoMessage() {}
+
+func (x *DecideCashMovementRequestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_cash_session_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DecideCashMovementRequestRequest.ProtoReflect.Descriptor instead.
+func (*DecideCashMovementRequestRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *DecideCashMovementRequestRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *DecideCashMovementRequestRequest) GetApprove() bool {
+	if x != nil {
+		return x.Approve
+	}
+	return false
+}
+
+func (x *DecideCashMovementRequestRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type DecideCashMovementRequestResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Request       *CashMovementRequest   `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
+	Movement      *CashMovement          `protobuf:"bytes,2,opt,name=movement,proto3" json:"movement,omitempty"`
+	Replayed      bool                   `protobuf:"varint,3,opt,name=replayed,proto3" json:"replayed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DecideCashMovementRequestResponse) Reset() {
+	*x = DecideCashMovementRequestResponse{}
+	mi := &file_stock_v1_cash_session_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DecideCashMovementRequestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DecideCashMovementRequestResponse) ProtoMessage() {}
+
+func (x *DecideCashMovementRequestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_cash_session_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DecideCashMovementRequestResponse.ProtoReflect.Descriptor instead.
+func (*DecideCashMovementRequestResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *DecideCashMovementRequestResponse) GetRequest() *CashMovementRequest {
+	if x != nil {
+		return x.Request
+	}
+	return nil
+}
+
+func (x *DecideCashMovementRequestResponse) GetMovement() *CashMovement {
+	if x != nil {
+		return x.Movement
+	}
+	return nil
+}
+
+func (x *DecideCashMovementRequestResponse) GetReplayed() bool {
+	if x != nil {
+		return x.Replayed
+	}
+	return false
+}
+
 type CloseCashSessionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
@@ -641,7 +1093,7 @@ type CloseCashSessionRequest struct {
 
 func (x *CloseCashSessionRequest) Reset() {
 	*x = CloseCashSessionRequest{}
-	mi := &file_stock_v1_cash_session_proto_msgTypes[8]
+	mi := &file_stock_v1_cash_session_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -653,7 +1105,7 @@ func (x *CloseCashSessionRequest) String() string {
 func (*CloseCashSessionRequest) ProtoMessage() {}
 
 func (x *CloseCashSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_stock_v1_cash_session_proto_msgTypes[8]
+	mi := &file_stock_v1_cash_session_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -666,7 +1118,7 @@ func (x *CloseCashSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloseCashSessionRequest.ProtoReflect.Descriptor instead.
 func (*CloseCashSessionRequest) Descriptor() ([]byte, []int) {
-	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{8}
+	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CloseCashSessionRequest) GetSessionId() string {
@@ -692,7 +1144,7 @@ type CloseCashSessionResponse struct {
 
 func (x *CloseCashSessionResponse) Reset() {
 	*x = CloseCashSessionResponse{}
-	mi := &file_stock_v1_cash_session_proto_msgTypes[9]
+	mi := &file_stock_v1_cash_session_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -704,7 +1156,7 @@ func (x *CloseCashSessionResponse) String() string {
 func (*CloseCashSessionResponse) ProtoMessage() {}
 
 func (x *CloseCashSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_stock_v1_cash_session_proto_msgTypes[9]
+	mi := &file_stock_v1_cash_session_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -717,7 +1169,7 @@ func (x *CloseCashSessionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloseCashSessionResponse.ProtoReflect.Descriptor instead.
 func (*CloseCashSessionResponse) Descriptor() ([]byte, []int) {
-	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{9}
+	return file_stock_v1_cash_session_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CloseCashSessionResponse) GetSession() *CashSession {
@@ -780,6 +1232,46 @@ const file_stock_v1_cash_session_proto_rawDesc = "" +
 	"\x1aRecordCashMovementResponse\x122\n" +
 	"\bmovement\x18\x01 \x01(\v2\x16.stock.v1.CashMovementR\bmovement\x12#\n" +
 	"\rexpected_cash\x18\x02 \x01(\x03R\fexpectedCash\x12\x1a\n" +
+	"\breplayed\x18\x03 \x01(\bR\breplayed\"\xf4\x02\n" +
+	"\x13CashMovementRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x02 \x01(\tR\tsessionId\x12.\n" +
+	"\x04kind\x18\x03 \x01(\x0e2\x1a.stock.v1.CashMovementKindR\x04kind\x12\x16\n" +
+	"\x06amount\x18\x04 \x01(\x03R\x06amount\x12\x16\n" +
+	"\x06reason\x18\x05 \x01(\tR\x06reason\x12!\n" +
+	"\frequested_by\x18\x06 \x01(\tR\vrequestedBy\x12\x16\n" +
+	"\x06status\x18\a \x01(\tR\x06status\x12\x1d\n" +
+	"\n" +
+	"decided_by\x18\b \x01(\tR\tdecidedBy\x129\n" +
+	"\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"decided_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tdecidedAt\"\xc4\x01\n" +
+	"\x1aRequestCashMovementRequest\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12.\n" +
+	"\x04kind\x18\x02 \x01(\x0e2\x1a.stock.v1.CashMovementKindR\x04kind\x12\x16\n" +
+	"\x06amount\x18\x03 \x01(\x03R\x06amount\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12'\n" +
+	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\"r\n" +
+	"\x1bRequestCashMovementResponse\x127\n" +
+	"\arequest\x18\x01 \x01(\v2\x1d.stock.v1.CashMovementRequestR\arequest\x12\x1a\n" +
+	"\breplayed\x18\x02 \x01(\bR\breplayed\"@\n" +
+	"\x1fListCashMovementRequestsRequest\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\"]\n" +
+	" ListCashMovementRequestsResponse\x129\n" +
+	"\brequests\x18\x01 \x03(\v2\x1d.stock.v1.CashMovementRequestR\brequests\"\x84\x01\n" +
+	" DecideCashMovementRequestRequest\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x12\x18\n" +
+	"\aapprove\x18\x02 \x01(\bR\aapprove\x12'\n" +
+	"\x0fidempotency_key\x18\x03 \x01(\tR\x0eidempotencyKey\"\xac\x01\n" +
+	"!DecideCashMovementRequestResponse\x127\n" +
+	"\arequest\x18\x01 \x01(\v2\x1d.stock.v1.CashMovementRequestR\arequest\x122\n" +
+	"\bmovement\x18\x02 \x01(\v2\x16.stock.v1.CashMovementR\bmovement\x12\x1a\n" +
 	"\breplayed\x18\x03 \x01(\bR\breplayed\"[\n" +
 	"\x17CloseCashSessionRequest\x12\x1d\n" +
 	"\n" +
@@ -790,11 +1282,14 @@ const file_stock_v1_cash_session_proto_rawDesc = "" +
 	"\x10CashMovementKind\x12\"\n" +
 	"\x1eCASH_MOVEMENT_KIND_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19CASH_MOVEMENT_KIND_SUPPLY\x10\x01\x12!\n" +
-	"\x1dCASH_MOVEMENT_KIND_WITHDRAWAL\x10\x022\x8f\x03\n" +
+	"\x1dCASH_MOVEMENT_KIND_WITHDRAWAL\x10\x022\xdc\x05\n" +
 	"\x12CashSessionService\x12e\n" +
 	"\x14GetActiveCashSession\x12%.stock.v1.GetActiveCashSessionRequest\x1a&.stock.v1.GetActiveCashSessionResponse\x12V\n" +
 	"\x0fOpenCashSession\x12 .stock.v1.OpenCashSessionRequest\x1a!.stock.v1.OpenCashSessionResponse\x12_\n" +
-	"\x12RecordCashMovement\x12#.stock.v1.RecordCashMovementRequest\x1a$.stock.v1.RecordCashMovementResponse\x12Y\n" +
+	"\x12RecordCashMovement\x12#.stock.v1.RecordCashMovementRequest\x1a$.stock.v1.RecordCashMovementResponse\x12b\n" +
+	"\x13RequestCashMovement\x12$.stock.v1.RequestCashMovementRequest\x1a%.stock.v1.RequestCashMovementResponse\x12q\n" +
+	"\x18ListCashMovementRequests\x12).stock.v1.ListCashMovementRequestsRequest\x1a*.stock.v1.ListCashMovementRequestsResponse\x12t\n" +
+	"\x19DecideCashMovementRequest\x12*.stock.v1.DecideCashMovementRequestRequest\x1a+.stock.v1.DecideCashMovementRequestResponse\x12Y\n" +
 	"\x10CloseCashSession\x12!.stock.v1.CloseCashSessionRequest\x1a\".stock.v1.CloseCashSessionResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
 
 var (
@@ -810,44 +1305,65 @@ func file_stock_v1_cash_session_proto_rawDescGZIP() []byte {
 }
 
 var file_stock_v1_cash_session_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_stock_v1_cash_session_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_stock_v1_cash_session_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_stock_v1_cash_session_proto_goTypes = []any{
-	(CashMovementKind)(0),                // 0: stock.v1.CashMovementKind
-	(*CashSession)(nil),                  // 1: stock.v1.CashSession
-	(*GetActiveCashSessionRequest)(nil),  // 2: stock.v1.GetActiveCashSessionRequest
-	(*GetActiveCashSessionResponse)(nil), // 3: stock.v1.GetActiveCashSessionResponse
-	(*OpenCashSessionRequest)(nil),       // 4: stock.v1.OpenCashSessionRequest
-	(*OpenCashSessionResponse)(nil),      // 5: stock.v1.OpenCashSessionResponse
-	(*RecordCashMovementRequest)(nil),    // 6: stock.v1.RecordCashMovementRequest
-	(*CashMovement)(nil),                 // 7: stock.v1.CashMovement
-	(*RecordCashMovementResponse)(nil),   // 8: stock.v1.RecordCashMovementResponse
-	(*CloseCashSessionRequest)(nil),      // 9: stock.v1.CloseCashSessionRequest
-	(*CloseCashSessionResponse)(nil),     // 10: stock.v1.CloseCashSessionResponse
-	(*timestamppb.Timestamp)(nil),        // 11: google.protobuf.Timestamp
+	(CashMovementKind)(0),                     // 0: stock.v1.CashMovementKind
+	(*CashSession)(nil),                       // 1: stock.v1.CashSession
+	(*GetActiveCashSessionRequest)(nil),       // 2: stock.v1.GetActiveCashSessionRequest
+	(*GetActiveCashSessionResponse)(nil),      // 3: stock.v1.GetActiveCashSessionResponse
+	(*OpenCashSessionRequest)(nil),            // 4: stock.v1.OpenCashSessionRequest
+	(*OpenCashSessionResponse)(nil),           // 5: stock.v1.OpenCashSessionResponse
+	(*RecordCashMovementRequest)(nil),         // 6: stock.v1.RecordCashMovementRequest
+	(*CashMovement)(nil),                      // 7: stock.v1.CashMovement
+	(*RecordCashMovementResponse)(nil),        // 8: stock.v1.RecordCashMovementResponse
+	(*CashMovementRequest)(nil),               // 9: stock.v1.CashMovementRequest
+	(*RequestCashMovementRequest)(nil),        // 10: stock.v1.RequestCashMovementRequest
+	(*RequestCashMovementResponse)(nil),       // 11: stock.v1.RequestCashMovementResponse
+	(*ListCashMovementRequestsRequest)(nil),   // 12: stock.v1.ListCashMovementRequestsRequest
+	(*ListCashMovementRequestsResponse)(nil),  // 13: stock.v1.ListCashMovementRequestsResponse
+	(*DecideCashMovementRequestRequest)(nil),  // 14: stock.v1.DecideCashMovementRequestRequest
+	(*DecideCashMovementRequestResponse)(nil), // 15: stock.v1.DecideCashMovementRequestResponse
+	(*CloseCashSessionRequest)(nil),           // 16: stock.v1.CloseCashSessionRequest
+	(*CloseCashSessionResponse)(nil),          // 17: stock.v1.CloseCashSessionResponse
+	(*timestamppb.Timestamp)(nil),             // 18: google.protobuf.Timestamp
 }
 var file_stock_v1_cash_session_proto_depIdxs = []int32{
-	11, // 0: stock.v1.CashSession.opened_at:type_name -> google.protobuf.Timestamp
-	11, // 1: stock.v1.CashSession.closed_at:type_name -> google.protobuf.Timestamp
+	18, // 0: stock.v1.CashSession.opened_at:type_name -> google.protobuf.Timestamp
+	18, // 1: stock.v1.CashSession.closed_at:type_name -> google.protobuf.Timestamp
 	1,  // 2: stock.v1.GetActiveCashSessionResponse.session:type_name -> stock.v1.CashSession
 	1,  // 3: stock.v1.OpenCashSessionResponse.session:type_name -> stock.v1.CashSession
 	0,  // 4: stock.v1.RecordCashMovementRequest.kind:type_name -> stock.v1.CashMovementKind
 	0,  // 5: stock.v1.CashMovement.kind:type_name -> stock.v1.CashMovementKind
-	11, // 6: stock.v1.CashMovement.created_at:type_name -> google.protobuf.Timestamp
+	18, // 6: stock.v1.CashMovement.created_at:type_name -> google.protobuf.Timestamp
 	7,  // 7: stock.v1.RecordCashMovementResponse.movement:type_name -> stock.v1.CashMovement
-	1,  // 8: stock.v1.CloseCashSessionResponse.session:type_name -> stock.v1.CashSession
-	2,  // 9: stock.v1.CashSessionService.GetActiveCashSession:input_type -> stock.v1.GetActiveCashSessionRequest
-	4,  // 10: stock.v1.CashSessionService.OpenCashSession:input_type -> stock.v1.OpenCashSessionRequest
-	6,  // 11: stock.v1.CashSessionService.RecordCashMovement:input_type -> stock.v1.RecordCashMovementRequest
-	9,  // 12: stock.v1.CashSessionService.CloseCashSession:input_type -> stock.v1.CloseCashSessionRequest
-	3,  // 13: stock.v1.CashSessionService.GetActiveCashSession:output_type -> stock.v1.GetActiveCashSessionResponse
-	5,  // 14: stock.v1.CashSessionService.OpenCashSession:output_type -> stock.v1.OpenCashSessionResponse
-	8,  // 15: stock.v1.CashSessionService.RecordCashMovement:output_type -> stock.v1.RecordCashMovementResponse
-	10, // 16: stock.v1.CashSessionService.CloseCashSession:output_type -> stock.v1.CloseCashSessionResponse
-	13, // [13:17] is the sub-list for method output_type
-	9,  // [9:13] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	0,  // 8: stock.v1.CashMovementRequest.kind:type_name -> stock.v1.CashMovementKind
+	18, // 9: stock.v1.CashMovementRequest.created_at:type_name -> google.protobuf.Timestamp
+	18, // 10: stock.v1.CashMovementRequest.decided_at:type_name -> google.protobuf.Timestamp
+	0,  // 11: stock.v1.RequestCashMovementRequest.kind:type_name -> stock.v1.CashMovementKind
+	9,  // 12: stock.v1.RequestCashMovementResponse.request:type_name -> stock.v1.CashMovementRequest
+	9,  // 13: stock.v1.ListCashMovementRequestsResponse.requests:type_name -> stock.v1.CashMovementRequest
+	9,  // 14: stock.v1.DecideCashMovementRequestResponse.request:type_name -> stock.v1.CashMovementRequest
+	7,  // 15: stock.v1.DecideCashMovementRequestResponse.movement:type_name -> stock.v1.CashMovement
+	1,  // 16: stock.v1.CloseCashSessionResponse.session:type_name -> stock.v1.CashSession
+	2,  // 17: stock.v1.CashSessionService.GetActiveCashSession:input_type -> stock.v1.GetActiveCashSessionRequest
+	4,  // 18: stock.v1.CashSessionService.OpenCashSession:input_type -> stock.v1.OpenCashSessionRequest
+	6,  // 19: stock.v1.CashSessionService.RecordCashMovement:input_type -> stock.v1.RecordCashMovementRequest
+	10, // 20: stock.v1.CashSessionService.RequestCashMovement:input_type -> stock.v1.RequestCashMovementRequest
+	12, // 21: stock.v1.CashSessionService.ListCashMovementRequests:input_type -> stock.v1.ListCashMovementRequestsRequest
+	14, // 22: stock.v1.CashSessionService.DecideCashMovementRequest:input_type -> stock.v1.DecideCashMovementRequestRequest
+	16, // 23: stock.v1.CashSessionService.CloseCashSession:input_type -> stock.v1.CloseCashSessionRequest
+	3,  // 24: stock.v1.CashSessionService.GetActiveCashSession:output_type -> stock.v1.GetActiveCashSessionResponse
+	5,  // 25: stock.v1.CashSessionService.OpenCashSession:output_type -> stock.v1.OpenCashSessionResponse
+	8,  // 26: stock.v1.CashSessionService.RecordCashMovement:output_type -> stock.v1.RecordCashMovementResponse
+	11, // 27: stock.v1.CashSessionService.RequestCashMovement:output_type -> stock.v1.RequestCashMovementResponse
+	13, // 28: stock.v1.CashSessionService.ListCashMovementRequests:output_type -> stock.v1.ListCashMovementRequestsResponse
+	15, // 29: stock.v1.CashSessionService.DecideCashMovementRequest:output_type -> stock.v1.DecideCashMovementRequestResponse
+	17, // 30: stock.v1.CashSessionService.CloseCashSession:output_type -> stock.v1.CloseCashSessionResponse
+	24, // [24:31] is the sub-list for method output_type
+	17, // [17:24] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_stock_v1_cash_session_proto_init() }
@@ -861,7 +1377,7 @@ func file_stock_v1_cash_session_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_stock_v1_cash_session_proto_rawDesc), len(file_stock_v1_cash_session_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   10,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

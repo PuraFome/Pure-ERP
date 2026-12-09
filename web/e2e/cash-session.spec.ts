@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { AuthenticationStep } from '../src/app/gen/stock/v1/health_pb';
 import { cashSessionLocales, getCashSessionMessage } from '../src/app/cash/cash-session-translations';
+import { getCashApprovalMessage } from '../src/app/cash/cash-approval-translations';
 import { mockIdentityApi, testCredentials } from './identity-api';
 
 async function signIn(page: import('@playwright/test').Page, roles: string[] = ['admin']): Promise<void> {
@@ -51,11 +52,60 @@ test('route /cash opens, supplies, and closes a register session in every theme'
 
 test('route /cash hides adjustments from sales and renders all supported locales', async ({ page }) => {
   await signIn(page, ['sales']);
-  for (const locale of cashSessionLocales()) {
+  for (const [index, locale] of cashSessionLocales().entries()) {
     await page.goto(`/cash?locale=${locale}`);
     await expect(page.getByRole('heading', { name: getCashSessionMessage(locale, 'title'), exact: true })).toBeVisible();
-    await expect(page.getByLabel(new RegExp(getCashSessionMessage(locale, 'openingFloat'), 'i'))).toBeVisible();
+    if (index === 0) await expect(page.getByLabel(new RegExp(getCashSessionMessage(locale, 'openingFloat'), 'i'))).toBeVisible();
     await expect(page.getByRole('button', { name: getCashSessionMessage(locale, 'supply'), exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: getCashSessionMessage(locale, 'withdrawal'), exact: true })).toHaveCount(0);
+    if (index === 0) {
+      await page.getByLabel(new RegExp(getCashSessionMessage(locale, 'openingFloat'), 'i')).fill('100');
+      await page.getByRole('button', { name: getCashSessionMessage(locale, 'openSession') }).click();
+    }
+    await expect(page.getByRole('button', { name: getCashApprovalMessage(locale, 'requestSupply') })).toBeVisible();
   }
+});
+
+test('administrator approves a seller request and the till balance changes', async ({ page }) => {
+  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['admin'], true);
+  await page.goto('/');
+  await page.getByLabel('E-mail').fill(testCredentials.email);
+  await page.getByLabel('Senha').fill(testCredentials.password);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'loja-demo' }).click();
+  await page.goto('/cash');
+  await expect(page.getByText('Troco adicional')).toBeVisible();
+  await page.getByRole('button', { name: 'Aprovar' }).click();
+  await expect(page.getByText('Aprovada')).toBeVisible();
+  await expect(page.getByText('R$\u00a0105,00', { exact: true })).toBeVisible();
+});
+
+test('administrator can reject a request and then close the session', async ({ page }) => {
+  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['admin'], true);
+  await page.goto('/');
+  await page.getByLabel('E-mail').fill(testCredentials.email);
+  await page.getByLabel('Senha').fill(testCredentials.password);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'loja-demo' }).click();
+  await page.goto('/cash');
+  await page.getByRole('button', { name: 'Rejeitar' }).click();
+  await expect(page.getByText('Rejeitada')).toBeVisible();
+  await page.getByLabel('Dinheiro contado (BRL)').fill('100,00');
+  await page.getByTestId('close-session').click();
+  await expect(page.getByRole('status')).toContainText('R$ 100,00');
+});
+
+test('seller requests cash and an unresolved request blocks closing', async ({ page }) => {
+  await signIn(page, ['sales']);
+  await page.goto('/cash');
+  await page.getByLabel('Fundo inicial (BRL)').fill('100,00');
+  await page.getByRole('button', { name: 'Abrir sessão' }).click();
+  await page.getByLabel('Valor (BRL)').fill('5,00');
+  await page.getByLabel('Motivo').fill('Troco adicional');
+  await page.getByTestId('cash-request').click();
+  await expect(page.getByText('Troco adicional')).toBeVisible();
+  await expect(page.getByText('Pendente')).toBeVisible();
+  await page.getByLabel('Dinheiro contado (BRL)').fill('100,00');
+  await page.getByTestId('close-session').click();
+  await expect(page.getByRole('alert')).toBeVisible();
 });

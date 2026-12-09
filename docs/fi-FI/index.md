@@ -15,7 +15,7 @@ Tämä sivu kertoo, mitä ERP-järjestelmässä toimii nyt, mistä toteutuksen l
 - **Perusta ja käyttöoikeudet:** Go, Connect, Protocol Buffers, Angular Material ja TLS-suojattu CockroachDB. Kirjautuminen, myymälän valinta salasanan tarkistuksen jälkeen, jäsenyyden uusi tarkistus, ylläpitäjien pakollinen TOTP sekä API:n tekemät oikeustarkistukset. Uudessa salasanassa on oltava vähintään 12 merkkiä. Kutsut ja salasanan palautus puuttuvat; SMTP:stä tehdään määritettävä.
 - **Kategoriat ja tuotteet:** kategorioiden luonti ja muokkaus; tuotteiden haku, muokkaus, aktivointi ja käytöstä poisto. Myyntihinta on pakollinen, myös nolla. JPG-, PNG- ja WebP-kuvien enimmäiskoko on 5 Mt. Muutokset tallentuvat auditointiin.
 - **Varasto:** alkusaldo, manuaaliset vastaanotot, fyysiseen laskentaan perustuvat korjaukset, muuttumaton tapahtumakirja, historia ja täsmäytys. Saldoa pienentävä korjaus vaatii ylläpitäjän, eikä negatiivista saldoa sallita. Kirjoituksia suojaavat idempotenssiavaimet.
-- **Kassat ja istunnot:** ylläpitäjä rekisteröi fyysiset kassat Asetuksissa. Ylläpitäjä ja myyjä näkevät aktiiviset kassat ja voivat avata tai sulkea istunnon. Kullakin kassalla voi olla vain yksi avoin istunto. Vain ylläpitäjä voi kirjata käteislisäyksen tai noston suoraan; myyjän pyyntöön perustuva erillinen hyväksyntä puuttuu vielä.
+- **Kassat ja istunnot:** ylläpitäjä rekisteröi fyysiset kassat Asetuksissa. Ylläpitäjä ja myyjä näkevät aktiiviset kassat ja voivat avata tai sulkea istunnon. Kullakin kassalla voi olla vain yksi avoin istunto. Vain ylläpitäjä voi kirjata käteislisäyksen tai noston suoraan. Myyjä voi pyytää käteislisäystä tai nostoa, jonka ylläpitäjä hyväksyy tai hylkää. Odottava pyyntö estää kassan sulkemisen.
 - **Käyttöliittymä:** reitit ovat `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` ja `/cash`. Sovelluksessa on 25 kieliversiota: EU:n 24 virallista kieltä ja Brasilian portugali. Teema seuraa oletuksena järjestelmää, mutta käyttäjä voi valita myös vaalean tai tumman tilan. Valinta tallennetaan.
 
 **Koodiviitteet:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Myynnit eivät vielä muuta kassan saldoa. Palvelu estää sulkemisen, jos ratka
 
 ## MVP:n tämänhetkinen suunnitelma
 
-1. Lisää myyjän pyyntö käteisen lisäykselle tai nostolle ja ylläpitäjän erillinen hyväksyntä; kytke myynnit ja verotilat kassan sulkemiseen.
+1. Kytke myynnit ja verotilat kassan saldoon ja sulkemiseen; pyynnöt ja hyväksynnät toimivat jo.
 2. Toteuta sisäinen myynti ostoskorilla, palvelimen laskemalla hinnalla, jaetuilla maksuilla, idempotenssilla ja atomisella varaston vähennyksellä.
 3. Lisää osittaiset ja täydet palautukset perusteluineen, päätös jälleenmyynnistä tai hävityksestä sekä palautus, joka ei ylitä vastaanotettua summaa.
 4. Toteuta Brasilian NFC-e-malli 65: kirjanpitäjän vahvistamat verotiedot, suojattu varmenne ja CSC, XML:n muodostus ja allekirjoitus, ensimmäinen testi São Paulossa, SEFAZ-vastaukset ja hylkäykset, XML:n ja protokollan säilytys, QR-koodillinen DANFE, peruutus ja osavaltion sallima varamenettely.

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file stock/v1/cash_session.proto.
  */
 export const file_stock_v1_cash_session: GenFile = /*@__PURE__*/
-  fileDesc("ChtzdG9jay92MS9jYXNoX3Nlc3Npb24ucHJvdG8SCHN0b2NrLnYxIqoCCgtDYXNoU2Vzc2lvbhIKCgJpZBgBIAEoCRITCgtyZWdpc3Rlcl9pZBgCIAEoCRIVCg1yZWdpc3Rlcl9jb2RlGAMgASgJEhUKDXJlZ2lzdGVyX25hbWUYBCABKAkSEQoJb3BlbmVkX2J5GAUgASgJEhUKDW9wZW5pbmdfZmxvYXQYBiABKAMSFQoNZXhwZWN0ZWRfY2FzaBgHIAEoAxItCglvcGVuZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KCWNsb3NlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMY291bnRlZF9jYXNoGAogASgDEhcKD2Nhc2hfZGlmZmVyZW5jZRgLIAEoAyIyChtHZXRBY3RpdmVDYXNoU2Vzc2lvblJlcXVlc3QSEwoLcmVnaXN0ZXJfaWQYASABKAkiRgocR2V0QWN0aXZlQ2FzaFNlc3Npb25SZXNwb25zZRImCgdzZXNzaW9uGAEgASgLMhUuc3RvY2sudjEuQ2FzaFNlc3Npb24iXQoWT3BlbkNhc2hTZXNzaW9uUmVxdWVzdBITCgtyZWdpc3Rlcl9pZBgBIAEoCRIVCg1vcGVuaW5nX2Zsb2F0GAIgASgDEhcKD2lkZW1wb3RlbmN5X2tleRgDIAEoCSJTChdPcGVuQ2FzaFNlc3Npb25SZXNwb25zZRImCgdzZXNzaW9uGAEgASgLMhUuc3RvY2sudjEuQ2FzaFNlc3Npb24SEAoIcmVwbGF5ZWQYAiABKAgikgEKGVJlY29yZENhc2hNb3ZlbWVudFJlcXVlc3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIoCgRraW5kGAIgASgOMhouc3RvY2sudjEuQ2FzaE1vdmVtZW50S2luZBIOCgZhbW91bnQYAyABKAMSDgoGcmVhc29uGAQgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgFIAEoCSLYAQoMQ2FzaE1vdmVtZW50EgoKAmlkGAEgASgJEhIKCnNlc3Npb25faWQYAiABKAkSKAoEa2luZBgDIAEoDjIaLnN0b2NrLnYxLkNhc2hNb3ZlbWVudEtpbmQSDgoGYW1vdW50GAQgASgDEg4KBnJlYXNvbhgFIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkSFQoNYWN0b3JfdXNlcl9pZBgHIAEoCRIuCgpjcmVhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJvChpSZWNvcmRDYXNoTW92ZW1lbnRSZXNwb25zZRIoCghtb3ZlbWVudBgBIAEoCzIWLnN0b2NrLnYxLkNhc2hNb3ZlbWVudBIVCg1leHBlY3RlZF9jYXNoGAIgASgDEhAKCHJlcGxheWVkGAMgASgIIkMKF0Nsb3NlQ2FzaFNlc3Npb25SZXF1ZXN0EhIKCnNlc3Npb25faWQYASABKAkSFAoMY291bnRlZF9jYXNoGAIgASgDIkIKGENsb3NlQ2FzaFNlc3Npb25SZXNwb25zZRImCgdzZXNzaW9uGAEgASgLMhUuc3RvY2sudjEuQ2FzaFNlc3Npb24qeAoQQ2FzaE1vdmVtZW50S2luZBIiCh5DQVNIX01PVkVNRU5UX0tJTkRfVU5TUEVDSUZJRUQQABIdChlDQVNIX01PVkVNRU5UX0tJTkRfU1VQUExZEAESIQodQ0FTSF9NT1ZFTUVOVF9LSU5EX1dJVEhEUkFXQUwQAjKPAwoSQ2FzaFNlc3Npb25TZXJ2aWNlEmUKFEdldEFjdGl2ZUNhc2hTZXNzaW9uEiUuc3RvY2sudjEuR2V0QWN0aXZlQ2FzaFNlc3Npb25SZXF1ZXN0GiYuc3RvY2sudjEuR2V0QWN0aXZlQ2FzaFNlc3Npb25SZXNwb25zZRJWCg9PcGVuQ2FzaFNlc3Npb24SIC5zdG9jay52MS5PcGVuQ2FzaFNlc3Npb25SZXF1ZXN0GiEuc3RvY2sudjEuT3BlbkNhc2hTZXNzaW9uUmVzcG9uc2USXwoSUmVjb3JkQ2FzaE1vdmVtZW50EiMuc3RvY2sudjEuUmVjb3JkQ2FzaE1vdmVtZW50UmVxdWVzdBokLnN0b2NrLnYxLlJlY29yZENhc2hNb3ZlbWVudFJlc3BvbnNlElkKEENsb3NlQ2FzaFNlc3Npb24SIS5zdG9jay52MS5DbG9zZUNhc2hTZXNzaW9uUmVxdWVzdBoiLnN0b2NrLnYxLkNsb3NlQ2FzaFNlc3Npb25SZXNwb25zZUI2WjRnaXRodWIuY29tL1B1cmFGb21lL1B1cmUtRVJQL2dlbi9nby9zdG9jay92MTtzdG9ja3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChtzdG9jay92MS9jYXNoX3Nlc3Npb24ucHJvdG8SCHN0b2NrLnYxIqoCCgtDYXNoU2Vzc2lvbhIKCgJpZBgBIAEoCRITCgtyZWdpc3Rlcl9pZBgCIAEoCRIVCg1yZWdpc3Rlcl9jb2RlGAMgASgJEhUKDXJlZ2lzdGVyX25hbWUYBCABKAkSEQoJb3BlbmVkX2J5GAUgASgJEhUKDW9wZW5pbmdfZmxvYXQYBiABKAMSFQoNZXhwZWN0ZWRfY2FzaBgHIAEoAxItCglvcGVuZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KCWNsb3NlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMY291bnRlZF9jYXNoGAogASgDEhcKD2Nhc2hfZGlmZmVyZW5jZRgLIAEoAyIyChtHZXRBY3RpdmVDYXNoU2Vzc2lvblJlcXVlc3QSEwoLcmVnaXN0ZXJfaWQYASABKAkiRgocR2V0QWN0aXZlQ2FzaFNlc3Npb25SZXNwb25zZRImCgdzZXNzaW9uGAEgASgLMhUuc3RvY2sudjEuQ2FzaFNlc3Npb24iXQoWT3BlbkNhc2hTZXNzaW9uUmVxdWVzdBITCgtyZWdpc3Rlcl9pZBgBIAEoCRIVCg1vcGVuaW5nX2Zsb2F0GAIgASgDEhcKD2lkZW1wb3RlbmN5X2tleRgDIAEoCSJTChdPcGVuQ2FzaFNlc3Npb25SZXNwb25zZRImCgdzZXNzaW9uGAEgASgLMhUuc3RvY2sudjEuQ2FzaFNlc3Npb24SEAoIcmVwbGF5ZWQYAiABKAgikgEKGVJlY29yZENhc2hNb3ZlbWVudFJlcXVlc3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIoCgRraW5kGAIgASgOMhouc3RvY2sudjEuQ2FzaE1vdmVtZW50S2luZBIOCgZhbW91bnQYAyABKAMSDgoGcmVhc29uGAQgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgFIAEoCSLYAQoMQ2FzaE1vdmVtZW50EgoKAmlkGAEgASgJEhIKCnNlc3Npb25faWQYAiABKAkSKAoEa2luZBgDIAEoDjIaLnN0b2NrLnYxLkNhc2hNb3ZlbWVudEtpbmQSDgoGYW1vdW50GAQgASgDEg4KBnJlYXNvbhgFIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkSFQoNYWN0b3JfdXNlcl9pZBgHIAEoCRIuCgpjcmVhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJvChpSZWNvcmRDYXNoTW92ZW1lbnRSZXNwb25zZRIoCghtb3ZlbWVudBgBIAEoCzIWLnN0b2NrLnYxLkNhc2hNb3ZlbWVudBIVCg1leHBlY3RlZF9jYXNoGAIgASgDEhAKCHJlcGxheWVkGAMgASgIIpkCChNDYXNoTW92ZW1lbnRSZXF1ZXN0EgoKAmlkGAEgASgJEhIKCnNlc3Npb25faWQYAiABKAkSKAoEa2luZBgDIAEoDjIaLnN0b2NrLnYxLkNhc2hNb3ZlbWVudEtpbmQSDgoGYW1vdW50GAQgASgDEg4KBnJlYXNvbhgFIAEoCRIUCgxyZXF1ZXN0ZWRfYnkYBiABKAkSDgoGc3RhdHVzGAcgASgJEhIKCmRlY2lkZWRfYnkYCCABKAkSLgoKY3JlYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZGVjaWRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAikwEKGlJlcXVlc3RDYXNoTW92ZW1lbnRSZXF1ZXN0EhIKCnNlc3Npb25faWQYASABKAkSKAoEa2luZBgCIAEoDjIaLnN0b2NrLnYxLkNhc2hNb3ZlbWVudEtpbmQSDgoGYW1vdW50GAMgASgDEg4KBnJlYXNvbhgEIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBSABKAkiXwobUmVxdWVzdENhc2hNb3ZlbWVudFJlc3BvbnNlEi4KB3JlcXVlc3QYASABKAsyHS5zdG9jay52MS5DYXNoTW92ZW1lbnRSZXF1ZXN0EhAKCHJlcGxheWVkGAIgASgIIjUKH0xpc3RDYXNoTW92ZW1lbnRSZXF1ZXN0c1JlcXVlc3QSEgoKc2Vzc2lvbl9pZBgBIAEoCSJTCiBMaXN0Q2FzaE1vdmVtZW50UmVxdWVzdHNSZXNwb25zZRIvCghyZXF1ZXN0cxgBIAMoCzIdLnN0b2NrLnYxLkNhc2hNb3ZlbWVudFJlcXVlc3QiYAogRGVjaWRlQ2FzaE1vdmVtZW50UmVxdWVzdFJlcXVlc3QSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdhcHByb3ZlGAIgASgIEhcKD2lkZW1wb3RlbmN5X2tleRgDIAEoCSKPAQohRGVjaWRlQ2FzaE1vdmVtZW50UmVxdWVzdFJlc3BvbnNlEi4KB3JlcXVlc3QYASABKAsyHS5zdG9jay52MS5DYXNoTW92ZW1lbnRSZXF1ZXN0EigKCG1vdmVtZW50GAIgASgLMhYuc3RvY2sudjEuQ2FzaE1vdmVtZW50EhAKCHJlcGxheWVkGAMgASgIIkMKF0Nsb3NlQ2FzaFNlc3Npb25SZXF1ZXN0EhIKCnNlc3Npb25faWQYASABKAkSFAoMY291bnRlZF9jYXNoGAIgASgDIkIKGENsb3NlQ2FzaFNlc3Npb25SZXNwb25zZRImCgdzZXNzaW9uGAEgASgLMhUuc3RvY2sudjEuQ2FzaFNlc3Npb24qeAoQQ2FzaE1vdmVtZW50S2luZBIiCh5DQVNIX01PVkVNRU5UX0tJTkRfVU5TUEVDSUZJRUQQABIdChlDQVNIX01PVkVNRU5UX0tJTkRfU1VQUExZEAESIQodQ0FTSF9NT1ZFTUVOVF9LSU5EX1dJVEhEUkFXQUwQAjLcBQoSQ2FzaFNlc3Npb25TZXJ2aWNlEmUKFEdldEFjdGl2ZUNhc2hTZXNzaW9uEiUuc3RvY2sudjEuR2V0QWN0aXZlQ2FzaFNlc3Npb25SZXF1ZXN0GiYuc3RvY2sudjEuR2V0QWN0aXZlQ2FzaFNlc3Npb25SZXNwb25zZRJWCg9PcGVuQ2FzaFNlc3Npb24SIC5zdG9jay52MS5PcGVuQ2FzaFNlc3Npb25SZXF1ZXN0GiEuc3RvY2sudjEuT3BlbkNhc2hTZXNzaW9uUmVzcG9uc2USXwoSUmVjb3JkQ2FzaE1vdmVtZW50EiMuc3RvY2sudjEuUmVjb3JkQ2FzaE1vdmVtZW50UmVxdWVzdBokLnN0b2NrLnYxLlJlY29yZENhc2hNb3ZlbWVudFJlc3BvbnNlEmIKE1JlcXVlc3RDYXNoTW92ZW1lbnQSJC5zdG9jay52MS5SZXF1ZXN0Q2FzaE1vdmVtZW50UmVxdWVzdBolLnN0b2NrLnYxLlJlcXVlc3RDYXNoTW92ZW1lbnRSZXNwb25zZRJxChhMaXN0Q2FzaE1vdmVtZW50UmVxdWVzdHMSKS5zdG9jay52MS5MaXN0Q2FzaE1vdmVtZW50UmVxdWVzdHNSZXF1ZXN0Giouc3RvY2sudjEuTGlzdENhc2hNb3ZlbWVudFJlcXVlc3RzUmVzcG9uc2USdAoZRGVjaWRlQ2FzaE1vdmVtZW50UmVxdWVzdBIqLnN0b2NrLnYxLkRlY2lkZUNhc2hNb3ZlbWVudFJlcXVlc3RSZXF1ZXN0Gisuc3RvY2sudjEuRGVjaWRlQ2FzaE1vdmVtZW50UmVxdWVzdFJlc3BvbnNlElkKEENsb3NlQ2FzaFNlc3Npb24SIS5zdG9jay52MS5DbG9zZUNhc2hTZXNzaW9uUmVxdWVzdBoiLnN0b2NrLnYxLkNsb3NlQ2FzaFNlc3Npb25SZXNwb25zZUI2WjRnaXRodWIuY29tL1B1cmFGb21lL1B1cmUtRVJQL2dlbi9nby9zdG9jay92MTtzdG9ja3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message stock.v1.CashSession
@@ -281,6 +281,215 @@ export const RecordCashMovementResponseSchema: GenMessage<RecordCashMovementResp
   messageDesc(file_stock_v1_cash_session, 7);
 
 /**
+ * @generated from message stock.v1.CashMovementRequest
+ */
+export type CashMovementRequest = Message<"stock.v1.CashMovementRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string session_id = 2;
+   */
+  sessionId: string;
+
+  /**
+   * @generated from field: stock.v1.CashMovementKind kind = 3;
+   */
+  kind: CashMovementKind;
+
+  /**
+   * @generated from field: int64 amount = 4;
+   */
+  amount: bigint;
+
+  /**
+   * @generated from field: string reason = 5;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: string requested_by = 6;
+   */
+  requestedBy: string;
+
+  /**
+   * @generated from field: string status = 7;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string decided_by = 8;
+   */
+  decidedBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 9;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp decided_at = 10;
+   */
+  decidedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message stock.v1.CashMovementRequest.
+ * Use `create(CashMovementRequestSchema)` to create a new message.
+ */
+export const CashMovementRequestSchema: GenMessage<CashMovementRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_cash_session, 8);
+
+/**
+ * @generated from message stock.v1.RequestCashMovementRequest
+ */
+export type RequestCashMovementRequest = Message<"stock.v1.RequestCashMovementRequest"> & {
+  /**
+   * @generated from field: string session_id = 1;
+   */
+  sessionId: string;
+
+  /**
+   * @generated from field: stock.v1.CashMovementKind kind = 2;
+   */
+  kind: CashMovementKind;
+
+  /**
+   * @generated from field: int64 amount = 3;
+   */
+  amount: bigint;
+
+  /**
+   * @generated from field: string reason = 4;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: string idempotency_key = 5;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message stock.v1.RequestCashMovementRequest.
+ * Use `create(RequestCashMovementRequestSchema)` to create a new message.
+ */
+export const RequestCashMovementRequestSchema: GenMessage<RequestCashMovementRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_cash_session, 9);
+
+/**
+ * @generated from message stock.v1.RequestCashMovementResponse
+ */
+export type RequestCashMovementResponse = Message<"stock.v1.RequestCashMovementResponse"> & {
+  /**
+   * @generated from field: stock.v1.CashMovementRequest request = 1;
+   */
+  request?: CashMovementRequest | undefined;
+
+  /**
+   * @generated from field: bool replayed = 2;
+   */
+  replayed: boolean;
+};
+
+/**
+ * Describes the message stock.v1.RequestCashMovementResponse.
+ * Use `create(RequestCashMovementResponseSchema)` to create a new message.
+ */
+export const RequestCashMovementResponseSchema: GenMessage<RequestCashMovementResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_cash_session, 10);
+
+/**
+ * @generated from message stock.v1.ListCashMovementRequestsRequest
+ */
+export type ListCashMovementRequestsRequest = Message<"stock.v1.ListCashMovementRequestsRequest"> & {
+  /**
+   * @generated from field: string session_id = 1;
+   */
+  sessionId: string;
+};
+
+/**
+ * Describes the message stock.v1.ListCashMovementRequestsRequest.
+ * Use `create(ListCashMovementRequestsRequestSchema)` to create a new message.
+ */
+export const ListCashMovementRequestsRequestSchema: GenMessage<ListCashMovementRequestsRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_cash_session, 11);
+
+/**
+ * @generated from message stock.v1.ListCashMovementRequestsResponse
+ */
+export type ListCashMovementRequestsResponse = Message<"stock.v1.ListCashMovementRequestsResponse"> & {
+  /**
+   * @generated from field: repeated stock.v1.CashMovementRequest requests = 1;
+   */
+  requests: CashMovementRequest[];
+};
+
+/**
+ * Describes the message stock.v1.ListCashMovementRequestsResponse.
+ * Use `create(ListCashMovementRequestsResponseSchema)` to create a new message.
+ */
+export const ListCashMovementRequestsResponseSchema: GenMessage<ListCashMovementRequestsResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_cash_session, 12);
+
+/**
+ * @generated from message stock.v1.DecideCashMovementRequestRequest
+ */
+export type DecideCashMovementRequestRequest = Message<"stock.v1.DecideCashMovementRequestRequest"> & {
+  /**
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * @generated from field: bool approve = 2;
+   */
+  approve: boolean;
+
+  /**
+   * @generated from field: string idempotency_key = 3;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message stock.v1.DecideCashMovementRequestRequest.
+ * Use `create(DecideCashMovementRequestRequestSchema)` to create a new message.
+ */
+export const DecideCashMovementRequestRequestSchema: GenMessage<DecideCashMovementRequestRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_cash_session, 13);
+
+/**
+ * @generated from message stock.v1.DecideCashMovementRequestResponse
+ */
+export type DecideCashMovementRequestResponse = Message<"stock.v1.DecideCashMovementRequestResponse"> & {
+  /**
+   * @generated from field: stock.v1.CashMovementRequest request = 1;
+   */
+  request?: CashMovementRequest | undefined;
+
+  /**
+   * @generated from field: stock.v1.CashMovement movement = 2;
+   */
+  movement?: CashMovement | undefined;
+
+  /**
+   * @generated from field: bool replayed = 3;
+   */
+  replayed: boolean;
+};
+
+/**
+ * Describes the message stock.v1.DecideCashMovementRequestResponse.
+ * Use `create(DecideCashMovementRequestResponseSchema)` to create a new message.
+ */
+export const DecideCashMovementRequestResponseSchema: GenMessage<DecideCashMovementRequestResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_cash_session, 14);
+
+/**
  * @generated from message stock.v1.CloseCashSessionRequest
  */
 export type CloseCashSessionRequest = Message<"stock.v1.CloseCashSessionRequest"> & {
@@ -300,7 +509,7 @@ export type CloseCashSessionRequest = Message<"stock.v1.CloseCashSessionRequest"
  * Use `create(CloseCashSessionRequestSchema)` to create a new message.
  */
 export const CloseCashSessionRequestSchema: GenMessage<CloseCashSessionRequest> = /*@__PURE__*/
-  messageDesc(file_stock_v1_cash_session, 8);
+  messageDesc(file_stock_v1_cash_session, 15);
 
 /**
  * @generated from message stock.v1.CloseCashSessionResponse
@@ -317,7 +526,7 @@ export type CloseCashSessionResponse = Message<"stock.v1.CloseCashSessionRespons
  * Use `create(CloseCashSessionResponseSchema)` to create a new message.
  */
 export const CloseCashSessionResponseSchema: GenMessage<CloseCashSessionResponse> = /*@__PURE__*/
-  messageDesc(file_stock_v1_cash_session, 9);
+  messageDesc(file_stock_v1_cash_session, 16);
 
 /**
  * @generated from enum stock.v1.CashMovementKind
@@ -372,6 +581,30 @@ export const CashSessionService: GenService<{
     methodKind: "unary";
     input: typeof RecordCashMovementRequestSchema;
     output: typeof RecordCashMovementResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.CashSessionService.RequestCashMovement
+   */
+  requestCashMovement: {
+    methodKind: "unary";
+    input: typeof RequestCashMovementRequestSchema;
+    output: typeof RequestCashMovementResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.CashSessionService.ListCashMovementRequests
+   */
+  listCashMovementRequests: {
+    methodKind: "unary";
+    input: typeof ListCashMovementRequestsRequestSchema;
+    output: typeof ListCashMovementRequestsResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.CashSessionService.DecideCashMovementRequest
+   */
+  decideCashMovementRequest: {
+    methodKind: "unary";
+    input: typeof DecideCashMovementRequestRequestSchema;
+    output: typeof DecideCashMovementRequestResponseSchema;
   },
   /**
    * @generated from rpc stock.v1.CashSessionService.CloseCashSession

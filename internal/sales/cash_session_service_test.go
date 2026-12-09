@@ -27,6 +27,8 @@ type cashSessionTestStore struct {
 	recordKey      string
 	closeID        string
 	closeCount     int64
+	listAdmin      bool
+	listActor      string
 }
 
 func (s *cashSessionTestStore) GetActive(context.Context, tenant.ID, string) (CashSessionRecord, bool, error) {
@@ -49,6 +51,17 @@ func (s *cashSessionTestStore) Close(_ context.Context, _ tenant.ID, actorID, se
 		return CashSessionRecord{}, ErrFiscalDocumentsPending
 	}
 	return s.session, s.err
+}
+
+func (s *cashSessionTestStore) Request(_ context.Context, _ tenant.ID, actorID, sessionID string, kind CashMovementKind, amount int64, reason, key string) (CashMovementRequestRecord, bool, error) {
+	return CashMovementRequestRecord{ID: "77777777-7777-4777-8777-777777777777", SessionID: sessionID, Kind: kind, Amount: amount, Reason: reason, RequestedBy: actorID, Status: "pending", CreatedAt: time.Now()}, false, s.err
+}
+func (s *cashSessionTestStore) ListRequests(_ context.Context, _ tenant.ID, sessionID, actorID string, admin bool) ([]CashMovementRequestRecord, error) {
+	s.listAdmin, s.listActor = admin, actorID
+	return []CashMovementRequestRecord{{ID: "77777777-7777-4777-8777-777777777777", SessionID: sessionID, Status: "pending", CreatedAt: time.Now()}}, s.err
+}
+func (s *cashSessionTestStore) Decide(_ context.Context, _ tenant.ID, actorID, requestID string, approve bool, key string) (CashMovementRequestRecord, *CashMovementRecord, bool, error) {
+	return CashMovementRequestRecord{ID: requestID, Status: "approved", DecidedBy: actorID, CreatedAt: time.Now()}, nil, false, s.err
 }
 
 func TestGetActiveCashSessionRequiresSalesRole(t *testing.T) {
@@ -116,6 +129,36 @@ func TestCloseCashSessionValidatesCountAndBlocksUnresolvedFiscalDocuments(t *tes
 	_, err = service.CloseCashSession(context.Background(), connect.NewRequest(&stockv1.CloseCashSessionRequest{SessionId: "33333333-3333-4333-8333-333333333333", CountedCash: 10000}))
 	if connect.CodeOf(err) != connect.CodeFailedPrecondition {
 		t.Fatalf("pending fiscal documents error = %v, want failed precondition", err)
+	}
+}
+
+func TestCashMovementRequestRequiresSellerAndSeparateAdminDecision(t *testing.T) {
+	store := &cashSessionTestStore{session: testCashSession()}
+	seller, _ := newCashSessionTestService([]string{"sales"}, store)
+	request := connect.NewRequest(&stockv1.RequestCashMovementRequest{
+		SessionId: testCashSession().ID, Kind: stockv1.CashMovementKind_CASH_MOVEMENT_KIND_WITHDRAWAL,
+		Amount: 500, Reason: "Compra de troco", IdempotencyKey: "44444444-4444-4444-8444-444444444444",
+	})
+	if _, err := seller.RequestCashMovement(context.Background(), request); err != nil {
+		t.Fatalf("seller request: %v", err)
+	}
+	listed, err := seller.ListCashMovementRequests(context.Background(), connect.NewRequest(&stockv1.ListCashMovementRequestsRequest{SessionId: testCashSession().ID}))
+	if err != nil || len(listed.Msg.GetRequests()) != 1 || store.listAdmin || store.listActor == "" {
+		t.Fatalf("seller request list = %v, %v, admin=%v actor=%q", listed, err, store.listAdmin, store.listActor)
+	}
+	decision := connect.NewRequest(&stockv1.DecideCashMovementRequestRequest{
+		RequestId: "77777777-7777-4777-8777-777777777777", Approve: true,
+		IdempotencyKey: "88888888-8888-4888-8888-888888888888",
+	})
+	if _, err := seller.DecideCashMovementRequest(context.Background(), decision); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("seller decision = %v, want permission denied", err)
+	}
+	admin, _ := newCashSessionTestService([]string{"admin"}, store)
+	if _, err := admin.DecideCashMovementRequest(context.Background(), decision); err != nil {
+		t.Fatalf("admin decision: %v", err)
+	}
+	if _, err := admin.ListCashMovementRequests(context.Background(), connect.NewRequest(&stockv1.ListCashMovementRequestsRequest{SessionId: testCashSession().ID})); err != nil || !store.listAdmin {
+		t.Fatalf("admin request list error=%v admin=%v", err, store.listAdmin)
 	}
 }
 

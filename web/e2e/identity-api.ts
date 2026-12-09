@@ -36,6 +36,9 @@ import {
   GetActiveCashSessionResponseSchema,
   OpenCashSessionResponseSchema,
   RecordCashMovementResponseSchema,
+  RequestCashMovementResponseSchema,
+  ListCashMovementRequestsResponseSchema,
+  DecideCashMovementRequestResponseSchema,
 } from '../src/app/gen/stock/v1/cash_session_pb';
 
 const identity = {
@@ -46,7 +49,7 @@ const identity = {
   defaultLocale: 'pt-BR',
 };
 
-export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep, roleCodes: string[] = ['admin']): Promise<void> {
+export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep, roleCodes: string[] = ['admin'], seedPendingCashRequest = false): Promise<void> {
   identity.roleCodes = roleCodes;
   let currentIdentityCalls = 0;
   const categories = [{ id: 'cat-1', name: 'Bebidas', active: true }];
@@ -59,6 +62,15 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
   const movements: Record<string, unknown>[] = [];
   const cashRegisters = [{ id: 'register-1', code: 'CX-01', name: 'Caixa principal', active: true }];
   let cashSession: Record<string, unknown> | undefined;
+  const cashRequests: Record<string, unknown>[] = [];
+  if (seedPendingCashRequest) {
+    cashSession = { id: 'session-1', registerId: 'register-1', registerCode: 'CX-01', registerName: 'Caixa principal',
+      openedBy: identity.userId, openingFloat: 10000n, expectedCash: 10000n,
+      openedAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 } };
+    cashRequests.push({ id: 'request-1', sessionId: 'session-1', kind: CashMovementKind.SUPPLY,
+      amount: 500n, reason: 'Troco adicional', requestedBy: 'seller-1', status: 'pending',
+      createdAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 } });
+  }
   const normalizeProduct = (base: (typeof products)[number], body: Record<string, unknown>) => {
     const rawPrice = body.salePrice as { currencyCode: string; units: string | number | bigint; nanos: number } | undefined;
     return {
@@ -217,9 +229,35 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
             expectedCash: BigInt(String(cashSession.expectedCash)), replayed: false,
           }];
         }
+        case 'RequestCashMovement': {
+          const body = route.request().postDataJSON() as { sessionId: string; kind: number | string; amount: string; reason: string };
+          if (!cashSession || cashSession.id !== body.sessionId) return undefined;
+          const request = { id: `request-${cashRequests.length + 1}`, sessionId: body.sessionId,
+            kind: body.kind === CashMovementKind.SUPPLY || body.kind === 'CASH_MOVEMENT_KIND_SUPPLY' ? CashMovementKind.SUPPLY : CashMovementKind.WITHDRAWAL,
+            amount: BigInt(body.amount), reason: body.reason, requestedBy: identity.userId, status: 'pending',
+            createdAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 } };
+          cashRequests.push(request);
+          return [RequestCashMovementResponseSchema, { request, replayed: false }];
+        }
+        case 'ListCashMovementRequests':
+          return [ListCashMovementRequestsResponseSchema, { requests: cashRequests.filter(request => identity.roleCodes.includes('admin') || request.requestedBy === identity.userId) }];
+        case 'DecideCashMovementRequest': {
+          if (!identity.roleCodes.includes('admin')) return undefined;
+          const body = route.request().postDataJSON() as { requestId: string; approve: boolean };
+          const request = cashRequests.find(item => item.id === body.requestId);
+          if (!request || request.status !== 'pending') return undefined;
+          request.status = body.approve ? 'approved' : 'rejected';
+          request.decidedBy = identity.userId;
+          if (body.approve && cashSession) {
+            const delta = BigInt(String(request.amount)) * (request.kind === CashMovementKind.SUPPLY ? 1n : -1n);
+            cashSession.expectedCash = BigInt(String(cashSession.expectedCash)) + delta;
+          }
+          return [DecideCashMovementRequestResponseSchema, { request, replayed: false }];
+        }
         case 'CloseCashSession': {
           const body = route.request().postDataJSON() as { sessionId: string; countedCash: string };
           if (!cashSession || cashSession.id !== body.sessionId) return undefined;
+          if (cashRequests.some(request => request.sessionId === body.sessionId && request.status === 'pending')) return undefined;
           const countedCash = BigInt(body.countedCash);
           cashSession = { ...cashSession, closedAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 },
             countedCash, cashDifference: countedCash - BigInt(String(cashSession.expectedCash)) };

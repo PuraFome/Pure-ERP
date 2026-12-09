@@ -15,7 +15,7 @@ Documentația descrie funcțiile deja disponibile, referințele din cod și lucr
 - **Platformă și acces:** Go, Connect, Protocol Buffers, Angular Material și CockroachDB cu TLS. Autentificare, alegerea magazinului după verificarea parolei, reverificarea apartenenței, TOTP obligatoriu pentru administratori și permisiuni verificate de API. Parolele noi au cel puțin 12 caractere. Invitațiile și recuperarea parolei nu sunt implementate; SMTP va putea fi configurat.
 - **Categorii și produse:** creare și modificare de categorii; căutare, editare, activare și dezactivare a produselor. Prețul de vânzare este obligatoriu, inclusiv zero. Imagini JPG, PNG și WebP de maximum 5 MB. Modificările sunt auditate.
 - **Stoc:** sold inițial, recepții, corecții prin inventar fizic, registru imuabil al mișcărilor, istoric și reconciliere. Reducerea necesită un administrator; stocul negativ este respins. Cheile de idempotentă protejează scrierile.
-- **Case:** administratorul înregistrează terminalele fizice în Setări. Administratorii și vânzătorii văd terminalele active și pot deschide sau închide o sesiune; este permisă o singură sesiune deschisă per terminal. Numai administratorul înregistrează direct o alimentare sau o retragere. Cererea vânzătorului cu aprobare separată nu este încă disponibilă.
+- **Case:** administratorul înregistrează terminalele fizice în Setări. Administratorii și vânzătorii văd terminalele active și pot deschide sau închide o sesiune; este permisă o singură sesiune deschisă per terminal. Numai administratorul înregistrează direct o alimentare sau o retragere. Vânzătorul poate solicita o alimentare sau o retragere, iar administratorul aprobă ori respinge cererea. O cerere în așteptare blochează închiderea casei.
 - **Interfață:** rutele `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` și `/cash`. Aplicația oferă 25 de localizări: cele 24 de limbi oficiale ale UE și portugheza braziliană. Tema urmează implicit sistemul; se poate alege și salva tema luminoasă sau întunecată.
 
 **Referințe la cod:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Vânzările nu modifică încă soldul casei. Serviciul blochează închiderea c
 
 ## Planul actual al MVP-ului
 
-1. Cerere de alimentare/retragere din partea vânzătorului, cu aprobare separată a administratorului; conectarea vânzărilor și a stărilor fiscale la închiderea casei.
+1. Conectarea vânzărilor și a stărilor fiscale la soldul și închiderea casei; cererile și aprobările funcționează deja.
 2. Vânzări interne cu coș, recalcularea prețului pe server, plăți împărțite, idempotentă și scădere atomică a stocului.
 3. Retururi parțiale și totale cu motiv, decizie de revânzare sau casare și rambursare limitată la plățile încasate.
 4. NFC-e model 65 pentru Brazilia: date fiscale validate de contabil, certificat și CSC protejate, generare și semnare XML, omologare în São Paulo, răspunsuri și respingeri SEFAZ, păstrarea XML/protocolului, DANFE cu QR, anulare și procedura de contingență permisă de stat.

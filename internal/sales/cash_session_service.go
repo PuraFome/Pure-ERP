@@ -47,6 +47,15 @@ type CashMovementRecord struct {
 	CreatedAt      time.Time
 }
 
+type CashMovementRequestRecord struct {
+	ID, SessionID                          string
+	Kind                                   CashMovementKind
+	Amount                                 int64
+	Reason, RequestedBy, Status, DecidedBy string
+	CreatedAt                              time.Time
+	DecidedAt                              *time.Time
+}
+
 type cashSessionAuthenticator interface {
 	Authenticate(context.Context, http.Header) (auth.Principal, error)
 }
@@ -56,6 +65,9 @@ type cashSessionStore interface {
 	Open(context.Context, tenant.ID, string, string, int64, string) (CashSessionRecord, bool, error)
 	Record(context.Context, tenant.ID, string, string, CashMovementKind, int64, string, string) (CashMovementRecord, int64, bool, error)
 	Close(context.Context, tenant.ID, string, string, int64) (CashSessionRecord, error)
+	Request(context.Context, tenant.ID, string, string, CashMovementKind, int64, string, string) (CashMovementRequestRecord, bool, error)
+	ListRequests(context.Context, tenant.ID, string, string, bool) ([]CashMovementRequestRecord, error)
+	Decide(context.Context, tenant.ID, string, string, bool, string) (CashMovementRequestRecord, *CashMovementRecord, bool, error)
 }
 
 type CashSessionService struct {
@@ -138,6 +150,85 @@ func (s *CashSessionService) RecordCashMovement(ctx context.Context, req *connec
 		return nil, cashSessionAPIError(err)
 	}
 	return connect.NewResponse(&stockv1.RecordCashMovementResponse{Movement: cashMovementToProto(movement), ExpectedCash: expected, Replayed: replayed}), nil
+}
+
+func (s *CashSessionService) RequestCashMovement(ctx context.Context, req *connect.Request[stockv1.RequestCashMovementRequest]) (*connect.Response[stockv1.RequestCashMovementResponse], error) {
+	principal, err := s.authenticate(ctx, req.Header(), "sales")
+	if err != nil {
+		return nil, err
+	}
+	sessionID, err := tenant.ParseID(strings.TrimSpace(req.Msg.GetSessionId()))
+	if err != nil {
+		return nil, cashSessionInvalidArgument("sessão inválida")
+	}
+	key, err := tenant.ParseID(strings.TrimSpace(req.Msg.GetIdempotencyKey()))
+	if err != nil {
+		return nil, cashSessionInvalidArgument("chave de idempotência inválida")
+	}
+	kind, err := cashMovementKindFromProto(req.Msg.GetKind())
+	if err != nil {
+		return nil, err
+	}
+	if err := ValidateCashMovementInput(kind, req.Msg.GetAmount(), req.Msg.GetReason(), true, true); err != nil {
+		return nil, cashSessionInvalidArgument(err.Error())
+	}
+	record, replayed, err := s.store.Request(ctx, principal.TenantID, principal.UserID, string(sessionID), kind, req.Msg.GetAmount(), strings.TrimSpace(req.Msg.GetReason()), string(key))
+	if err != nil {
+		return nil, cashSessionAPIError(err)
+	}
+	return connect.NewResponse(&stockv1.RequestCashMovementResponse{Request: cashMovementRequestToProto(record), Replayed: replayed}), nil
+}
+
+func (s *CashSessionService) ListCashMovementRequests(ctx context.Context, req *connect.Request[stockv1.ListCashMovementRequestsRequest]) (*connect.Response[stockv1.ListCashMovementRequestsResponse], error) {
+	principal, err := s.authenticate(ctx, req.Header(), "admin", "sales")
+	if err != nil {
+		return nil, err
+	}
+	sessionID, err := tenant.ParseID(strings.TrimSpace(req.Msg.GetSessionId()))
+	if err != nil {
+		return nil, cashSessionInvalidArgument("sessão inválida")
+	}
+	records, err := s.store.ListRequests(ctx, principal.TenantID, string(sessionID), principal.UserID, principal.HasRole("admin"))
+	if err != nil {
+		return nil, cashSessionAPIError(err)
+	}
+	response := &stockv1.ListCashMovementRequestsResponse{}
+	for _, record := range records {
+		response.Requests = append(response.Requests, cashMovementRequestToProto(record))
+	}
+	return connect.NewResponse(response), nil
+}
+
+func (s *CashSessionService) DecideCashMovementRequest(ctx context.Context, req *connect.Request[stockv1.DecideCashMovementRequestRequest]) (*connect.Response[stockv1.DecideCashMovementRequestResponse], error) {
+	principal, err := s.authenticate(ctx, req.Header(), "admin")
+	if err != nil {
+		return nil, err
+	}
+	requestID, err := tenant.ParseID(strings.TrimSpace(req.Msg.GetRequestId()))
+	if err != nil {
+		return nil, cashSessionInvalidArgument("solicitação inválida")
+	}
+	key, err := tenant.ParseID(strings.TrimSpace(req.Msg.GetIdempotencyKey()))
+	if err != nil {
+		return nil, cashSessionInvalidArgument("chave de idempotência inválida")
+	}
+	record, movement, replayed, err := s.store.Decide(ctx, principal.TenantID, principal.UserID, string(requestID), req.Msg.GetApprove(), string(key))
+	if err != nil {
+		return nil, cashSessionAPIError(err)
+	}
+	response := &stockv1.DecideCashMovementRequestResponse{Request: cashMovementRequestToProto(record), Replayed: replayed}
+	if movement != nil {
+		response.Movement = cashMovementToProto(*movement)
+	}
+	return connect.NewResponse(response), nil
+}
+
+func cashMovementRequestToProto(record CashMovementRequestRecord) *stockv1.CashMovementRequest {
+	response := &stockv1.CashMovementRequest{Id: record.ID, SessionId: record.SessionID, Kind: cashMovementKindToProto(record.Kind), Amount: record.Amount, Reason: record.Reason, RequestedBy: record.RequestedBy, Status: record.Status, DecidedBy: record.DecidedBy, CreatedAt: timestamppb.New(record.CreatedAt.UTC())}
+	if record.DecidedAt != nil {
+		response.DecidedAt = timestamppb.New(record.DecidedAt.UTC())
+	}
+	return response
 }
 
 func (s *CashSessionService) CloseCashSession(ctx context.Context, req *connect.Request[stockv1.CloseCashSessionRequest]) (*connect.Response[stockv1.CloseCashSessionResponse], error) {
@@ -371,6 +462,13 @@ func (s cashSessionDB) Close(ctx context.Context, tenantID tenant.ID, actorID, s
 		}
 		if closedAt != nil {
 			return ErrCashSessionAlreadyClosed
+		}
+		var pendingRequests bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cash_movement_requests WHERE tenant_id = $1 AND session_id = $2 AND status = 'pending')`, string(tenantID), sessionID).Scan(&pendingRequests); err != nil {
+			return err
+		}
+		if pendingRequests {
+			return connect.NewError(connect.CodeFailedPrecondition, errors.New("resolva as solicitações de caixa antes de fechar a sessão"))
 		}
 		if err := tx.QueryRow(ctx, `SELECT COALESCE(sum(amount) FILTER (WHERE movement_type = 'supply'), 0)::INT8, COALESCE(sum(amount) FILTER (WHERE movement_type = 'withdrawal'), 0)::INT8 FROM cash_movements WHERE tenant_id = $1 AND session_id = $2`, string(tenantID), sessionID).Scan(&session.Supplies, &session.Withdrawals); err != nil {
 			return err

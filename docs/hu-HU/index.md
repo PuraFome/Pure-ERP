@@ -15,7 +15,7 @@ Ez a dokumentáció bemutatja a már működő funkciókat, a kapcsolódó kódo
 - **Alapok és hozzáférés:** Go, Connect, Protocol Buffers, Angular Material és TLS-t használó CockroachDB. Bejelentkezés, üzletválasztás a jelszó ellenőrzése után, tagság újbóli ellenőrzése, kötelező TOTP az adminisztrátoroknak és API-oldali jogosultság-ellenőrzés. Az új jelszó legalább 12 karakteres. A meghívás és jelszó-visszaállítás még hiányzik; az SMTP konfigurálható lesz.
 - **Kategóriák és termékek:** kategóriák létrehozása és módosítása; termékek keresése, szerkesztése, aktiválása és inaktiválása. Az eladási ár kötelező, a nulla is elfogadott. JPG, PNG és WebP képek legfeljebb 5 MB méretben tölthetők fel. A változások naplózódnak.
 - **Készlet:** nyitókészlet, bevételezés, leltár alapú korrekció, megváltoztathatatlan mozgásnapló, előzmények és egyeztetés. Csökkentéshez adminisztrátor kell; negatív készlet nem engedélyezett. Az írásokat idempotenciakulcs védi.
-- **Pénztárak:** az adminisztrátor a Beállításoknál rögzíti a fizikai terminálokat. Adminok és eladók megtekinthetik az aktív terminálokat és nyithatnak/zárhatnak műszakot. Terminálonként egyszerre egy nyitott műszak lehet. Közvetlen befizetést vagy kivétet csak admin rögzíthet; az eladói kérelem és külön jóváhagyás még nincs kész.
+- **Pénztárak:** az adminisztrátor a Beállításoknál rögzíti a fizikai terminálokat. Adminok és eladók megtekinthetik az aktív terminálokat és nyithatnak/zárhatnak műszakot. Terminálonként egyszerre egy nyitott műszak lehet. Közvetlen befizetést vagy kivétet csak admin rögzíthet. Az eladó befizetést vagy kivétet kérhet, az admin pedig jóváhagyja vagy elutasítja a kérelmet. Függő kérelem mellett a pénztár nem zárható.
 - **Felület:** útvonalak: `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers`, `/cash`. Az alkalmazás 25 nyelvváltozatot támogat: az EU 24 hivatalos nyelvét és a brazil portugált. Alapértelmezésben a rendszer témáját követi, de világos vagy sötét mód is választható és menthető.
 
 **Kódhivatkozások:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Az eladások még nem módosítják a pénztár egyenlegét. A szolgáltatás me
 
 ## Aktuális MVP-terv
 
-1. Eladói befizetési/kivételi kérelem és külön adminisztrátori jóváhagyás; az eladások és adózási állapotok kapcsolása a pénztár zárásához.
+1. Az eladásokat és adózási állapotokat a pénztáregyenleghez és záráshoz kapcsolni; a kérelmek és jóváhagyások már működnek.
 2. Belső értékesítés kosárral, szerveroldali árképzéssel, megosztott fizetésekkel, idempotenciával és atomi készletcsökkentéssel.
 3. Részleges és teljes visszáru indoklással, újraértékesítési vagy selejtezési döntéssel, a beérkezett fizetés összegére korlátozott visszatérítéssel.
 4. Brazil NFC-e 65-ös modell: könyvelő által ellenőrzött adóadatok, védett tanúsítvány és CSC, XML létrehozása/aláírása, São Pauló-i homologáció, SEFAZ-válaszok és elutasítások, XML/protokoll megőrzése, QR-kódos DANFE, sztornó és az állam által engedélyezett tartalékfolyamat.

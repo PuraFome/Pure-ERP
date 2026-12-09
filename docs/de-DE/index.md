@@ -15,7 +15,7 @@ Diese Dokumentation beschreibt den aktuellen Funktionsumfang, die zugehörigen C
 - **Grundlage und Zugriff:** Go-Dienste mit Connect und Protocol Buffers, Angular Material und CockroachDB mit TLS. Anmeldung, Shop-Auswahl nach Passwortprüfung, erneute Prüfung der Mitgliedschaft, verpflichtendes TOTP für Administratoren und serverseitige Rechteprüfung. Neue Passwörter benötigen mindestens 12 Zeichen. Einladungen und Passwortwiederherstellung fehlen noch; SMTP wird konfigurierbar.
 - **Kategorien und Produkte:** Kategorien erstellen und bearbeiten; Produkte suchen, bearbeiten, aktivieren und deaktivieren. Ein Verkaufspreis ist Pflicht, auch bei null. JPG-, PNG- und WebP-Bilder dürfen bis zu 5 MB groß sein. Änderungen werden protokolliert.
 - **Lager:** Anfangsbestand, Zugänge, Zählkorrekturen, unveränderliches Bewegungsjournal, Verlauf und Abstimmung. Bestandsminderungen benötigen einen Administrator; negativer Bestand wird abgelehnt. Idempotenzschlüssel schützen Schreibvorgänge.
-- **Kassen:** Administratoren verwalten physische Terminals in den Einstellungen. Admins und Verkäufer sehen aktive Terminals und können Sitzungen öffnen und schließen. Je Terminal ist nur eine offene Sitzung zulässig. Direkte Einlagen und Entnahmen darf nur ein Admin buchen; Verkäuferantrag und separate Genehmigung fehlen.
+- **Kassen:** Administratoren verwalten physische Terminals in den Einstellungen. Admins und Verkäufer sehen aktive Terminals und können Sitzungen öffnen und schließen. Je Terminal ist nur eine offene Sitzung zulässig. Direkte Einlagen und Entnahmen darf nur ein Admin buchen. Verkäufer können Einlagen oder Entnahmen beantragen; ein Admin genehmigt oder lehnt den Antrag ab. Offene Anträge verhindern den Kassenabschluss.
 - **Oberfläche:** Routen `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` und `/cash`. Die Anwendung bietet 25 Sprachvarianten: die 24 Amtssprachen der EU und brasilianisches Portugiesisch. Das Design folgt standardmäßig dem System; Hell und Dunkel können gewählt und gespeichert werden.
 
 **Code-Referenzen:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Verkäufe verändern den Kassenstand noch nicht. Das Schließen wird verhindert,
 
 ## Aktueller MVP-Plan
 
-1. Verkäuferanträge für Einlagen und Entnahmen mit separater Admin-Genehmigung ergänzen und Verkäufe sowie Steuerstatus mit dem Kassenabschluss verbinden.
+1. Verkäufe und Steuerstatus mit Kassenbestand und Abschluss verbinden; Anträge und Genehmigungen sind bereits umgesetzt.
 2. Interne Verkäufe mit Warenkorb, serverseitiger Preisberechnung, geteilten Zahlungen, Idempotenz und atomarer Bestandsbuchung umsetzen.
 3. Teilweise und vollständige Rückgaben mit Begründung, Entscheidung über Wiederverkauf oder Ausschuss und Erstattung bis höchstens zum erhaltenen Betrag ermöglichen.
 4. NFC-e Modell 65 in Brasilien umsetzen: steuerlich vom Buchhalter geprüfte Artikeldaten, geschütztes Zertifikat und CSC, XML-Erstellung und Signatur, Homologation in São Paulo, SEFAZ-Antworten und Ablehnungen, Speicherung von XML/Protokoll, DANFE mit QR-Code, Storno und zulässiger Notbetrieb des Bundesstaats.

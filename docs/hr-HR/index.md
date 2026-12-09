@@ -15,7 +15,7 @@ Ova dokumentacija opisuje što ERP trenutačno radi, gdje se nalazi odgovarajuć
 - **Temelji i pristup:** Go, Connect, Protocol Buffers, Angular Material i CockroachDB s TLS-om. Prijava, odabir trgovine nakon provjere lozinke, ponovna provjera članstva, obvezni TOTP za administratore te provjera ovlasti u API-ju. Nove lozinke imaju najmanje 12 znakova. Pozivnice i oporavak lozinke još nisu napravljeni; SMTP će se moći konfigurirati.
 - **Kategorije i proizvodi:** izrada i uređivanje kategorija; pretraživanje, uređivanje, aktiviranje i deaktiviranje proizvoda. Prodajna cijena je obvezna, a nula je dopuštena. Prijenos JPG, PNG i WebP slika ograničen je na 5 MB. Promjene se bilježe u revizijskom zapisu.
 - **Zalihe:** početno stanje, ručni ulazi, korekcije prema fizičkom popisu, nepromjenjiva knjiga kretanja, povijest i usklađivanje. Smanjenje zalihe zahtijeva administratora; negativno stanje nije dopušteno. Upisi koriste ključeve idempotentnosti.
-- **Blagajne i sesije:** administrator u Postavkama registrira fizičke blagajne. Administrator i prodavač vide aktivne terminale te mogu otvoriti ili zatvoriti sesiju. Svaki terminal može imati samo jednu otvorenu sesiju. Samo administrator može izravno evidentirati uplatu ili isplatu; zaseban zahtjev prodavača i naknadno odobrenje još nisu implementirani.
+- **Blagajne i sesije:** administrator u Postavkama registrira fizičke blagajne. Administrator i prodavač vide aktivne terminale te mogu otvoriti ili zatvoriti sesiju. Svaki terminal može imati samo jednu otvorenu sesiju. Samo administrator može izravno evidentirati uplatu ili isplatu. Prodavač može zatražiti uplatu ili isplatu, a administrator zahtjev odobrava ili odbija. Neriješen zahtjev sprječava zatvaranje blagajne.
 - **Sučelje:** rute su `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers` i `/cash`. Aplikacija nudi 25 lokalizacija: 24 službena jezika EU-a i brazilski portugalski. Tema se može postaviti na sustav, svijetlu ili tamnu, a izbor se pamti.
 
 **Poveznice na kôd:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -40,7 +40,7 @@ Prodaje još ne utječu na saldo blagajne. Servis blokira zatvaranje kada je bro
 
 ## Trenutačni plan MVP-a
 
-1. Dodati zahtjev prodavača za uplatu/isplatu i zasebno odobrenje administratora; povezati prodaje i fiskalna stanja sa zatvaranjem blagajne.
+1. Povezati prodaje i fiskalna stanja sa saldom i zatvaranjem blagajne; zahtjevi i odobravanje već rade.
 2. Uvesti interne prodaje: košaricu, preračun cijene na poslužitelju, podijeljena plaćanja, idempotentnost i atomsko smanjenje zalihe.
 3. Dodati djelomične i potpune povrate s razlogom, odlukom o ponovnoj prodaji ili otpisu te povratom novca najviše do primljenog iznosa.
 4. Implementirati NFC-e model 65 za Brazil: porezne podatke koje je potvrdio računovođa, zaštićeni certifikat i CSC, izradu i potpis XML-a, prvo testiranje u São Paulu, odgovore i odbijanja SEFAZ-a, XML i protokol, DANFE s QR kodom, otkazivanje i dopušteni izvanmrežni postupak.
