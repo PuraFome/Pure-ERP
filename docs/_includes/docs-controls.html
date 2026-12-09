@@ -1,0 +1,39 @@
+<link rel="stylesheet" href="{{ '/assets/docs.css' | relative_url }}">
+<nav class="docs-controls" aria-label="{{ include.controls_label | default: include.language_label }}">
+  <label for="docs-language">{{ include.language_label }}</label>
+  <select id="docs-language" data-current-locale="{{ include.locale }}">
+    <option value="{{ '/' | relative_url }}" {% if include.locale == 'pt-BR' %}selected{% endif %}>Português (Brasil)</option>
+    <option value="{{ '/bg-BG/' | relative_url }}" {% if include.locale == 'bg-BG' %}selected{% endif %}>Български</option>
+    <option value="{{ '/hr-HR/' | relative_url }}" {% if include.locale == 'hr-HR' %}selected{% endif %}>Hrvatski</option>
+    <option value="{{ '/cs-CZ/' | relative_url }}" {% if include.locale == 'cs-CZ' %}selected{% endif %}>Čeština</option>
+    <option value="{{ '/da-DK/' | relative_url }}" {% if include.locale == 'da-DK' %}selected{% endif %}>Dansk</option>
+    <option value="{{ '/nl-NL/' | relative_url }}" {% if include.locale == 'nl-NL' %}selected{% endif %}>Nederlands</option>
+    <option value="{{ '/en-GB/' | relative_url }}" {% if include.locale == 'en-GB' %}selected{% endif %}>English</option>
+    <option value="{{ '/et-EE/' | relative_url }}" {% if include.locale == 'et-EE' %}selected{% endif %}>Eesti</option>
+    <option value="{{ '/fi-FI/' | relative_url }}" {% if include.locale == 'fi-FI' %}selected{% endif %}>Suomi</option>
+    <option value="{{ '/fr-FR/' | relative_url }}" {% if include.locale == 'fr-FR' %}selected{% endif %}>Français</option>
+    <option value="{{ '/de-DE/' | relative_url }}" {% if include.locale == 'de-DE' %}selected{% endif %}>Deutsch</option>
+    <option value="{{ '/el-GR/' | relative_url }}" {% if include.locale == 'el-GR' %}selected{% endif %}>Ελληνικά</option>
+    <option value="{{ '/hu-HU/' | relative_url }}" {% if include.locale == 'hu-HU' %}selected{% endif %}>Magyar</option>
+    <option value="{{ '/ga-IE/' | relative_url }}" {% if include.locale == 'ga-IE' %}selected{% endif %}>Gaeilge</option>
+    <option value="{{ '/it-IT/' | relative_url }}" {% if include.locale == 'it-IT' %}selected{% endif %}>Italiano</option>
+    <option value="{{ '/lv-LV/' | relative_url }}" {% if include.locale == 'lv-LV' %}selected{% endif %}>Latviešu</option>
+    <option value="{{ '/lt-LT/' | relative_url }}" {% if include.locale == 'lt-LT' %}selected{% endif %}>Lietuvių</option>
+    <option value="{{ '/mt-MT/' | relative_url }}" {% if include.locale == 'mt-MT' %}selected{% endif %}>Malti</option>
+    <option value="{{ '/pl-PL/' | relative_url }}" {% if include.locale == 'pl-PL' %}selected{% endif %}>Polski</option>
+    <option value="{{ '/pt-PT/' | relative_url }}" {% if include.locale == 'pt-PT' %}selected{% endif %}>Português (Portugal)</option>
+    <option value="{{ '/ro-RO/' | relative_url }}" {% if include.locale == 'ro-RO' %}selected{% endif %}>Română</option>
+    <option value="{{ '/sk-SK/' | relative_url }}" {% if include.locale == 'sk-SK' %}selected{% endif %}>Slovenčina</option>
+    <option value="{{ '/sl-SI/' | relative_url }}" {% if include.locale == 'sl-SI' %}selected{% endif %}>Slovenščina</option>
+    <option value="{{ '/es-ES/' | relative_url }}" {% if include.locale == 'es-ES' %}selected{% endif %}>Español</option>
+    <option value="{{ '/sv-SE/' | relative_url }}" {% if include.locale == 'sv-SE' %}selected{% endif %}>Svenska</option>
+  </select>
+
+  <label for="docs-theme">{{ include.theme_label }}</label>
+  <select id="docs-theme">
+    <option value="system">{{ include.system_label }}</option>
+    <option value="light">{{ include.light_label }}</option>
+    <option value="dark">{{ include.dark_label }}</option>
+  </select>
+</nav>
+<script defer src="{{ '/assets/docs.js' | relative_url }}"></script>

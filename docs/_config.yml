@@ -2,3 +2,6 @@ title: Pure ERP
 description: Documentação técnica e estado do MVP de estoque e vendas.
 theme: minima
 markdown: kramdown
+url: https://purafome.github.io
+baseurl: /Pure-ERP
+lang: pt-BR

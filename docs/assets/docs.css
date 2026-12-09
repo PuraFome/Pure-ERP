@@ -1,0 +1,89 @@
+:root {
+  color-scheme: light;
+  --docs-page: #fffafa;
+  --docs-surface: #ffffff;
+  --docs-text: #2d242a;
+  --docs-muted: #574d54;
+  --docs-link: #a50053;
+  --docs-border: #dfcbd5;
+  --docs-code: #f4edf1;
+}
+
+html[data-doc-theme="dark"] {
+  color-scheme: dark;
+  --docs-page: #171216;
+  --docs-surface: #211a20;
+  --docs-text: #f2eaf0;
+  --docs-muted: #d0c2cb;
+  --docs-link: #ff92c4;
+  --docs-border: #594653;
+  --docs-code: #30242d;
+}
+
+html[data-doc-theme="light"] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-doc-theme="system"], html:not([data-doc-theme]) {
+    color-scheme: dark;
+    --docs-page: #171216;
+    --docs-surface: #211a20;
+    --docs-text: #f2eaf0;
+    --docs-muted: #d0c2cb;
+    --docs-link: #ff92c4;
+    --docs-border: #594653;
+    --docs-code: #30242d;
+  }
+}
+
+body,
+.site-header,
+.site-footer,
+.page-content,
+.site-nav,
+.site-nav .trigger {
+  color: var(--docs-text);
+  background-color: var(--docs-page);
+}
+
+.site-header, .site-footer { border-color: var(--docs-border); }
+.site-title, .site-title:visited, .site-nav .page-link { color: var(--docs-text); }
+a, a:visited { color: var(--docs-link); }
+a:hover { color: var(--docs-text); }
+.wrapper { max-width: 76rem; }
+.post-content, .page-content { color: var(--docs-text); }
+.post-content p, .post-content li, .post-content td, .post-content th { color: var(--docs-text); }
+.post-content blockquote { color: var(--docs-muted); border-left-color: var(--docs-border); }
+.post-content table { display: block; max-width: 100%; overflow-x: auto; border-color: var(--docs-border); }
+.post-content th, .post-content td { border-color: var(--docs-border); }
+.post-content th { background: var(--docs-surface); }
+.post-content pre, .post-content code { color: var(--docs-text); background: var(--docs-code); border-color: var(--docs-border); }
+
+.docs-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 0 auto 1.5rem;
+  padding: .75rem 0;
+  color: var(--docs-text);
+}
+
+.docs-controls label { margin: 0 .25rem 0 .75rem; font-weight: 600; }
+.docs-controls select {
+  min-height: 2.5rem;
+  max-width: min(100%, 18rem);
+  padding: .4rem .6rem;
+  color: var(--docs-text);
+  background: var(--docs-surface);
+  border: 1px solid var(--docs-border);
+  border-radius: .5rem;
+}
+
+@media (max-width: 600px) {
+  .docs-controls { justify-content: flex-start; }
+  .docs-controls label { margin-left: 0; }
+  .docs-controls select { flex: 1 1 11rem; }
+}
