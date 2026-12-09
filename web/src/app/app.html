@@ -19,6 +19,9 @@
         <a class="catalog-link" routerLink="/catalog/categories" i18n>Categorias</a>
         <a class="catalog-link" routerLink="/catalog/products">{{ productNavLabel() }}</a>
         <a class="catalog-link" routerLink="/inventory">{{ inventoryNavLabel() }}</a>
+        @if (identity()?.roleCodes?.includes('admin') || identity()?.roleCodes?.includes('sales')) {
+          <a class="catalog-link" routerLink="/cash">{{ cashSessionNavLabel() }}</a>
+        }
         @if (identity()?.roleCodes?.includes('admin')) {
           <a class="catalog-link" routerLink="/settings/cash-registers">{{ cashRegisterNavLabel() }}</a>
         }
@@ -104,7 +107,7 @@
         </form>
       </section>
     } @else {
-      @if (router.url.split('?')[0] === '/catalog/categories' || router.url.split('?')[0] === '/catalog/products' || router.url.split('?')[0] === '/inventory' || router.url.split('?')[0] === '/settings/cash-registers') {
+      @if (router.url.split('?')[0] === '/catalog/categories' || router.url.split('?')[0] === '/catalog/products' || router.url.split('?')[0] === '/inventory' || router.url.split('?')[0] === '/settings/cash-registers' || router.url.split('?')[0] === '/cash') {
         <router-outlet />
       } @else {
         <section class="dashboard-card" aria-labelledby="dashboard-title">

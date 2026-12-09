@@ -12,6 +12,7 @@ import { interfaceLocaleOptions, supportedInterfaceLocales } from './locale-tran
 import { getProductMessage } from './catalog/product-translations';
 import { getInventoryMessage } from './inventory/inventory-translations';
 import { getCashRegisterMessage } from './cash/cash-register-translations';
+import { getCashSessionMessage } from './cash/cash-session-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
@@ -113,6 +114,10 @@ export class App {
 
   protected cashRegisterNavLabel(): string {
     return getCashRegisterMessage(this.selectedLocale(), 'title');
+  }
+
+  protected cashSessionNavLabel(): string {
+    return getCashSessionMessage(this.selectedLocale(), 'title');
   }
 
   protected async login(): Promise<void> {

@@ -30,6 +30,13 @@ import {
   ListCashRegistersResponseSchema,
   UpdateCashRegisterResponseSchema,
 } from '../src/app/gen/stock/v1/cash_register_pb';
+import {
+  CashMovementKind,
+  CloseCashSessionResponseSchema,
+  GetActiveCashSessionResponseSchema,
+  OpenCashSessionResponseSchema,
+  RecordCashMovementResponseSchema,
+} from '../src/app/gen/stock/v1/cash_session_pb';
 
 const identity = {
   userId: '11111111-1111-4111-8111-111111111111',
@@ -51,6 +58,7 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
   const stockItems = [{ product: products[0], physicalBalance: 3n, lowStock: false }];
   const movements: Record<string, unknown>[] = [];
   const cashRegisters = [{ id: 'register-1', code: 'CX-01', name: 'Caixa principal', active: true }];
+  let cashSession: Record<string, unknown> | undefined;
   const normalizeProduct = (base: (typeof products)[number], body: Record<string, unknown>) => {
     const rawPrice = body.salePrice as { currencyCode: string; units: string | number | bigint; nanos: number } | undefined;
     return {
@@ -181,6 +189,41 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
           if (index < 0) return undefined;
           cashRegisters[index] = { ...cashRegisters[index], name: body.name, active: body.active };
           return [UpdateCashRegisterResponseSchema, { register: cashRegisters[index] }];
+        }
+        case 'GetActiveCashSession':
+          return [GetActiveCashSessionResponseSchema, { session: cashSession }];
+        case 'OpenCashSession': {
+          const body = route.request().postDataJSON() as { registerId: string; openingFloat: string };
+          const register = cashRegisters.find(item => item.id === body.registerId);
+          if (!register || cashSession) return undefined;
+          cashSession = {
+            id: 'session-1', registerId: register.id, registerCode: register.code, registerName: register.name,
+            openedBy: identity.userId, openingFloat: BigInt(body.openingFloat), expectedCash: BigInt(body.openingFloat),
+            openedAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 }, countedCash: 0n, cashDifference: 0n,
+          };
+          return [OpenCashSessionResponseSchema, { session: cashSession, replayed: false }];
+        }
+        case 'RecordCashMovement': {
+          const body = route.request().postDataJSON() as { sessionId: string; kind: number | string; amount: string };
+          if (!cashSession || cashSession.id !== body.sessionId) return undefined;
+          const kind = body.kind === CashMovementKind.SUPPLY || body.kind === 'CASH_MOVEMENT_KIND_SUPPLY'
+            ? CashMovementKind.SUPPLY : CashMovementKind.WITHDRAWAL;
+          const delta = BigInt(body.amount) * (kind === CashMovementKind.SUPPLY ? 1n : -1n);
+          cashSession = { ...cashSession, expectedCash: BigInt(String(cashSession.expectedCash)) + delta };
+          return [RecordCashMovementResponseSchema, {
+            movement: { id: 'cash-movement-1', sessionId: body.sessionId, kind, amount: BigInt(body.amount),
+              reason: String((route.request().postDataJSON() as { reason: string }).reason), idempotencyKey: 'movement-key',
+              actorUserId: identity.userId, createdAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 } },
+            expectedCash: BigInt(String(cashSession.expectedCash)), replayed: false,
+          }];
+        }
+        case 'CloseCashSession': {
+          const body = route.request().postDataJSON() as { sessionId: string; countedCash: string };
+          if (!cashSession || cashSession.id !== body.sessionId) return undefined;
+          const countedCash = BigInt(body.countedCash);
+          cashSession = { ...cashSession, closedAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 },
+            countedCash, cashDifference: countedCash - BigInt(String(cashSession.expectedCash)) };
+          return [CloseCashSessionResponseSchema, { session: cashSession }];
         }
         default:
           return undefined;

@@ -1,0 +1,88 @@
+<section class="cash-session-page" aria-labelledby="cash-session-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">{{ message('title') }}</p>
+      <h1 id="cash-session-title">{{ message('title') }}</h1>
+    </div>
+    <a class="back-link" routerLink="/">{{ interfaceMessage('1515214639919547148') }}</a>
+  </div>
+
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite">{{ registerMessage('loading') }}</p>
+  } @else if (!canOperate()) {
+    <p class="empty-state">{{ registerMessage('noAccess') }}</p>
+  } @else if (registers().length === 0) {
+    <p class="empty-state">{{ registerMessage('empty') }}</p>
+  } @else {
+    @if (registers().length > 1) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ registerMessage('title') }}</mat-label>
+        <select matNativeControl name="register" [ngModel]="selectedRegisterId" (ngModelChange)="selectRegister($event)">
+          @for (register of registers(); track register.id) {
+            @if (register.active) { <option [value]="register.id">{{ register.code }} — {{ register.name }}</option> }
+          }
+        </select>
+      </mat-form-field>
+    } @else {
+      <p class="selected-register"><strong>{{ registers()[0].code }}</strong> — {{ registers()[0].name }}</p>
+    }
+
+    @if (session() && isOpen()) {
+      <article class="session-card" aria-labelledby="active-session-title">
+        <div class="session-heading">
+          <div>
+            <p class="eyebrow">{{ message('sessionOpen') }}</p>
+            <h2 id="active-session-title">{{ session()?.registerName }} · {{ session()?.registerCode }}</h2>
+          </div>
+          <div class="expected-cash"><span>{{ message('expectedCash') }}</span><strong>{{ formatMoney(expectedCashValue()) }}</strong></div>
+        </div>
+        <p class="opening-float"><span>{{ message('openingFloat') }}</span> {{ formatMoney(openingFloatValue()) }}</p>
+
+        @if (isAdmin()) {
+          <form class="movement-form" (ngSubmit)="record(CashMovementKind.SUPPLY)">
+            <h3>{{ message('supply') }} / {{ message('withdrawal') }}</h3>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ message('amount') }} ({{ currency }})</mat-label>
+              <input matInput name="movementAmount" inputmode="decimal" required [(ngModel)]="amount">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>{{ commonMessage('reason') }}</mat-label>
+              <input matInput name="movementReason" required minlength="3" maxlength="300" [(ngModel)]="reason">
+            </mat-form-field>
+            <div class="movement-actions">
+              <button mat-stroked-button type="submit" data-testid="cash-movement" [disabled]="busy() || !amount.trim() || reason.trim().length < 3">{{ message('supply') }}</button>
+              <button mat-stroked-button type="button" [disabled]="busy() || !amount.trim() || reason.trim().length < 3" (click)="record(CashMovementKind.WITHDRAWAL)">{{ message('withdrawal') }}</button>
+            </div>
+          </form>
+        }
+
+        <form class="closing-form" (ngSubmit)="closeSession()">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ message('countedCash') }} ({{ currency }})</mat-label>
+            <input matInput name="countedCash" inputmode="decimal" required [(ngModel)]="countedCash">
+          </mat-form-field>
+          <button mat-flat-button type="submit" data-testid="close-session" [disabled]="busy() || !countedCash.trim()">{{ message('closeSession') }}</button>
+        </form>
+      </article>
+    } @else {
+      @if (session()?.closedAt) {
+        <article class="closed-card" role="status">
+          <span>{{ message('expectedCash') }}: {{ formatMoney(expectedCashValue()) }}</span>
+          <span>{{ message('countedCash') }}: {{ formatMoney(countedCashValue()) }}</span>
+          <span>{{ message('closed') }}: {{ formatMoney(cashDifferenceValue()) }}</span>
+        </article>
+      } @else {
+        <p class="empty-state">{{ message('noSession') }}</p>
+      }
+      <form class="opening-form" (ngSubmit)="openSession()">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('openingFloat') }} ({{ currency }})</mat-label>
+          <input matInput name="openingFloat" inputmode="decimal" required [(ngModel)]="openingFloat">
+        </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="busy() || !openingFloat.trim()">{{ message('openSession') }}</button>
+      </form>
+    }
+  }
+
+  @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+</section>

@@ -32,6 +32,7 @@ var (
 	ErrCashMovementAdminOnly      = errors.New("suprimentos e retiradas exigem administrador")
 	ErrCashSessionClosed          = errors.New("sessão de caixa não está aberta")
 	ErrInvalidCashMovement        = errors.New("movimento de numerário inválido")
+	ErrCashSessionAlreadyClosed   = errors.New("sessão de caixa já foi encerrada")
 	ErrInvalidSaleItem            = errors.New("item de venda inválido")
 	ErrInvalidPrice               = errors.New("preço de venda inválido")
 	ErrEmptySale                  = errors.New("venda precisa ter ao menos um item")
@@ -401,15 +402,8 @@ func CanOpenCashSession(registerActive, hasOpenSession bool, openingFloat int64)
 }
 
 func ApplyCashMovement(session CashSession, kind CashMovementKind, amount int64, reason string, sessionOpen, isAdmin bool) (CashSession, error) {
-	if !sessionOpen {
-		return session, ErrCashSessionClosed
-	}
-	cleanReason := strings.TrimSpace(reason)
-	if (kind != CashSupply && kind != CashWithdrawal) || amount <= 0 || utf8.RuneCountInString(cleanReason) < 3 || utf8.RuneCountInString(cleanReason) > 300 {
-		return session, ErrInvalidCashMovement
-	}
-	if !isAdmin {
-		return session, ErrCashMovementAdminOnly
+	if err := ValidateCashMovementInput(kind, amount, reason, sessionOpen, isAdmin); err != nil {
+		return session, err
 	}
 	if kind == CashSupply {
 		if session.Supplies > int64(^uint64(0)>>1)-amount {
@@ -426,4 +420,18 @@ func ApplyCashMovement(session CashSession, kind CashMovementKind, amount int64,
 		return session, err
 	}
 	return session, nil
+}
+
+func ValidateCashMovementInput(kind CashMovementKind, amount int64, reason string, sessionOpen, isAdmin bool) error {
+	if !sessionOpen {
+		return ErrCashSessionClosed
+	}
+	cleanReason := strings.TrimSpace(reason)
+	if (kind != CashSupply && kind != CashWithdrawal) || amount <= 0 || utf8.RuneCountInString(cleanReason) < 3 || utf8.RuneCountInString(cleanReason) > 300 {
+		return ErrInvalidCashMovement
+	}
+	if !isAdmin {
+		return ErrCashMovementAdminOnly
+	}
+	return nil
 }

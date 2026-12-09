@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package stock.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
+
+service CashSessionService {
+  rpc GetActiveCashSession(GetActiveCashSessionRequest) returns (GetActiveCashSessionResponse);
+  rpc OpenCashSession(OpenCashSessionRequest) returns (OpenCashSessionResponse);
+  rpc RecordCashMovement(RecordCashMovementRequest) returns (RecordCashMovementResponse);
+  rpc CloseCashSession(CloseCashSessionRequest) returns (CloseCashSessionResponse);
+}
+
+enum CashMovementKind {
+  CASH_MOVEMENT_KIND_UNSPECIFIED = 0;
+  CASH_MOVEMENT_KIND_SUPPLY = 1;
+  CASH_MOVEMENT_KIND_WITHDRAWAL = 2;
+}
+
+message CashSession {
+  string id = 1;
+  string register_id = 2;
+  string register_code = 3;
+  string register_name = 4;
+  string opened_by = 5;
+  int64 opening_float = 6;
+  int64 expected_cash = 7;
+  google.protobuf.Timestamp opened_at = 8;
+  google.protobuf.Timestamp closed_at = 9;
+  int64 counted_cash = 10;
+  int64 cash_difference = 11;
+}
+
+message GetActiveCashSessionRequest {
+  string register_id = 1;
+}
+
+message GetActiveCashSessionResponse {
+  CashSession session = 1;
+}
+
+message OpenCashSessionRequest {
+  string register_id = 1;
+  int64 opening_float = 2;
+  string idempotency_key = 3;
+}
+
+message OpenCashSessionResponse {
+  CashSession session = 1;
+  bool replayed = 2;
+}
+
+message RecordCashMovementRequest {
+  string session_id = 1;
+  CashMovementKind kind = 2;
+  int64 amount = 3;
+  string reason = 4;
+  string idempotency_key = 5;
+}
+
+message CashMovement {
+  string id = 1;
+  string session_id = 2;
+  CashMovementKind kind = 3;
+  int64 amount = 4;
+  string reason = 5;
+  string idempotency_key = 6;
+  string actor_user_id = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message RecordCashMovementResponse {
+  CashMovement movement = 1;
+  int64 expected_cash = 2;
+  bool replayed = 3;
+}
+
+message CloseCashSessionRequest {
+  string session_id = 1;
+  int64 counted_cash = 2;
+}
+
+message CloseCashSessionResponse {
+  CashSession session = 1;
+}

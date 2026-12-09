@@ -1,0 +1,16 @@
+.cash-session-page { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--mat-sys-outline-variant); border-radius: 1.25rem; background: var(--mat-sys-surface-container-low); color: var(--mat-sys-on-surface); }
+.selected-register { padding: .75rem 1rem; color: var(--mat-sys-on-surface-variant); }
+.session-card, .closed-card { display: grid; gap: .9rem; padding: 1.25rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: 1rem; background: var(--mat-sys-surface-container-low); }
+.session-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.session-heading h2, .movement-form h3 { margin: .25rem 0; }
+.back-link { color: var(--mat-sys-primary); font-weight: 600; white-space: nowrap; }
+.expected-cash { display: grid; gap: .25rem; text-align: right; color: var(--mat-sys-on-surface-variant); }
+.expected-cash strong { color: var(--mat-sys-primary); font-size: 1.5rem; }
+.opening-float { color: var(--mat-sys-on-surface-variant); }
+.movement-form { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding-top: .5rem; border-top: 1px solid var(--mat-sys-outline-variant); }
+.movement-form h3 { flex-basis: 100%; }
+.movement-form mat-form-field, .closing-form mat-form-field, .opening-form mat-form-field { min-width: min(100%, 14rem); }
+.movement-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.closing-form, .opening-form { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.closed-card { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); align-items: center; color: var(--mat-sys-on-surface-variant); }
+@media (max-width: 600px) { .expected-cash { text-align: left; } }
