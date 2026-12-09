@@ -73,4 +73,6 @@ Essas tabelas são específicas do spike local; o resultado não substitui a val
 
 O MVP segue em andamento. Identidade, TOTP, provisionamento manual, categorias/produtos e estoque estão conectados ao backend e possuem testes. Convites e recuperação de senha com SMTP configurável ainda precisam ser concluídos. Vendas, caixa, catálogo público e solicitações, relatórios, importação CSV e exportação também permanecem pendentes. As strings de interface das telas entregues estão disponíveis nos 25 locales; revisão humana das traduções é um gate de produção. Acesso/plano/região CockroachDB Cloud, backups, restauração, matrizes jurídica/fiscal por mercado e prontidão comercial continuam como gates dos requisitos 1.5.
 
+Por decisão de produto, a emissão de NFC-e modelo 65 para o Brasil agora faz parte do MVP. A integração com SEFAZ e a tela que informa que os outros países ainda estão em desenvolvimento estão planejadas, mas ainda não implementadas. A página de [documentação do projeto](docs/index.md) reúne o estado por área, capturas Playwright, referências ao código e o plano fiscal.
+
 `docker compose down --volumes` remove o banco local, os certificados e os dados de desenvolvimento.

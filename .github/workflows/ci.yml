@@ -47,8 +47,20 @@ jobs:
           go vet ./...
           go build ./cmd/api ./cmd/tenant-rls-spike
 
+      - name: Run Go unit tests
+        run: go test ./...
+
       - name: Build Angular development bundle
         run: npm --prefix web run build -- --configuration development
+
+      - name: Run Angular unit tests
+        run: npm --prefix web test -- --watch=false
+
+      - name: Install Playwright Chromium
+        run: npm exec --prefix web -- playwright install --with-deps chromium
+
+      - name: Run Playwright end-to-end tests
+        run: npm --prefix web run test:e2e
 
       - name: Check protobuf compatibility
         run: npm exec --prefix web -- buf breaking --against '.git#branch=main'

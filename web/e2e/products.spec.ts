@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { AuthenticationStep } from '../src/app/gen/stock/v1/health_pb';
+import { interfaceLocaleOptions } from '../src/app/locale-translations';
+import { getProductMessage } from '../src/app/catalog/product-translations';
 import { mockIdentityApi, testCredentials } from './identity-api';
 
 async function openProducts(page: import('@playwright/test').Page, role: 'stock' | 'admin' = 'stock') {
@@ -75,4 +77,14 @@ test('administrators can change sale prices and the product route adapts to a mo
   await expect(page.locator('[data-product-id="product-1"]')).toContainText('R$ 21,75');
   const width = await page.locator('body').evaluate(element => element.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
+});
+
+test('product route renders translated labels in every supported locale', async ({ page }) => {
+  await openProducts(page, 'admin');
+  for (const locale of interfaceLocaleOptions()) {
+    await page.goto(`/catalog/products?locale=${locale.code}`);
+    await expect(page.getByRole('heading', { name: getProductMessage(locale.code, 'title'), exact: true })).toBeVisible();
+    await expect(page.getByLabel(getProductMessage(locale.code, 'search'))).toBeVisible();
+    await expect(page.getByLabel(getProductMessage(locale.code, 'salePrice'))).toBeVisible();
+  }
 });

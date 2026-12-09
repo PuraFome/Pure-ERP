@@ -15,6 +15,6 @@ export default defineConfig({
     command: 'npm run start -- --host 0.0.0.0 --port 4300',
     url: baseURL,
     reuseExistingServer: false,
-    timeout: 120_000,
+    timeout: 240_000,
   },
 });
