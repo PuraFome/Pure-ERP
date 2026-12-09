@@ -29,6 +29,9 @@ var (
 	ErrCashSessionAlreadyOpen     = errors.New("já existe sessão aberta neste terminal")
 	ErrCashRegisterHasOpenSession = errors.New("não é possível desativar terminal com sessão aberta")
 	ErrInvalidOpeningFloat        = errors.New("fundo inicial inválido")
+	ErrCashMovementAdminOnly      = errors.New("suprimentos e retiradas exigem administrador")
+	ErrCashSessionClosed          = errors.New("sessão de caixa não está aberta")
+	ErrInvalidCashMovement        = errors.New("movimento de numerário inválido")
 	ErrInvalidSaleItem            = errors.New("item de venda inválido")
 	ErrInvalidPrice               = errors.New("preço de venda inválido")
 	ErrEmptySale                  = errors.New("venda precisa ter ao menos um item")
@@ -228,6 +231,13 @@ type CashSession struct {
 	Withdrawals  int64
 }
 
+type CashMovementKind string
+
+const (
+	CashSupply     CashMovementKind = "supply"
+	CashWithdrawal CashMovementKind = "withdrawal"
+)
+
 func ValidateSaleLines(lines []SaleLine) error {
 	type productQuantity struct {
 		quantity  int64
@@ -388,4 +398,32 @@ func CanOpenCashSession(registerActive, hasOpenSession bool, openingFloat int64)
 		return ErrInvalidOpeningFloat
 	}
 	return nil
+}
+
+func ApplyCashMovement(session CashSession, kind CashMovementKind, amount int64, reason string, sessionOpen, isAdmin bool) (CashSession, error) {
+	if !sessionOpen {
+		return session, ErrCashSessionClosed
+	}
+	cleanReason := strings.TrimSpace(reason)
+	if (kind != CashSupply && kind != CashWithdrawal) || amount <= 0 || utf8.RuneCountInString(cleanReason) < 3 || utf8.RuneCountInString(cleanReason) > 300 {
+		return session, ErrInvalidCashMovement
+	}
+	if !isAdmin {
+		return session, ErrCashMovementAdminOnly
+	}
+	if kind == CashSupply {
+		if session.Supplies > int64(^uint64(0)>>1)-amount {
+			return session, ErrCashAmountOverflow
+		}
+		session.Supplies += amount
+	} else {
+		if session.Withdrawals > int64(^uint64(0)>>1)-amount {
+			return session, ErrCashAmountOverflow
+		}
+		session.Withdrawals += amount
+	}
+	if _, err := ExpectedCash(session); err != nil {
+		return session, err
+	}
+	return session, nil
 }
