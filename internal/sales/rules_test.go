@@ -195,3 +195,22 @@ func TestValidatePriceConfirmationRejectsInactiveOrMissingProducts(t *testing.T)
 		}
 	}
 }
+
+func TestCloseSessionReturnsCountedMinusExpected(t *testing.T) {
+	difference, err := CloseCashSession(CashSession{OpeningFloat: 10000, CashSales: 4000, CashRefunds: 1000, Supplies: 500, Withdrawals: 250}, 13050, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if difference != -200 {
+		t.Fatalf("CloseCashSession() difference = %d, want -200", difference)
+	}
+}
+
+func TestCloseSessionRejectsNegativeCountAndPendingFiscalDocuments(t *testing.T) {
+	if _, err := CloseCashSession(CashSession{}, -1, false); !errors.Is(err, ErrInvalidCashCount) {
+		t.Fatalf("negative count error = %v, want %v", err, ErrInvalidCashCount)
+	}
+	if _, err := CloseCashSession(CashSession{}, 0, true); !errors.Is(err, ErrFiscalDocumentsPending) {
+		t.Fatalf("pending document error = %v, want %v", err, ErrFiscalDocumentsPending)
+	}
+}

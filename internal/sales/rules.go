@@ -10,20 +10,22 @@ import (
 )
 
 var (
-	ErrInactiveProduct       = errors.New("produto inativo")
-	ErrInvalidQuantity       = errors.New("quantidade deve ser positiva")
-	ErrUnsupportedUnit       = errors.New("unidade de produto não suportada")
-	ErrInsufficientStock     = errors.New("estoque insuficiente")
-	ErrPaymentTotalMismatch  = errors.New("pagamentos devem corresponder ao total da venda")
-	ErrInvalidPayment        = errors.New("pagamento inválido")
-	ErrInvalidRefund         = errors.New("reembolso inválido")
-	ErrRefundExceedsReceipts = errors.New("reembolso excede recebimentos")
-	ErrCashWouldBeNegative   = errors.New("movimentação deixaria o numerário negativo")
-	ErrCashAmountOverflow    = errors.New("valor de caixa excede o limite suportado")
-	ErrInvalidSaleItem       = errors.New("item de venda inválido")
-	ErrInvalidPrice          = errors.New("preço de venda inválido")
-	ErrEmptySale             = errors.New("venda precisa ter ao menos um item")
-	ErrPriceChanged          = errors.New("preço ou estado do produto mudou; confirme o carrinho novamente")
+	ErrInactiveProduct        = errors.New("produto inativo")
+	ErrInvalidQuantity        = errors.New("quantidade deve ser positiva")
+	ErrUnsupportedUnit        = errors.New("unidade de produto não suportada")
+	ErrInsufficientStock      = errors.New("estoque insuficiente")
+	ErrPaymentTotalMismatch   = errors.New("pagamentos devem corresponder ao total da venda")
+	ErrInvalidPayment         = errors.New("pagamento inválido")
+	ErrInvalidRefund          = errors.New("reembolso inválido")
+	ErrRefundExceedsReceipts  = errors.New("reembolso excede recebimentos")
+	ErrCashWouldBeNegative    = errors.New("movimentação deixaria o numerário negativo")
+	ErrCashAmountOverflow     = errors.New("valor de caixa excede o limite suportado")
+	ErrInvalidCashCount       = errors.New("contagem de numerário inválida")
+	ErrFiscalDocumentsPending = errors.New("há documentos fiscais pendentes ou rejeitados")
+	ErrInvalidSaleItem        = errors.New("item de venda inválido")
+	ErrInvalidPrice           = errors.New("preço de venda inválido")
+	ErrEmptySale              = errors.New("venda precisa ter ao menos um item")
+	ErrPriceChanged           = errors.New("preço ou estado do produto mudou; confirme o carrinho novamente")
 )
 
 type SaleItem struct {
@@ -315,4 +317,18 @@ func ExpectedCash(session CashSession) (int64, error) {
 
 func CashDifference(expected, counted int64) int64 {
 	return counted - expected
+}
+
+func CloseCashSession(session CashSession, counted int64, hasUnresolvedFiscalDocuments bool) (int64, error) {
+	if counted < 0 {
+		return 0, ErrInvalidCashCount
+	}
+	if hasUnresolvedFiscalDocuments {
+		return 0, ErrFiscalDocumentsPending
+	}
+	expected, err := ExpectedCash(session)
+	if err != nil {
+		return 0, err
+	}
+	return CashDifference(expected, counted), nil
 }
