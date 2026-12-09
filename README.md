@@ -1,6 +1,6 @@
 # Pure ERP
 
-Monorepo do MVP de estoque e vendas, conforme os requisitos versão 1.5.
+Monorepo do MVP de estoque e vendas. A versão 1.5 dos requisitos registra a proposta inicial; as decisões posteriores do proprietário, refletidas em [docs](docs/index.md), definem o plano vigente. No Brasil, esse plano inclui NFC-e, começando pela homologação em SP. Nos demais países, o MVP mostrará um aviso de que a emissão fiscal está em desenvolvimento; as integrações ficam para depois.
 
 ## Ambiente local
 
