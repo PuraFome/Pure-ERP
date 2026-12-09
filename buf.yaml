@@ -2,6 +2,8 @@ version: v2
 modules:
   - path: proto
     name: buf.build/purafome/pure-erp
+deps:
+  - buf.build/googleapis/googleapis
 lint:
   use:
     - STANDARD

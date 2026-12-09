@@ -15,7 +15,9 @@ import (
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
 	"github.com/PuraFome/Pure-ERP/gen/go/stock/v1/stockv1connect"
 	"github.com/PuraFome/Pure-ERP/internal/auth"
+	"github.com/PuraFome/Pure-ERP/internal/catalog"
 	"github.com/PuraFome/Pure-ERP/internal/security"
+	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -62,6 +64,10 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle(stockv1connect.NewHealthServiceHandler(healthService{}))
 	mux.Handle(stockv1connect.NewIdentityServiceHandler(identity))
+	catalogService := catalog.NewService(identity, tenant.Wrap(pool))
+	mux.Handle(stockv1connect.NewCatalogServiceHandler(catalogService))
+	mux.HandleFunc("POST /uploads/product-images", catalogService.UploadProductImage)
+	mux.HandleFunc("GET /uploads/product-images/{filename}", catalogService.ServeProductImage)
 	mux.HandleFunc("GET /csrf", security.CSRFToken)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")

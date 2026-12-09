@@ -1,0 +1,125 @@
+<section class="catalog-page products-page" aria-labelledby="products-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">{{ message('title') }}</p>
+      <h1 id="products-title">{{ message('title') }}</h1>
+    </div>
+    <a class="back-link" routerLink="/">{{ backLabel() }}</a>
+  </div>
+
+  <div class="product-filters">
+    <form class="search-form" (ngSubmit)="search()">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ message('search') }}</mat-label>
+        <input matInput name="searchQuery" [(ngModel)]="searchQuery" autocomplete="off">
+      </mat-form-field>
+      <button mat-stroked-button type="submit" [disabled]="loading()">{{ message('search') }}</button>
+    </form>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ message('category') }}</mat-label>
+      <mat-select name="categoryFilter" [(ngModel)]="categoryFilter" (selectionChange)="filterCategory()">
+        <mat-option value="">{{ message('allCategories') }}</mat-option>
+        @for (category of categories(); track category.id) {
+          <mat-option [value]="category.id">{{ category.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (canManage()) {
+    <form class="product-form" (ngSubmit)="saveProduct()">
+      <h2>{{ editing ? editing.name : message('new') }}</h2>
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('sku') }}</mat-label>
+          <input matInput name="sku" required maxlength="80" [(ngModel)]="productForm.sku">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('name') }}</mat-label>
+          <input matInput name="name" required maxlength="160" [(ngModel)]="productForm.name">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="wide-field">
+          <mat-label>{{ message('description') }}</mat-label>
+          <textarea matInput name="description" maxlength="5000" rows="2" [(ngModel)]="productForm.description"></textarea>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('category') }}</mat-label>
+          <mat-select name="productCategory" [(ngModel)]="productForm.categoryId">
+            <mat-option value="">{{ message('allCategories') }}</mat-option>
+            @for (category of categories(); track category.id) {
+              <mat-option [value]="category.id">{{ category.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('salePrice') }} ({{ currency() }})</mat-label>
+          <input matInput name="salePrice" inputmode="decimal" required [disabled]="busy() || (!!editing && !canChangePrice())" [(ngModel)]="productForm.salePrice">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('lowStock') }}</mat-label>
+          <input matInput type="number" min="0" step="1" name="lowStockThreshold" [(ngModel)]="productForm.lowStockThreshold">
+        </mat-form-field>
+        <label class="image-field">
+          <span>{{ message('image') }}</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)">
+          <small>{{ message('imageHint') }}</small>
+        </label>
+      </div>
+      @if (imageError) { <p class="form-error" role="alert">{{ imageError }}</p> }
+      @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+      <div class="form-actions">
+        <button mat-flat-button type="submit" data-testid="new-product" [disabled]="busy() || !productForm.sku.trim() || !productForm.name.trim() || !productForm.salePrice.trim()">{{ editing ? saveChangesLabel() : message('save') }}</button>
+        @if (editing) { <button mat-button type="button" [disabled]="busy()" (click)="cancelEdit()">{{ cancelLabel() }}</button> }
+      </div>
+    </form>
+  }
+
+  @if (priceTarget && canChangePrice()) {
+    <form class="price-form" (ngSubmit)="savePrice()">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ message('updatePrice') }} ({{ currency() }})</mat-label>
+        <input matInput name="priceValue" inputmode="decimal" required [(ngModel)]="priceValue">
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="busy() || !priceValue.trim()">{{ saveChangesLabel() }}</button>
+      <button mat-button type="button" [disabled]="busy()" (click)="priceTarget = null">{{ cancelLabel() }}</button>
+    </form>
+  }
+
+  @if (errorMessage() && !canManage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite">{{ message('loading') }}</p>
+  } @else if (products().length === 0) {
+    <p class="empty-state">{{ message('none') }}</p>
+  } @else {
+    <ul class="product-list">
+      @for (product of products(); track product.id) {
+        <li class="product-row" [class.inactive]="!product.active" [attr.data-product-id]="product.id">
+          @if (product.imageUrl) { <img class="product-image" [src]="product.imageUrl" [alt]="product.name" loading="lazy"> }
+          <div class="product-main">
+            <strong>{{ product.name }}</strong>
+            <span class="product-sku">{{ message('sku') }}: {{ product.sku }}</span>
+            @if (product.description) { <p>{{ product.description }}</p> }
+            @if (!product.active) { <span class="status-pill">{{ inactiveLabel() }}</span> }
+          </div>
+          <div class="product-meta">
+            <strong>{{ displayPrice(product) }}</strong>
+            <span>{{ message('lowStock') }}: {{ product.lowStockThreshold }}</span>
+          </div>
+          @if (canManage()) {
+            <div class="row-actions">
+              <button mat-button type="button" [attr.data-testid]="'edit-' + product.id" [disabled]="busy()" (click)="editProduct(product)" [attr.aria-label]="editLabel(product.name)">{{ editActionLabel() }}</button>
+              @if (canChangePrice()) {
+                <button mat-button type="button" [attr.data-testid]="'price-' + product.id" [disabled]="busy()" (click)="startPriceChange(product)">{{ message('updatePrice') }}</button>
+              }
+              @if (product.active) {
+                <button mat-button type="button" [attr.data-testid]="'deactivate-' + product.id" [disabled]="busy()" (click)="deactivate(product)" [attr.aria-label]="deactivateLabel(product.name)">{{ deactivateActionLabel() }}</button>
+              } @else {
+                <button mat-button type="button" [attr.data-testid]="'activate-' + product.id" [disabled]="busy()" (click)="activate(product)" [attr.aria-label]="activateLabel(product.name)">{{ activateActionLabel() }}</button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

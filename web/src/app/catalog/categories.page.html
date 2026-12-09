@@ -1,0 +1,49 @@
+<section class="catalog-page" aria-labelledby="categories-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow" i18n>Catálogo</p>
+      <h1 id="categories-title" i18n>Categorias</h1>
+      <p class="intro" i18n>Organize os produtos da sua loja em grupos.</p>
+    </div>
+    <a class="back-link" routerLink="/" i18n>Voltar ao painel</a>
+  </div>
+
+  @if (canManage()) {
+    <form class="category-form" (ngSubmit)="saveCategory()">
+      <mat-form-field appearance="outline">
+        <mat-label i18n>Nome da categoria</mat-label>
+        <input matInput name="categoryName" required maxlength="80" [(ngModel)]="categoryName">
+      </mat-form-field>
+      @if (editing) {
+        <button mat-flat-button type="submit" [disabled]="busy() || !categoryName.trim()" i18n>Salvar alterações</button>
+        <button mat-button type="button" [disabled]="busy()" (click)="cancelEdit()" i18n>Cancelar</button>
+      } @else {
+        <button mat-flat-button type="submit" data-testid="new-category" [disabled]="busy() || !categoryName.trim()" i18n>Salvar categoria</button>
+      }
+    </form>
+  }
+
+  @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite" i18n>Carregando categorias…</p>
+  } @else if (categories().length === 0) {
+    <p class="empty-state" i18n>Nenhuma categoria cadastrada.</p>
+  } @else {
+    <ul class="category-list">
+      @for (category of categories(); track category.id) {
+        <li class="category-row" [class.inactive]="!category.active" [attr.data-category-id]="category.id">
+          <div class="category-info">
+            <strong>{{ category.name }}</strong>
+            @if (!category.active) { <span class="status-pill" i18n>Inativa</span> }
+          </div>
+          @if (canManage()) {
+            <div class="row-actions">
+              <button mat-button type="button" [attr.data-testid]="'edit-' + category.id" [disabled]="busy()" (click)="editCategory(category)" [attr.aria-label]="editAriaLabel(category.name)">Editar</button>
+              <button mat-button type="button" [disabled]="busy()" (click)="toggleCategory(category)" [attr.aria-label]="toggleAriaLabel(category)">{{ category.active ? inactiveLabel : activeLabel }}</button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -50,7 +50,7 @@ test('route / displays the TOTP challenge for an already-enrolled administrator'
   await expect(page.getByLabel('Código de seis dígitos')).toBeVisible();
 });
 
-test('route / persists the selected theme and keeps unreviewed locales disabled', async ({ page }) => {
+test('route / persists theme and changes to a translated interface locale', async ({ page }) => {
   await mockIdentityApi(page, AuthenticationStep.TOTP_REQUIRED);
   await page.goto('/');
 
@@ -59,8 +59,11 @@ test('route / persists the selected theme and keeps unreviewed locales disabled'
   await expect(page.locator('html')).toHaveClass(/theme-dark/);
 
   await page.getByRole('combobox', { name: 'Idioma' }).click();
-  await expect(page.getByRole('option', { name: /Français.*tradução pendente/ })).toBeDisabled();
+  await page.getByRole('option', { name: 'Français' }).click();
+  await expect(page).toHaveURL(/locale=fr-FR/);
 
+  await expect(page.getByRole('heading', { name: 'Bienvenue dans Pure ERP' })).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveClass(/theme-dark/);
+  await expect(page.getByRole('heading', { name: 'Bienvenue dans Pure ERP' })).toBeVisible();
 });

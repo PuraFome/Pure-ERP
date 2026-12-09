@@ -1,0 +1,35 @@
+:host { display: block; width: 100%; }
+
+.catalog-page {
+  width: min(100%, 58rem);
+  margin-inline: auto;
+  align-self: start;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 1.25rem;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  box-shadow: 0 1rem 3rem color-mix(in srgb, var(--mat-sys-shadow) 10%, transparent);
+}
+
+.page-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.page-heading h1 { margin-bottom: .5rem; font-size: clamp(2rem, 5vw, 3.5rem); }
+.intro { color: var(--mat-sys-on-surface-variant); }
+.eyebrow { color: var(--mat-sys-primary); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.back-link { color: var(--mat-sys-primary); font-weight: 600; white-space: nowrap; }
+.category-form { display: flex; align-items: start; gap: .75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.category-form mat-form-field { flex: 1 1 16rem; }
+.category-form button { min-height: 3.5rem; }
+.category-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.category-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 4rem; padding: .75rem 1rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: .875rem; background: var(--mat-sys-surface); }
+.category-info, .row-actions { display: flex; align-items: center; gap: .75rem; }
+.category-row.inactive { opacity: .68; }
+.status-pill { border-radius: 99px; padding: .2rem .6rem; background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); font-size: .75rem; }
+.empty-state { padding: 1rem; border-radius: .75rem; background: var(--mat-sys-surface-container); color: var(--mat-sys-on-surface-variant); }
+.form-error { padding: .75rem 1rem; border-radius: .75rem; background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
+
+@media (max-width: 560px) {
+  .page-heading, .category-row { align-items: stretch; flex-direction: column; }
+  .back-link { align-self: start; }
+  .row-actions { flex-wrap: wrap; }
+}

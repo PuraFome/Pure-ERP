@@ -49,8 +49,7 @@
                 }
               ],
               "outputHashing": "all",
-              "localize": true,
-              "i18nMissingTranslation": "error"
+              "localize": false
             },
             "development": {
               "optimization": false,

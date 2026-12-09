@@ -146,8 +146,8 @@ func (s *IdentityService) SelectTenant(ctx context.Context, req *connect.Request
 		s.noteChallengeAttempt(ctx, challenge.tokenHash)
 		return nil, unauthenticated()
 	}
-	role, err := s.membershipRole(ctx, tenantID, challenge.userID)
-	if err != nil {
+	roles, err := s.membershipRoles(ctx, tenantID, challenge.userID)
+	if err != nil || len(roles) == 0 {
 		return nil, unauthenticated()
 	}
 	if challenge.selectedTenant == "" {
@@ -164,7 +164,7 @@ func (s *IdentityService) SelectTenant(ctx context.Context, req *connect.Request
 	if credential != nil {
 		return connect.NewResponse(&stockv1.SelectTenantResponse{NextStep: stockv1.AuthenticationStep_AUTHENTICATION_STEP_TOTP_REQUIRED}), nil
 	}
-	if role == "admin" {
+	if contains(roles, "admin") {
 		if len(s.mfaKey) != 32 {
 			return nil, internalError()
 		}
@@ -224,7 +224,7 @@ func (s *IdentityService) CompleteTOTP(ctx context.Context, req *connect.Request
 	if err := s.noteChallengeAttempt(ctx, challenge.tokenHash); err != nil {
 		return nil, unauthenticated()
 	}
-	if _, err := s.membershipRole(ctx, tenantID, challenge.userID); err != nil {
+	if roles, err := s.membershipRoles(ctx, tenantID, challenge.userID); err != nil || len(roles) == 0 {
 		return nil, unauthenticated()
 	}
 	credential, err := s.findTOTP(ctx, challenge.userID, false)
@@ -251,24 +251,53 @@ func (s *IdentityService) CompleteTOTP(ctx context.Context, req *connect.Request
 }
 
 func (s *IdentityService) GetCurrentIdentity(ctx context.Context, req *connect.Request[stockv1.GetCurrentIdentityRequest]) (*connect.Response[stockv1.GetCurrentIdentityResponse], error) {
-	token := requestCookie(req.Header(), sessionCookieName)
+	principal, err := s.Authenticate(ctx, req.Header())
+	if err != nil {
+		return nil, err
+	}
+	var currency, locale string
+	err = s.tenantDB.WithTenant(ctx, principal.TenantID, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT currency_code, default_locale FROM company_settings WHERE tenant_id = $1`, string(principal.TenantID)).Scan(&currency, &locale)
+	})
+	if err != nil {
+		return nil, internalError()
+	}
+	return connect.NewResponse(&stockv1.GetCurrentIdentityResponse{
+		UserId: principal.UserID, TenantId: string(principal.TenantID), RoleCodes: principal.Roles,
+		CurrencyCode: currency, DefaultLocale: locale,
+	}), nil
+}
+
+type Principal struct {
+	UserID   string
+	TenantID tenant.ID
+	MFALevel string
+	Roles    []string
+}
+
+func (principal Principal) HasRole(role string) bool {
+	return contains(principal.Roles, role)
+}
+
+func (s *IdentityService) Authenticate(ctx context.Context, header http.Header) (Principal, error) {
+	token := requestCookie(header, sessionCookieName)
 	if token == "" {
-		return nil, unauthenticated()
+		return Principal{}, unauthenticated()
 	}
 	hash := HashOpaqueToken(token)
 	var sessionID, userID, tenantText, mfaLevel string
 	idleCutoff := time.Now().UTC().Add(-s.session.Idle)
 	err := s.pool.QueryRow(ctx, `SELECT s.id::STRING, s.user_id::STRING, s.tenant_id::STRING, s.mfa_level FROM auth_sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND s.last_seen_at > $2 AND u.active`, hash[:], idleCutoff).Scan(&sessionID, &userID, &tenantText, &mfaLevel)
 	if err != nil {
-		return nil, unauthenticated()
+		return Principal{}, unauthenticated()
 	}
 	tenantID, err := tenant.ParseID(tenantText)
 	if err != nil {
-		return nil, unauthenticated()
+		return Principal{}, unauthenticated()
 	}
 	roles := make([]string, 0, 1)
 	if err := s.tenantDB.WithTenant(ctx, tenantID, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT role_code FROM tenant_memberships WHERE tenant_id = $1 AND user_id = $2 AND active`, string(tenantID), userID)
+		rows, err := tx.Query(ctx, `SELECT r.role_code FROM tenant_membership_roles r JOIN tenant_memberships m ON m.tenant_id = r.tenant_id AND m.user_id = r.user_id WHERE r.tenant_id = $1 AND r.user_id = $2 AND m.active ORDER BY r.role_code`, string(tenantID), userID)
 		if err != nil {
 			return err
 		}
@@ -283,16 +312,16 @@ func (s *IdentityService) GetCurrentIdentity(ctx context.Context, req *connect.R
 		return rows.Err()
 	}); err != nil || len(roles) == 0 {
 		_, _ = s.pool.Exec(ctx, `UPDATE auth_sessions SET revoked_at = now() WHERE id = $1`, sessionID)
-		return nil, unauthenticated()
+		return Principal{}, unauthenticated()
 	}
 	if contains(roles, "admin") && mfaLevel != "totp" {
 		_, _ = s.pool.Exec(ctx, `UPDATE auth_sessions SET revoked_at = now() WHERE id = $1`, sessionID)
-		return nil, unauthenticated()
+		return Principal{}, unauthenticated()
 	}
 	if _, err := s.pool.Exec(ctx, `UPDATE auth_sessions SET last_seen_at = now() WHERE id = $1`, sessionID); err != nil {
-		return nil, internalError()
+		return Principal{}, internalError()
 	}
-	return connect.NewResponse(&stockv1.GetCurrentIdentityResponse{UserId: userID, TenantId: string(tenantID), RoleCodes: roles}), nil
+	return Principal{UserID: userID, TenantID: tenantID, MFALevel: mfaLevel, Roles: roles}, nil
 }
 
 func (s *IdentityService) Logout(ctx context.Context, req *connect.Request[stockv1.LogoutRequest]) (*connect.Response[stockv1.LogoutResponse], error) {
@@ -343,12 +372,24 @@ func (s *IdentityService) tenantChoices(ctx context.Context, userID string) ([]*
 	return choices, rows.Err()
 }
 
-func (s *IdentityService) membershipRole(ctx context.Context, tenantID tenant.ID, userID string) (string, error) {
-	var role string
+func (s *IdentityService) membershipRoles(ctx context.Context, tenantID tenant.ID, userID string) ([]string, error) {
+	roles := make([]string, 0, 2)
 	err := s.tenantDB.WithTenant(ctx, tenantID, func(tx pgx.Tx) error {
-		return tx.QueryRow(ctx, `SELECT role_code FROM tenant_memberships WHERE tenant_id = $1 AND user_id = $2 AND active`, string(tenantID), userID).Scan(&role)
+		rows, err := tx.Query(ctx, `SELECT r.role_code FROM tenant_membership_roles r JOIN tenant_memberships m ON m.tenant_id = r.tenant_id AND m.user_id = r.user_id WHERE r.tenant_id = $1 AND r.user_id = $2 AND m.active ORDER BY r.role_code`, string(tenantID), userID)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var code string
+			if err := rows.Scan(&code); err != nil {
+				return err
+			}
+			roles = append(roles, code)
+		}
+		return rows.Err()
 	})
-	return role, err
+	return roles, err
 }
 
 type totpCredential struct {

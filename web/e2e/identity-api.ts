@@ -9,16 +9,41 @@ import {
   LogoutResponseSchema,
   SelectTenantResponseSchema,
 } from '../src/app/gen/stock/v1/health_pb';
+import {
+  CreateCategoryResponseSchema,
+  CreateProductResponseSchema,
+  DeactivateProductResponseSchema,
+  ListCategoriesResponseSchema,
+  ListProductsResponseSchema,
+  SetProductPriceResponseSchema,
+  UpdateCategoryResponseSchema,
+  UpdateProductResponseSchema,
+} from '../src/app/gen/stock/v1/catalog_pb';
 
 const identity = {
   userId: '11111111-1111-4111-8111-111111111111',
   tenantId: '22222222-2222-4222-8222-222222222222',
-  roleCodes: ['admin'],
+  roleCodes: ['admin'] as string[],
+  currencyCode: 'BRL',
+  defaultLocale: 'pt-BR',
 };
 
-export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep): Promise<void> {
+export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep, roleCodes: string[] = ['admin']): Promise<void> {
+  identity.roleCodes = roleCodes;
   let currentIdentityCalls = 0;
+  const categories = [{ id: 'cat-1', name: 'Bebidas', active: true }];
+  const products = [{
+    id: 'product-1', sku: 'CAF-001', name: 'Café', description: 'Café torrado', contentLocale: 'pt-BR',
+    categoryId: 'cat-1', salePrice: { currencyCode: 'BRL', units: 18n, nanos: 900000000 }, unit: 'un',
+    lowStockThreshold: 2n, imageUrl: '', active: true,
+  }];
   await page.route('**/api/csrf', (route) => route.fulfill({ status: 204 }));
+  await page.route('**/api/uploads/product-images', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ imageUrl: '/api/uploads/product-images/0123456789abcdef0123456789abcdef.png' }) });
+  });
+  await page.route('**/api/uploads/product-images/*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'image/png', headers: { 'X-Content-Type-Options': 'nosniff' }, body: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) });
+  });
   await page.route('**/api/stock.v1.**', async (route: Route) => {
     const method = new URL(route.request().url()).pathname.split('/').at(-1);
     if (method === 'GetCurrentIdentity' && currentIdentityCalls++ === 0) {
@@ -44,6 +69,55 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
           return [GetCurrentIdentityResponseSchema, identity];
         case 'Logout':
           return [LogoutResponseSchema, {}];
+        case 'ListCategories':
+          return [ListCategoriesResponseSchema, { categories }];
+        case 'CreateCategory': {
+          const body = route.request().postDataJSON() as { name: string };
+          const category = { id: `cat-${categories.length + 1}`, name: body.name, active: true };
+          categories.push(category);
+          return [CreateCategoryResponseSchema, { category }];
+        }
+        case 'UpdateCategory': {
+          const body = route.request().postDataJSON() as { id: string; name: string; active: boolean };
+          const index = categories.findIndex((category) => category.id === body.id);
+          if (index >= 0) categories[index] = { ...categories[index], name: body.name || categories[index].name, active: body.active ?? false };
+          return [UpdateCategoryResponseSchema, { category: categories[index] }];
+        }
+        case 'ListProducts': {
+          const body = route.request().postDataJSON() as { searchQuery?: string; categoryId?: string; includeInactive?: boolean };
+          const query = (body.searchQuery ?? '').toLocaleLowerCase();
+          const visible = products.filter(product => (body.includeInactive || product.active)
+            && (!query || product.name.toLocaleLowerCase().startsWith(query) || product.sku.toLocaleLowerCase().startsWith(query))
+            && (!body.categoryId || product.categoryId === body.categoryId));
+          return [ListProductsResponseSchema, { products: visible, totalCount: BigInt(visible.length) }];
+        }
+        case 'CreateProduct': {
+          const body = route.request().postDataJSON() as Record<string, unknown>;
+          const product = { ...products[0], ...body, id: `product-${products.length + 1}`, active: true };
+          products.push(product as (typeof products)[number]);
+          return [CreateProductResponseSchema, { product }];
+        }
+        case 'UpdateProduct': {
+          const body = route.request().postDataJSON() as { id: string } & Record<string, unknown>;
+          const index = products.findIndex(product => product.id === body.id);
+          if (index < 0) return undefined;
+          products[index] = { ...products[index], ...body } as (typeof products)[number];
+          return [UpdateProductResponseSchema, { product: products[index] }];
+        }
+        case 'SetProductPrice': {
+          const body = route.request().postDataJSON() as { id: string; salePrice: (typeof products)[number]['salePrice'] };
+          const index = products.findIndex(product => product.id === body.id);
+          if (index < 0) return undefined;
+          products[index] = { ...products[index], salePrice: body.salePrice };
+          return [SetProductPriceResponseSchema, { product: products[index] }];
+        }
+        case 'DeactivateProduct': {
+          const body = route.request().postDataJSON() as { id: string };
+          const index = products.findIndex(product => product.id === body.id);
+          if (index < 0) return undefined;
+          products[index] = { ...products[index], active: false };
+          return [DeactivateProductResponseSchema, { product: products[index] }];
+        }
         default:
           return undefined;
       }

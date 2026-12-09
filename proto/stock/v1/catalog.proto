@@ -1,0 +1,139 @@
+syntax = "proto3";
+
+package stock.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/money.proto";
+
+option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
+
+service CatalogService {
+  rpc ListCategories(ListCategoriesRequest) returns (ListCategoriesResponse);
+  rpc CreateCategory(CreateCategoryRequest) returns (CreateCategoryResponse);
+  rpc UpdateCategory(UpdateCategoryRequest) returns (UpdateCategoryResponse);
+  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
+  rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+  rpc CreateProduct(CreateProductRequest) returns (CreateProductResponse);
+  rpc UpdateProduct(UpdateProductRequest) returns (UpdateProductResponse);
+  rpc SetProductPrice(SetProductPriceRequest) returns (SetProductPriceResponse);
+  rpc DeactivateProduct(DeactivateProductRequest) returns (DeactivateProductResponse);
+}
+
+message Category {
+  string id = 1;
+  string name = 2;
+  bool active = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message ListCategoriesRequest {
+  bool include_inactive = 1;
+}
+
+message ListCategoriesResponse {
+  repeated Category categories = 1;
+}
+
+message CreateCategoryRequest {
+  string name = 1;
+}
+
+message CreateCategoryResponse {
+  Category category = 1;
+}
+
+message UpdateCategoryRequest {
+  string id = 1;
+  string name = 2;
+  bool active = 3;
+}
+
+message UpdateCategoryResponse {
+  Category category = 1;
+}
+
+message Product {
+  string id = 1;
+  string sku = 2;
+  string name = 3;
+  string description = 4;
+  string content_locale = 5;
+  string category_id = 6;
+  google.type.Money sale_price = 7;
+  string unit = 8;
+  int64 low_stock_threshold = 9;
+  string image_url = 10;
+  bool active = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+message ListProductsRequest {
+  bool include_inactive = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+  string search_query = 4;
+  string category_id = 5;
+}
+
+message ListProductsResponse {
+  repeated Product products = 1;
+  int64 total_count = 2;
+}
+
+message GetProductRequest {
+  string id = 1;
+}
+
+message GetProductResponse {
+  Product product = 1;
+}
+
+message CreateProductRequest {
+  string sku = 1;
+  string name = 2;
+  string description = 3;
+  string content_locale = 4;
+  string category_id = 5;
+  int64 low_stock_threshold = 6;
+  string image_url = 7;
+  google.type.Money sale_price = 8;
+}
+
+message CreateProductResponse {
+  Product product = 1;
+}
+
+message UpdateProductRequest {
+  string id = 1;
+  string sku = 2;
+  string name = 3;
+  string description = 4;
+  string content_locale = 5;
+  string category_id = 6;
+  int64 low_stock_threshold = 7;
+  string image_url = 8;
+  bool active = 9;
+}
+
+message UpdateProductResponse {
+  Product product = 1;
+}
+
+message SetProductPriceRequest {
+  string id = 1;
+  google.type.Money sale_price = 2;
+}
+
+message SetProductPriceResponse {
+  Product product = 1;
+}
+
+message DeactivateProductRequest {
+  string id = 1;
+}
+
+message DeactivateProductResponse {
+  Product product = 1;
+}

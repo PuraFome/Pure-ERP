@@ -7,6 +7,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { interfaceLocaleOptions, supportedInterfaceLocales } from './locale-translations';
+import { getProductMessage } from './catalog/product-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
@@ -25,45 +28,19 @@ type ThemeMode = 'system' | 'light' | 'dark';
 type ApiStatus = 'checking' | 'connected' | 'offline';
 type AuthView = 'loading' | 'login' | 'tenants' | 'totp' | 'totpSetup' | 'authenticated';
 
-const transport = createConnectTransport({ baseUrl: '/api', fetch: csrfFetch });
+export const API_TRANSPORT = createConnectTransport({ baseUrl: '/api', fetch: csrfFetch });
 
 export const HEALTH_CLIENT = new InjectionToken<Pick<Client<typeof HealthService>, 'check'>>('HEALTH_CLIENT', {
   providedIn: 'root',
-  factory: () => createClient(HealthService, transport),
+  factory: () => createClient(HealthService, API_TRANSPORT),
 });
 
 export const IDENTITY_CLIENT = new InjectionToken<Client<typeof IdentityService>>('IDENTITY_CLIENT', {
   providedIn: 'root',
-  factory: () => createClient(IdentityService, transport),
+  factory: () => createClient(IdentityService, API_TRANSPORT),
 });
 
-const localeOptions = [
-  { code: 'pt-BR', name: 'Português (Brasil)', approved: true },
-  { code: 'bg-BG', name: 'Български', approved: false },
-  { code: 'hr-HR', name: 'Hrvatski', approved: false },
-  { code: 'cs-CZ', name: 'Čeština', approved: false },
-  { code: 'da-DK', name: 'Dansk', approved: false },
-  { code: 'nl-NL', name: 'Nederlands', approved: false },
-  { code: 'en-GB', name: 'English', approved: false },
-  { code: 'et-EE', name: 'Eesti', approved: false },
-  { code: 'fi-FI', name: 'Suomi', approved: false },
-  { code: 'fr-FR', name: 'Français', approved: false },
-  { code: 'de-DE', name: 'Deutsch', approved: false },
-  { code: 'el-GR', name: 'Ελληνικά', approved: false },
-  { code: 'hu-HU', name: 'Magyar', approved: false },
-  { code: 'ga-IE', name: 'Gaeilge', approved: false },
-  { code: 'it-IT', name: 'Italiano', approved: false },
-  { code: 'lv-LV', name: 'Latviešu', approved: false },
-  { code: 'lt-LT', name: 'Lietuvių', approved: false },
-  { code: 'mt-MT', name: 'Malti', approved: false },
-  { code: 'pl-PL', name: 'Polski', approved: false },
-  { code: 'pt-PT', name: 'Português (Portugal)', approved: false },
-  { code: 'ro-RO', name: 'Română', approved: false },
-  { code: 'sk-SK', name: 'Slovenčina', approved: false },
-  { code: 'sl-SI', name: 'Slovenščina', approved: false },
-  { code: 'es-ES', name: 'Español', approved: false },
-  { code: 'sv-SE', name: 'Svenska', approved: false },
-];
+const localeOptions = interfaceLocaleOptions();
 
 async function csrfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const method = (init?.method ?? 'GET').toUpperCase();
@@ -80,7 +57,7 @@ async function csrfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
 }
 
 @Component({
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, RouterLink, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -88,6 +65,7 @@ async function csrfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
 export class App {
   private readonly healthClient = inject(HEALTH_CLIENT);
   private readonly identityClient = inject(IDENTITY_CLIENT);
+  protected readonly router = inject(Router);
   protected readonly themeMode = signal<ThemeMode>(this.readThemeMode());
   protected readonly apiStatus = signal<ApiStatus>('checking');
   protected readonly authView = signal<AuthView>('loading');
@@ -97,6 +75,7 @@ export class App {
   protected readonly errorMessage = signal('');
   protected readonly busy = signal(false);
   protected readonly locales = localeOptions;
+  protected readonly selectedLocale = signal(this.readLocale());
   protected emailValue = '';
   protected passwordValue = '';
   protected totpCode = '';
@@ -111,6 +90,19 @@ export class App {
     this.themeMode.set(value);
     window.localStorage.setItem('pure-erp.theme', value);
     this.applyTheme(value);
+  }
+
+  protected setLocale(value: string): void {
+    if (!(supportedInterfaceLocales as readonly string[]).includes(value)) return;
+    window.localStorage.setItem('pure-erp.locale', value);
+    const url = new URL(window.location.href);
+    if (value === 'pt-BR') url.searchParams.delete('locale');
+    else url.searchParams.set('locale', value);
+    window.location.assign(url.toString());
+  }
+
+  protected productNavLabel(): string {
+    return getProductMessage(this.selectedLocale(), 'title');
   }
 
   protected async login(): Promise<void> {
@@ -199,6 +191,13 @@ export class App {
   private readThemeMode(): ThemeMode {
     const saved = window.localStorage.getItem('pure-erp.theme');
     return saved === 'light' || saved === 'dark' ? saved : 'system';
+  }
+
+  private readLocale(): string {
+    const requested = new URLSearchParams(window.location.search).get('locale')
+      ?? window.localStorage.getItem('pure-erp.locale')
+      ?? 'pt-BR';
+    return (supportedInterfaceLocales as readonly string[]).includes(requested) ? requested : 'pt-BR';
   }
 
   private applyTheme(mode: ThemeMode): void {

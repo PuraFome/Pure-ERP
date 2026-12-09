@@ -6,8 +6,11 @@ Thumbs.db
 *.log
 /bin/
 /tmp/
+/data/product-images/
 /coverage/
 /web/.angular/
 /web/node_modules/
 /web/dist/
 /web/coverage/
+/test-results/
+/web/test-results/

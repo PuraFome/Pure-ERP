@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { AuthenticationStep, IdentityService, type GetCurrentIdentityResponse } from './gen/stock/v1/health_pb';
 import type { Client } from '@connectrpc/connect';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
 import { App, HEALTH_CLIENT, IDENTITY_CLIENT } from './app';
 
 describe('App route / authentication screens', () => {
@@ -17,6 +19,8 @@ describe('App route / authentication screens', () => {
     userId: '11111111-1111-4111-8111-111111111111',
     tenantId: '22222222-2222-4222-8222-222222222222',
     roleCodes: ['admin'],
+    currencyCode: 'BRL',
+    defaultLocale: 'pt-BR',
   };
 
   beforeEach(async () => {
@@ -32,6 +36,7 @@ describe('App route / authentication screens', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
+        provideRouter(routes),
         { provide: IDENTITY_CLIENT, useValue: identityClient as unknown as Client<typeof IdentityService> },
         { provide: HEALTH_CLIENT, useValue: healthClient },
       ],

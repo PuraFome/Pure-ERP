@@ -598,6 +598,8 @@ type GetCurrentIdentityResponse struct {
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	TenantId      string                 `protobuf:"bytes,2,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
 	RoleCodes     []string               `protobuf:"bytes,3,rep,name=role_codes,json=roleCodes,proto3" json:"role_codes,omitempty"`
+	CurrencyCode  string                 `protobuf:"bytes,4,opt,name=currency_code,json=currencyCode,proto3" json:"currency_code,omitempty"`
+	DefaultLocale string                 `protobuf:"bytes,5,opt,name=default_locale,json=defaultLocale,proto3" json:"default_locale,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -653,6 +655,20 @@ func (x *GetCurrentIdentityResponse) GetRoleCodes() []string {
 	return nil
 }
 
+func (x *GetCurrentIdentityResponse) GetCurrencyCode() string {
+	if x != nil {
+		return x.CurrencyCode
+	}
+	return ""
+}
+
+func (x *GetCurrentIdentityResponse) GetDefaultLocale() string {
+	if x != nil {
+		return x.DefaultLocale
+	}
+	return ""
+}
+
 var File_stock_v1_health_proto protoreflect.FileDescriptor
 
 const file_stock_v1_health_proto_rawDesc = "" +
@@ -681,12 +697,14 @@ const file_stock_v1_health_proto_rawDesc = "" +
 	"\x14CompleteTOTPResponse\"\x0f\n" +
 	"\rLogoutRequest\"\x10\n" +
 	"\x0eLogoutResponse\"\x1b\n" +
-	"\x19GetCurrentIdentityRequest\"q\n" +
+	"\x19GetCurrentIdentityRequest\"\xbd\x01\n" +
 	"\x1aGetCurrentIdentityResponse\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
 	"\ttenant_id\x18\x02 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
-	"role_codes\x18\x03 \x03(\tR\troleCodes*\xb4\x01\n" +
+	"role_codes\x18\x03 \x03(\tR\troleCodes\x12#\n" +
+	"\rcurrency_code\x18\x04 \x01(\tR\fcurrencyCode\x12%\n" +
+	"\x0edefault_locale\x18\x05 \x01(\tR\rdefaultLocale*\xb4\x01\n" +
 	"\x12AuthenticationStep\x12#\n" +
 	"\x1fAUTHENTICATION_STEP_UNSPECIFIED\x10\x00\x12%\n" +
 	"!AUTHENTICATION_STEP_AUTHENTICATED\x10\x01\x12%\n" +

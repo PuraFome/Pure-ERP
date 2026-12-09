@@ -14,6 +14,7 @@ import (
 
 	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
+	isocurrency "github.com/gromey/currency"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -106,8 +107,11 @@ func main() {
 	if _, err := tx.Exec(ctx, "SET LOCAL application_name = 'estoque."+string(trustedTenant)+"'"); err != nil {
 		log.Fatal("não foi possível vincular o contexto de tenant à transação")
 	}
-	if _, err := tx.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id, user_id, role_code) VALUES ($1, $2, 'admin')`, tenantID, userID); err != nil {
+	if _, err := tx.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id, user_id) VALUES ($1, $2)`, tenantID, userID); err != nil {
 		log.Fatal("não foi possível registrar a membership inicial")
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id, user_id, role_code) VALUES ($1, $2, 'admin')`, tenantID, userID); err != nil {
+		log.Fatal("não foi possível registrar o perfil administrador")
 	}
 	if _, err := tx.Exec(ctx, `INSERT INTO auth_user_tenant_index (user_id, tenant_id) VALUES ($1, $2)`, userID, tenantID); err != nil {
 		log.Fatal("não foi possível registrar a loja para seleção no login")
@@ -133,7 +137,8 @@ func validate(slug, adminName, adminEmail, companyName, country, region, locale,
 	if err != nil || parsed.Address != email || len(email) > 254 {
 		return fmt.Errorf("admin-email inválido")
 	}
-	if !countryPattern.MatchString(country) || !marketCountries[country] || strings.TrimSpace(region) == "" || !localePattern.MatchString(locale) || !marketLocales[locale] || !currencyPattern.MatchString(currency) {
+	currencyValue, currencyErr := isocurrency.Identify(currency)
+	if !countryPattern.MatchString(country) || !marketCountries[country] || strings.TrimSpace(region) == "" || !localePattern.MatchString(locale) || !marketLocales[locale] || !currencyPattern.MatchString(currency) || currencyErr != nil || currencyValue.MinorUnits().String() == isocurrency.NotApplicable {
 		return fmt.Errorf("country-code, region-code, locale e currency-code são obrigatórios e devem usar códigos válidos")
 	}
 	if _, err := time.LoadLocation(timezone); err != nil {

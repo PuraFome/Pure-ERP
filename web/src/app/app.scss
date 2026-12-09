@@ -59,6 +59,13 @@
   white-space: nowrap;
 }
 
+.catalog-link {
+  color: var(--mat-sys-primary);
+  font-weight: 650;
+  text-decoration: none;
+}
+.catalog-link:hover { text-decoration: underline; }
+
 .api-dot {
   width: 0.5rem;
   aspect-ratio: 1;
