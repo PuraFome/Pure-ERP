@@ -121,7 +121,7 @@ test('all documentation locales render their screens and stay readable in every 
 
     await page.setContent(`<html lang="${locale}"><head><style>${docsCss}</style></head><body>
       <header class="site-header"><div class="wrapper"><a class="site-title">Pure ERP</a></div></header>
-      <main class="page-content wrapper"><article class="post-content">${controls}${renderMarkdown(markdown)}</article></main>
+      <main class="page-content wrapper"><article class="docs-body">${controls}${renderMarkdown(markdown)}</article></main>
       <footer class="site-footer"></footer><script>${docsJs}</script></body></html>`);
     await page.evaluate((route) => {
       const language = document.querySelector<HTMLSelectElement>('#docs-language')!;
@@ -138,37 +138,37 @@ test('all documentation locales render their screens and stay readable in every 
     await expect(page.locator('label[for="docs-language"]')).toHaveText(languageLabel);
     await expect(page.locator('label[for="docs-theme"]')).toHaveText(themeLabel);
     await expect(page.locator('#docs-language option')).toHaveCount(25);
-    await expect(page.locator('.post-content img')).toHaveCount(5);
+    await expect(page.locator('.docs-body img')).toHaveCount(5);
     await expect(page.locator('.docs-shot')).toHaveCount(5);
     await expect(page.locator('.docs-shot-controls button')).toHaveCount(10);
-    await expect.poll(() => page.locator('.post-content img').evaluateAll((images) => images.every((image) => {
+    await expect.poll(() => page.locator('.docs-body img').evaluateAll((images) => images.every((image) => {
       const element = image as HTMLImageElement;
       return element.complete && element.naturalWidth > 0 && getComputedStyle(element).display !== 'none';
     }))).toBe(true);
     await expect(page.locator('#docs-theme')).toHaveValue('system');
-    await expect(page.locator('.post-content')).toContainText(/./);
-    await expect(page.locator('.post-content')).not.toContainText(/\{\{|\{%|undefined/i);
+    await expect(page.locator('.docs-body')).toContainText(/./);
+    await expect(page.locator('.docs-body')).not.toContainText(/\{\{|\{%|undefined/i);
 
     const theme = page.locator('#docs-theme');
     await expect.poll(() => page.locator('body').evaluate((body) => getComputedStyle(body).backgroundColor)).toBe('rgb(23, 18, 22)');
-    const darkTextColors = await page.locator('.post-content p').first().evaluate((paragraph) => ({
+    const darkTextColors = await page.locator('.docs-body p').first().evaluate((paragraph) => ({
       foreground: getComputedStyle(paragraph).color,
       background: getComputedStyle(document.body).backgroundColor,
     }));
     expect(contrastRatio(darkTextColors.foreground, darkTextColors.background)).toBeGreaterThanOrEqual(4.5);
-    const darkLinkColors = await page.locator('.post-content a').first().evaluate((link) => ({
+    const darkLinkColors = await page.locator('.docs-body a').first().evaluate((link) => ({
       foreground: getComputedStyle(link).color,
       background: getComputedStyle(document.body).backgroundColor,
     }));
     expect(contrastRatio(darkLinkColors.foreground, darkLinkColors.background)).toBeGreaterThanOrEqual(4.5);
     await theme.selectOption('light');
     await expect.poll(() => page.locator('body').evaluate((body) => getComputedStyle(body).backgroundColor)).toBe('rgb(255, 250, 250)');
-    const lightTextColors = await page.locator('.post-content p').first().evaluate((paragraph) => ({
+    const lightTextColors = await page.locator('.docs-body p').first().evaluate((paragraph) => ({
       foreground: getComputedStyle(paragraph).color,
       background: getComputedStyle(document.body).backgroundColor,
     }));
     expect(contrastRatio(lightTextColors.foreground, lightTextColors.background)).toBeGreaterThanOrEqual(4.5);
-    const lightLinkColors = await page.locator('.post-content a').first().evaluate((link) => ({
+    const lightLinkColors = await page.locator('.docs-body a').first().evaluate((link) => ({
       foreground: getComputedStyle(link).color,
       background: getComputedStyle(document.body).backgroundColor,
     }));
