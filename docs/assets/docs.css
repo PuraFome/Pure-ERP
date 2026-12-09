@@ -7,6 +7,8 @@
   --docs-link: #a50053;
   --docs-border: #dfcbd5;
   --docs-code: #f4edf1;
+  --docs-table-row: #ffffff;
+  --docs-table-alt: #f8f1f5;
 }
 
 html[data-doc-theme="dark"] {
@@ -18,6 +20,8 @@ html[data-doc-theme="dark"] {
   --docs-link: #ff92c4;
   --docs-border: #594653;
   --docs-code: #30242d;
+  --docs-table-row: #211a20;
+  --docs-table-alt: #30252d;
 }
 
 html[data-doc-theme="light"] {
@@ -34,6 +38,8 @@ html[data-doc-theme="light"] {
     --docs-link: #ff92c4;
     --docs-border: #594653;
     --docs-code: #30242d;
+    --docs-table-row: #211a20;
+    --docs-table-alt: #30252d;
   }
 }
 
@@ -49,6 +55,7 @@ body,
 
 .site-header, .site-footer { border-color: var(--docs-border); }
 .site-title, .site-title:visited, .site-nav .page-link { color: var(--docs-text); }
+.site-nav { display: none; }
 a, a:visited { color: var(--docs-link); }
 a:hover { color: var(--docs-text); }
 .wrapper { max-width: 76rem; }
@@ -56,8 +63,12 @@ a:hover { color: var(--docs-text); }
 .post-content p, .post-content li, .post-content td, .post-content th { color: var(--docs-text); }
 .post-content blockquote { color: var(--docs-muted); border-left-color: var(--docs-border); }
 .post-content table { display: block; max-width: 100%; overflow-x: auto; border-color: var(--docs-border); }
-.post-content th, .post-content td { border-color: var(--docs-border); }
-.post-content th { background: var(--docs-surface); }
+.post-content table th,
+.post-content table td { color: var(--docs-text) !important; border-color: var(--docs-border); }
+.post-content table th { color: var(--docs-text) !important; background: var(--docs-surface) !important; }
+.post-content table tbody tr { color: var(--docs-text) !important; background: var(--docs-table-row) !important; }
+.post-content table tbody tr:nth-child(even) { background: var(--docs-table-alt) !important; }
+.post-content table tbody td { background: transparent !important; }
 .post-content pre, .post-content code { color: var(--docs-text); background: var(--docs-code); border-color: var(--docs-border); }
 
 .docs-controls {

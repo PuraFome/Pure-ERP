@@ -21,10 +21,12 @@ const lastSectionHasMvpSteps = (page) => {
 
 const root = readFileSync(join(docsRoot, 'index.md'), 'utf8');
 const controls = readFileSync(join(docsRoot, '_includes', 'docs-controls.html'), 'utf8');
+const config = readFileSync(join(docsRoot, '_config.yml'), 'utf8');
 const selectorLocales = [...controls.matchAll(/value="\{\{ '\/([a-z]{2}-[A-Z]{2})\//g)].map((match) => match[1]);
 assert.equal(selectorLocales.length, 24, 'The language selector must contain 24 EU locales.');
 assert.equal(new Set(selectorLocales).size, 24, 'The language selector contains duplicate locales.');
 assert.match(controls, /value="\{\{ '\/' \| relative_url \}\}"/, 'Brazilian Portuguese must link to the root page.');
+assert.match(config, /^header_pages:\s*\[\]\s*$/m, 'Translated pages should not flood the theme header navigation.');
 assert.match(root, /^lang: pt-BR$/m, 'The main documentation must declare Brazilian Portuguese.');
 assert.match(root, /## Plano atual do MVP[\s\S]*$/m, 'The MVP plan must be the final section of the main page.');
 
@@ -52,6 +54,7 @@ const js = readFileSync(join(docsRoot, 'assets', 'docs.js'), 'utf8');
 assert.match(css, /prefers-color-scheme:\s*dark/, 'System dark-mode preference is not handled.');
 assert.match(css, /data-doc-theme="dark"/, 'Manual dark theme is missing.');
 assert.match(css, /data-doc-theme="light"/, 'Manual light theme is missing.');
+assert.match(css, /table tbody tr:nth-child\(even\)[\s\S]*background:[^;]*docs-table-alt/, 'Dark and light table rows must use explicit theme colors.');
 assert.match(js, /pure-erp\.docs-theme/, 'Theme choice is not persisted.');
 assert.match(js, /window\.location\.assign/, 'Language selection does not navigate.');
 

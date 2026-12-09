@@ -5,3 +5,4 @@ markdown: kramdown
 url: https://purafome.github.io
 baseurl: /Pure-ERP
 lang: pt-BR
+header_pages: []
