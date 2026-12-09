@@ -29,6 +29,14 @@ assert.match(controls, /value="\{\{ '\/' \| relative_url \}\}"/, 'Brazilian Port
 assert.match(config, /^header_pages:\s*\[\]\s*$/m, 'Translated pages should not flood the theme header navigation.');
 assert.match(root, /^lang: pt-BR$/m, 'The main documentation must declare Brazilian Portuguese.');
 assert.match(root, /## Plano atual do MVP[\s\S]*$/m, 'The MVP plan must be the final section of the main page.');
+for (const screenshot of screenshots) {
+  const screen = screenshot.replace(/\.png$/, '');
+  assert.ok(root.includes(`docs-screenshot.html locale="pt-BR" screen="${screen}"`), `pt-BR: missing screenshot component ${screen}.`);
+  for (const theme of ['light', 'dark']) {
+    assert.ok(existsSync(join(docsRoot, 'screenshots', 'pt-BR', `${screen}-${theme}.png`)), `pt-BR: missing ${screen}-${theme}.png.`);
+  }
+  assert.ok(!readFileSync(join(docsRoot, 'screenshots', 'pt-BR', `${screen}-light.png`)).equals(readFileSync(join(docsRoot, 'screenshots', 'pt-BR', `${screen}-dark.png`))), `pt-BR: ${screen} themes have identical images.`);
+}
 
 for (const locale of locales) {
   const file = join(docsRoot, locale, 'index.md');
@@ -40,13 +48,17 @@ for (const locale of locales) {
   assert.ok(lastSectionHasMvpSteps(page), `${locale}: the final section must contain the eight MVP steps.`);
   assert.match(page, /^\*\*[^*]+:\*\* \[app\.ts\]/m, `${locale}: source-code references are missing.`);
   for (const screenshot of screenshots) {
-    assert.ok(page.includes(`../screenshots/${screenshot}`), `${locale}: missing screenshot ${screenshot}.`);
-    assert.ok(existsSync(join(docsRoot, 'screenshots', screenshot)), `Screenshot asset missing: ${screenshot}`);
+    const screen = screenshot.replace(/\.png$/, '');
+    assert.ok(page.includes(`docs-screenshot.html locale="${locale}" screen="${screen}"`), `${locale}: missing screenshot component ${screen}.`);
+    for (const theme of ['light', 'dark']) {
+      assert.ok(existsSync(join(docsRoot, 'screenshots', locale, `${screen}-${theme}.png`)), `${locale}: missing ${screen}-${theme}.png.`);
+    }
+    assert.ok(!readFileSync(join(docsRoot, 'screenshots', locale, `${screen}-light.png`)).equals(readFileSync(join(docsRoot, 'screenshots', locale, `${screen}-dark.png`))), `${locale}: ${screen} themes have identical images.`);
   }
   assert.ok(page.trim().endsWith('}})'), `${locale}: page should finish with a link to the main documentation.`);
 }
 
-for (const asset of ['assets/docs.css', 'assets/docs.js']) {
+for (const asset of ['assets/docs.css', 'assets/docs.js', '_includes/docs-screenshot.html']) {
   assert.ok(existsSync(join(docsRoot, asset)), `Missing documentation theme asset: ${asset}`);
 }
 const css = readFileSync(join(docsRoot, 'assets', 'docs.css'), 'utf8');

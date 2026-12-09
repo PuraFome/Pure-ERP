@@ -22,15 +22,15 @@ Deze documentatie laat zien wat het ERP nu al kan, waar de bijbehorende code sta
 
 ## Schermen
 
-![Categorieën](../screenshots/categories.png)
+{% include docs-screenshot.html locale="nl-NL" screen="categories" alt="Categorieën" light_label="Licht" dark_label="Donker" %}
 
-![Producten](../screenshots/products.png)
+{% include docs-screenshot.html locale="nl-NL" screen="products" alt="Producten" light_label="Licht" dark_label="Donker" %}
 
-![Voorraad](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="nl-NL" screen="inventory" alt="Voorraad" light_label="Licht" dark_label="Donker" %}
 
-![Fysieke kassaterminals](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="nl-NL" screen="cash-registers" alt="Fysieke kassaterminals" light_label="Licht" dark_label="Donker" %}
 
-![Geopende kassasessie](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="nl-NL" screen="cash-session" alt="Geopende kassasessie" light_label="Licht" dark_label="Donker" %}
 
 ## Tests en beperkingen
 

@@ -22,15 +22,15 @@ lang: bg-BG
 
 ## Екрани
 
-![Категории](../screenshots/categories.png)
+{% include docs-screenshot.html locale="bg-BG" screen="categories" alt="Категории" light_label="Светла" dark_label="Тъмна" %}
 
-![Продукти](../screenshots/products.png)
+{% include docs-screenshot.html locale="bg-BG" screen="products" alt="Продукти" light_label="Светла" dark_label="Тъмна" %}
 
-![Наличности](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="bg-BG" screen="inventory" alt="Наличности" light_label="Светла" dark_label="Тъмна" %}
 
-![Физически касови терминали](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="bg-BG" screen="cash-registers" alt="Физически касови терминали" light_label="Светла" dark_label="Тъмна" %}
 
-![Отворена сесия на каса](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="bg-BG" screen="cash-session" alt="Отворена сесия на каса" light_label="Светла" dark_label="Тъмна" %}
 
 ## Проверки и ограничения
 

@@ -22,15 +22,15 @@ Tato stránka popisuje, co ERP již umí, kde je příslušný kód a co zbývá
 
 ## Obrazovky
 
-![Kategorie](../screenshots/categories.png)
+{% include docs-screenshot.html locale="cs-CZ" screen="categories" alt="Kategorie" light_label="Světlý" dark_label="Tmavý" %}
 
-![Produkty](../screenshots/products.png)
+{% include docs-screenshot.html locale="cs-CZ" screen="products" alt="Produkty" light_label="Světlý" dark_label="Tmavý" %}
 
-![Zásoby](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="cs-CZ" screen="inventory" alt="Zásoby" light_label="Světlý" dark_label="Tmavý" %}
 
-![Fyzické pokladní terminály](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="cs-CZ" screen="cash-registers" alt="Fyzické pokladní terminály" light_label="Světlý" dark_label="Tmavý" %}
 
-![Otevřená pokladní směna](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="cs-CZ" screen="cash-session" alt="Otevřená pokladní směna" light_label="Světlý" dark_label="Tmavý" %}
 
 ## Testy a omezení
 

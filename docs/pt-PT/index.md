@@ -22,15 +22,15 @@ Esta documentação descreve as funcionalidades já disponíveis, as referência
 
 ## Ecrãs
 
-![Categorias](../screenshots/categories.png)
+{% include docs-screenshot.html locale="pt-PT" screen="categories" alt="Categorias" light_label="Claro" dark_label="Escuro" %}
 
-![Produtos](../screenshots/products.png)
+{% include docs-screenshot.html locale="pt-PT" screen="products" alt="Produtos" light_label="Claro" dark_label="Escuro" %}
 
-![Stock](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="pt-PT" screen="inventory" alt="Stock" light_label="Claro" dark_label="Escuro" %}
 
-![Terminais de caixa](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="pt-PT" screen="cash-registers" alt="Terminais de caixa" light_label="Claro" dark_label="Escuro" %}
 
-![Sessão de caixa aberta](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="pt-PT" screen="cash-session" alt="Sessão de caixa aberta" light_label="Claro" dark_label="Escuro" %}
 
 ## Testes e limitações
 

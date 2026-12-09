@@ -22,15 +22,15 @@ lang: lt-LT
 
 ## Ekranai
 
-![Kategorijos](../screenshots/categories.png)
+{% include docs-screenshot.html locale="lt-LT" screen="categories" alt="Kategorijos" light_label="Šviesi" dark_label="Tamsi" %}
 
-![Produktai](../screenshots/products.png)
+{% include docs-screenshot.html locale="lt-LT" screen="products" alt="Produktai" light_label="Šviesi" dark_label="Tamsi" %}
 
-![Atsargos](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="lt-LT" screen="inventory" alt="Atsargos" light_label="Šviesi" dark_label="Tamsi" %}
 
-![Kasos terminalai](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="lt-LT" screen="cash-registers" alt="Kasos terminalai" light_label="Šviesi" dark_label="Tamsi" %}
 
-![Atviras kasos seansas](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="lt-LT" screen="cash-session" alt="Atviras kasos seansas" light_label="Šviesi" dark_label="Tamsi" %}
 
 ## Testai ir apribojimai
 

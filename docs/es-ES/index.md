@@ -22,15 +22,15 @@ Esta documentación describe las funciones disponibles, dónde consultar el cód
 
 ## Pantallas
 
-![Categorías](../screenshots/categories.png)
+{% include docs-screenshot.html locale="es-ES" screen="categories" alt="Categorías" light_label="Claro" dark_label="Oscuro" %}
 
-![Productos](../screenshots/products.png)
+{% include docs-screenshot.html locale="es-ES" screen="products" alt="Productos" light_label="Claro" dark_label="Oscuro" %}
 
-![Inventario](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="es-ES" screen="inventory" alt="Inventario" light_label="Claro" dark_label="Oscuro" %}
 
-![Terminales de caja](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="es-ES" screen="cash-registers" alt="Terminales de caja" light_label="Claro" dark_label="Oscuro" %}
 
-![Sesión de caja abierta](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="es-ES" screen="cash-session" alt="Sesión de caja abierta" light_label="Claro" dark_label="Oscuro" %}
 
 ## Pruebas y límites
 

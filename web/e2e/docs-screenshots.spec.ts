@@ -4,11 +4,15 @@ import { expect, test } from '@playwright/test';
 import { AuthenticationStep } from '../src/app/gen/stock/v1/health_pb';
 import { getCashRegisterMessage } from '../src/app/cash/cash-register-translations';
 import { getCashSessionMessage } from '../src/app/cash/cash-session-translations';
+import { supportedInterfaceLocales } from '../src/app/locale-translations';
 import { mockIdentityApi, testCredentials } from './identity-api';
 
 test('captures all documented screens after their data loads', async ({ page }) => {
+  test.setTimeout(360_000);
   await mkdir(resolve(process.cwd(), '../docs/screenshots'), { recursive: true });
-  await page.addInitScript(() => localStorage.setItem('pure-erp.theme', 'light'));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('pure-erp.theme')) localStorage.setItem('pure-erp.theme', 'light');
+  });
   await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['admin']);
   await page.goto('/');
   await page.getByLabel('E-mail').fill(testCredentials.email);
@@ -16,6 +20,37 @@ test('captures all documented screens after their data loads', async ({ page }) 
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'loja-demo' }).click();
   await expect(page.getByRole('heading', { name: 'Bem-vindo ao Pure ERP' })).toBeVisible();
+
+  if (process.env.DOCS_CAPTURE_ALL_LOCALES === '1') {
+    let sessionOpened = false;
+    for (const locale of supportedInterfaceLocales) {
+      await mkdir(resolve(process.cwd(), `../docs/screenshots/${locale}`), { recursive: true });
+      for (const theme of ['light', 'dark'] as const) {
+        await page.evaluate((value) => localStorage.setItem('pure-erp.theme', value), theme);
+        for (const [route, filename] of [
+          ['/catalog/categories', 'categories'], ['/catalog/products', 'products'],
+          ['/inventory', 'inventory'], ['/settings/cash-registers', 'cash-registers'],
+          ['/cash', 'cash-session'],
+        ] as const) {
+          await page.goto(`${route}?locale=${locale}`);
+          await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
+          await expect(page.locator('h1').first()).toBeVisible();
+          if (route === '/catalog/categories') await expect(page.getByText('Bebidas', { exact: true })).toBeVisible();
+          if (route === '/catalog/products') await expect(page.getByText('SKU: CAF-001', { exact: true })).toBeVisible();
+          if (route === '/inventory') await expect(page.getByTestId('select-product-1')).toBeVisible();
+          if (route === '/settings/cash-registers') await expect(page.getByText('CX-01', { exact: true })).toBeVisible();
+          if (route === '/cash' && !sessionOpened) {
+            await page.getByLabel(`${getCashSessionMessage(locale, 'openingFloat')} (BRL)`).fill('100,00');
+            await page.getByRole('button', { name: getCashSessionMessage(locale, 'openSession') }).click();
+            sessionOpened = true;
+          }
+          if (route === '/cash') await expect(page.getByRole('heading', { name: /CX-01/ })).toBeVisible();
+          await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/${filename}-${theme}.png`), fullPage: true });
+        }
+      }
+    }
+    return;
+  }
 
   for (const [route, heading, filename] of [
     ['/catalog/categories', 'Categorias', 'categories.png'],

@@ -22,15 +22,15 @@ Cette documentation présente les fonctions déjà disponibles, leurs référenc
 
 ## Captures d’écran
 
-![Catégories](../screenshots/categories.png)
+{% include docs-screenshot.html locale="fr-FR" screen="categories" alt="Catégories" light_label="Clair" dark_label="Sombre" %}
 
-![Produits](../screenshots/products.png)
+{% include docs-screenshot.html locale="fr-FR" screen="products" alt="Produits" light_label="Clair" dark_label="Sombre" %}
 
-![Stock](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="fr-FR" screen="inventory" alt="Stock" light_label="Clair" dark_label="Sombre" %}
 
-![Terminaux de caisse](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="fr-FR" screen="cash-registers" alt="Terminaux de caisse" light_label="Clair" dark_label="Sombre" %}
 
-![Session de caisse ouverte](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="fr-FR" screen="cash-session" alt="Session de caisse ouverte" light_label="Clair" dark_label="Sombre" %}
 
 ## Tests et limites
 

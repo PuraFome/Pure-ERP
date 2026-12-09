@@ -22,15 +22,15 @@ Questa documentazione descrive ciò che è già disponibile, i riferimenti al co
 
 ## Schermate
 
-![Categorie](../screenshots/categories.png)
+{% include docs-screenshot.html locale="it-IT" screen="categories" alt="Categorie" light_label="Chiaro" dark_label="Scuro" %}
 
-![Prodotti](../screenshots/products.png)
+{% include docs-screenshot.html locale="it-IT" screen="products" alt="Prodotti" light_label="Chiaro" dark_label="Scuro" %}
 
-![Magazzino](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="it-IT" screen="inventory" alt="Magazzino" light_label="Chiaro" dark_label="Scuro" %}
 
-![Terminali di cassa](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="it-IT" screen="cash-registers" alt="Terminali di cassa" light_label="Chiaro" dark_label="Scuro" %}
 
-![Sessione di cassa aperta](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="it-IT" screen="cash-session" alt="Sessione di cassa aperta" light_label="Chiaro" dark_label="Scuro" %}
 
 ## Test e limiti
 

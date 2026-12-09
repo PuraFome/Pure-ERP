@@ -22,15 +22,15 @@ Dokumentacja opisuje dostępne już funkcje, powiązane miejsca w kodzie i zadan
 
 ## Ekrany
 
-![Kategorie](../screenshots/categories.png)
+{% include docs-screenshot.html locale="pl-PL" screen="categories" alt="Kategorie" light_label="Jasny" dark_label="Ciemny" %}
 
-![Produkty](../screenshots/products.png)
+{% include docs-screenshot.html locale="pl-PL" screen="products" alt="Produkty" light_label="Jasny" dark_label="Ciemny" %}
 
-![Magazyn](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="pl-PL" screen="inventory" alt="Magazyn" light_label="Jasny" dark_label="Ciemny" %}
 
-![Terminale kasowe](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="pl-PL" screen="cash-registers" alt="Terminale kasowe" light_label="Jasny" dark_label="Ciemny" %}
 
-![Otwarta sesja kasowa](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="pl-PL" screen="cash-session" alt="Otwarta sesja kasowa" light_label="Jasny" dark_label="Ciemny" %}
 
 ## Testy i ograniczenia
 

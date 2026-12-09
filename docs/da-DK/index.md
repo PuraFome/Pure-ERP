@@ -22,15 +22,15 @@ Denne side beskriver, hvad ERP-systemet kan nu, hvor koden findes, og hvad der m
 
 ## Skærmbilleder
 
-![Kategorier](../screenshots/categories.png)
+{% include docs-screenshot.html locale="da-DK" screen="categories" alt="Kategorier" light_label="Lys" dark_label="Mørk" %}
 
-![Produkter](../screenshots/products.png)
+{% include docs-screenshot.html locale="da-DK" screen="products" alt="Produkter" light_label="Lys" dark_label="Mørk" %}
 
-![Lager](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="da-DK" screen="inventory" alt="Lager" light_label="Lys" dark_label="Mørk" %}
 
-![Fysiske kasseterminaler](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="da-DK" screen="cash-registers" alt="Fysiske kasseterminaler" light_label="Lys" dark_label="Mørk" %}
 
-![Åben kassession](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="da-DK" screen="cash-session" alt="Åben kassession" light_label="Lys" dark_label="Mørk" %}
 
 ## Test og begrænsninger
 

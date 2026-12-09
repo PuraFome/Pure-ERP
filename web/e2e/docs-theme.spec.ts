@@ -31,7 +31,22 @@ function renderMarkdown(markdown: string): string {
   const html: string[] = [];
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    if (!line.trim() || line.startsWith('{%')) continue;
+    if (!line.trim()) continue;
+    const shot = line.match(/^\{% include docs-screenshot\.html (.+) %\}$/);
+    if (shot) {
+      const attribute = (name: string) => shot[1].match(new RegExp(`${name}="([^"]+)"`))?.[1] ?? '';
+      const locale = attribute('locale');
+      const screen = attribute('screen');
+      const light = `${baseUrl}/screenshots/${locale}/${screen}-light.png`;
+      const dark = `${baseUrl}/screenshots/${locale}/${screen}-dark.png`;
+      html.push(`<figure class="docs-shot" data-light-src="${light}" data-dark-src="${dark}">
+        <div class="docs-shot-controls" role="group" aria-label="${escapeHtml(attribute('alt'))}">
+          <button type="button" data-shot-theme="light" aria-pressed="true">${escapeHtml(attribute('light_label'))}</button>
+          <button type="button" data-shot-theme="dark" aria-pressed="false">${escapeHtml(attribute('dark_label'))}</button>
+        </div><img src="${light}" alt="${escapeHtml(attribute('alt'))}"></figure>`);
+      continue;
+    }
+    if (line.startsWith('{%')) continue;
     const image = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (image) {
       const imagePath = join(docsRoot, 'screenshots', basename(image[2]));
@@ -81,6 +96,11 @@ function contrastRatio(foreground: string, background: string): number {
 }
 
 test('all documentation locales render their screens and stay readable in every theme', async ({ page }) => {
+  await page.route('**/screenshots/**', async (route) => {
+    const match = new URL(route.request().url()).pathname.match(/\/screenshots\/([a-z]{2}-[A-Z]{2})\/([a-z-]+)-(light|dark)\.png$/);
+    if (!match) return route.abort();
+    await route.fulfill({ status: 200, contentType: 'image/png', body: readFileSync(join(docsRoot, 'screenshots', match[1], `${match[2]}-${match[3]}.png`)) });
+  });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
 
@@ -119,6 +139,8 @@ test('all documentation locales render their screens and stay readable in every 
     await expect(page.locator('label[for="docs-theme"]')).toHaveText(themeLabel);
     await expect(page.locator('#docs-language option')).toHaveCount(25);
     await expect(page.locator('.post-content img')).toHaveCount(5);
+    await expect(page.locator('.docs-shot')).toHaveCount(5);
+    await expect(page.locator('.docs-shot-controls button')).toHaveCount(10);
     await expect.poll(() => page.locator('.post-content img').evaluateAll((images) => images.every((image) => {
       const element = image as HTMLImageElement;
       return element.complete && element.naturalWidth > 0 && getComputedStyle(element).display !== 'none';
@@ -165,6 +187,14 @@ test('all documentation locales render their screens and stay readable in every 
     await page.emulateMedia({ colorScheme: 'light' });
     await expect.poll(() => page.locator('body').evaluate((body) => getComputedStyle(body).backgroundColor)).toBe('rgb(255, 250, 250)');
     await page.emulateMedia({ colorScheme: 'dark' });
+    for (const shot of await page.locator('.docs-shot').all()) {
+      const filename = await shot.getAttribute('data-light-src');
+      const group = shot.locator('.docs-shot-controls');
+      await group.getByRole('button', { name: includeLabel(include, 'light_label') }).click();
+      await expect(shot.locator('img')).toHaveAttribute('src', filename!);
+      await group.getByRole('button', { name: includeLabel(include, 'dark_label') }).click();
+      await expect(shot.locator('img')).toHaveAttribute('src', filename!.replace('-light.png', '-dark.png'));
+    }
   }
 
 });

@@ -22,15 +22,15 @@ Ova dokumentacija opisuje što ERP trenutačno radi, gdje se nalazi odgovarajuć
 
 ## Zasloni
 
-![Kategorije](../screenshots/categories.png)
+{% include docs-screenshot.html locale="hr-HR" screen="categories" alt="Kategorije" light_label="Svijetla" dark_label="Tamna" %}
 
-![Proizvodi](../screenshots/products.png)
+{% include docs-screenshot.html locale="hr-HR" screen="products" alt="Proizvodi" light_label="Svijetla" dark_label="Tamna" %}
 
-![Zalihe](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="hr-HR" screen="inventory" alt="Zalihe" light_label="Svijetla" dark_label="Tamna" %}
 
-![Fizički terminali blagajne](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="hr-HR" screen="cash-registers" alt="Fizički terminali blagajne" light_label="Svijetla" dark_label="Tamna" %}
 
-![Otvorena sesija blagajne](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="hr-HR" screen="cash-session" alt="Otvorena sesija blagajne" light_label="Svijetla" dark_label="Tamna" %}
 
 ## Testiranje i poznata ograničenja
 

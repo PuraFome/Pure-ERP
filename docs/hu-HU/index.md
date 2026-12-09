@@ -22,15 +22,15 @@ Ez a dokumentáció bemutatja a már működő funkciókat, a kapcsolódó kódo
 
 ## Képernyők
 
-![Kategóriák](../screenshots/categories.png)
+{% include docs-screenshot.html locale="hu-HU" screen="categories" alt="Kategóriák" light_label="Világos" dark_label="Sötét" %}
 
-![Termékek](../screenshots/products.png)
+{% include docs-screenshot.html locale="hu-HU" screen="products" alt="Termékek" light_label="Világos" dark_label="Sötét" %}
 
-![Készlet](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="hu-HU" screen="inventory" alt="Készlet" light_label="Világos" dark_label="Sötét" %}
 
-![Pénztárterminálok](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="hu-HU" screen="cash-registers" alt="Pénztárterminálok" light_label="Világos" dark_label="Sötét" %}
 
-![Nyitott pénztári műszak](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="hu-HU" screen="cash-session" alt="Nyitott pénztári műszak" light_label="Világos" dark_label="Sötét" %}
 
 ## Tesztek és korlátok
 

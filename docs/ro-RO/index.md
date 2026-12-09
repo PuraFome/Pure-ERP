@@ -22,15 +22,15 @@ Documentația descrie funcțiile deja disponibile, referințele din cod și lucr
 
 ## Ecrane
 
-![Categorii](../screenshots/categories.png)
+{% include docs-screenshot.html locale="ro-RO" screen="categories" alt="Categorii" light_label="Luminos" dark_label="Întunecat" %}
 
-![Produse](../screenshots/products.png)
+{% include docs-screenshot.html locale="ro-RO" screen="products" alt="Produse" light_label="Luminos" dark_label="Întunecat" %}
 
-![Stoc](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="ro-RO" screen="inventory" alt="Stoc" light_label="Luminos" dark_label="Întunecat" %}
 
-![Terminale de casă](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="ro-RO" screen="cash-registers" alt="Terminale de casă" light_label="Luminos" dark_label="Întunecat" %}
 
-![Sesiune de casă deschisă](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="ro-RO" screen="cash-session" alt="Sesiune de casă deschisă" light_label="Luminos" dark_label="Întunecat" %}
 
 ## Teste și limite
 

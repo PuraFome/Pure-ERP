@@ -22,15 +22,15 @@ This page describes what the ERP can do today, where the code lives and what rem
 
 ## Screens
 
-![Categories](../screenshots/categories.png)
+{% include docs-screenshot.html locale="en-GB" screen="categories" alt="Categories" light_label="Light" dark_label="Dark" %}
 
-![Products](../screenshots/products.png)
+{% include docs-screenshot.html locale="en-GB" screen="products" alt="Products" light_label="Light" dark_label="Dark" %}
 
-![Stock](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="en-GB" screen="inventory" alt="Stock" light_label="Light" dark_label="Dark" %}
 
-![Physical till terminals](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="en-GB" screen="cash-registers" alt="Physical till terminals" light_label="Light" dark_label="Dark" %}
 
-![Open till session](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="en-GB" screen="cash-session" alt="Open till session" light_label="Light" dark_label="Dark" %}
 
 ## Tests and limits
 

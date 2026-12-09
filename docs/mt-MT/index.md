@@ -22,15 +22,15 @@ Din id-dokumentazzjoni tispjega x’diġà jaħdem, fejn jinsab il-kodiċi relat
 
 ## Skrins
 
-![Kategoriji](../screenshots/categories.png)
+{% include docs-screenshot.html locale="mt-MT" screen="categories" alt="Kategoriji" light_label="Ċar" dark_label="Skur" %}
 
-![Prodotti](../screenshots/products.png)
+{% include docs-screenshot.html locale="mt-MT" screen="products" alt="Prodotti" light_label="Ċar" dark_label="Skur" %}
 
-![Stokk](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="mt-MT" screen="inventory" alt="Stokk" light_label="Ċar" dark_label="Skur" %}
 
-![Terminals tar-reġistru tal-flus](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="mt-MT" screen="cash-registers" alt="Terminals tar-reġistru tal-flus" light_label="Ċar" dark_label="Skur" %}
 
-![Sessjoni miftuħa tar-reġistru tal-flus](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="mt-MT" screen="cash-session" alt="Sessjoni miftuħa tar-reġistru tal-flus" light_label="Ċar" dark_label="Skur" %}
 
 ## Testijiet u limiti
 

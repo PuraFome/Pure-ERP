@@ -22,15 +22,15 @@ Tämä sivu kertoo, mitä ERP-järjestelmässä toimii nyt, mistä toteutuksen l
 
 ## Näytöt
 
-![Kategoriat](../screenshots/categories.png)
+{% include docs-screenshot.html locale="fi-FI" screen="categories" alt="Kategoriat" light_label="Vaalea" dark_label="Tumma" %}
 
-![Tuotteet](../screenshots/products.png)
+{% include docs-screenshot.html locale="fi-FI" screen="products" alt="Tuotteet" light_label="Vaalea" dark_label="Tumma" %}
 
-![Varasto](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="fi-FI" screen="inventory" alt="Varasto" light_label="Vaalea" dark_label="Tumma" %}
 
-![Fyysiset kassapäätteet](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="fi-FI" screen="cash-registers" alt="Fyysiset kassapäätteet" light_label="Vaalea" dark_label="Tumma" %}
 
-![Avoin kassaistunto](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="fi-FI" screen="cash-session" alt="Avoin kassaistunto" light_label="Vaalea" dark_label="Tumma" %}
 
 ## Testaus ja rajat
 

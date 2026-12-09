@@ -22,15 +22,15 @@ lang: el-GR
 
 ## Οθόνες
 
-![Κατηγορίες](../screenshots/categories.png)
+{% include docs-screenshot.html locale="el-GR" screen="categories" alt="Κατηγορίες" light_label="Φωτεινό" dark_label="Σκούρο" %}
 
-![Προϊόντα](../screenshots/products.png)
+{% include docs-screenshot.html locale="el-GR" screen="products" alt="Προϊόντα" light_label="Φωτεινό" dark_label="Σκούρο" %}
 
-![Απόθεμα](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="el-GR" screen="inventory" alt="Απόθεμα" light_label="Φωτεινό" dark_label="Σκούρο" %}
 
-![Τερματικά ταμείου](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="el-GR" screen="cash-registers" alt="Τερματικά ταμείου" light_label="Φωτεινό" dark_label="Σκούρο" %}
 
-![Ανοικτή συνεδρία ταμείου](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="el-GR" screen="cash-session" alt="Ανοικτή συνεδρία ταμείου" light_label="Φωτεινό" dark_label="Σκούρο" %}
 
 ## Δοκιμές και όρια
 

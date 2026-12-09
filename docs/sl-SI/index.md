@@ -22,15 +22,15 @@ Dokumentacija opisuje že delujoče funkcije, povezave do kode in preostalo delo
 
 ## Zasloni
 
-![Kategorije](../screenshots/categories.png)
+{% include docs-screenshot.html locale="sl-SI" screen="categories" alt="Kategorije" light_label="Svetla" dark_label="Temna" %}
 
-![Izdelki](../screenshots/products.png)
+{% include docs-screenshot.html locale="sl-SI" screen="products" alt="Izdelki" light_label="Svetla" dark_label="Temna" %}
 
-![Zaloga](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="sl-SI" screen="inventory" alt="Zaloga" light_label="Svetla" dark_label="Temna" %}
 
-![Blagajniški terminali](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="sl-SI" screen="cash-registers" alt="Blagajniški terminali" light_label="Svetla" dark_label="Temna" %}
 
-![Odprta blagajniška seja](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="sl-SI" screen="cash-session" alt="Odprta blagajniška seja" light_label="Svetla" dark_label="Temna" %}
 
 ## Testi in omejitve
 

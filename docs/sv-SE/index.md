@@ -22,15 +22,15 @@ Dokumentationen beskriver funktionerna som redan finns, var den tillhörande kod
 
 ## Skärmbilder
 
-![Kategorier](../screenshots/categories.png)
+{% include docs-screenshot.html locale="sv-SE" screen="categories" alt="Kategorier" light_label="Ljust" dark_label="Mörkt" %}
 
-![Produkter](../screenshots/products.png)
+{% include docs-screenshot.html locale="sv-SE" screen="products" alt="Produkter" light_label="Ljust" dark_label="Mörkt" %}
 
-![Lager](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="sv-SE" screen="inventory" alt="Lager" light_label="Ljust" dark_label="Mörkt" %}
 
-![Kassaterminaler](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="sv-SE" screen="cash-registers" alt="Kassaterminaler" light_label="Ljust" dark_label="Mörkt" %}
 
-![Öppet kassapass](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="sv-SE" screen="cash-session" alt="Öppet kassapass" light_label="Ljust" dark_label="Mörkt" %}
 
 ## Tester och begränsningar
 

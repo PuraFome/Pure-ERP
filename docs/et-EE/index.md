@@ -22,15 +22,15 @@ Siin on kirjas, mida ERP praegu teeb, kust vastav kood leitakse ja mis on MVP ja
 
 ## Ekraanid
 
-![Kategooriad](../screenshots/categories.png)
+{% include docs-screenshot.html locale="et-EE" screen="categories" alt="Kategooriad" light_label="Hele" dark_label="Tume" %}
 
-![Tooted](../screenshots/products.png)
+{% include docs-screenshot.html locale="et-EE" screen="products" alt="Tooted" light_label="Hele" dark_label="Tume" %}
 
-![Ladu](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="et-EE" screen="inventory" alt="Ladu" light_label="Hele" dark_label="Tume" %}
 
-![Füüsilised kassaterminalid](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="et-EE" screen="cash-registers" alt="Füüsilised kassaterminalid" light_label="Hele" dark_label="Tume" %}
 
-![Avatud kassavahetus](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="et-EE" screen="cash-session" alt="Avatud kassavahetus" light_label="Hele" dark_label="Tume" %}
 
 ## Testid ja piirangud
 

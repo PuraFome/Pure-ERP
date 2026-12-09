@@ -1,0 +1,7 @@
+<figure class="docs-shot" data-light-src="{{ '/screenshots/' | relative_url }}{{ include.locale }}/{{ include.screen }}-light.png" data-dark-src="{{ '/screenshots/' | relative_url }}{{ include.locale }}/{{ include.screen }}-dark.png">
+  <div class="docs-shot-controls" role="group" aria-label="{{ include.alt | escape }}">
+    <button type="button" data-shot-theme="light" aria-pressed="true">{{ include.light_label }}</button>
+    <button type="button" data-shot-theme="dark" aria-pressed="false">{{ include.dark_label }}</button>
+  </div>
+  <img src="{{ '/screenshots/' | relative_url }}{{ include.locale }}/{{ include.screen }}-light.png" alt="{{ include.alt | escape }}" loading="lazy">
+</figure>

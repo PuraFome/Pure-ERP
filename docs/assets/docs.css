@@ -93,6 +93,24 @@ a:hover { color: var(--docs-text); }
   border-radius: .5rem;
 }
 
+.docs-shot { margin: 1rem 0 2rem; }
+.docs-shot-controls { display: flex; gap: .5rem; margin-bottom: .75rem; }
+.docs-shot-controls button {
+  padding: .4rem .8rem;
+  color: var(--docs-text);
+  background: var(--docs-surface);
+  border: 1px solid var(--docs-border);
+  border-radius: .4rem;
+  cursor: pointer;
+}
+.docs-shot-controls button[aria-pressed="true"] {
+  color: var(--docs-page);
+  background: var(--docs-text);
+  border-color: var(--docs-text);
+}
+.docs-shot-controls button:focus-visible { outline: 3px solid var(--docs-link); outline-offset: 2px; }
+.docs-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--docs-border); border-radius: .5rem; }
+
 @media (max-width: 600px) {
   .docs-controls { justify-content: flex-start; }
   .docs-controls label { margin-left: 0; }

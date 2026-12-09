@@ -38,29 +38,29 @@ A aplicação revalida cada perfil na API. Ocultar um botão na interface não c
 
 ## Telas atuais
 
-As imagens são capturadas pelo Playwright em tema claro, após os dados de cada tela carregarem.
+As imagens são capturadas pelo Playwright nos temas claro e escuro, em cada idioma disponível, após os dados de cada tela carregarem. Use os botões junto de cada imagem para comparar os temas.
 
 ### Categorias
 
-![Tela de categorias](screenshots/categories.png)
+{% include docs-screenshot.html locale="pt-BR" screen="categories" alt="Tela de categorias" light_label="Claro" dark_label="Escuro" %}
 
 ### Produtos
 
-![Tela de produtos](screenshots/products.png)
+{% include docs-screenshot.html locale="pt-BR" screen="products" alt="Tela de produtos" light_label="Claro" dark_label="Escuro" %}
 
 ### Estoque
 
-![Tela de estoque com produto e formulário de movimento carregados](screenshots/inventory.png)
+{% include docs-screenshot.html locale="pt-BR" screen="inventory" alt="Tela de estoque com produto e formulário de movimento carregados" light_label="Claro" dark_label="Escuro" %}
 
 ### Terminais de caixa
 
-![Configuração dos terminais de caixa](screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="pt-BR" screen="cash-registers" alt="Configuração dos terminais de caixa" light_label="Claro" dark_label="Escuro" %}
 
 O admin mantém os códigos e nomes dos terminais em `/settings/cash-registers`. Um terminal com sessão aberta não pode ser inativado. Um índice único no banco reforça a regra de sessão única.
 
 ### Sessão de caixa
 
-![Sessão de caixa aberta com fundo e dinheiro esperado](screenshots/cash-session.png)
+{% include docs-screenshot.html locale="pt-BR" screen="cash-session" alt="Sessão de caixa aberta com fundo e dinheiro esperado" light_label="Claro" dark_label="Escuro" %}
 
 Na rota `/cash`, admin e vendedor iniciam e fecham a sessão do terminal escolhido. O valor contado é comparado ao esperado e a diferença fica registrada. Suprimentos e retiradas manuais exigem um admin e justificativa. A aprovação em duas etapas ainda não existe. O serviço também bloqueia o fechamento quando o contador `unresolved_fiscal_documents` é maior que zero; a origem desse contador será ligada à venda e à emissão fiscal nas próximas etapas.
 

@@ -22,15 +22,15 @@ lang: lv-LV
 
 ## Ekrāni
 
-![Kategorijas](../screenshots/categories.png)
+{% include docs-screenshot.html locale="lv-LV" screen="categories" alt="Kategorijas" light_label="Gaišs" dark_label="Tumšs" %}
 
-![Produkti](../screenshots/products.png)
+{% include docs-screenshot.html locale="lv-LV" screen="products" alt="Produkti" light_label="Gaišs" dark_label="Tumšs" %}
 
-![Krājumi](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="lv-LV" screen="inventory" alt="Krājumi" light_label="Gaišs" dark_label="Tumšs" %}
 
-![Kases termināļi](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="lv-LV" screen="cash-registers" alt="Kases termināļi" light_label="Gaišs" dark_label="Tumšs" %}
 
-![Atvērta kases sesija](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="lv-LV" screen="cash-session" alt="Atvērta kases sesija" light_label="Gaišs" dark_label="Tumšs" %}
 
 ## Testi un ierobežojumi
 

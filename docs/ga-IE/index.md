@@ -22,15 +22,15 @@ Míníonn an leathanach seo na gnéithe atá ag obair cheana, na tagairtí cód 
 
 ## Scáileáin
 
-![Catagóirí](../screenshots/categories.png)
+{% include docs-screenshot.html locale="ga-IE" screen="categories" alt="Catagóirí" light_label="Solas" dark_label="Dorcha" %}
 
-![Táirgí](../screenshots/products.png)
+{% include docs-screenshot.html locale="ga-IE" screen="products" alt="Táirgí" light_label="Solas" dark_label="Dorcha" %}
 
-![Stoc](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="ga-IE" screen="inventory" alt="Stoc" light_label="Solas" dark_label="Dorcha" %}
 
-![Teirminéil airgid](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="ga-IE" screen="cash-registers" alt="Teirminéil airgid" light_label="Solas" dark_label="Dorcha" %}
 
-![Seisiún airgid oscailte](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="ga-IE" screen="cash-session" alt="Seisiún airgid oscailte" light_label="Solas" dark_label="Dorcha" %}
 
 ## Tástálacha agus teorainneacha
 

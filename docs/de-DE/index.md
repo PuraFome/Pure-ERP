@@ -22,15 +22,15 @@ Diese Dokumentation beschreibt den aktuellen Funktionsumfang, die zugehörigen C
 
 ## Screenshots
 
-![Kategorien](../screenshots/categories.png)
+{% include docs-screenshot.html locale="de-DE" screen="categories" alt="Kategorien" light_label="Hell" dark_label="Dunkel" %}
 
-![Produkte](../screenshots/products.png)
+{% include docs-screenshot.html locale="de-DE" screen="products" alt="Produkte" light_label="Hell" dark_label="Dunkel" %}
 
-![Lager](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="de-DE" screen="inventory" alt="Lager" light_label="Hell" dark_label="Dunkel" %}
 
-![Kassenterminals](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="de-DE" screen="cash-registers" alt="Kassenterminals" light_label="Hell" dark_label="Dunkel" %}
 
-![Offene Kassensitzung](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="de-DE" screen="cash-session" alt="Offene Kassensitzung" light_label="Hell" dark_label="Dunkel" %}
 
 ## Tests und Grenzen
 

@@ -22,15 +22,15 @@ Dokumentácia opisuje už dostupné funkcie, súvisiace odkazy na kód a zostáv
 
 ## Obrazovky
 
-![Kategórie](../screenshots/categories.png)
+{% include docs-screenshot.html locale="sk-SK" screen="categories" alt="Kategórie" light_label="Svetlý" dark_label="Tmavý" %}
 
-![Produkty](../screenshots/products.png)
+{% include docs-screenshot.html locale="sk-SK" screen="products" alt="Produkty" light_label="Svetlý" dark_label="Tmavý" %}
 
-![Zásoby](../screenshots/inventory.png)
+{% include docs-screenshot.html locale="sk-SK" screen="inventory" alt="Zásoby" light_label="Svetlý" dark_label="Tmavý" %}
 
-![Pokladničné terminály](../screenshots/cash-registers.png)
+{% include docs-screenshot.html locale="sk-SK" screen="cash-registers" alt="Pokladničné terminály" light_label="Svetlý" dark_label="Tmavý" %}
 
-![Otvorená pokladničná relácia](../screenshots/cash-session.png)
+{% include docs-screenshot.html locale="sk-SK" screen="cash-session" alt="Otvorená pokladničná relácia" light_label="Svetlý" dark_label="Tmavý" %}
 
 ## Testy a obmedzenia
 
