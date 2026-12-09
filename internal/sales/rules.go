@@ -69,6 +69,9 @@ func ValidatePriceConfirmation(confirmed []PriceConfirmation, current []CurrentP
 	if len(current) == 0 {
 		return ErrInactiveProduct
 	}
+	if len(confirmed) != len(current) {
+		return ErrInvalidSaleItem
+	}
 	if scale < 0 || scale > 9 {
 		return ErrPriceChanged
 	}

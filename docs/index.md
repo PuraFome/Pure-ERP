@@ -70,6 +70,8 @@ O teste que gera as imagens está em [docs-screenshots.spec.ts](https://github.c
 
 O CI roda testes Go, testes unitários Angular e Playwright. Os fluxos de navegador simulam a API para validar telas, permissões, temas e locales sem usar dados de uma loja. Eles não substituem teste de integração das transações com CockroachDB nem autorização real na SEFAZ.
 
+As [regras de venda](https://github.com/PuraFome/Pure-ERP/blob/main/internal/sales/rules.go) já verificam itens repetidos, preço confirmado e soma dos pagamentos. A lista confirmada e a lista consultada precisam conter os mesmos produtos. Ainda falta ligar essas regras à transação que grava a venda e baixa o estoque.
+
 Ainda faltam testes de venda concorrente pela última unidade, isolamento adversarial entre tenants nas tabelas de domínio, restauração de backup e medição automática de contraste WCAG 2.2 AA. O build Angular avisa que os dados de locale `pt-BR` usam o fallback `pt` e que o bundle inicial supera o orçamento configurado; ambos são avisos, não falhas de build. As traduções da interface e desta documentação precisam de revisão nativa antes do lançamento.
 
 ## Plano atual do MVP

@@ -50,6 +50,8 @@ O `CashRegisterService` permite que só o administrador cadastre, renomeie e des
 
 O `CashSessionService` permite que vendedor ou administrador abra e feche a sessão. O backend registra os operadores, fundo inicial, contagem e diferença. O vendedor pode solicitar suprimento ou retirada com valor positivo e justificativa; um administrador aprova ou rejeita. A aprovação registra o movimento e a decisão na mesma transação. Pedidos pendentes impedem o fechamento, e o admin também pode lançar movimentos diretamente. O bloqueio por documento fiscal pendente está preparado, mas o fluxo de vendas/documentos que atualiza esse estado ainda não foi implementado.
 
+As regras puras de venda já agregam itens repetidos, conferem saldo e pagamentos e calculam totais sem ponto flutuante. A reconfirmação de preço agora exige a lista completa dos produtos consultados; o serviço de conclusão de venda ainda não foi implementado.
+
 O provisionamento é manual e não cria valores de empresa padrão. O comando cria tenant em estado `provisioning`, o primeiro administrador, a membership e as configurações informadas. Não altera para `active`; a ativação depende da validação fiscal/operacional do mercado. Exemplo no PowerShell, com valores reais fornecidos pelo operador:
 
 ```powershell

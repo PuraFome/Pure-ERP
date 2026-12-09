@@ -184,6 +184,17 @@ func TestValidatePriceConfirmationRequiresReconfirmationAfterPriceChange(t *test
 	}
 }
 
+func TestValidatePriceConfirmationRequiresEveryCurrentProduct(t *testing.T) {
+	err := ValidatePriceConfirmation(
+		[]PriceConfirmation{{ProductID: "p1", UnitPrice: "1.20"}},
+		[]CurrentProductPrice{{ProductID: "p1", UnitPrice: "1.20", Active: true}, {ProductID: "p2", UnitPrice: "2.00", Active: true}},
+		2,
+	)
+	if !errors.Is(err, ErrInvalidSaleItem) {
+		t.Fatalf("incomplete confirmation error = %v, want %v", err, ErrInvalidSaleItem)
+	}
+}
+
 func TestValidatePriceConfirmationRejectsInactiveOrMissingProducts(t *testing.T) {
 	for _, current := range [][]CurrentProductPrice{
 		{{ProductID: "p1", UnitPrice: "1.20", Active: false}},
