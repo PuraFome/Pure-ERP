@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"sync"
 	"testing"
 	"time"
 
@@ -179,6 +180,65 @@ func TestSaleCompleteDB(t *testing.T) {
 	listing, err := api.ListSales(ctx, connect.NewRequest(&stockv1.ListSalesRequest{SearchQuery: secondSale.Id[:8], Limit: 10}))
 	if err != nil || listing.Msg.TotalCount != 1 || len(listing.Msg.Sales) != 1 || listing.Msg.Sales[0].TotalRefundedMinor != 1050 || len(listing.Msg.Sales[0].Returns) != 1 {
 		t.Fatalf("sales listing=%#v err=%v", listing, err)
+	}
+
+	var raceProductID string
+	if err := migrator.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,content_locale,sale_price) VALUES ($1,gen_random_uuid(),'RACE-1','Última unidade','pt-BR',1.00) RETURNING id::STRING`, tenantID).Scan(&raceProductID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, `INSERT INTO stock_balances (tenant_id,location_id,product_id,quantity) VALUES ($1,$2,$3,1)`, tenantID, locationID, raceProductID); err != nil {
+		t.Fatal(err)
+	}
+
+	type saleAttempt struct {
+		sale *stockv1.Sale
+		err  error
+	}
+	start := make(chan struct{})
+	results := make(chan saleAttempt, 2)
+	var ready sync.WaitGroup
+	for _, key := range []string{"66666666-6666-4666-8666-666666666666", "77777777-7777-4777-8777-777777777777"} {
+		ready.Add(1)
+		go func(key string) {
+			ready.Done()
+			<-start
+			sale, _, err := store.Complete(ctx, principal, sessionID, key,
+				[]SaleItem{{ProductID: raceProductID, Quantity: 1}},
+				[]PriceConfirmation{{ProductID: raceProductID, UnitPrice: "1.00"}}, "BRL",
+				[]Payment{{Method: PaymentCash, Amount: 100}})
+			results <- saleAttempt{sale: sale, err: err}
+		}(key)
+	}
+	ready.Wait()
+	close(start)
+
+	var successfulSales, insufficientStock int
+	for range 2 {
+		attempt := <-results
+		switch {
+		case attempt.err == nil && attempt.sale != nil:
+			successfulSales++
+		case errors.Is(attempt.err, ErrInsufficientStock):
+			insufficientStock++
+		default:
+			t.Fatalf("concurrent sale=%#v err=%v", attempt.sale, attempt.err)
+		}
+	}
+	if successfulSales != 1 || insufficientStock != 1 {
+		t.Fatalf("successful sales=%d insufficient stock=%d; want one of each", successfulSales, insufficientStock)
+	}
+	var raceBalance, raceLedger, raceMovements, raceSales int64
+	if err := migrator.QueryRow(ctx, `SELECT quantity FROM stock_balances WHERE tenant_id=$1 AND product_id=$2`, tenantID, raceProductID).Scan(&raceBalance); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT COALESCE(sum(quantity_delta),0), count(*) FROM stock_movements WHERE tenant_id=$1 AND product_id=$2 AND movement_type='sale'`, tenantID, raceProductID).Scan(&raceLedger, &raceMovements); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT count(*) FROM sale_items WHERE tenant_id=$1 AND product_id=$2`, tenantID, raceProductID).Scan(&raceSales); err != nil {
+		t.Fatal(err)
+	}
+	if raceBalance != 0 || raceLedger != -1 || raceMovements != 1 || raceSales != 1 {
+		t.Fatalf("race balance=%d ledger=%d movements=%d sale items=%d; want 0, -1, 1, 1", raceBalance, raceLedger, raceMovements, raceSales)
 	}
 }
 

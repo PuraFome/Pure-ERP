@@ -64,6 +64,14 @@ docker compose exec -T workspace npm --prefix web test -- --watch=false
 docker compose exec -T workspace npm --prefix web run test:e2e
 ```
 
+Para executar os testes de integração com CockroachDB (incluindo a disputa concorrente pela última unidade), aplique primeiro as migrações com `docker compose run --rm migrate` e rode:
+
+```powershell
+docker compose run -T --rm -v pure-erp_cockroach-runtime-certs:/cockroach/runtime-certs:ro -e "DATABASE_URL=postgres://runtime@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/runtime-certs/ca.crt&sslcert=/cockroach/runtime-certs/client.runtime.crt&sslkey=/cockroach/runtime-certs/client.runtime.key" migrate go test ./... -count=1
+```
+
+Esse comando usa a credencial de migração para preparar/limpar dados de teste e a identidade de runtime para a aplicação, mantendo os testes de integração habilitados.
+
 O CI também verifica geração e compatibilidade dos contratos Protocol Buffers, formatação e análise Go, build do frontend e idiomas/documentação. Para atualizar contratos, edite `proto/` e gere os clientes versionados com `npm exec --prefix web -- buf generate`.
 
 ## Arquitetura e documentação
