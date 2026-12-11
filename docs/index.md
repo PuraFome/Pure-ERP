@@ -98,6 +98,10 @@ As [regras de venda](https://github.com/PuraFome/Pure-ERP/blob/main/internal/sal
 
 Ainda faltam testes de venda concorrente pela última unidade, isolamento adversarial entre tenants nas tabelas de domínio, restauração de backup e medição automática de contraste WCAG 2.2 AA. O build Angular avisa que os dados de locale `pt-BR` usam o fallback `pt` e que o bundle inicial supera o orçamento configurado; ambos são avisos, não falhas de build. As traduções da interface e desta documentação precisam de revisão nativa antes do lançamento.
 
+### Próxima validação: venda concorrente pela última unidade
+
+O próximo teste de integração usa o CockroachDB local e o serviço real de conclusão de venda: duas requisições paralelas, com chaves de idempotência diferentes, tentam vender a única unidade de um produto. O aceite exige uma venda confirmada, uma resposta de estoque insuficiente, saldo final zero e exatamente um movimento de saída. O teste é executado somente quando `DATABASE_URL` e `MIGRATOR_DATABASE_URL` estão configuradas; ele não substitui a futura matriz adversarial de isolamento entre tenants nem a validação do cluster Cloud de produção.
+
 ## Plano atual do MVP
 
 1. **Ligar vendas ao caixa:** a gravação atualiza dinheiro recebido e contador fiscal pendente na transação da venda. Falta ligar autorização, rejeição e cancelamento fiscal à resolução do contador e ao fechamento.
