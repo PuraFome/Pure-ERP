@@ -1,0 +1,97 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { create, toJson } from '@bufbuild/protobuf';
+import { AuthenticationStep } from '../src/app/gen/stock/v1/health_pb';
+import { GetDailySummaryResponseSchema } from '../src/app/gen/stock/v1/reports_pb';
+import { mockIdentityApi, testCredentials } from './identity-api';
+
+const authenticatedRoutes = [
+  '/catalog/categories',
+  '/catalog/products',
+  '/inventory',
+  '/cash',
+  '/sales',
+  '/settings/access',
+];
+
+async function signIn(page: Page): Promise<void> {
+  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['admin'], false, true);
+  await page.goto('/');
+  await page.getByLabel('E-mail').fill(testCredentials.email);
+  await page.getByLabel('Senha').fill(testCredentials.password);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'loja-demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Bem-vindo ao Pure ERP' })).toBeVisible();
+}
+
+async function scan(
+  page: Page,
+  route: string,
+  locale: string,
+  theme: 'light' | 'dark' | 'system-dark',
+  viewport?: { width: number; height: number },
+): Promise<void> {
+  if (viewport) await page.setViewportSize(viewport);
+  if (theme === 'system-dark') await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(`${route}?locale=${locale}`);
+  await page.evaluate(mode => localStorage.setItem('pure-erp.theme', mode), theme === 'system-dark' ? 'system' : theme);
+  await page.reload();
+  await expect(page.locator('h1').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
+    .analyze();
+
+  expect(results.violations, `${route} (${locale}, ${theme}): ${results.violations.map(item => `${item.id}: ${item.help}`).join('; ')}`).toEqual([]);
+}
+
+test('main authenticated routes pass WCAG 2.2 A/AA scans in light pt-BR and dark en-GB', async ({ page }) => {
+  test.setTimeout(180_000);
+  await signIn(page);
+
+  for (const route of authenticatedRoutes) {
+    await scan(page, route, 'pt-BR', 'light');
+    await scan(page, route, 'en-GB', 'dark');
+  }
+});
+
+test('reports pass WCAG 2.2 A/AA scans on desktop and mobile viewports', async ({ page }) => {
+  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['admin']);
+  await page.route('**/api/stock.v1.ReportsService/GetDailySummary', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify(toJson(GetDailySummaryResponseSchema, create(GetDailySummaryResponseSchema, {
+      currencyCode: 'BRL', currencyScale: 2, grossMinor: 12345n, refundedMinor: 2345n, netMinor: 10000n,
+      completedSaleCount: 3n, payments: [{ method: 'pix', amountMinor: 10000n }],
+      openCashSessionCount: 1n, lowStockCount: 1n,
+      lowStockProducts: [{ productId: 'p-1', sku: 'CAF-1', name: 'Café', balance: 1n, threshold: 2n }],
+    }))),
+  }));
+  await signIn(page);
+
+  await scan(page, '/reports', 'pt-BR', 'light', { width: 390, height: 844 });
+  expect(await page.locator('body').evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(390);
+  await scan(page, '/reports', 'en-GB', 'dark', { width: 1280, height: 800 });
+});
+
+test('inventory passes WCAG 2.2 A/AA with the system dark theme preference', async ({ page }) => {
+  await signIn(page);
+  await scan(page, '/inventory', 'en-GB', 'system-dark');
+  await expect(page.locator('html')).not.toHaveClass(/theme-dark|theme-light/);
+});
+
+test('public catalogue passes WCAG 2.2 A/AA scans in both locales and themes', async ({ page }) => {
+  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED);
+  await page.route('**/api/public/catalog/loja-demo', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ slug: 'loja-demo', currency: 'BRL', products: [
+      { id: 'published-1', name: 'Café', description: 'Torra média', category: 'Bebidas', price: '18.90', available: true },
+    ] }),
+  }));
+
+  for (const [locale, theme] of [['pt-BR', 'light'], ['en-GB', 'dark']] as const) {
+    await scan(page, '/store/loja-demo', locale, theme);
+  }
+});

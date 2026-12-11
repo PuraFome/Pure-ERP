@@ -38,7 +38,7 @@
           </div>
           @if (canManage()) {
             <div class="row-actions">
-              <button mat-button type="button" [attr.data-testid]="'edit-' + category.id" [disabled]="busy()" (click)="editCategory(category)" [attr.aria-label]="editAriaLabel(category.name)">Editar</button>
+              <button mat-button type="button" [attr.data-testid]="'edit-' + category.id" [disabled]="busy()" (click)="editCategory(category)">{{ editAriaLabel(category.name) }}</button>
               <button mat-button type="button" [disabled]="busy()" (click)="toggleCategory(category)" [attr.aria-label]="toggleAriaLabel(category)">{{ category.active ? inactiveLabel : activeLabel }}</button>
             </div>
           }

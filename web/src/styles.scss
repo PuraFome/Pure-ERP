@@ -14,12 +14,6 @@ html {
       density: 0,
     )
   );
-  @include mat.theme-overrides(
-    (
-      primary: #c2185b,
-      on-primary: #fff,
-    )
-  );
   @include mat.strong-focus-indicators();
 }
 

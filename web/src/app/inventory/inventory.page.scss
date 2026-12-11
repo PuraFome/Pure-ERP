@@ -18,8 +18,12 @@ button:disabled { opacity:.55; cursor:wait; }
 .stock-row.low-stock { border-inline-start:4px solid #c2185b; }
 .stock-product { display:grid; justify-items:start; border:0; background:transparent; color:var(--mat-sys-on-surface); text-align:start; }
 .stock-product span,.stock-balance>span:first-child { color:var(--mat-sys-on-surface-variant); font-size:.86rem; }
-.stock-product .product-status { color:#27845a; font-weight:650; }
+.stock-product .product-status { color:#176b43; font-weight:650; }
 .stock-product .product-status.inactive { color:var(--mat-sys-error); }
+:host-context(html.theme-dark) .stock-product .product-status:not(.inactive) { color:#70d59a; }
+@media (prefers-color-scheme: dark) {
+  :host-context(html:not(.theme-light):not(.theme-dark)) .stock-product .product-status:not(.inactive) { color:#70d59a; }
+}
 .stock-balance { display:grid; justify-items:end; gap:.15rem; }
 .stock-balance strong { font-size:1.2rem; }
 .status-pill { color:var(--mat-sys-error); font-size:.8rem; font-weight:700; }
