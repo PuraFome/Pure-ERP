@@ -99,7 +99,7 @@ Em `/sales`, admin e vendedor precisam de uma sessão de caixa aberta. A tela mo
 
 O histórico permite filtrar vendas por texto e período. A devolução aceita quantidades parciais, separa itens revendáveis e descartados, registra o motivo e limita o reembolso ao valor recebido. O reembolso fica pendente até aprovação administrativa; estoque, pagamentos, caixa e auditoria são atualizados de forma transacional.
 
-O fluxo Playwright de venda e devolução está em [sales.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/sales.spec.ts); os testes da página cobrem quantidades inválidas, pagamentos divididos, preço alterado, reconfirmação, devolução parcial e aprovação do reembolso. As mensagens das telas estão disponíveis nos 25 locales. A identidade autenticada inclui o país configurado para o tenant; `/sales` mostra o aviso localizado para países diferentes de `BR`. A integração fiscal com SEFAZ e qualquer ação de emissão continuam indisponíveis.
+O fluxo Playwright de venda e devolução está em [sales.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/sales.spec.ts); os testes da página cobrem quantidades inválidas, pagamentos divididos, preço alterado, reconfirmação, devolução parcial e aprovação do reembolso. As mensagens das telas estão disponíveis nos 25 locales. A identidade autenticada retorna o país configurado para o tenant em `country_code`; `/sales` mostra o aviso localizado para países diferentes de `BR`. O fluxo de identidade no CockroachDB verifica o país retornado e o Playwright cobre o aviso nos 25 locales. A integração fiscal com SEFAZ e qualquer ação de emissão continuam indisponíveis.
 
 ### Catálogo público
 
