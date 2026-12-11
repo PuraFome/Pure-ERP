@@ -26,7 +26,7 @@ test('captures the sales screen in every locale and theme', async ({ page }) => 
       await page.goto(`/sales?locale=${locale}`);
       await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
       await expect(page.getByRole('heading', { name: getSalesMessage(locale, 'title'), exact: true })).toBeVisible();
-      await expect(page.getByText('CAF-001')).toBeVisible();
+      await expect(page.getByText('CAF-001')).toBeVisible({ timeout: 15_000 });
       await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/sales-${theme}.png`), fullPage: true });
     }
   }

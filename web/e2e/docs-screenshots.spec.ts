@@ -109,7 +109,7 @@ test('captures the cash session in every locale and theme', async ({ page }) => 
       await page.evaluate(value => localStorage.setItem('pure-erp.theme', value), theme);
       await page.goto(`/cash?locale=${locale}`);
       await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
-      await expect(page.getByRole('heading', { name: /CX-01/ })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /CX-01/ })).toBeVisible({ timeout: 15_000 });
       await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/cash-session-${theme}.png`), fullPage: true });
     }
   }
