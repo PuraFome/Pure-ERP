@@ -73,10 +73,16 @@ docker compose exec -T workspace sh -c 'test -z "$(gofmt -l $(git ls-files "*.go
 docker compose exec -T workspace go test ./...
 docker compose exec -T workspace npm exec --prefix web -- buf lint
 docker compose exec -T workspace npm --prefix web test -- --watch=false
-docker compose exec -T workspace npm --prefix web run test:e2e
 ```
 
 Para formatar arquivos Go alterados, use `docker compose exec -T workspace gofmt -w caminho/do/arquivo.go` antes de enviar a mudança.
+
+Na primeira execução dos testes Playwright, instale o Chromium no volume persistente e rode a suíte em um container temporário:
+
+```powershell
+docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-playwright workspace npm exec --prefix web -- playwright install chromium
+docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-playwright workspace npm --prefix web run test:e2e
+```
 
 Para os testes de integração com CockroachDB, aplique primeiro as migrações e execute:
 
