@@ -6,6 +6,8 @@ Este documento define a verificação automatizada da interface antes de impleme
 
 Em 11 de dezembro de 2026, o Playwright verifica manualmente algumas combinações de contraste nas páginas da documentação, catálogo público e produtos. Ainda não há uma auditoria axe-core da interface completa, nem revisão manual concluída com teclado e leitor de tela.
 
+A primeira execução de axe-core pelas rotas autenticadas e pelo catálogo público encontrou uma violação séria compartilhada: o link `.brand` define `aria-label="Pure ERP"`, mas o nome não inclui o texto visível. O scan é considerado falho até remover ou corrigir esse rótulo e reexecutar todos os casos.
+
 O teste automatizado deve cobrir as rotas principais de catálogo, estoque, caixa, vendas, relatórios, acesso e catálogo público; temas claro e escuro; e os locales pt-BR e en-GB. Deve aguardar o carregamento dos dados da tela antes de avaliar o DOM. Violações WCAG 2.2 A/AA encontradas devem falhar o teste, com exceções documentadas e justificadas junto ao seletor afetado.
 
 ## Limites
