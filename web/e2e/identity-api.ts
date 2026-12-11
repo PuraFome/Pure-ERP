@@ -4,9 +4,13 @@ import {
   AuthenticationStep,
   CheckResponseSchema,
   CompleteTOTPResponseSchema,
+  AcceptInvitationResponseSchema,
+  CreateInvitationResponseSchema,
   GetCurrentIdentityResponseSchema,
   LoginResponseSchema,
   LogoutResponseSchema,
+  RequestPasswordResetResponseSchema,
+  ResetPasswordResponseSchema,
   SelectTenantResponseSchema,
 } from '../src/app/gen/stock/v1/health_pb';
 import {
@@ -128,6 +132,14 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
           return [GetCurrentIdentityResponseSchema, identity];
         case 'Logout':
           return [LogoutResponseSchema, {}];
+        case 'CreateInvitation':
+          return [CreateInvitationResponseSchema, {}];
+        case 'AcceptInvitation':
+          return [AcceptInvitationResponseSchema, { accountExists: false }];
+        case 'RequestPasswordReset':
+          return [RequestPasswordResetResponseSchema, {}];
+        case 'ResetPassword':
+          return [ResetPasswordResponseSchema, {}];
         case 'ListCategories':
           return [ListCategoriesResponseSchema, { categories }];
         case 'CreateCategory': {

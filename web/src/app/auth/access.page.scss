@@ -1,0 +1,9 @@
+:host { display: block; }
+.access-page { display: grid; gap: 1.5rem; max-width: 52rem; margin: 0 auto; }
+.page-heading h1, .access-card h2 { margin: 0; }
+.page-heading .description { color: var(--mat-sys-on-surface-variant); }
+.access-card { display: grid; gap: 1rem; padding: 1.5rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: 1rem; background: var(--mat-sys-surface); }
+.access-card form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; align-items: start; }
+.access-card button, .access-card .status-message { grid-column: 1 / -1; justify-self: start; }
+.status-message.error { color: var(--mat-sys-error); }
+@media (max-width: 40rem) { .access-card { padding: 1rem; } }

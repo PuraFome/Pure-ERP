@@ -1,0 +1,35 @@
+<main class="account-link-page" aria-labelledby="recovery-title">
+  <section class="account-card">
+    <p class="eyebrow">Pure ERP</p>
+    <h1 id="recovery-title">{{ message('recoveryTitle') }}</h1>
+    @if (token) {
+      @if (done()) {
+        <p class="status-message" role="status">{{ message('resetDone') }}</p>
+        <a mat-flat-button routerLink="/">{{ message('backToLogin') }}</a>
+      } @else {
+        <p class="description">{{ message('newPassword') }}</p>
+        <form (ngSubmit)="resetPassword()">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ message('newPassword') }}</mat-label>
+            <input matInput type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="1024" [(ngModel)]="password">
+          </mat-form-field>
+          @if (failed()) { <p class="status-message error" role="alert">{{ message('error') }}</p> }
+          <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? message('loading') : message('resetPassword') }}</button>
+        </form>
+      }
+    } @else if (sent()) {
+      <p class="status-message" role="status">{{ message('recoverySent') }}</p>
+      <a mat-button routerLink="/">{{ message('backToLogin') }}</a>
+    } @else {
+      <p class="description">{{ message('recoveryDescription') }}</p>
+      <form (ngSubmit)="requestLink()">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('email') }}</mat-label>
+          <input matInput type="email" name="email" autocomplete="email" required maxlength="254" [(ngModel)]="email">
+        </mat-form-field>
+        @if (failed()) { <p class="status-message error" role="alert">{{ message('error') }}</p> }
+        <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? message('loading') : message('sendRecovery') }}</button>
+      </form>
+    }
+  </section>
+</main>

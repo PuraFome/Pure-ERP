@@ -50,6 +50,18 @@ const (
 	IdentityServiceGetCurrentIdentityProcedure = "/stock.v1.IdentityService/GetCurrentIdentity"
 	// IdentityServiceLogoutProcedure is the fully-qualified name of the IdentityService's Logout RPC.
 	IdentityServiceLogoutProcedure = "/stock.v1.IdentityService/Logout"
+	// IdentityServiceCreateInvitationProcedure is the fully-qualified name of the IdentityService's
+	// CreateInvitation RPC.
+	IdentityServiceCreateInvitationProcedure = "/stock.v1.IdentityService/CreateInvitation"
+	// IdentityServiceAcceptInvitationProcedure is the fully-qualified name of the IdentityService's
+	// AcceptInvitation RPC.
+	IdentityServiceAcceptInvitationProcedure = "/stock.v1.IdentityService/AcceptInvitation"
+	// IdentityServiceRequestPasswordResetProcedure is the fully-qualified name of the IdentityService's
+	// RequestPasswordReset RPC.
+	IdentityServiceRequestPasswordResetProcedure = "/stock.v1.IdentityService/RequestPasswordReset"
+	// IdentityServiceResetPasswordProcedure is the fully-qualified name of the IdentityService's
+	// ResetPassword RPC.
+	IdentityServiceResetPasswordProcedure = "/stock.v1.IdentityService/ResetPassword"
 )
 
 // HealthServiceClient is a client for the stock.v1.HealthService service.
@@ -129,6 +141,10 @@ type IdentityServiceClient interface {
 	CompleteTOTP(context.Context, *connect.Request[v1.CompleteTOTPRequest]) (*connect.Response[v1.CompleteTOTPResponse], error)
 	GetCurrentIdentity(context.Context, *connect.Request[v1.GetCurrentIdentityRequest]) (*connect.Response[v1.GetCurrentIdentityResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
+	CreateInvitation(context.Context, *connect.Request[v1.CreateInvitationRequest]) (*connect.Response[v1.CreateInvitationResponse], error)
+	AcceptInvitation(context.Context, *connect.Request[v1.AcceptInvitationRequest]) (*connect.Response[v1.AcceptInvitationResponse], error)
+	RequestPasswordReset(context.Context, *connect.Request[v1.RequestPasswordResetRequest]) (*connect.Response[v1.RequestPasswordResetResponse], error)
+	ResetPassword(context.Context, *connect.Request[v1.ResetPasswordRequest]) (*connect.Response[v1.ResetPasswordResponse], error)
 }
 
 // NewIdentityServiceClient constructs a client for the stock.v1.IdentityService service. By
@@ -172,16 +188,44 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(identityServiceMethods.ByName("Logout")),
 			connect.WithClientOptions(opts...),
 		),
+		createInvitation: connect.NewClient[v1.CreateInvitationRequest, v1.CreateInvitationResponse](
+			httpClient,
+			baseURL+IdentityServiceCreateInvitationProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("CreateInvitation")),
+			connect.WithClientOptions(opts...),
+		),
+		acceptInvitation: connect.NewClient[v1.AcceptInvitationRequest, v1.AcceptInvitationResponse](
+			httpClient,
+			baseURL+IdentityServiceAcceptInvitationProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("AcceptInvitation")),
+			connect.WithClientOptions(opts...),
+		),
+		requestPasswordReset: connect.NewClient[v1.RequestPasswordResetRequest, v1.RequestPasswordResetResponse](
+			httpClient,
+			baseURL+IdentityServiceRequestPasswordResetProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("RequestPasswordReset")),
+			connect.WithClientOptions(opts...),
+		),
+		resetPassword: connect.NewClient[v1.ResetPasswordRequest, v1.ResetPasswordResponse](
+			httpClient,
+			baseURL+IdentityServiceResetPasswordProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("ResetPassword")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // identityServiceClient implements IdentityServiceClient.
 type identityServiceClient struct {
-	login              *connect.Client[v1.LoginRequest, v1.LoginResponse]
-	selectTenant       *connect.Client[v1.SelectTenantRequest, v1.SelectTenantResponse]
-	completeTOTP       *connect.Client[v1.CompleteTOTPRequest, v1.CompleteTOTPResponse]
-	getCurrentIdentity *connect.Client[v1.GetCurrentIdentityRequest, v1.GetCurrentIdentityResponse]
-	logout             *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
+	login                *connect.Client[v1.LoginRequest, v1.LoginResponse]
+	selectTenant         *connect.Client[v1.SelectTenantRequest, v1.SelectTenantResponse]
+	completeTOTP         *connect.Client[v1.CompleteTOTPRequest, v1.CompleteTOTPResponse]
+	getCurrentIdentity   *connect.Client[v1.GetCurrentIdentityRequest, v1.GetCurrentIdentityResponse]
+	logout               *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
+	createInvitation     *connect.Client[v1.CreateInvitationRequest, v1.CreateInvitationResponse]
+	acceptInvitation     *connect.Client[v1.AcceptInvitationRequest, v1.AcceptInvitationResponse]
+	requestPasswordReset *connect.Client[v1.RequestPasswordResetRequest, v1.RequestPasswordResetResponse]
+	resetPassword        *connect.Client[v1.ResetPasswordRequest, v1.ResetPasswordResponse]
 }
 
 // Login calls stock.v1.IdentityService.Login.
@@ -209,6 +253,26 @@ func (c *identityServiceClient) Logout(ctx context.Context, req *connect.Request
 	return c.logout.CallUnary(ctx, req)
 }
 
+// CreateInvitation calls stock.v1.IdentityService.CreateInvitation.
+func (c *identityServiceClient) CreateInvitation(ctx context.Context, req *connect.Request[v1.CreateInvitationRequest]) (*connect.Response[v1.CreateInvitationResponse], error) {
+	return c.createInvitation.CallUnary(ctx, req)
+}
+
+// AcceptInvitation calls stock.v1.IdentityService.AcceptInvitation.
+func (c *identityServiceClient) AcceptInvitation(ctx context.Context, req *connect.Request[v1.AcceptInvitationRequest]) (*connect.Response[v1.AcceptInvitationResponse], error) {
+	return c.acceptInvitation.CallUnary(ctx, req)
+}
+
+// RequestPasswordReset calls stock.v1.IdentityService.RequestPasswordReset.
+func (c *identityServiceClient) RequestPasswordReset(ctx context.Context, req *connect.Request[v1.RequestPasswordResetRequest]) (*connect.Response[v1.RequestPasswordResetResponse], error) {
+	return c.requestPasswordReset.CallUnary(ctx, req)
+}
+
+// ResetPassword calls stock.v1.IdentityService.ResetPassword.
+func (c *identityServiceClient) ResetPassword(ctx context.Context, req *connect.Request[v1.ResetPasswordRequest]) (*connect.Response[v1.ResetPasswordResponse], error) {
+	return c.resetPassword.CallUnary(ctx, req)
+}
+
 // IdentityServiceHandler is an implementation of the stock.v1.IdentityService service.
 type IdentityServiceHandler interface {
 	Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error)
@@ -216,6 +280,10 @@ type IdentityServiceHandler interface {
 	CompleteTOTP(context.Context, *connect.Request[v1.CompleteTOTPRequest]) (*connect.Response[v1.CompleteTOTPResponse], error)
 	GetCurrentIdentity(context.Context, *connect.Request[v1.GetCurrentIdentityRequest]) (*connect.Response[v1.GetCurrentIdentityResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
+	CreateInvitation(context.Context, *connect.Request[v1.CreateInvitationRequest]) (*connect.Response[v1.CreateInvitationResponse], error)
+	AcceptInvitation(context.Context, *connect.Request[v1.AcceptInvitationRequest]) (*connect.Response[v1.AcceptInvitationResponse], error)
+	RequestPasswordReset(context.Context, *connect.Request[v1.RequestPasswordResetRequest]) (*connect.Response[v1.RequestPasswordResetResponse], error)
+	ResetPassword(context.Context, *connect.Request[v1.ResetPasswordRequest]) (*connect.Response[v1.ResetPasswordResponse], error)
 }
 
 // NewIdentityServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -255,6 +323,30 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 		connect.WithSchema(identityServiceMethods.ByName("Logout")),
 		connect.WithHandlerOptions(opts...),
 	)
+	identityServiceCreateInvitationHandler := connect.NewUnaryHandler(
+		IdentityServiceCreateInvitationProcedure,
+		svc.CreateInvitation,
+		connect.WithSchema(identityServiceMethods.ByName("CreateInvitation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceAcceptInvitationHandler := connect.NewUnaryHandler(
+		IdentityServiceAcceptInvitationProcedure,
+		svc.AcceptInvitation,
+		connect.WithSchema(identityServiceMethods.ByName("AcceptInvitation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceRequestPasswordResetHandler := connect.NewUnaryHandler(
+		IdentityServiceRequestPasswordResetProcedure,
+		svc.RequestPasswordReset,
+		connect.WithSchema(identityServiceMethods.ByName("RequestPasswordReset")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceResetPasswordHandler := connect.NewUnaryHandler(
+		IdentityServiceResetPasswordProcedure,
+		svc.ResetPassword,
+		connect.WithSchema(identityServiceMethods.ByName("ResetPassword")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/stock.v1.IdentityService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case IdentityServiceLoginProcedure:
@@ -267,6 +359,14 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 			identityServiceGetCurrentIdentityHandler.ServeHTTP(w, r)
 		case IdentityServiceLogoutProcedure:
 			identityServiceLogoutHandler.ServeHTTP(w, r)
+		case IdentityServiceCreateInvitationProcedure:
+			identityServiceCreateInvitationHandler.ServeHTTP(w, r)
+		case IdentityServiceAcceptInvitationProcedure:
+			identityServiceAcceptInvitationHandler.ServeHTTP(w, r)
+		case IdentityServiceRequestPasswordResetProcedure:
+			identityServiceRequestPasswordResetHandler.ServeHTTP(w, r)
+		case IdentityServiceResetPasswordProcedure:
+			identityServiceResetPasswordHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -294,4 +394,20 @@ func (UnimplementedIdentityServiceHandler) GetCurrentIdentity(context.Context, *
 
 func (UnimplementedIdentityServiceHandler) Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.Logout is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) CreateInvitation(context.Context, *connect.Request[v1.CreateInvitationRequest]) (*connect.Response[v1.CreateInvitationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.CreateInvitation is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) AcceptInvitation(context.Context, *connect.Request[v1.AcceptInvitationRequest]) (*connect.Response[v1.AcceptInvitationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.AcceptInvitation is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) RequestPasswordReset(context.Context, *connect.Request[v1.RequestPasswordResetRequest]) (*connect.Response[v1.RequestPasswordResetResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.RequestPasswordReset is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) ResetPassword(context.Context, *connect.Request[v1.ResetPasswordRequest]) (*connect.Response[v1.ResetPasswordResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.ResetPassword is not implemented"))
 }

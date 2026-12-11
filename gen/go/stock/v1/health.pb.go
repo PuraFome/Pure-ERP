@@ -669,6 +669,374 @@ func (x *GetCurrentIdentityResponse) GetDefaultLocale() string {
 	return ""
 }
 
+type CreateInvitationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	RoleCode      string                 `protobuf:"bytes,2,opt,name=role_code,json=roleCode,proto3" json:"role_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateInvitationRequest) Reset() {
+	*x = CreateInvitationRequest{}
+	mi := &file_stock_v1_health_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateInvitationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateInvitationRequest) ProtoMessage() {}
+
+func (x *CreateInvitationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateInvitationRequest.ProtoReflect.Descriptor instead.
+func (*CreateInvitationRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CreateInvitationRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *CreateInvitationRequest) GetRoleCode() string {
+	if x != nil {
+		return x.RoleCode
+	}
+	return ""
+}
+
+type CreateInvitationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateInvitationResponse) Reset() {
+	*x = CreateInvitationResponse{}
+	mi := &file_stock_v1_health_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateInvitationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateInvitationResponse) ProtoMessage() {}
+
+func (x *CreateInvitationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateInvitationResponse.ProtoReflect.Descriptor instead.
+func (*CreateInvitationResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{14}
+}
+
+type AcceptInvitationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	Token         string                 `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Password      string                 `protobuf:"bytes,4,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcceptInvitationRequest) Reset() {
+	*x = AcceptInvitationRequest{}
+	mi := &file_stock_v1_health_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcceptInvitationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcceptInvitationRequest) ProtoMessage() {}
+
+func (x *AcceptInvitationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcceptInvitationRequest.ProtoReflect.Descriptor instead.
+func (*AcceptInvitationRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *AcceptInvitationRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *AcceptInvitationRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *AcceptInvitationRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AcceptInvitationRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type AcceptInvitationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccountExists bool                   `protobuf:"varint,1,opt,name=account_exists,json=accountExists,proto3" json:"account_exists,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcceptInvitationResponse) Reset() {
+	*x = AcceptInvitationResponse{}
+	mi := &file_stock_v1_health_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcceptInvitationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcceptInvitationResponse) ProtoMessage() {}
+
+func (x *AcceptInvitationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcceptInvitationResponse.ProtoReflect.Descriptor instead.
+func (*AcceptInvitationResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *AcceptInvitationResponse) GetAccountExists() bool {
+	if x != nil {
+		return x.AccountExists
+	}
+	return false
+}
+
+type RequestPasswordResetRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestPasswordResetRequest) Reset() {
+	*x = RequestPasswordResetRequest{}
+	mi := &file_stock_v1_health_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestPasswordResetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestPasswordResetRequest) ProtoMessage() {}
+
+func (x *RequestPasswordResetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestPasswordResetRequest.ProtoReflect.Descriptor instead.
+func (*RequestPasswordResetRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *RequestPasswordResetRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type RequestPasswordResetResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestPasswordResetResponse) Reset() {
+	*x = RequestPasswordResetResponse{}
+	mi := &file_stock_v1_health_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestPasswordResetResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestPasswordResetResponse) ProtoMessage() {}
+
+func (x *RequestPasswordResetResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestPasswordResetResponse.ProtoReflect.Descriptor instead.
+func (*RequestPasswordResetResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{18}
+}
+
+type ResetPasswordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetPasswordRequest) Reset() {
+	*x = ResetPasswordRequest{}
+	mi := &file_stock_v1_health_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPasswordRequest) ProtoMessage() {}
+
+func (x *ResetPasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPasswordRequest.ProtoReflect.Descriptor instead.
+func (*ResetPasswordRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ResetPasswordRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *ResetPasswordRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type ResetPasswordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetPasswordResponse) Reset() {
+	*x = ResetPasswordResponse{}
+	mi := &file_stock_v1_health_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPasswordResponse) ProtoMessage() {}
+
+func (x *ResetPasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_health_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPasswordResponse.ProtoReflect.Descriptor instead.
+func (*ResetPasswordResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_health_proto_rawDescGZIP(), []int{20}
+}
+
 var File_stock_v1_health_proto protoreflect.FileDescriptor
 
 const file_stock_v1_health_proto_rawDesc = "" +
@@ -704,20 +1072,42 @@ const file_stock_v1_health_proto_rawDesc = "" +
 	"\n" +
 	"role_codes\x18\x03 \x03(\tR\troleCodes\x12#\n" +
 	"\rcurrency_code\x18\x04 \x01(\tR\fcurrencyCode\x12%\n" +
-	"\x0edefault_locale\x18\x05 \x01(\tR\rdefaultLocale*\xb4\x01\n" +
+	"\x0edefault_locale\x18\x05 \x01(\tR\rdefaultLocale\"L\n" +
+	"\x17CreateInvitationRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1b\n" +
+	"\trole_code\x18\x02 \x01(\tR\broleCode\"\x1a\n" +
+	"\x18CreateInvitationResponse\"|\n" +
+	"\x17AcceptInvitationRequest\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x14\n" +
+	"\x05token\x18\x02 \x01(\tR\x05token\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1a\n" +
+	"\bpassword\x18\x04 \x01(\tR\bpassword\"A\n" +
+	"\x18AcceptInvitationResponse\x12%\n" +
+	"\x0eaccount_exists\x18\x01 \x01(\bR\raccountExists\"3\n" +
+	"\x1bRequestPasswordResetRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"\x1e\n" +
+	"\x1cRequestPasswordResetResponse\"H\n" +
+	"\x14ResetPasswordRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"\x17\n" +
+	"\x15ResetPasswordResponse*\xb4\x01\n" +
 	"\x12AuthenticationStep\x12#\n" +
 	"\x1fAUTHENTICATION_STEP_UNSPECIFIED\x10\x00\x12%\n" +
 	"!AUTHENTICATION_STEP_AUTHENTICATED\x10\x01\x12%\n" +
 	"!AUTHENTICATION_STEP_TOTP_REQUIRED\x10\x02\x12+\n" +
 	"'AUTHENTICATION_STEP_TOTP_SETUP_REQUIRED\x10\x032I\n" +
 	"\rHealthService\x128\n" +
-	"\x05Check\x12\x16.stock.v1.CheckRequest\x1a\x17.stock.v1.CheckResponse2\x87\x03\n" +
+	"\x05Check\x12\x16.stock.v1.CheckRequest\x1a\x17.stock.v1.CheckResponse2\xf6\x05\n" +
 	"\x0fIdentityService\x128\n" +
 	"\x05Login\x12\x16.stock.v1.LoginRequest\x1a\x17.stock.v1.LoginResponse\x12M\n" +
 	"\fSelectTenant\x12\x1d.stock.v1.SelectTenantRequest\x1a\x1e.stock.v1.SelectTenantResponse\x12M\n" +
 	"\fCompleteTOTP\x12\x1d.stock.v1.CompleteTOTPRequest\x1a\x1e.stock.v1.CompleteTOTPResponse\x12_\n" +
 	"\x12GetCurrentIdentity\x12#.stock.v1.GetCurrentIdentityRequest\x1a$.stock.v1.GetCurrentIdentityResponse\x12;\n" +
-	"\x06Logout\x12\x17.stock.v1.LogoutRequest\x1a\x18.stock.v1.LogoutResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
+	"\x06Logout\x12\x17.stock.v1.LogoutRequest\x1a\x18.stock.v1.LogoutResponse\x12Y\n" +
+	"\x10CreateInvitation\x12!.stock.v1.CreateInvitationRequest\x1a\".stock.v1.CreateInvitationResponse\x12Y\n" +
+	"\x10AcceptInvitation\x12!.stock.v1.AcceptInvitationRequest\x1a\".stock.v1.AcceptInvitationResponse\x12e\n" +
+	"\x14RequestPasswordReset\x12%.stock.v1.RequestPasswordResetRequest\x1a&.stock.v1.RequestPasswordResetResponse\x12P\n" +
+	"\rResetPassword\x12\x1e.stock.v1.ResetPasswordRequest\x1a\x1f.stock.v1.ResetPasswordResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
 
 var (
 	file_stock_v1_health_proto_rawDescOnce sync.Once
@@ -732,22 +1122,30 @@ func file_stock_v1_health_proto_rawDescGZIP() []byte {
 }
 
 var file_stock_v1_health_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_stock_v1_health_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_stock_v1_health_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_stock_v1_health_proto_goTypes = []any{
-	(AuthenticationStep)(0),            // 0: stock.v1.AuthenticationStep
-	(*CheckRequest)(nil),               // 1: stock.v1.CheckRequest
-	(*CheckResponse)(nil),              // 2: stock.v1.CheckResponse
-	(*LoginRequest)(nil),               // 3: stock.v1.LoginRequest
-	(*TenantChoice)(nil),               // 4: stock.v1.TenantChoice
-	(*LoginResponse)(nil),              // 5: stock.v1.LoginResponse
-	(*SelectTenantRequest)(nil),        // 6: stock.v1.SelectTenantRequest
-	(*SelectTenantResponse)(nil),       // 7: stock.v1.SelectTenantResponse
-	(*CompleteTOTPRequest)(nil),        // 8: stock.v1.CompleteTOTPRequest
-	(*CompleteTOTPResponse)(nil),       // 9: stock.v1.CompleteTOTPResponse
-	(*LogoutRequest)(nil),              // 10: stock.v1.LogoutRequest
-	(*LogoutResponse)(nil),             // 11: stock.v1.LogoutResponse
-	(*GetCurrentIdentityRequest)(nil),  // 12: stock.v1.GetCurrentIdentityRequest
-	(*GetCurrentIdentityResponse)(nil), // 13: stock.v1.GetCurrentIdentityResponse
+	(AuthenticationStep)(0),              // 0: stock.v1.AuthenticationStep
+	(*CheckRequest)(nil),                 // 1: stock.v1.CheckRequest
+	(*CheckResponse)(nil),                // 2: stock.v1.CheckResponse
+	(*LoginRequest)(nil),                 // 3: stock.v1.LoginRequest
+	(*TenantChoice)(nil),                 // 4: stock.v1.TenantChoice
+	(*LoginResponse)(nil),                // 5: stock.v1.LoginResponse
+	(*SelectTenantRequest)(nil),          // 6: stock.v1.SelectTenantRequest
+	(*SelectTenantResponse)(nil),         // 7: stock.v1.SelectTenantResponse
+	(*CompleteTOTPRequest)(nil),          // 8: stock.v1.CompleteTOTPRequest
+	(*CompleteTOTPResponse)(nil),         // 9: stock.v1.CompleteTOTPResponse
+	(*LogoutRequest)(nil),                // 10: stock.v1.LogoutRequest
+	(*LogoutResponse)(nil),               // 11: stock.v1.LogoutResponse
+	(*GetCurrentIdentityRequest)(nil),    // 12: stock.v1.GetCurrentIdentityRequest
+	(*GetCurrentIdentityResponse)(nil),   // 13: stock.v1.GetCurrentIdentityResponse
+	(*CreateInvitationRequest)(nil),      // 14: stock.v1.CreateInvitationRequest
+	(*CreateInvitationResponse)(nil),     // 15: stock.v1.CreateInvitationResponse
+	(*AcceptInvitationRequest)(nil),      // 16: stock.v1.AcceptInvitationRequest
+	(*AcceptInvitationResponse)(nil),     // 17: stock.v1.AcceptInvitationResponse
+	(*RequestPasswordResetRequest)(nil),  // 18: stock.v1.RequestPasswordResetRequest
+	(*RequestPasswordResetResponse)(nil), // 19: stock.v1.RequestPasswordResetResponse
+	(*ResetPasswordRequest)(nil),         // 20: stock.v1.ResetPasswordRequest
+	(*ResetPasswordResponse)(nil),        // 21: stock.v1.ResetPasswordResponse
 }
 var file_stock_v1_health_proto_depIdxs = []int32{
 	4,  // 0: stock.v1.LoginResponse.tenant_choices:type_name -> stock.v1.TenantChoice
@@ -758,14 +1156,22 @@ var file_stock_v1_health_proto_depIdxs = []int32{
 	8,  // 5: stock.v1.IdentityService.CompleteTOTP:input_type -> stock.v1.CompleteTOTPRequest
 	12, // 6: stock.v1.IdentityService.GetCurrentIdentity:input_type -> stock.v1.GetCurrentIdentityRequest
 	10, // 7: stock.v1.IdentityService.Logout:input_type -> stock.v1.LogoutRequest
-	2,  // 8: stock.v1.HealthService.Check:output_type -> stock.v1.CheckResponse
-	5,  // 9: stock.v1.IdentityService.Login:output_type -> stock.v1.LoginResponse
-	7,  // 10: stock.v1.IdentityService.SelectTenant:output_type -> stock.v1.SelectTenantResponse
-	9,  // 11: stock.v1.IdentityService.CompleteTOTP:output_type -> stock.v1.CompleteTOTPResponse
-	13, // 12: stock.v1.IdentityService.GetCurrentIdentity:output_type -> stock.v1.GetCurrentIdentityResponse
-	11, // 13: stock.v1.IdentityService.Logout:output_type -> stock.v1.LogoutResponse
-	8,  // [8:14] is the sub-list for method output_type
-	2,  // [2:8] is the sub-list for method input_type
+	14, // 8: stock.v1.IdentityService.CreateInvitation:input_type -> stock.v1.CreateInvitationRequest
+	16, // 9: stock.v1.IdentityService.AcceptInvitation:input_type -> stock.v1.AcceptInvitationRequest
+	18, // 10: stock.v1.IdentityService.RequestPasswordReset:input_type -> stock.v1.RequestPasswordResetRequest
+	20, // 11: stock.v1.IdentityService.ResetPassword:input_type -> stock.v1.ResetPasswordRequest
+	2,  // 12: stock.v1.HealthService.Check:output_type -> stock.v1.CheckResponse
+	5,  // 13: stock.v1.IdentityService.Login:output_type -> stock.v1.LoginResponse
+	7,  // 14: stock.v1.IdentityService.SelectTenant:output_type -> stock.v1.SelectTenantResponse
+	9,  // 15: stock.v1.IdentityService.CompleteTOTP:output_type -> stock.v1.CompleteTOTPResponse
+	13, // 16: stock.v1.IdentityService.GetCurrentIdentity:output_type -> stock.v1.GetCurrentIdentityResponse
+	11, // 17: stock.v1.IdentityService.Logout:output_type -> stock.v1.LogoutResponse
+	15, // 18: stock.v1.IdentityService.CreateInvitation:output_type -> stock.v1.CreateInvitationResponse
+	17, // 19: stock.v1.IdentityService.AcceptInvitation:output_type -> stock.v1.AcceptInvitationResponse
+	19, // 20: stock.v1.IdentityService.RequestPasswordReset:output_type -> stock.v1.RequestPasswordResetResponse
+	21, // 21: stock.v1.IdentityService.ResetPassword:output_type -> stock.v1.ResetPasswordResponse
+	12, // [12:22] is the sub-list for method output_type
+	2,  // [2:12] is the sub-list for method input_type
 	2,  // [2:2] is the sub-list for extension type_name
 	2,  // [2:2] is the sub-list for extension extendee
 	0,  // [0:2] is the sub-list for field type_name
@@ -782,7 +1188,7 @@ func file_stock_v1_health_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_stock_v1_health_proto_rawDesc), len(file_stock_v1_health_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   13,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

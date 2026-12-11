@@ -17,6 +17,9 @@ export const routes: Routes = [
   { path: 'cash', component: CashSessionPage },
   { path: 'sales', component: SalesPage },
   { path: 'reports', component: ReportsPage },
+  { path: 'settings/access', loadComponent: () => import('./auth/access.page').then(m => m.AccessPage) },
+  { path: 'invite/:tenantId', loadComponent: () => import('./auth/invite.page').then(m => m.InvitePage) },
+  { path: 'reset-password', loadComponent: () => import('./auth/recovery.page').then(m => m.RecoveryPage) },
   { path: 'store/:slug', component: PublicCatalogPage },
   { path: '**', redirectTo: '/' },
 ];

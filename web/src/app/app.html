@@ -27,6 +27,7 @@
           <a class="catalog-link" routerLink="/reports">{{ reportsNavLabel() }}</a>
         }
         @if (identity()?.roleCodes?.includes('admin')) {
+          <a class="catalog-link" routerLink="/settings/access">{{ accessNavLabel() }}</a>
           <a class="catalog-link" routerLink="/settings/cash-registers">{{ cashRegisterNavLabel() }}</a>
         }
       }
@@ -74,6 +75,7 @@
           @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
           <button mat-flat-button type="submit" [disabled]="busy()" i18n>Continuar</button>
           <p class="form-hint" i18n>O acesso é criado pela equipe administradora da loja.</p>
+          <a class="form-hint" routerLink="/reset-password">{{ accountMessage('forgotPassword') }}</a>
         </form>
       </section>
     } @else if (authView() === 'tenants') {
@@ -113,7 +115,7 @@
     } @else if (authView() === 'public') {
       <router-outlet />
     } @else {
-      @if (router.url.split('?')[0] === '/catalog/categories' || router.url.split('?')[0] === '/catalog/products' || router.url.split('?')[0] === '/inventory' || router.url.split('?')[0] === '/settings/cash-registers' || router.url.split('?')[0] === '/cash' || router.url.split('?')[0] === '/sales' || router.url.split('?')[0] === '/reports') {
+      @if (isShellRoute()) {
         <router-outlet />
       } @else {
         <section class="dashboard-card" aria-labelledby="dashboard-title">

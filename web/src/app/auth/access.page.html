@@ -1,0 +1,36 @@
+<main class="access-page" aria-labelledby="access-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Pure ERP</p>
+      <h1 id="access-title">{{ message('access') }}</h1>
+      <p class="description">{{ message('inviteDescription') }}</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <p role="status">{{ message('loading') }}</p>
+  } @else if (!canInvite()) {
+    <p class="status-message error" role="alert">{{ message('adminOnly') }}</p>
+  } @else {
+    <section class="access-card" aria-labelledby="invite-title">
+      <h2 id="invite-title">{{ message('inviteTitle') }}</h2>
+      <form (ngSubmit)="sendInvitation()">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('email') }}</mat-label>
+          <input matInput type="email" name="email" autocomplete="email" required maxlength="254" [(ngModel)]="email">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('role') }}</mat-label>
+          <mat-select name="role" required [(ngModel)]="roleCode">
+            <mat-option value="admin">{{ message('admin') }}</mat-option>
+            <mat-option value="stock">{{ message('stock') }}</mat-option>
+            <mat-option value="sales">{{ message('sales') }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        @if (success()) { <p class="status-message" role="status">{{ message('inviteSent') }}</p> }
+        @if (failed()) { <p class="status-message error" role="alert">{{ message('inviteFailed') }}</p> }
+        <button mat-flat-button type="submit" [disabled]="busy()">{{ message('sendInvite') }}</button>
+      </form>
+    </section>
+  }
+</main>

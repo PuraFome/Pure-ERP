@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file stock/v1/health.proto.
  */
 export const file_stock_v1_health: GenFile = /*@__PURE__*/
-  fileDesc("ChVzdG9jay92MS9oZWFsdGgucHJvdG8SCHN0b2NrLnYxIg4KDENoZWNrUmVxdWVzdCIfCg1DaGVja1Jlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCSIvCgxMb2dpblJlcXVlc3QSDQoFZW1haWwYASABKAkSEAoIcGFzc3dvcmQYAiABKAkiLwoMVGVuYW50Q2hvaWNlEhEKCXRlbmFudF9pZBgBIAEoCRIMCgRzbHVnGAIgASgJIj8KDUxvZ2luUmVzcG9uc2USLgoOdGVuYW50X2Nob2ljZXMYASADKAsyFi5zdG9jay52MS5UZW5hbnRDaG9pY2UiKAoTU2VsZWN0VGVuYW50UmVxdWVzdBIRCgl0ZW5hbnRfaWQYASABKAkiewoUU2VsZWN0VGVuYW50UmVzcG9uc2USLwoJbmV4dF9zdGVwGAEgASgOMhwuc3RvY2sudjEuQXV0aGVudGljYXRpb25TdGVwEh0KFXRvdHBfcHJvdmlzaW9uaW5nX3VyaRgCIAEoCRITCgt0b3RwX3NlY3JldBgDIAEoCSIjChNDb21wbGV0ZVRPVFBSZXF1ZXN0EgwKBGNvZGUYASABKAkiFgoUQ29tcGxldGVUT1RQUmVzcG9uc2UiDwoNTG9nb3V0UmVxdWVzdCIQCg5Mb2dvdXRSZXNwb25zZSIbChlHZXRDdXJyZW50SWRlbnRpdHlSZXF1ZXN0IoMBChpHZXRDdXJyZW50SWRlbnRpdHlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhEKCXRlbmFudF9pZBgCIAEoCRISCgpyb2xlX2NvZGVzGAMgAygJEhUKDWN1cnJlbmN5X2NvZGUYBCABKAkSFgoOZGVmYXVsdF9sb2NhbGUYBSABKAkqtAEKEkF1dGhlbnRpY2F0aW9uU3RlcBIjCh9BVVRIRU5USUNBVElPTl9TVEVQX1VOU1BFQ0lGSUVEEAASJQohQVVUSEVOVElDQVRJT05fU1RFUF9BVVRIRU5USUNBVEVEEAESJQohQVVUSEVOVElDQVRJT05fU1RFUF9UT1RQX1JFUVVJUkVEEAISKwonQVVUSEVOVElDQVRJT05fU1RFUF9UT1RQX1NFVFVQX1JFUVVJUkVEEAMySQoNSGVhbHRoU2VydmljZRI4CgVDaGVjaxIWLnN0b2NrLnYxLkNoZWNrUmVxdWVzdBoXLnN0b2NrLnYxLkNoZWNrUmVzcG9uc2UyhwMKD0lkZW50aXR5U2VydmljZRI4CgVMb2dpbhIWLnN0b2NrLnYxLkxvZ2luUmVxdWVzdBoXLnN0b2NrLnYxLkxvZ2luUmVzcG9uc2USTQoMU2VsZWN0VGVuYW50Eh0uc3RvY2sudjEuU2VsZWN0VGVuYW50UmVxdWVzdBoeLnN0b2NrLnYxLlNlbGVjdFRlbmFudFJlc3BvbnNlEk0KDENvbXBsZXRlVE9UUBIdLnN0b2NrLnYxLkNvbXBsZXRlVE9UUFJlcXVlc3QaHi5zdG9jay52MS5Db21wbGV0ZVRPVFBSZXNwb25zZRJfChJHZXRDdXJyZW50SWRlbnRpdHkSIy5zdG9jay52MS5HZXRDdXJyZW50SWRlbnRpdHlSZXF1ZXN0GiQuc3RvY2sudjEuR2V0Q3VycmVudElkZW50aXR5UmVzcG9uc2USOwoGTG9nb3V0Ehcuc3RvY2sudjEuTG9nb3V0UmVxdWVzdBoYLnN0b2NrLnYxLkxvZ291dFJlc3BvbnNlQjZaNGdpdGh1Yi5jb20vUHVyYUZvbWUvUHVyZS1FUlAvZ2VuL2dvL3N0b2NrL3YxO3N0b2NrdjFiBnByb3RvMw");
+  fileDesc("ChVzdG9jay92MS9oZWFsdGgucHJvdG8SCHN0b2NrLnYxIg4KDENoZWNrUmVxdWVzdCIfCg1DaGVja1Jlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCSIvCgxMb2dpblJlcXVlc3QSDQoFZW1haWwYASABKAkSEAoIcGFzc3dvcmQYAiABKAkiLwoMVGVuYW50Q2hvaWNlEhEKCXRlbmFudF9pZBgBIAEoCRIMCgRzbHVnGAIgASgJIj8KDUxvZ2luUmVzcG9uc2USLgoOdGVuYW50X2Nob2ljZXMYASADKAsyFi5zdG9jay52MS5UZW5hbnRDaG9pY2UiKAoTU2VsZWN0VGVuYW50UmVxdWVzdBIRCgl0ZW5hbnRfaWQYASABKAkiewoUU2VsZWN0VGVuYW50UmVzcG9uc2USLwoJbmV4dF9zdGVwGAEgASgOMhwuc3RvY2sudjEuQXV0aGVudGljYXRpb25TdGVwEh0KFXRvdHBfcHJvdmlzaW9uaW5nX3VyaRgCIAEoCRITCgt0b3RwX3NlY3JldBgDIAEoCSIjChNDb21wbGV0ZVRPVFBSZXF1ZXN0EgwKBGNvZGUYASABKAkiFgoUQ29tcGxldGVUT1RQUmVzcG9uc2UiDwoNTG9nb3V0UmVxdWVzdCIQCg5Mb2dvdXRSZXNwb25zZSIbChlHZXRDdXJyZW50SWRlbnRpdHlSZXF1ZXN0IoMBChpHZXRDdXJyZW50SWRlbnRpdHlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhEKCXRlbmFudF9pZBgCIAEoCRISCgpyb2xlX2NvZGVzGAMgAygJEhUKDWN1cnJlbmN5X2NvZGUYBCABKAkSFgoOZGVmYXVsdF9sb2NhbGUYBSABKAkiOwoXQ3JlYXRlSW52aXRhdGlvblJlcXVlc3QSDQoFZW1haWwYASABKAkSEQoJcm9sZV9jb2RlGAIgASgJIhoKGENyZWF0ZUludml0YXRpb25SZXNwb25zZSJbChdBY2NlcHRJbnZpdGF0aW9uUmVxdWVzdBIRCgl0ZW5hbnRfaWQYASABKAkSDQoFdG9rZW4YAiABKAkSDAoEbmFtZRgDIAEoCRIQCghwYXNzd29yZBgEIAEoCSIyChhBY2NlcHRJbnZpdGF0aW9uUmVzcG9uc2USFgoOYWNjb3VudF9leGlzdHMYASABKAgiLAobUmVxdWVzdFBhc3N3b3JkUmVzZXRSZXF1ZXN0Eg0KBWVtYWlsGAEgASgJIh4KHFJlcXVlc3RQYXNzd29yZFJlc2V0UmVzcG9uc2UiNwoUUmVzZXRQYXNzd29yZFJlcXVlc3QSDQoFdG9rZW4YASABKAkSEAoIcGFzc3dvcmQYAiABKAkiFwoVUmVzZXRQYXNzd29yZFJlc3BvbnNlKrQBChJBdXRoZW50aWNhdGlvblN0ZXASIwofQVVUSEVOVElDQVRJT05fU1RFUF9VTlNQRUNJRklFRBAAEiUKIUFVVEhFTlRJQ0FUSU9OX1NURVBfQVVUSEVOVElDQVRFRBABEiUKIUFVVEhFTlRJQ0FUSU9OX1NURVBfVE9UUF9SRVFVSVJFRBACEisKJ0FVVEhFTlRJQ0FUSU9OX1NURVBfVE9UUF9TRVRVUF9SRVFVSVJFRBADMkkKDUhlYWx0aFNlcnZpY2USOAoFQ2hlY2sSFi5zdG9jay52MS5DaGVja1JlcXVlc3QaFy5zdG9jay52MS5DaGVja1Jlc3BvbnNlMvYFCg9JZGVudGl0eVNlcnZpY2USOAoFTG9naW4SFi5zdG9jay52MS5Mb2dpblJlcXVlc3QaFy5zdG9jay52MS5Mb2dpblJlc3BvbnNlEk0KDFNlbGVjdFRlbmFudBIdLnN0b2NrLnYxLlNlbGVjdFRlbmFudFJlcXVlc3QaHi5zdG9jay52MS5TZWxlY3RUZW5hbnRSZXNwb25zZRJNCgxDb21wbGV0ZVRPVFASHS5zdG9jay52MS5Db21wbGV0ZVRPVFBSZXF1ZXN0Gh4uc3RvY2sudjEuQ29tcGxldGVUT1RQUmVzcG9uc2USXwoSR2V0Q3VycmVudElkZW50aXR5EiMuc3RvY2sudjEuR2V0Q3VycmVudElkZW50aXR5UmVxdWVzdBokLnN0b2NrLnYxLkdldEN1cnJlbnRJZGVudGl0eVJlc3BvbnNlEjsKBkxvZ291dBIXLnN0b2NrLnYxLkxvZ291dFJlcXVlc3QaGC5zdG9jay52MS5Mb2dvdXRSZXNwb25zZRJZChBDcmVhdGVJbnZpdGF0aW9uEiEuc3RvY2sudjEuQ3JlYXRlSW52aXRhdGlvblJlcXVlc3QaIi5zdG9jay52MS5DcmVhdGVJbnZpdGF0aW9uUmVzcG9uc2USWQoQQWNjZXB0SW52aXRhdGlvbhIhLnN0b2NrLnYxLkFjY2VwdEludml0YXRpb25SZXF1ZXN0GiIuc3RvY2sudjEuQWNjZXB0SW52aXRhdGlvblJlc3BvbnNlEmUKFFJlcXVlc3RQYXNzd29yZFJlc2V0EiUuc3RvY2sudjEuUmVxdWVzdFBhc3N3b3JkUmVzZXRSZXF1ZXN0GiYuc3RvY2sudjEuUmVxdWVzdFBhc3N3b3JkUmVzZXRSZXNwb25zZRJQCg1SZXNldFBhc3N3b3JkEh4uc3RvY2sudjEuUmVzZXRQYXNzd29yZFJlcXVlc3QaHy5zdG9jay52MS5SZXNldFBhc3N3b3JkUmVzcG9uc2VCNlo0Z2l0aHViLmNvbS9QdXJhRm9tZS9QdXJlLUVSUC9nZW4vZ28vc3RvY2svdjE7c3RvY2t2MWIGcHJvdG8z");
 
 /**
  * @generated from message stock.v1.CheckRequest
@@ -254,6 +254,155 @@ export const GetCurrentIdentityResponseSchema: GenMessage<GetCurrentIdentityResp
   messageDesc(file_stock_v1_health, 12);
 
 /**
+ * @generated from message stock.v1.CreateInvitationRequest
+ */
+export type CreateInvitationRequest = Message<"stock.v1.CreateInvitationRequest"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+
+  /**
+   * @generated from field: string role_code = 2;
+   */
+  roleCode: string;
+};
+
+/**
+ * Describes the message stock.v1.CreateInvitationRequest.
+ * Use `create(CreateInvitationRequestSchema)` to create a new message.
+ */
+export const CreateInvitationRequestSchema: GenMessage<CreateInvitationRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 13);
+
+/**
+ * @generated from message stock.v1.CreateInvitationResponse
+ */
+export type CreateInvitationResponse = Message<"stock.v1.CreateInvitationResponse"> & {
+};
+
+/**
+ * Describes the message stock.v1.CreateInvitationResponse.
+ * Use `create(CreateInvitationResponseSchema)` to create a new message.
+ */
+export const CreateInvitationResponseSchema: GenMessage<CreateInvitationResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 14);
+
+/**
+ * @generated from message stock.v1.AcceptInvitationRequest
+ */
+export type AcceptInvitationRequest = Message<"stock.v1.AcceptInvitationRequest"> & {
+  /**
+   * @generated from field: string tenant_id = 1;
+   */
+  tenantId: string;
+
+  /**
+   * @generated from field: string token = 2;
+   */
+  token: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string password = 4;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message stock.v1.AcceptInvitationRequest.
+ * Use `create(AcceptInvitationRequestSchema)` to create a new message.
+ */
+export const AcceptInvitationRequestSchema: GenMessage<AcceptInvitationRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 15);
+
+/**
+ * @generated from message stock.v1.AcceptInvitationResponse
+ */
+export type AcceptInvitationResponse = Message<"stock.v1.AcceptInvitationResponse"> & {
+  /**
+   * @generated from field: bool account_exists = 1;
+   */
+  accountExists: boolean;
+};
+
+/**
+ * Describes the message stock.v1.AcceptInvitationResponse.
+ * Use `create(AcceptInvitationResponseSchema)` to create a new message.
+ */
+export const AcceptInvitationResponseSchema: GenMessage<AcceptInvitationResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 16);
+
+/**
+ * @generated from message stock.v1.RequestPasswordResetRequest
+ */
+export type RequestPasswordResetRequest = Message<"stock.v1.RequestPasswordResetRequest"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+};
+
+/**
+ * Describes the message stock.v1.RequestPasswordResetRequest.
+ * Use `create(RequestPasswordResetRequestSchema)` to create a new message.
+ */
+export const RequestPasswordResetRequestSchema: GenMessage<RequestPasswordResetRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 17);
+
+/**
+ * @generated from message stock.v1.RequestPasswordResetResponse
+ */
+export type RequestPasswordResetResponse = Message<"stock.v1.RequestPasswordResetResponse"> & {
+};
+
+/**
+ * Describes the message stock.v1.RequestPasswordResetResponse.
+ * Use `create(RequestPasswordResetResponseSchema)` to create a new message.
+ */
+export const RequestPasswordResetResponseSchema: GenMessage<RequestPasswordResetResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 18);
+
+/**
+ * @generated from message stock.v1.ResetPasswordRequest
+ */
+export type ResetPasswordRequest = Message<"stock.v1.ResetPasswordRequest"> & {
+  /**
+   * @generated from field: string token = 1;
+   */
+  token: string;
+
+  /**
+   * @generated from field: string password = 2;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message stock.v1.ResetPasswordRequest.
+ * Use `create(ResetPasswordRequestSchema)` to create a new message.
+ */
+export const ResetPasswordRequestSchema: GenMessage<ResetPasswordRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 19);
+
+/**
+ * @generated from message stock.v1.ResetPasswordResponse
+ */
+export type ResetPasswordResponse = Message<"stock.v1.ResetPasswordResponse"> & {
+};
+
+/**
+ * Describes the message stock.v1.ResetPasswordResponse.
+ * Use `create(ResetPasswordResponseSchema)` to create a new message.
+ */
+export const ResetPasswordResponseSchema: GenMessage<ResetPasswordResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 20);
+
+/**
  * @generated from enum stock.v1.AuthenticationStep
  */
 export enum AuthenticationStep {
@@ -342,6 +491,38 @@ export const IdentityService: GenService<{
     methodKind: "unary";
     input: typeof LogoutRequestSchema;
     output: typeof LogoutResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.IdentityService.CreateInvitation
+   */
+  createInvitation: {
+    methodKind: "unary";
+    input: typeof CreateInvitationRequestSchema;
+    output: typeof CreateInvitationResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.IdentityService.AcceptInvitation
+   */
+  acceptInvitation: {
+    methodKind: "unary";
+    input: typeof AcceptInvitationRequestSchema;
+    output: typeof AcceptInvitationResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.IdentityService.RequestPasswordReset
+   */
+  requestPasswordReset: {
+    methodKind: "unary";
+    input: typeof RequestPasswordResetRequestSchema;
+    output: typeof RequestPasswordResetResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.IdentityService.ResetPassword
+   */
+  resetPassword: {
+    methodKind: "unary";
+    input: typeof ResetPasswordRequestSchema;
+    output: typeof ResetPasswordResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_stock_v1_health, 1);

@@ -1,0 +1,278 @@
+package auth
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"io"
+	"log"
+	"os"
+	"testing"
+	"time"
+
+	"connectrpc.com/connect"
+	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
+	"github.com/PuraFome/Pure-ERP/internal/tenant"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type recordedAccountLink struct {
+	recipient string
+	path      string
+	token     string
+	lifetime  time.Duration
+}
+
+type recordingMailer struct {
+	links []recordedAccountLink
+	err   error
+}
+
+func (m *recordingMailer) SendAccountLink(_ context.Context, recipient, path, token string, lifetime time.Duration) error {
+	if m.err != nil {
+		return m.err
+	}
+	m.links = append(m.links, recordedAccountLink{recipient: recipient, path: path, token: token, lifetime: lifetime})
+	return nil
+}
+
+func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
+	runtimeURL, migratorURL := os.Getenv("DATABASE_URL"), os.Getenv("MIGRATOR_DATABASE_URL")
+	if runtimeURL == "" || migratorURL == "" {
+		t.Skip("DATABASE_URL and MIGRATOR_DATABASE_URL required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	runtimeConfig, err := pgxpool.ParseConfig(runtimeURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runtimeConfig.MaxConns = 2
+	runtime, err := pgxpool.NewWithConfig(ctx, runtimeConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(runtime.Close)
+	migratorConfig, err := pgxpool.ParseConfig(migratorURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	migratorConfig.MaxConns = 1
+	migrator, err := pgxpool.NewWithConfig(ctx, migratorConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(migrator.Close)
+
+	slug := "account-flow-test-" + time.Now().UTC().Format("20060102150405.000000000")
+	var tenantID, adminID, invitedID string
+	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cleanupCancel()
+		tx, err := migrator.Begin(cleanupCtx)
+		if err != nil {
+			t.Errorf("begin cleanup: %v", err)
+			return
+		}
+		defer tx.Rollback(cleanupCtx)
+		if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+tenantID+"'"); err != nil {
+			t.Errorf("bind cleanup tenant: %v", err)
+			return
+		}
+		for _, table := range []string{"password_reset_tokens", "auth_sessions", "invitations", "tenant_membership_roles", "auth_user_tenant_index", "tenant_memberships"} {
+			column := "tenant_id"
+			if table == "password_reset_tokens" || table == "auth_sessions" {
+				continue
+			}
+			if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE "+column+"=$1", tenantID); err != nil {
+				t.Errorf("cleanup %s: %v", table, err)
+				return
+			}
+		}
+		for _, userID := range []string{adminID, invitedID} {
+			if userID == "" {
+				continue
+			}
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM password_reset_tokens WHERE user_id=$1`, userID); err != nil {
+				t.Errorf("cleanup reset tokens: %v", err)
+				return
+			}
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM auth_sessions WHERE user_id=$1`, userID); err != nil {
+				t.Errorf("cleanup sessions: %v", err)
+				return
+			}
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, userID); err != nil {
+				t.Errorf("cleanup user: %v", err)
+				return
+			}
+		}
+		if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
+			t.Errorf("cleanup tenant: %v", err)
+			return
+		}
+		if err := tx.Commit(cleanupCtx); err != nil {
+			t.Errorf("commit cleanup: %v", err)
+		}
+	})
+
+	adminToken, adminTokenHash, err := NewOpaqueToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO users (id,name,email,password_hash) VALUES (gen_random_uuid(),'Admin test',$1,'test-only') RETURNING id::STRING`, slug+"@example.invalid").Scan(&adminID); err != nil {
+		t.Fatal(err)
+	}
+	setupTx, err := migrator.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := setupTx.Exec(ctx, "SET LOCAL application_name = 'estoque."+tenantID+"'"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := setupTx.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id,user_id) VALUES ($1,$2)`, tenantID, adminID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := setupTx.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,'admin')`, tenantID, adminID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := setupTx.Exec(ctx, `INSERT INTO auth_user_tenant_index (tenant_id,user_id) VALUES ($1,$2)`, tenantID, adminID); err != nil {
+		t.Fatal(err)
+	}
+	if err := setupTx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, `INSERT INTO auth_sessions (id,user_id,token_hash,expires_at,mfa_level,tenant_id) VALUES (gen_random_uuid(),$1,$2,now()+INTERVAL '1 hour','totp',$3)`, adminID, adminTokenHash[:], tenantID); err != nil {
+		t.Fatal(err)
+	}
+
+	mailer := &recordingMailer{}
+	service, err := newIdentityService(runtime, nil, SessionConfig{Idle: time.Hour, Absolute: 24 * time.Hour}, log.New(io.Discard, "", 0), mailer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	createRequest := connect.NewRequest(&stockv1.CreateInvitationRequest{Email: "new-user@example.invalid", RoleCode: "sales"})
+	createRequest.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
+	if _, err := service.CreateInvitation(ctx, createRequest); err != nil {
+		t.Fatal(err)
+	}
+	if len(mailer.links) != 1 || mailer.links[0].recipient != "new-user@example.invalid" || mailer.links[0].path != "/invite/"+tenantID || mailer.links[0].lifetime != invitationLifetime {
+		t.Fatalf("unexpected invitation email: %#v", mailer.links)
+	}
+	var storedInvitationHash []byte
+	if err := tenant.Wrap(runtime).WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT token_hash FROM invitations WHERE tenant_id=$1 AND email='new-user@example.invalid'`, tenantID).Scan(&storedInvitationHash)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	invitationHash := HashOpaqueToken(mailer.links[0].token)
+	if storedInvitationHash == nil || !bytes.Equal(storedInvitationHash, invitationHash[:]) {
+		t.Fatal("invitation token was not stored as a hash")
+	}
+	mailer.err = errors.New("SMTP unavailable")
+	failedInvite := connect.NewRequest(&stockv1.CreateInvitationRequest{Email: "delivery-failed@example.invalid", RoleCode: "stock"})
+	failedInvite.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
+	if _, err := service.CreateInvitation(ctx, failedInvite); connect.CodeOf(err) != connect.CodeInternal {
+		t.Fatalf("failed SMTP delivery returned %v, want internal error", err)
+	}
+	mailer.err = nil
+	var failedInvitationCount int
+	if err := tenant.Wrap(runtime).WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT count(*) FROM invitations WHERE tenant_id=$1 AND email='delivery-failed@example.invalid'`, tenantID).Scan(&failedInvitationCount)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if failedInvitationCount != 0 {
+		t.Fatalf("failed invitation email left %d usable records", failedInvitationCount)
+	}
+
+	acceptRequest := connect.NewRequest(&stockv1.AcceptInvitationRequest{TenantId: tenantID, Token: mailer.links[0].token, Name: "New User", Password: "correct horse battery"})
+	acceptResponse, err := service.AcceptInvitation(ctx, acceptRequest)
+	if err != nil || acceptResponse.Msg.GetAccountExists() {
+		t.Fatalf("accept new invitation: response=%#v err=%v", acceptResponse, err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT id::STRING FROM users WHERE email='new-user@example.invalid'`).Scan(&invitedID); err != nil {
+		t.Fatal(err)
+	}
+	var roleCount, tenantIndexCount int
+	if err := tenant.Wrap(runtime).WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM tenant_membership_roles WHERE tenant_id=$1 AND user_id=$2 AND role_code='sales'`, tenantID, invitedID).Scan(&roleCount); err != nil {
+			return err
+		}
+		return tx.QueryRow(ctx, `SELECT count(*) FROM auth_user_tenant_index WHERE tenant_id=$1 AND user_id=$2`, tenantID, invitedID).Scan(&tenantIndexCount)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if roleCount != 1 || tenantIndexCount != 1 {
+		t.Fatalf("invitation did not create membership: role=%d index=%d", roleCount, tenantIndexCount)
+	}
+	if _, err := service.AcceptInvitation(ctx, acceptRequest); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("reused invitation returned %v, want unauthenticated", err)
+	}
+
+	unknownReset := connect.NewRequest(&stockv1.RequestPasswordResetRequest{Email: "missing@example.invalid"})
+	if _, err := service.RequestPasswordReset(ctx, unknownReset); err != nil || len(mailer.links) != 1 {
+		t.Fatalf("unknown address changed response or sent mail: links=%#v err=%v", mailer.links, err)
+	}
+	mailer.err = errors.New("SMTP unavailable")
+	failedReset := connect.NewRequest(&stockv1.RequestPasswordResetRequest{Email: "new-user@example.invalid"})
+	if _, err := service.RequestPasswordReset(ctx, failedReset); err != nil || len(mailer.links) != 1 {
+		t.Fatalf("failed reset delivery changed public response or sent mail: links=%#v err=%v", mailer.links, err)
+	}
+	mailer.err = nil
+	var failedResetCount int
+	if err := migrator.QueryRow(ctx, `SELECT count(*) FROM password_reset_tokens WHERE user_id=$1`, invitedID).Scan(&failedResetCount); err != nil {
+		t.Fatal(err)
+	}
+	if failedResetCount != 0 {
+		t.Fatalf("failed reset email left %d usable records", failedResetCount)
+	}
+	resetRequest := connect.NewRequest(&stockv1.RequestPasswordResetRequest{Email: "NEW-USER@example.invalid"})
+	if _, err := service.RequestPasswordReset(ctx, resetRequest); err != nil {
+		t.Fatal(err)
+	}
+	if len(mailer.links) != 2 || mailer.links[1].path != "/reset-password" || mailer.links[1].lifetime != resetLifetime {
+		t.Fatalf("unexpected reset email: %#v", mailer.links)
+	}
+	var storedResetHash []byte
+	if err := migrator.QueryRow(ctx, `SELECT token_hash FROM password_reset_tokens WHERE user_id=$1`, invitedID).Scan(&storedResetHash); err != nil {
+		t.Fatal(err)
+	}
+	resetHash := HashOpaqueToken(mailer.links[1].token)
+	if !bytes.Equal(storedResetHash, resetHash[:]) {
+		t.Fatal("reset token was not stored as a hash")
+	}
+	_, sessionHash, err := NewOpaqueToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, `INSERT INTO auth_sessions (id,user_id,token_hash,expires_at,mfa_level,tenant_id) VALUES (gen_random_uuid(),$1,$2,now()+INTERVAL '1 hour','password',$3)`, invitedID, sessionHash[:], tenantID); err != nil {
+		t.Fatal(err)
+	}
+	resetPasswordRequest := connect.NewRequest(&stockv1.ResetPasswordRequest{Token: mailer.links[1].token, Password: "a brand new strong password"})
+	if _, err := service.ResetPassword(ctx, resetPasswordRequest); err != nil {
+		t.Fatal(err)
+	}
+	var encodedPassword string
+	if err := migrator.QueryRow(ctx, `SELECT password_hash FROM users WHERE id=$1`, invitedID).Scan(&encodedPassword); err != nil {
+		t.Fatal(err)
+	}
+	if valid, err := VerifyPassword(encodedPassword, "a brand new strong password"); err != nil || !valid {
+		t.Fatalf("new password was not stored: valid=%v err=%v", valid, err)
+	}
+	var revoked bool
+	if err := migrator.QueryRow(ctx, `SELECT revoked_at IS NOT NULL FROM auth_sessions WHERE token_hash=$1`, sessionHash[:]).Scan(&revoked); err != nil || !revoked {
+		t.Fatalf("reset did not revoke the session: revoked=%v err=%v", revoked, err)
+	}
+	var consumed bool
+	if err := migrator.QueryRow(ctx, `SELECT consumed_at IS NOT NULL FROM password_reset_tokens WHERE token_hash=$1`, resetHash[:]).Scan(&consumed); err != nil || !consumed {
+		t.Fatalf("reset token was not consumed: consumed=%v err=%v", consumed, err)
+	}
+	if _, err := service.ResetPassword(ctx, resetPasswordRequest); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("reused reset token returned %v, want unauthenticated", err)
+	}
+
+}

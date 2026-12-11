@@ -20,6 +20,10 @@ service IdentityService {
   rpc CompleteTOTP(CompleteTOTPRequest) returns (CompleteTOTPResponse);
   rpc GetCurrentIdentity(GetCurrentIdentityRequest) returns (GetCurrentIdentityResponse);
   rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc CreateInvitation(CreateInvitationRequest) returns (CreateInvitationResponse);
+  rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse);
+  rpc RequestPasswordReset(RequestPasswordResetRequest) returns (RequestPasswordResetResponse);
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
 }
 
 message LoginRequest {
@@ -72,3 +76,34 @@ message GetCurrentIdentityResponse {
   string currency_code = 4;
   string default_locale = 5;
 }
+
+message CreateInvitationRequest {
+  string email = 1;
+  string role_code = 2;
+}
+
+message CreateInvitationResponse {}
+
+message AcceptInvitationRequest {
+  string tenant_id = 1;
+  string token = 2;
+  string name = 3;
+  string password = 4;
+}
+
+message AcceptInvitationResponse {
+  bool account_exists = 1;
+}
+
+message RequestPasswordResetRequest {
+  string email = 1;
+}
+
+message RequestPasswordResetResponse {}
+
+message ResetPasswordRequest {
+  string token = 1;
+  string password = 2;
+}
+
+message ResetPasswordResponse {}

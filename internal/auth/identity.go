@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/mail"
+	"os"
 	"strings"
 	"time"
 
@@ -34,11 +35,24 @@ type IdentityService struct {
 	logger     *log.Logger
 	session    SessionConfig
 	argonSlots chan struct{}
+	mailer     EmailSender
 }
 
 var _ stockv1connect.IdentityServiceHandler = (*IdentityService)(nil)
 
 func NewIdentityService(pool *pgxpool.Pool, mfaKey []byte, session SessionConfig, logger *log.Logger) (*IdentityService, error) {
+	mailConfig, err := SMTPConfigFromEnv(os.Getenv("PUBLIC_ORIGIN"))
+	if err != nil {
+		return nil, err
+	}
+	var mailer EmailSender
+	if mailConfig != nil {
+		mailer = NewSMTPMailer(*mailConfig)
+	}
+	return newIdentityService(pool, mfaKey, session, logger, mailer)
+}
+
+func newIdentityService(pool *pgxpool.Pool, mfaKey []byte, session SessionConfig, logger *log.Logger, mailer EmailSender) (*IdentityService, error) {
 	dummyHash, err := HashPassword("not-a-real-user-password")
 	if err != nil {
 		return nil, fmt.Errorf("prepare constant-time login verifier: %w", err)
@@ -46,7 +60,7 @@ func NewIdentityService(pool *pgxpool.Pool, mfaKey []byte, session SessionConfig
 	if logger == nil {
 		logger = log.New(log.Writer(), "", log.LstdFlags|log.LUTC)
 	}
-	return &IdentityService{pool: pool, tenantDB: tenant.Wrap(pool), mfaKey: mfaKey, dummyHash: dummyHash, logger: logger, session: session, argonSlots: make(chan struct{}, 4)}, nil
+	return &IdentityService{pool: pool, tenantDB: tenant.Wrap(pool), mfaKey: mfaKey, dummyHash: dummyHash, logger: logger, session: session, argonSlots: make(chan struct{}, 4), mailer: mailer}, nil
 }
 
 func (s *IdentityService) Login(ctx context.Context, req *connect.Request[stockv1.LoginRequest]) (*connect.Response[stockv1.LoginResponse], error) {

@@ -1,0 +1,27 @@
+<main class="account-link-page" aria-labelledby="invite-title">
+  <section class="account-card">
+    <p class="eyebrow">Pure ERP</p>
+    <h1 id="invite-title">{{ message('inviteTitle') }}</h1>
+    @if (done()) {
+      <p class="status-message" role="status">{{ existing() ? message('existingAccount') : message('inviteAccepted') }}</p>
+      <a mat-flat-button routerLink="/">{{ message('backToLogin') }}</a>
+    } @else if (failed() && !busy()) {
+      <p class="status-message error" role="alert">{{ message('invalidInvite') }}</p>
+      <a mat-button routerLink="/">{{ message('backToLogin') }}</a>
+    } @else {
+      <p class="description">{{ message('passwordNote') }}</p>
+      <form (ngSubmit)="accept()">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('name') }}</mat-label>
+          <input matInput name="name" autocomplete="name" required maxlength="120" [(ngModel)]="name">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('password') }}</mat-label>
+          <input matInput type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="1024" [(ngModel)]="password">
+        </mat-form-field>
+        @if (failed()) { <p class="status-message error" role="alert">{{ message('invalidInvite') }}</p> }
+        <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? message('loading') : message('acceptInvite') }}</button>
+      </form>
+    }
+  </section>
+</main>

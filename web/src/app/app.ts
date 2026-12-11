@@ -7,7 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { interfaceLocaleOptions, supportedInterfaceLocales } from './locale-translations';
 import { getProductMessage } from './catalog/product-translations';
 import { getInventoryMessage } from './inventory/inventory-translations';
@@ -15,6 +15,7 @@ import { getCashRegisterMessage } from './cash/cash-register-translations';
 import { getCashSessionMessage } from './cash/cash-session-translations';
 import { getSalesMessage } from './sales/sales-translations';
 import { getReportsMessage } from './reports/reports-translations';
+import { getAccountShellMessage } from './auth/account-shell-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
@@ -71,6 +72,7 @@ export class App {
   private readonly healthClient = inject(HEALTH_CLIENT);
   private readonly identityClient = inject(IDENTITY_CLIENT);
   protected readonly router = inject(Router);
+  private readonly shellRoute = signal(this.isShellPath(this.router.url));
   protected readonly themeMode = signal<ThemeMode>(this.readThemeMode());
   protected readonly apiStatus = signal<ApiStatus>('checking');
   protected readonly authView = signal<AuthView>('loading');
@@ -86,6 +88,9 @@ export class App {
   protected totpCode = '';
 
   constructor() {
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) this.shellRoute.set(this.isShellPath(event.urlAfterRedirects));
+    });
     this.applyTheme(this.themeMode());
     void this.checkApi();
     void this.restoreIdentity();
@@ -128,6 +133,24 @@ export class App {
 
   protected reportsNavLabel(): string {
     return getReportsMessage(this.selectedLocale(), 'title');
+  }
+
+  protected accessNavLabel(): string {
+    return getAccountShellMessage(this.selectedLocale(), 'access');
+  }
+
+  protected accountMessage(key: 'forgotPassword'): string {
+    return getAccountShellMessage(this.selectedLocale(), key);
+  }
+
+  protected isShellRoute(): boolean {
+    return this.shellRoute();
+  }
+
+  private isShellPath(url: string): boolean {
+    const path = url.split('?')[0];
+    return ['/catalog/categories', '/catalog/products', '/inventory', '/settings/cash-registers', '/settings/access', '/cash', '/sales', '/reports', '/reset-password'].includes(path)
+      || path.startsWith('/invite/');
   }
 
   protected async login(): Promise<void> {
@@ -209,7 +232,7 @@ export class App {
       this.authView.set('authenticated');
     } catch {
       this.identity.set(null);
-      this.authView.set(/^\/store\/[a-z0-9-]+$/.test(window.location.pathname) ? 'public' : 'login');
+      this.authView.set(/^\/store\/[a-z0-9-]+$/.test(window.location.pathname) || /^\/invite\/[0-9a-f-]+$/i.test(window.location.pathname) || window.location.pathname === '/reset-password' ? 'public' : 'login');
     }
   }
 
