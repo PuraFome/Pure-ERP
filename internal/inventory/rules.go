@@ -6,8 +6,8 @@ type MovementKind string
 
 const (
 	MovementOpeningBalance MovementKind = "opening_balance"
-	MovementManualReceipt MovementKind = "manual_receipt"
-	MovementAdjustment    MovementKind = "adjustment"
+	MovementManualReceipt  MovementKind = "manual_receipt"
+	MovementAdjustment     MovementKind = "adjustment"
 )
 
 var ErrInvalidMovement = errors.New("movimento de estoque inválido")
