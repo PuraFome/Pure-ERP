@@ -69,11 +69,14 @@ A interface ficará em [http://localhost:4200](http://localhost:4200); a verific
 Execute as verificações no container `workspace`:
 
 ```powershell
+docker compose exec -T workspace sh -c 'test -z "$(gofmt -l $(git ls-files "*.go"))"'
 docker compose exec -T workspace go test ./...
 docker compose exec -T workspace npm exec --prefix web -- buf lint
 docker compose exec -T workspace npm --prefix web test -- --watch=false
 docker compose exec -T workspace npm --prefix web run test:e2e
 ```
+
+Para formatar arquivos Go alterados, use `docker compose exec -T workspace gofmt -w caminho/do/arquivo.go` antes de enviar a mudança.
 
 Para os testes de integração com CockroachDB, aplique primeiro as migrações e execute:
 
