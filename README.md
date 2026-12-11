@@ -17,10 +17,10 @@ ERP open source para pequenas lojas. O Pure ERP reúne produtos, estoque, caixa 
 - **Vendas:** carrinho, pagamentos divididos, recibo não fiscal e devoluções com controle de estoque e aprovação de reembolsos.
 - **Relatórios:** resumo diário para administradores e exportação CSV de produtos, saldos, movimentos e vendas, com filtros de período, estado e pagamento.
 - **Catálogo público:** publicação opcional de produtos por loja, sem expor quantidades exatas de estoque.
-- **Acesso:** autenticação, perfis de permissão por função, proteção de sessão e TOTP obrigatório para administradores.
+- **Acesso:** autenticação, perfis de permissão por função, proteção de sessão, TOTP obrigatório para administradores, convites e recuperação de senha.
 - **Interface:** tema claro, escuro ou do sistema e traduções para 25 idiomas.
 
-Integração fiscal brasileira (NFC-e/SEFAZ), convites e recuperação de senha ainda não estão disponíveis. O catálogo ainda não recebe solicitações de reposição. Consulte os [requisitos do produto](requisitos_mvp_estoque_vendas.md) e o [estado detalhado do MVP](docs/index.md).
+Convites e recuperação de senha estão implementados; o envio depende de SMTP configurado. A emissão fiscal brasileira (NFC-e/SEFAZ) e as solicitações de reposição pelo catálogo ainda não estão disponíveis. O projeto segue em MVP e requer validação operacional antes de uso comercial. Consulte os [requisitos do produto](requisitos_mvp_estoque_vendas.md) e o [estado detalhado do MVP](docs/index.md).
 
 ## Capturas de tela
 
