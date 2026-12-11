@@ -40,6 +40,12 @@ O seletor acima abre a documentação nos 24 idiomas oficiais da União Europeia
 
 A aplicação revalida cada perfil na API. Ocultar um botão na interface não concede nem substitui autorização. Operações de domínio usam o tenant da membership autenticada e Row-Level Security; IDs de rota ou payload não escolhem o tenant.
 
+### Importação inicial por CSV — próxima etapa
+
+A importação inicial será oferecida em `/catalog/products` somente para administradores, pois o lote define preços e saldo de abertura. O arquivo UTF-8 usa cabeçalho obrigatório e estável `sku,name,description,category,price,initial_quantity,low_stock_threshold,barcode,content_locale`: `sku`, `name`, `price` e `initial_quantity` são obrigatórios; categoria é o nome de uma categoria já existente; limite, código de barras, descrição e locale podem ficar vazios; locale vazio usa o locale padrão da empresa. O preço usa ponto decimal, respeita a moeda e escala configuradas para o tenant, e o saldo é inteiro não negativo. Produtos importados ficam ativos e não são publicados no catálogo público automaticamente.
+
+A prévia não grava dados e apresenta erro por linha/campo, incluindo cabeçalho ausente, SKU/código de barras duplicado no arquivo ou já existente, categoria desconhecida, preço inválido e quantidade inválida. O limite do lote será 2 MB e 1.000 linhas de dados. A confirmação revalida o conteúdo no servidor e só grava se todas as linhas forem válidas. Produtos, saldos, movimentos de abertura, auditoria e chave de idempotência pertencem à mesma transação; qualquer erro desfaz o lote inteiro. Repetir a confirmação com a mesma chave e conteúdo retorna o resultado original; usar a mesma chave com conteúdo diferente é recusado.
+
 ## Telas atuais
 
 As imagens são capturadas pelo Playwright nos temas claro e escuro, em cada idioma disponível, após os dados de cada tela carregarem. Use os botões junto de cada imagem para comparar os temas.
