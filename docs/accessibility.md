@@ -4,7 +4,7 @@ Este documento define a verificação automatizada da interface antes de impleme
 
 ## Estado
 
-Em 11 de dezembro de 2026, axe-core passou em 14 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, acesso e catálogo público, nos pares tema claro/pt-BR e escuro/en-GB. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema e idioma. Ainda faltam relatórios, outros viewports e revisão manual com teclado e leitor de tela.
+Em 11 de dezembro de 2026, axe-core passou em 14 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, acesso e catálogo público, nos pares tema claro/pt-BR e escuro/en-GB. A suíte E2E completa passou com 64 testes e um teste de API real ignorado porque requer credenciais locais. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema e idioma. Ainda faltam relatórios, outros viewports e revisão manual com teclado e leitor de tela.
 
 A primeira execução de axe-core pelas rotas autenticadas e pelo catálogo público encontrou uma violação séria compartilhada: o link `.brand` definia `aria-label="Pure ERP"`, mas o nome não incluía o texto visível. O rótulo redundante foi removido.
 
@@ -23,4 +23,8 @@ O tema automático do sistema deve ser testado como claro e escuro, além das es
 1. [x] Integrar axe-core à suíte Playwright executada em Docker.
 2. [x] Auditar as rotas, temas e locales definidos acima; aguardar a hidratação e os dados de cada tela.
 3. [x] Corrigir as violações A/AA encontradas e executar novamente os scans.
-4. [ ] Incluir relatórios e outros viewports; registrar depois os resultados, exceções e revisão manual com teclado/leitor de tela.
+4. [ ] Incluir relatórios e outros viewports na auditoria automática; registrar depois os resultados, exceções e revisão manual com teclado/leitor de tela.
+
+## Capturas de tela
+
+A suíte Playwright completa atualizou as capturas em claro/escuro dos fluxos de sessão de caixa, vendas e catálogo público para pt-BR e os 24 idiomas da UE, além das capturas principais em `docs/screenshots/`. As imagens mostram o estado atual da paleta e dos rótulos acessíveis corrigidos.
