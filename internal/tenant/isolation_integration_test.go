@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +14,101 @@ import (
 
 type isolationTenantFixture struct {
 	id, slug, userID, categoryID, locationID, productID string
+}
+
+var tenantRLSTables = []string{
+	"tenant_memberships", "invitations", "company_settings", "categories", "products",
+	"tenant_membership_roles", "audit_events", "stock_locations", "stock_balances", "stock_movements",
+	"cash_registers", "cash_sessions", "cash_movements", "cash_movement_requests", "sales", "sale_items",
+	"sale_payments", "sale_returns", "sale_return_items", "payment_records", "catalog_csv_imports",
+}
+
+var tenantIDTableExclusions = map[string]string{
+	"auth_sessions":          "authentication session lookup uses the opaque session token before tenant context is established",
+	"auth_user_tenant_index": "identity discovery is restricted by the authenticated user ID",
+	"tenant_retry_spike":     "temporary database spike outside versioned migrations",
+	"tenant_rls_spike":       "temporary database spike outside versioned migrations",
+}
+
+func TestTenantTableRLSPoliciesDB(t *testing.T) {
+	migratorURL := os.Getenv("MIGRATOR_DATABASE_URL")
+	if migratorURL == "" {
+		t.Skip("MIGRATOR_DATABASE_URL required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	config, err := pgxpool.ParseConfig(migratorURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	config.MaxConns = 1
+	db, err := pgxpool.NewWithConfig(ctx, config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	expected := make(map[string]struct{}, len(tenantRLSTables))
+	for _, table := range tenantRLSTables {
+		expected[table] = struct{}{}
+	}
+	rows, err := db.Query(ctx, `SELECT table_name FROM information_schema.columns WHERE table_schema='public' AND column_name='tenant_id' ORDER BY table_name`)
+	if err != nil {
+		t.Fatalf("list public tenant_id columns: %v", err)
+	}
+	actual := make(map[string]struct{})
+	for rows.Next() {
+		var table string
+		if err := rows.Scan(&table); err != nil {
+			rows.Close()
+			t.Fatalf("read public tenant_id table: %v", err)
+		}
+		if reason, excluded := tenantIDTableExclusions[table]; excluded {
+			if strings.TrimSpace(reason) == "" {
+				t.Errorf("tenant_id table %s has no documented scope exception", table)
+			}
+			continue
+		}
+		actual[table] = struct{}{}
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		t.Fatalf("iterate public tenant_id tables: %v", err)
+	}
+	rows.Close()
+	for table := range actual {
+		if _, exists := expected[table]; !exists {
+			t.Errorf("public table %s has tenant_id but is not in the RLS inventory or exclusion list", table)
+		}
+	}
+	for table := range expected {
+		if _, exists := actual[table]; !exists {
+			t.Errorf("RLS inventory table %s is missing its public tenant_id column", table)
+		}
+	}
+
+	for _, table := range tenantRLSTables {
+		t.Run(table, func(t *testing.T) {
+			var actualTable, ddl string
+			query := "SHOW CREATE TABLE " + pgx.Identifier{"public", table}.Sanitize()
+			if err := db.QueryRow(ctx, query).Scan(&actualTable, &ddl); err != nil {
+				t.Fatalf("read table definition: %v", err)
+			}
+			definition := strings.ToUpper(ddl)
+			for _, required := range []string{
+				"ENABLE ROW LEVEL SECURITY",
+				"FORCE ROW LEVEL SECURITY",
+				"CREATE POLICY " + strings.ToUpper(table) + "_ISOLATION",
+				"USING (TENANT_ID = NULLIF(SPLIT_PART(CURRENT_SETTING(",
+				"WITH CHECK (TENANT_ID = NULLIF(SPLIT_PART(CURRENT_SETTING(",
+				"APPLICATION_NAME",
+			} {
+				if !strings.Contains(definition, required) {
+					t.Errorf("%s definition does not contain %q", actualTable, required)
+				}
+			}
+		})
+	}
 }
 
 func TestCoreTenantIsolationDB(t *testing.T) {
