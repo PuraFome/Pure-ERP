@@ -47,6 +47,8 @@ if (-not (Select-String -Path .env -Pattern '^MFA_ENCRYPTION_KEY=' -Quiet)) {
 }
 ```
 
+Para habilitar o envio de convites e links de recuperação, preencha `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` e, quando exigido pelo servidor, `SMTP_USERNAME` e `SMTP_PASSWORD` no mesmo arquivo `.env`. O servidor precisa oferecer STARTTLS. Sem SMTP, o restante do ambiente continua disponível, mas convites ficam desabilitados.
+
 Inicie o banco, aplique as migrações e rode a API:
 
 ```powershell
