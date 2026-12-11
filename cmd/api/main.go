@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/catalog"
 	"github.com/PuraFome/Pure-ERP/internal/inventory"
+	"github.com/PuraFome/Pure-ERP/internal/reports"
 	"github.com/PuraFome/Pure-ERP/internal/sales"
 	"github.com/PuraFome/Pure-ERP/internal/security"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
@@ -78,6 +79,9 @@ func main() {
 	mux.Handle(stockv1connect.NewCashSessionServiceHandler(cashSessionService))
 	saleService := sales.NewSaleService(identity, tenant.Wrap(pool))
 	mux.Handle(stockv1connect.NewSalesServiceHandler(saleService))
+	reportsService := reports.NewService(identity, tenant.Wrap(pool))
+	mux.Handle(stockv1connect.NewReportsServiceHandler(reportsService))
+	mux.HandleFunc("GET /reports/csv/{dataset}", reportsService.ExportCSV)
 	mux.HandleFunc("POST /uploads/product-images", catalogService.UploadProductImage)
 	mux.HandleFunc("GET /uploads/product-images/{filename}", catalogService.ServeProductImage)
 	mux.HandleFunc("GET /csrf", security.CSRFToken)

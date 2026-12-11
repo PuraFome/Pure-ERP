@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package stock.v1;
+
+option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
+
+service ReportsService {
+  rpc GetDailySummary(GetDailySummaryRequest) returns (GetDailySummaryResponse);
+}
+
+message GetDailySummaryRequest {}
+
+message ReportPaymentTotal {
+  string method = 1;
+  int64 amount_minor = 2;
+}
+
+message LowStockProduct {
+  string product_id = 1;
+  string sku = 2;
+  string name = 3;
+  int64 balance = 4;
+  int64 threshold = 5;
+}
+
+message GetDailySummaryResponse {
+  string currency_code = 1;
+  int32 currency_scale = 2;
+  int64 gross_minor = 3;
+  int64 refunded_minor = 4;
+  int64 net_minor = 5;
+  int64 completed_sale_count = 6;
+  repeated ReportPaymentTotal payments = 7;
+  int64 open_cash_session_count = 8;
+  int64 low_stock_count = 9;
+  repeated LowStockProduct low_stock_products = 10;
+}
