@@ -77,6 +77,8 @@ Para os testes de integração com CockroachDB, primeiro aplique as migrações 
 
 O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local nas 33 tabelas públicas. O destino de backup e os objetivos de recuperação de produção ainda dependem do ambiente escolhido.
 
+A [auditoria de acessibilidade](docs/accessibility.md) acompanha a medição automatizada WCAG 2.2 AA nos fluxos principais. O resultado automatizado complementa a revisão manual de teclado, leitor de tela e tradução, que ainda é necessária antes do lançamento.
+
 Para alterar contratos, edite os arquivos em `proto/` e regenere os clientes:
 
 ```powershell
