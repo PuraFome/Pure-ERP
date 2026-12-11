@@ -318,20 +318,20 @@ func writeExportCSV(ctx context.Context, response http.ResponseWriter, tx pgx.Tx
 			}
 		}
 	case "sales":
-		err = write("sale_id", "created_at_utc", "status", "fiscal_status", "currency", "gross_minor", "refund_minor", "net_minor", "payment_methods", "items_json")
+		err = write("sale_id", "created_at_utc", "status", "fiscal_status", "currency", "gross_minor", "refund_minor", "net_minor", "payment_methods", "items_json", "returns_json")
 		if err == nil {
 			var rows pgx.Rows
-			rows, err = tx.Query(ctx, `SELECT s.id::STRING,s.created_at,s.status,s.fiscal_status,s.currency_code,s.total_minor,COALESCE((SELECT sum(pr.amount_minor) FROM payment_records pr WHERE pr.tenant_id=s.tenant_id AND pr.sale_id=s.id AND pr.direction='refund'),0),COALESCE((SELECT array_to_string(ARRAY(SELECT DISTINCT pr.method FROM payment_records pr WHERE pr.tenant_id=s.tenant_id AND pr.sale_id=s.id AND pr.direction='collection' ORDER BY pr.method), ';') FROM payment_records pr WHERE pr.tenant_id=s.tenant_id AND pr.sale_id=s.id AND pr.direction='collection'),''),COALESCE((SELECT json_agg(json_build_object('sku',si.sku,'name',si.product_name,'quantity',si.quantity,'unit_price',si.unit_price::STRING,'line_total_minor',si.line_total_minor))::STRING FROM sale_items si WHERE si.tenant_id=s.tenant_id AND si.sale_id=s.id),'[]') FROM sales s WHERE s.tenant_id=$1 AND ($2='' OR s.status=$2) AND s.created_at>=COALESCE($3::TIMESTAMPTZ,'-infinity'::TIMESTAMPTZ) AND s.created_at<COALESCE($4::TIMESTAMPTZ,'infinity'::TIMESTAMPTZ) AND ($5='' OR EXISTS(SELECT 1 FROM payment_records f WHERE f.tenant_id=s.tenant_id AND f.sale_id=s.id AND f.direction='collection' AND f.method=$5)) ORDER BY s.created_at,s.id`, string(tenantID), filter.status, filter.start, filter.end, filter.method)
+			rows, err = tx.Query(ctx, `SELECT s.id::STRING,s.created_at,s.status,s.fiscal_status,s.currency_code,s.total_minor,COALESCE((SELECT sum(pr.amount_minor) FROM payment_records pr WHERE pr.tenant_id=s.tenant_id AND pr.sale_id=s.id AND pr.direction='refund'),0),COALESCE((SELECT array_to_string(ARRAY(SELECT DISTINCT pr.method FROM payment_records pr WHERE pr.tenant_id=s.tenant_id AND pr.sale_id=s.id AND pr.direction='collection' ORDER BY pr.method), ';') FROM payment_records pr WHERE pr.tenant_id=s.tenant_id AND pr.sale_id=s.id AND pr.direction='collection'),''),COALESCE((SELECT json_agg(json_build_object('sku',si.sku,'name',si.product_name,'quantity',si.quantity,'unit_price',si.unit_price::STRING,'line_total_minor',si.line_total_minor))::STRING FROM sale_items si WHERE si.tenant_id=s.tenant_id AND si.sale_id=s.id),'[]'),COALESCE((SELECT json_agg(json_build_object('return_id',r.id::STRING,'status',r.status,'reason',r.reason,'refund_amount_minor',r.refund_amount_minor,'refund_method',r.refund_method,'items',COALESCE((SELECT json_agg(json_build_object('sku',ri.sku,'name',ri.product_name,'quantity_returned',ri.quantity_returned,'quantity_restockable',ri.quantity_restockable,'quantity_discarded',ri.quantity_discarded)) FROM sale_return_items ri WHERE ri.tenant_id=r.tenant_id AND ri.sale_return_id=r.id),'[]')))::STRING FROM sale_returns r WHERE r.tenant_id=s.tenant_id AND r.sale_id=s.id),'[]') FROM sales s WHERE s.tenant_id=$1 AND ($2='' OR s.status=$2) AND s.created_at>=COALESCE($3::TIMESTAMPTZ,'-infinity'::TIMESTAMPTZ) AND s.created_at<COALESCE($4::TIMESTAMPTZ,'infinity'::TIMESTAMPTZ) AND ($5='' OR EXISTS(SELECT 1 FROM payment_records f WHERE f.tenant_id=s.tenant_id AND f.sale_id=s.id AND f.direction='collection' AND f.method=$5)) ORDER BY s.created_at,s.id`, string(tenantID), filter.status, filter.start, filter.end, filter.method)
 			if err == nil {
 				defer rows.Close()
 				for rows.Next() {
-					var id, status, fiscal, currency, methods, items string
+					var id, status, fiscal, currency, methods, items, returns string
 					var created time.Time
 					var gross, refunded int64
-					if err = rows.Scan(&id, &created, &status, &fiscal, &currency, &gross, &refunded, &methods, &items); err != nil {
+					if err = rows.Scan(&id, &created, &status, &fiscal, &currency, &gross, &refunded, &methods, &items, &returns); err != nil {
 						break
 					}
-					err = write(id, created.UTC().Format(time.RFC3339Nano), status, fiscal, currency, numeric(gross, 10), numeric(refunded, 10), numeric(gross-refunded, 10), text(methods), text(items))
+					err = write(id, created.UTC().Format(time.RFC3339Nano), status, fiscal, currency, numeric(gross, 10), numeric(refunded, 10), numeric(gross-refunded, 10), text(methods), text(items), text(returns))
 					if err != nil {
 						break
 					}
