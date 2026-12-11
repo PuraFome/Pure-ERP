@@ -1,0 +1,189 @@
+package sales
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"testing"
+	"time"
+
+	"connectrpc.com/connect"
+	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
+	"github.com/PuraFome/Pure-ERP/internal/auth"
+	"github.com/PuraFome/Pure-ERP/internal/tenant"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+func TestSaleCompleteDB(t *testing.T) {
+	runtimeURL, migratorURL := os.Getenv("DATABASE_URL"), os.Getenv("MIGRATOR_DATABASE_URL")
+	if runtimeURL == "" || migratorURL == "" {
+		t.Skip("DATABASE_URL and MIGRATOR_DATABASE_URL required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	migratorConfig, err := pgxpool.ParseConfig(migratorURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	migratorConfig.MaxConns = 1
+	migrator, err := pgxpool.NewWithConfig(ctx, migratorConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer migrator.Close()
+	db, err := tenant.Open(ctx, runtimeURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	var tenantID, sellerID, registerID, sessionID, locationID, productID string
+	slug := fmt.Sprintf("sale-test-%d", time.Now().UnixNano())
+	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, "SET application_name = 'estoque."+tenantID+"'"); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cleanupCancel()
+		for _, table := range []string{"payment_records", "sale_return_items", "sale_returns", "sale_payments", "sale_items", "stock_movements", "sales", "audit_events", "stock_balances", "products", "cash_sessions", "cash_registers", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
+			if _, err := migrator.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id = $1", tenantID); err != nil {
+				t.Errorf("cleanup %s: %v", table, err)
+			}
+		}
+		if sellerID != "" {
+			if _, err := migrator.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, sellerID); err != nil {
+				t.Errorf("cleanup user: %v", err)
+			}
+		}
+		if _, err := migrator.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
+			t.Errorf("cleanup tenant: %v", err)
+		}
+	}()
+
+	email := fmt.Sprintf("seller-%s@example.invalid", slug)
+	if err := migrator.QueryRow(ctx, `INSERT INTO users (id,name,email,password_hash) VALUES (gen_random_uuid(),'Seller',$1,'test-only') RETURNING id::STRING`, email).Scan(&sellerID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id,user_id) VALUES ($1,$2)`, tenantID, sellerID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,'sales')`, tenantID, sellerID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,'admin')`, tenantID, sellerID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, `INSERT INTO company_settings (tenant_id,company_name,country_code,region_code,default_locale,currency_code,timezone,fiscal_document_required) VALUES ($1,'Test','BR','SP','pt-BR','BRL','America/Sao_Paulo',true)`, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO stock_locations (tenant_id,code,name) VALUES ($1,'MAIN','Main') RETURNING id::STRING`, tenantID).Scan(&locationID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO cash_registers (tenant_id,code,name,created_by,updated_by) VALUES ($1,'CX-TEST','Test',$2,$2) RETURNING id::STRING`, tenantID, sellerID).Scan(&registerID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO cash_sessions (tenant_id,register_id,opened_by,opening_float) VALUES ($1,$2,$3,1000) RETURNING id::STRING`, tenantID, registerID, sellerID).Scan(&sessionID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,content_locale,sale_price) VALUES ($1,gen_random_uuid(),'TEST-1','Test product','pt-BR',10.50) RETURNING id::STRING`, tenantID).Scan(&productID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, `INSERT INTO stock_balances (tenant_id,location_id,product_id,quantity) VALUES ($1,$2,$3,5)`, tenantID, locationID, productID); err != nil {
+		t.Fatal(err)
+	}
+
+	principal := auth.Principal{UserID: sellerID, TenantID: tenant.ID(tenantID), Roles: []string{"sales"}}
+	store := saleDB{db: db}
+	items := []SaleItem{{ProductID: productID, Quantity: 2}}
+	prices := []PriceConfirmation{{ProductID: productID, UnitPrice: "10.50"}}
+	payments := []Payment{{Method: PaymentCash, Amount: 2100}}
+	key := "11111111-1111-4111-8111-111111111111"
+	sale, replayed, err := store.Complete(ctx, principal, sessionID, key, items, prices, "BRL", payments)
+	if err != nil || replayed || sale == nil || sale.TotalMinor != 2100 || sale.FiscalStatus != "pending" || len(sale.Items) != 1 || len(sale.Payments) != 1 {
+		t.Fatalf("sale=%#v replayed=%v err=%v", sale, replayed, err)
+	}
+	replayedSale, replayed, err := store.Complete(ctx, principal, sessionID, key, items, prices, "BRL", payments)
+	if err != nil || !replayed || replayedSale.Id != sale.Id {
+		t.Fatalf("replay=%#v replayed=%v err=%v", replayedSale, replayed, err)
+	}
+	if _, _, err := store.Complete(ctx, principal, sessionID, key, []SaleItem{{ProductID: productID, Quantity: 1}}, prices, "BRL", []Payment{{Method: PaymentCash, Amount: 1050}}); connect.CodeOf(err) != connect.CodeAlreadyExists {
+		t.Fatalf("idempotency mismatch error=%v", err)
+	}
+	if _, _, err := store.Complete(ctx, principal, sessionID, key, items, prices, "USD", payments); connect.CodeOf(err) != connect.CodeAlreadyExists {
+		t.Fatalf("idempotency currency mismatch error=%v", err)
+	}
+	if _, err := (cashSessionDB{db: db}).Close(ctx, principal.TenantID, sellerID, sessionID, 3100); !errors.Is(err, ErrFiscalDocumentsPending) {
+		t.Fatalf("close with pending fiscal doc=%v", err)
+	}
+	var quantity, cashSales, pending, movementCount, saleCount int64
+	if err := migrator.QueryRow(ctx, `SELECT quantity FROM stock_balances WHERE tenant_id=$1 AND product_id=$2`, tenantID, productID).Scan(&quantity); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT cash_sales,unresolved_fiscal_documents FROM cash_sessions WHERE tenant_id=$1 AND id=$2`, tenantID, sessionID).Scan(&cashSales, &pending); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT count(*) FROM stock_movements WHERE tenant_id=$1 AND product_id=$2 AND movement_type='sale'`, tenantID, productID).Scan(&movementCount); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT count(*) FROM sales WHERE tenant_id=$1 AND session_id=$2`, tenantID, sessionID).Scan(&saleCount); err != nil {
+		t.Fatal(err)
+	}
+	if quantity != 3 || cashSales != 2100 || pending != 1 || movementCount != 1 || saleCount != 1 {
+		t.Fatalf("quantity=%d cashSales=%d pending=%d movements=%d sales=%d", quantity, cashSales, pending, movementCount, saleCount)
+	}
+
+	if _, err := migrator.Exec(ctx, `UPDATE company_settings SET fiscal_document_required=false WHERE tenant_id=$1`, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	secondSale, replayed, err := store.Complete(ctx, principal, sessionID, "22222222-2222-4222-8222-222222222222", []SaleItem{{ProductID: productID, Quantity: 1}}, prices, "BRL", []Payment{{Method: PaymentCash, Amount: 1050}})
+	if err != nil || replayed || secondSale.FiscalStatus != "not_required" {
+		t.Fatalf("second sale=%#v replayed=%v err=%v", secondSale, replayed, err)
+	}
+	returns := saleReturnDB{db: db}
+	returnItems := []returnItemInput{{ProductID: productID, Returned: 1, Restockable: 1}}
+	completedReturn, replayed, err := returns.Complete(ctx, principal, secondSale.Id, sessionID, "33333333-3333-4333-8333-333333333333", "Produto devolvido em boas condições", 1050, returnItems)
+	if err != nil || replayed || completedReturn.Status != "refund_pending" || len(completedReturn.Items) != 1 || completedReturn.Items[0].QuantityRestockable != 1 {
+		t.Fatalf("return=%#v replayed=%v err=%v", completedReturn, replayed, err)
+	}
+	if _, replayed, err := returns.Complete(ctx, principal, secondSale.Id, sessionID, "33333333-3333-4333-8333-333333333333", "Produto devolvido em boas condições", 1050, returnItems); err != nil || !replayed {
+		t.Fatalf("return replayed=%v err=%v", replayed, err)
+	}
+	if _, _, err := returns.Complete(ctx, principal, secondSale.Id, sessionID, "44444444-4444-4444-8444-444444444444", "Segunda devolução", 0, []returnItemInput{{ProductID: productID, Returned: 1}}); !errors.Is(err, ErrSaleReturnQuantityExceeded) {
+		t.Fatalf("over-return error=%v", err)
+	}
+	if _, _, err := returns.Complete(ctx, principal, secondSale.Id, sessionID, "55555555-5555-4555-8555-555555555555", "Reembolso acima do recebido", 1051, returnItems); !errors.Is(err, ErrRefundExceedsReceipts) {
+		t.Fatalf("over-refund error=%v", err)
+	}
+	adminPrincipal := principal
+	adminPrincipal.Roles = []string{"admin"}
+	approvedReturn, err := returns.ApproveRefund(ctx, adminPrincipal, completedReturn.Id, sessionID, 1050, PaymentCash, "REF-001")
+	if err != nil || approvedReturn.Status != "refunded" || approvedReturn.RefundAmountMinor != 1050 {
+		t.Fatalf("approved return=%#v err=%v", approvedReturn, err)
+	}
+	var finalQuantity, finalRefunds int64
+	if err := migrator.QueryRow(ctx, `SELECT quantity FROM stock_balances WHERE tenant_id=$1 AND product_id=$2`, tenantID, productID).Scan(&finalQuantity); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT cash_refunds FROM cash_sessions WHERE tenant_id=$1 AND id=$2`, tenantID, sessionID).Scan(&finalRefunds); err != nil {
+		t.Fatal(err)
+	}
+	if finalQuantity != 3 || finalRefunds != 1050 {
+		t.Fatalf("quantity after return=%d cash refunds=%d", finalQuantity, finalRefunds)
+	}
+	api := &SaleService{identity: staticSalesAuthenticator{principal: adminPrincipal}, db: db}
+	listing, err := api.ListSales(ctx, connect.NewRequest(&stockv1.ListSalesRequest{SearchQuery: secondSale.Id[:8], Limit: 10}))
+	if err != nil || listing.Msg.TotalCount != 1 || len(listing.Msg.Sales) != 1 || listing.Msg.Sales[0].TotalRefundedMinor != 1050 || len(listing.Msg.Sales[0].Returns) != 1 {
+		t.Fatalf("sales listing=%#v err=%v", listing, err)
+	}
+}
+
+type staticSalesAuthenticator struct{ principal auth.Principal }
+
+func (a staticSalesAuthenticator) Authenticate(context.Context, http.Header) (auth.Principal, error) {
+	return a.principal, nil
+}

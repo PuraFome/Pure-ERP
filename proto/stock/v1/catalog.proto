@@ -67,6 +67,7 @@ message Product {
   bool active = 11;
   google.protobuf.Timestamp created_at = 12;
   google.protobuf.Timestamp updated_at = 13;
+  string barcode = 14;
 }
 
 message ListProductsRequest {
@@ -99,6 +100,7 @@ message CreateProductRequest {
   optional int64 low_stock_threshold = 6;
   string image_url = 7;
   google.type.Money sale_price = 8;
+  string barcode = 9;
 }
 
 message CreateProductResponse {
@@ -115,6 +117,7 @@ message UpdateProductRequest {
   optional int64 low_stock_threshold = 7;
   string image_url = 8;
   bool active = 9;
+  string barcode = 10;
 }
 
 message UpdateProductResponse {

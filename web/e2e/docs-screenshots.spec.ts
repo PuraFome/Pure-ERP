@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { AuthenticationStep } from '../src/app/gen/stock/v1/health_pb';
 import { getCashRegisterMessage } from '../src/app/cash/cash-register-translations';
 import { getCashSessionMessage } from '../src/app/cash/cash-session-translations';
+import { getSalesMessage } from '../src/app/sales/sales-translations';
 import { supportedInterfaceLocales } from '../src/app/locale-translations';
 import { mockIdentityApi, testCredentials } from './identity-api';
 
@@ -30,7 +31,7 @@ test('captures all documented screens after their data loads', async ({ page }) 
         for (const [route, filename] of [
           ['/catalog/categories', 'categories'], ['/catalog/products', 'products'],
           ['/inventory', 'inventory'], ['/settings/cash-registers', 'cash-registers'],
-          ['/cash', 'cash-session'],
+          ['/cash', 'cash-session'], ['/sales', 'sales'],
         ] as const) {
           await page.goto(`${route}?locale=${locale}`);
           await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
@@ -45,6 +46,10 @@ test('captures all documented screens after their data loads', async ({ page }) 
             sessionOpened = true;
           }
           if (route === '/cash') await expect(page.getByRole('heading', { name: /CX-01/ })).toBeVisible();
+          if (route === '/sales') {
+            await expect(page.getByRole('heading', { name: getSalesMessage(locale, 'title'), exact: true })).toBeVisible();
+            await expect(page.getByText('CAF-001')).toBeVisible();
+          }
           await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/${filename}-${theme}.png`), fullPage: true });
         }
       }
@@ -58,6 +63,7 @@ test('captures all documented screens after their data loads', async ({ page }) 
     ['/inventory', 'Estoque', 'inventory.png'],
     ['/settings/cash-registers', getCashRegisterMessage('pt-BR', 'title'), 'cash-registers.png'],
     ['/cash', getCashSessionMessage('pt-BR', 'title'), 'cash-session.png'],
+    ['/sales', getSalesMessage('pt-BR', 'title'), 'sales.png'],
   ]) {
     await page.goto(route);
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
@@ -71,7 +77,17 @@ test('captures all documented screens after their data loads', async ({ page }) 
       await page.getByRole('button', { name: getCashSessionMessage('pt-BR', 'openSession') }).click();
       await expect(page.getByRole('heading', { name: 'Caixa principal · CX-01' })).toBeVisible();
     }
+    if (route === '/sales') await expect(page.getByText('CAF-001')).toBeVisible();
     await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${filename}`), fullPage: true });
+  }
+
+  for (const theme of ['light', 'dark'] as const) {
+    await page.evaluate(value => localStorage.setItem('pure-erp.theme', value), theme);
+    await page.goto('/sales?locale=pt-BR');
+    await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
+    await expect(page.getByRole('heading', { name: getSalesMessage('pt-BR', 'title'), exact: true })).toBeVisible();
+    await expect(page.getByText('CAF-001')).toBeVisible();
+    await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/pt-BR/sales-${theme}.png`), fullPage: true });
   }
 });
 

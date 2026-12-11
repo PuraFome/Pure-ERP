@@ -32,6 +32,12 @@ Diese Dokumentation beschreibt den aktuellen Funktionsumfang, die zugehörigen C
 
 {% include docs-screenshot.html locale="de-DE" screen="cash-session" alt="Offene Kassensitzung" light_label="Hell" dark_label="Dunkel" %}
 
+{% include docs-screenshot.html locale="de-DE" screen="sales" alt="Verkaufsansicht" light_label="Hell" dark_label="Dunkel" %}
+
+Rückgaben können teilweise oder vollständig sein. Nur zum Wiederverkauf freigegebene Artikel werden wieder eingebucht; Erstattungen sind auf eingegangene Zahlungen begrenzt und benötigen eine Administratorfreigabe.
+
+Verkäufe werden in einer geöffneten Kassensitzung erfasst. Zahlungen lassen sich aufteilen; der Beleg ist kein Steuerdokument.
+
 ## Tests und Grenzen
 
 CI führt Go-Tests, Angular-Unit-Tests und Playwright aus. Die Browser-Tests verwenden eine simulierte API; sie belegen weder CockroachDB-Transaktionen noch eine echte Steuerfreigabe. Tests für gleichzeitige Verkäufe, Angriffe auf die Mandantentrennung und die Wiederherstellung eines Backups fehlen noch. Auch eine automatische WCAG-2.2-AA-Kontrastmessung steht aus.
@@ -42,7 +48,7 @@ Verkäufe verändern den Kassenstand noch nicht. Das Schließen wird verhindert,
 
 1. Verkäufe und Steuerstatus mit Kassenbestand und Abschluss verbinden; Anträge und Genehmigungen sind bereits umgesetzt.
 2. Interne Verkäufe mit Warenkorb, serverseitiger Preisberechnung, geteilten Zahlungen, Idempotenz und atomarer Bestandsbuchung umsetzen.
-3. Teilweise und vollständige Rückgaben mit Begründung, Entscheidung über Wiederverkauf oder Ausschuss und Erstattung bis höchstens zum erhaltenen Betrag ermöglichen.
+3. Rückgaben sind in der API und unter `/sales` umgesetzt: Grund und Mengen zur Wiederveräußerung oder Entsorgung werden erfasst; Erstattungen bis zur Höhe der erhaltenen Zahlungen genehmigt nur ein Administrator.
 4. NFC-e Modell 65 in Brasilien umsetzen: steuerlich vom Buchhalter geprüfte Artikeldaten, geschütztes Zertifikat und CSC, XML-Erstellung und Signatur, Homologation in São Paulo, SEFAZ-Antworten und Ablehnungen, Speicherung von XML/Protokoll, DANFE mit QR-Code, Storno und zulässiger Notbetrieb des Bundesstaats.
 5. In anderen Ländern auf die Entwicklung hinweisen und die Ausstellung deaktivieren; nationale Integrationen nach dem MVP prüfen.
 6. Einen responsiven öffentlichen Katalog und eine interne Warteschlange für Bestandsanfragen erstellen.

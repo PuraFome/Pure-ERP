@@ -32,6 +32,12 @@ Dokumentacija opisuje že delujoče funkcije, povezave do kode in preostalo delo
 
 {% include docs-screenshot.html locale="sl-SI" screen="cash-session" alt="Odprta blagajniška seja" light_label="Svetla" dark_label="Temna" %}
 
+{% include docs-screenshot.html locale="sl-SI" screen="sales" alt="Zaslon prodaje" light_label="Svetla" dark_label="Temna" %}
+
+Vračilo je lahko delno ali celotno. Na zalogo se vrnejo samo izdelki, odobreni za nadaljnjo prodajo; vračilo denarja je omejeno na prejeta plačila in zahteva odobritev skrbnika.
+
+Prodaja se zabeleži v odprti blagajniški seji. Plačila je mogoče razdeliti; potrdilo ni davčni dokument.
+
 ## Testi in omejitve
 
 CI izvaja teste Go, enotske teste Angular in Playwright. Preizkusi v brskalniku uporabljajo ponarejeni API; ne potrjujejo transakcij CockroachDB ali dejanske odobritve davčnega organa. Manjkajo preizkusi sočasne prodaje, napadalni pregledi izolacije tenantov in vaja obnovitve varnostne kopije. Prav tako še ni samodejnega merjenja kontrasta WCAG 2.2 AA.
@@ -42,7 +48,7 @@ Prodaja še ne vpliva na stanje blagajne. Storitev prepreči zaprtje, če je št
 
 1. Povezati prodajo in davčna stanja s stanjem ter zaprtjem blagajne; zahteve in odobritve že delujejo.
 2. Izvesti interno prodajo z nakupovalno košarico, izračunom cene na strežniku, razdeljenimi plačili, idempotentnostjo in atomarnim zmanjšanjem zaloge.
-3. Podpreti delna in celotna vračila z razlogom, odločitvijo o nadaljnji prodaji ali odpisu ter vračilom, omejenim na prejeta plačila.
+3. Vračila so uvedena v API-ju in na strani `/sales`: zabeležijo razlog ter količine za nadaljnjo prodajo ali odpis; vračilo do višine prejetih plačil odobri samo skrbnik.
 4. Izvesti brazilski NFC-e model 65: davčni podatki, ki jih potrdi računovodja, zaščiten certifikat in CSC, izdelava in podpis XML, homologacija v São Paulu, odzivi in zavrnitve SEFAZ, hramba XML/protokola, DANFE s kodo QR, preklic in državno dovoljen postopek ob izpadu.
 5. V drugih državah prikazati, da je davčno izdajanje v razvoju, in funkcijo onemogočiti; nacionalne integracije oceniti po MVP.
 6. Ustvariti odziven javni katalog in interno čakalno vrsto za zahteve po dopolnitvi zaloge.

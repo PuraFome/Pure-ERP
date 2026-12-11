@@ -32,6 +32,12 @@ lang: lt-LT
 
 {% include docs-screenshot.html locale="lt-LT" screen="cash-session" alt="Atviras kasos seansas" light_label="Šviesi" dark_label="Tamsi" %}
 
+{% include docs-screenshot.html locale="lt-LT" screen="sales" alt="Pardavimo ekranas" light_label="Šviesi" dark_label="Tamsi" %}
+
+Grąžinimas gali būti dalinis arba visas. Į atsargas grąžinamos tik perparduoti patvirtintos prekės; grąžinama suma negali viršyti gautų mokėjimų ir ją turi patvirtinti administratorius.
+
+Pardavimas registruojamas atviroje kasos sesijoje. Mokėjimus galima padalyti; kvitas nėra fiskalinis dokumentas.
+
 ## Testai ir apribojimai
 
 CI vykdo Go, Angular vienetų ir Playwright testus. Naršyklės testuose naudojama imituota API; jie neįrodo CockroachDB operacijų ar realaus mokesčių institucijos leidimo. Dar reikia lygiagrečių pardavimų, tenantų izoliacijos saugumo ir atsarginės kopijos atkūrimo testų. Taip pat dar nėra automatinio WCAG 2.2 AA kontrasto matavimo.
@@ -42,7 +48,7 @@ Pardavimai dar nekeičia kasos likučio. Paslauga neleidžia uždaryti kasos, ka
 
 1. Susieti pardavimus ir fiskalines būsenas su kasos likučiu bei uždarymu; prašymai ir patvirtinimai jau veikia.
 2. Sukurti vidinį pardavimą su krepšeliu, serverio kainos skaičiavimu, daliniais mokėjimais, idempotentiškumu ir atominiu atsargų sumažinimu.
-3. Palaikyti dalinį ir visišką grąžinimą su priežastimi, sprendimu perparduoti ar nurašyti bei grąžinimu, neviršijančiu gautų mokėjimų.
+3. Grąžinimai įgyvendinti API ir `/sales`: įrašoma priežastis ir perparduodamas arba nurašomas kiekis; grąžinimą iki gautų mokėjimų sumos tvirtina tik administratorius.
 4. Įgyvendinti Brazilijos NFC-e 65 modelį: buhalterio patvirtinti mokesčių duomenys, apsaugotas sertifikatas ir CSC, XML generavimas bei pasirašymas, homologacija San Paule, SEFAZ atsakymai ir atmetimai, XML/protokolo saugojimas, DANFE su QR, atšaukimas ir valstijos leidžiama veiklos tęstinumo procedūra.
 5. Kitose šalyse rodyti, kad fiskalinis išrašymas kuriamas, ir funkciją išjungti; nacionalines integracijas vertinti po MVP.
 6. Sukurti adaptyvų viešą katalogą ir vidinę atsargų papildymo prašymų eilę.

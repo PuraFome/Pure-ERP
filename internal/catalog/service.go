@@ -184,11 +184,11 @@ func (s *Service) ListProducts(ctx context.Context, req *connect.Request[stockv1
 		if !includeInactive {
 			where += ` AND active`
 		}
-		where += ` AND ($2 = '' OR lower(name) LIKE $2 || '%' ESCAPE E'\\' OR lower(sku) LIKE $2 || '%' ESCAPE E'\\') AND ($3 = '' OR category_id = $3::UUID)`
+		where += ` AND ($2 = '' OR lower(name) LIKE $2 || '%' ESCAPE E'\\' OR lower(sku) LIKE $2 || '%' ESCAPE E'\\' OR lower(COALESCE(barcode, '')) LIKE $2 || '%' ESCAPE E'\\') AND ($3 = '' OR category_id = $3::UUID)`
 		if err := tx.QueryRow(ctx, `SELECT count(*) FROM products WHERE `+where, string(principal.TenantID), searchQuery, categoryID).Scan(&response.TotalCount); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT id::STRING, sku, name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at FROM products WHERE `+where+` ORDER BY lower(name), id LIMIT $4 OFFSET $5`, string(principal.TenantID), searchQuery, categoryID, limit, req.Msg.GetOffset())
+		rows, err := tx.Query(ctx, `SELECT id::STRING, sku, COALESCE(barcode, ''), name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at FROM products WHERE `+where+` ORDER BY lower(name), id LIMIT $4 OFFSET $5`, string(principal.TenantID), searchQuery, categoryID, limit, req.Msg.GetOffset())
 		if err != nil {
 			return err
 		}
@@ -223,7 +223,7 @@ func (s *Service) GetProduct(ctx context.Context, req *connect.Request[stockv1.G
 		if err != nil {
 			return err
 		}
-		query := `SELECT id::STRING, sku, name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at FROM products WHERE tenant_id = $1 AND id = $2`
+		query := `SELECT id::STRING, sku, COALESCE(barcode, ''), name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at FROM products WHERE tenant_id = $1 AND id = $2`
 		if !principal.HasRole("admin") && !principal.HasRole("stock") {
 			query += ` AND active`
 		}
@@ -248,7 +248,7 @@ func (s *Service) CreateProduct(ctx context.Context, req *connect.Request[stockv
 	if err != nil {
 		return nil, err
 	}
-	input, err := productInput(req.Msg.GetSku(), req.Msg.GetName(), req.Msg.GetDescription(), req.Msg.GetContentLocale(), req.Msg.GetCategoryId(), req.Msg.LowStockThreshold, req.Msg.GetImageUrl())
+	input, err := productInput(req.Msg.GetSku(), req.Msg.GetName(), req.Msg.GetBarcode(), req.Msg.GetDescription(), req.Msg.GetContentLocale(), req.Msg.GetCategoryId(), req.Msg.LowStockThreshold, req.Msg.GetImageUrl())
 	if err != nil {
 		return nil, err
 	}
@@ -275,7 +275,7 @@ func (s *Service) CreateProduct(ctx context.Context, req *connect.Request[stockv
 			return err
 		}
 		var id string
-		if err := tx.QueryRow(ctx, `INSERT INTO products (tenant_id, id, sku, name, description, content_locale, category_id, sale_price, low_stock_threshold, image_url) VALUES ($1, gen_random_uuid(), $2, $3, $4, $5, NULLIF($6, '')::UUID, $7::DECIMAL, $8, NULLIF($9, '')) RETURNING id::STRING`, string(principal.TenantID), input.sku, input.name, input.description, input.locale, input.categoryID, price, input.lowStockThreshold, input.imageURL).Scan(&id); err != nil {
+		if err := tx.QueryRow(ctx, `INSERT INTO products (tenant_id, id, sku, barcode, name, description, content_locale, category_id, sale_price, low_stock_threshold, image_url) VALUES ($1, gen_random_uuid(), $2, NULLIF($3, ''), $4, $5, $6, NULLIF($7, '')::UUID, $8::DECIMAL, $9, NULLIF($10, '')) RETURNING id::STRING`, string(principal.TenantID), input.sku, input.barcode, input.name, input.description, input.locale, input.categoryID, price, input.lowStockThreshold, input.imageURL).Scan(&id); err != nil {
 			return err
 		}
 		if err := writeAudit(ctx, tx, principal, "product", id, "product.create"); err != nil {
@@ -299,7 +299,7 @@ func (s *Service) UpdateProduct(ctx context.Context, req *connect.Request[stockv
 	if err != nil {
 		return nil, invalidArgument("produto inválido")
 	}
-	input, err := productInput(req.Msg.GetSku(), req.Msg.GetName(), req.Msg.GetDescription(), req.Msg.GetContentLocale(), req.Msg.GetCategoryId(), req.Msg.LowStockThreshold, req.Msg.GetImageUrl())
+	input, err := productInput(req.Msg.GetSku(), req.Msg.GetName(), req.Msg.GetBarcode(), req.Msg.GetDescription(), req.Msg.GetContentLocale(), req.Msg.GetCategoryId(), req.Msg.LowStockThreshold, req.Msg.GetImageUrl())
 	if err != nil {
 		return nil, err
 	}
@@ -321,7 +321,7 @@ func (s *Service) UpdateProduct(ctx context.Context, req *connect.Request[stockv
 		if err := validateCategory(ctx, tx, principal.TenantID, input.categoryID); err != nil {
 			return err
 		}
-		tag, err := tx.Exec(ctx, `UPDATE products SET sku = $3, name = $4, description = $5, content_locale = $6, category_id = NULLIF($7, '')::UUID, low_stock_threshold = $8, image_url = NULLIF($9, ''), active = $10, updated_at = now() WHERE tenant_id = $1 AND id = $2`, string(principal.TenantID), string(id), input.sku, input.name, input.description, input.locale, input.categoryID, input.lowStockThreshold, input.imageURL, req.Msg.GetActive())
+		tag, err := tx.Exec(ctx, `UPDATE products SET sku = $3, barcode = NULLIF($4, ''), name = $5, description = $6, content_locale = $7, category_id = NULLIF($8, '')::UUID, low_stock_threshold = $9, image_url = NULLIF($10, ''), active = $11, updated_at = now() WHERE tenant_id = $1 AND id = $2`, string(principal.TenantID), string(id), input.sku, input.barcode, input.name, input.description, input.locale, input.categoryID, input.lowStockThreshold, input.imageURL, req.Msg.GetActive())
 		if err != nil {
 			return err
 		}
@@ -425,6 +425,7 @@ func scanCategory(row interface{ Scan(...any) error }) (*stockv1.Category, error
 
 type productFields struct {
 	sku               string
+	barcode           string
 	name              string
 	description       string
 	locale            string
@@ -433,13 +434,13 @@ type productFields struct {
 	imageURL          string
 }
 
-func productInput(sku, name, description, locale, categoryID string, lowStockThreshold *int64, imageURL string) (productFields, error) {
+func productInput(sku, name, barcode, description, locale, categoryID string, lowStockThreshold *int64, imageURL string) (productFields, error) {
 	fields := productFields{
-		sku: strings.TrimSpace(sku), name: strings.TrimSpace(name), description: strings.TrimSpace(description),
+		sku: strings.TrimSpace(sku), barcode: strings.ToUpper(strings.TrimSpace(barcode)), name: strings.TrimSpace(name), description: strings.TrimSpace(description),
 		locale: strings.TrimSpace(locale), categoryID: strings.TrimSpace(categoryID),
 		lowStockThreshold: lowStockThreshold, imageURL: strings.TrimSpace(imageURL),
 	}
-	if fields.sku == "" || utf8.RuneCountInString(fields.sku) > 80 || fields.name == "" || utf8.RuneCountInString(fields.name) > 160 || utf8.RuneCountInString(fields.description) > 5000 || lowStockThreshold != nil && *lowStockThreshold < 0 {
+	if fields.sku == "" || utf8.RuneCountInString(fields.sku) > 80 || utf8.RuneCountInString(fields.barcode) > 120 || hasControlCharacters(fields.barcode) || fields.name == "" || utf8.RuneCountInString(fields.name) > 160 || utf8.RuneCountInString(fields.description) > 5000 || lowStockThreshold != nil && *lowStockThreshold < 0 {
 		return productFields{}, invalidArgument("dados do produto inválidos")
 	}
 	if fields.categoryID != "" {
@@ -455,6 +456,15 @@ func productInput(sku, name, description, locale, categoryID string, lowStockThr
 		}
 	}
 	return fields, nil
+}
+
+func hasControlCharacters(value string) bool {
+	for _, char := range value {
+		if char < ' ' || char == 0x7f {
+			return true
+		}
+	}
+	return false
 }
 
 func validateCategoryName(name string) (string, error) {
@@ -494,7 +504,7 @@ func validateCategory(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, catego
 }
 
 func loadProduct(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, productID, currency string) (*stockv1.Product, error) {
-	row := tx.QueryRow(ctx, `SELECT id::STRING, sku, name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at FROM products WHERE tenant_id = $1 AND id = $2`, string(tenantID), productID)
+	row := tx.QueryRow(ctx, `SELECT id::STRING, sku, COALESCE(barcode, ''), name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at FROM products WHERE tenant_id = $1 AND id = $2`, string(tenantID), productID)
 	return scanProduct(row, currency)
 }
 
@@ -503,7 +513,7 @@ func scanProduct(row interface{ Scan(...any) error }, currency string) (*stockv1
 	var price string
 	var lowStockThreshold *int64
 	var createdAt, updatedAt time.Time
-	if err := row.Scan(&product.Id, &product.Sku, &product.Name, &product.Description, &product.ContentLocale, &product.CategoryId, &price, &product.Unit, &lowStockThreshold, &product.ImageUrl, &product.Active, &createdAt, &updatedAt); err != nil {
+	if err := row.Scan(&product.Id, &product.Sku, &product.Barcode, &product.Name, &product.Description, &product.ContentLocale, &product.CategoryId, &price, &product.Unit, &lowStockThreshold, &product.ImageUrl, &product.Active, &createdAt, &updatedAt); err != nil {
 		return nil, err
 	}
 	product.LowStockThreshold = lowStockThreshold

@@ -32,6 +32,12 @@ Dokumentationen beskriver funktionerna som redan finns, var den tillhörande kod
 
 {% include docs-screenshot.html locale="sv-SE" screen="cash-session" alt="Öppet kassapass" light_label="Ljust" dark_label="Mörkt" %}
 
+{% include docs-screenshot.html locale="sv-SE" screen="sales" alt="Försäljningsvy" light_label="Ljust" dark_label="Mörkt" %}
+
+Returer kan vara partiella eller fullständiga. Endast varor som godkänts för återförsäljning läggs tillbaka i lagret; återbetalning begränsas till mottagna betalningar och kräver administratörens godkännande.
+
+Försäljningar registreras i ett öppet kassapass. Betalningar kan delas upp; kvittot är inte ett skattedokument.
+
 ## Tester och begränsningar
 
 CI kör Go-tester, Angular-enhetstester och Playwright. Webbläsartesterna använder ett simulerat API och bevisar inte CockroachDB-transaktioner eller verkligt godkännande från skattemyndigheten. Tester för samtidiga försäljningar, adversariella kontroller av tenantisolering och återställning från säkerhetskopia återstår. Automatisk mätning av WCAG 2.2 AA-kontrast saknas också.
@@ -42,7 +48,7 @@ Försäljningar ändrar ännu inte kassans saldo. Tjänsten hindrar stängning n
 
 1. Koppla försäljningar och skattehändelser till kassasaldo och stängning; begäranden och godkännanden fungerar redan.
 2. Bygga intern försäljning med varukorg, serverberäknat pris, delade betalningar, idempotens och atomisk lagerminskning.
-3. Hantera partiella och fullständiga returer med orsak, beslut om återförsäljning eller kassering och återbetalning som inte överstiger mottagna betalningar.
+3. Returer är implementerade i API:t och på `/sales`: orsak och antal för återförsäljning eller kassering registreras; endast en administratör godkänner återbetalning upp till mottagna betalningar.
 4. Implementera brasiliansk NFC-e modell 65: skatteuppgifter som godkänts av redovisningskonsult, skyddat certifikat och CSC, generering och signering av XML, homologering i São Paulo, SEFAZ-svar och avslag, lagring av XML/protokoll, DANFE med QR-kod, annullering och den reservrutin som delstaten tillåter.
 5. I andra länder visa att skatteutskrift är under utveckling och hålla funktionen avstängd; utvärdera nationella integrationer efter MVP:n.
 6. Skapa en responsiv offentlig katalog och en intern kö för påfyllningsförfrågningar.

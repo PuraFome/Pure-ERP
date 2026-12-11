@@ -1,7 +1,19 @@
 import { interfaceLocaleOptions } from '../locale-translations';
 
 const keys = ['title','search','new','sku','name','description','category','allCategories','salePrice','lowStock','image','chooseImage','save','none','loading','loadError','saveError','imageHint','updatePrice'] as const;
-type Key = (typeof keys)[number] | 'thresholdHint';
+type Key = (typeof keys)[number] | 'thresholdHint' | 'barcode';
+
+const barcodeLabels: Record<string, string> = {
+  'pt-BR': 'Código de barras (opcional)', 'bg-BG': 'Баркод (незадължителен)', 'hr-HR': 'Barkod (neobavezno)',
+  'cs-CZ': 'Čárový kód (nepovinné)', 'da-DK': 'Stregkode (valgfri)', 'nl-NL': 'Barcode (optioneel)',
+  'en-GB': 'Barcode (optional)', 'et-EE': 'Vöötkood (valikuline)', 'fi-FI': 'Viivakoodi (valinnainen)',
+  'fr-FR': 'Code-barres (facultatif)', 'de-DE': 'Barcode (optional)', 'el-GR': 'Barcode (προαιρετικό)',
+  'hu-HU': 'Vonalkód (nem kötelező)', 'ga-IE': 'Barrachód (roghnach)', 'it-IT': 'Codice a barre (facoltativo)',
+  'lv-LV': 'Svītrkods (neobligāts)', 'lt-LT': 'Brūkšninis kodas (neprivalomas)', 'mt-MT': 'Barcode (mhux obbligatorju)',
+  'pl-PL': 'Kod kreskowy (opcjonalnie)', 'pt-PT': 'Código de barras (opcional)', 'ro-RO': 'Cod de bare (opțional)',
+  'sk-SK': 'Čiarový kód (voliteľný)', 'sl-SI': 'Črtna koda (izbirno)', 'es-ES': 'Código de barras (opcional)',
+  'sv-SE': 'Streckkod (valfritt)',
+};
 
 const thresholdHints: Record<string, string> = {
   'pt-BR': 'Deixe em branco para desativar o alerta.',
@@ -61,6 +73,7 @@ const translations: Record<string, readonly string[]> = {
 
 export function getProductMessage(locale: string, key: Key): string {
   if (key === 'thresholdHint') return thresholdHints[locale] ?? thresholdHints['pt-BR'];
+  if (key === 'barcode') return barcodeLabels[locale] ?? barcodeLabels['en-GB'];
   const index = keys.indexOf(key);
   if (locale === 'pt-BR') return ptBR[index];
   const row = translations[locale];
@@ -71,5 +84,5 @@ export function productTranslationLocales(): readonly string[] {
   return interfaceLocaleOptions().map(locale => locale.code).filter(locale => locale === 'pt-BR' || translations[locale]?.length === keys.length);
 }
 
-export const productTranslationMessageCount = keys.length;
-export const productTranslationKeys = keys;
+export const productTranslationKeys = [...keys, 'barcode'] as const;
+export const productTranslationMessageCount = productTranslationKeys.length;

@@ -74,6 +74,8 @@ func main() {
 	mux.Handle(stockv1connect.NewCashRegisterServiceHandler(cashRegisterService))
 	cashSessionService := sales.NewCashSessionService(identity, tenant.Wrap(pool))
 	mux.Handle(stockv1connect.NewCashSessionServiceHandler(cashSessionService))
+	saleService := sales.NewSaleService(identity, tenant.Wrap(pool))
+	mux.Handle(stockv1connect.NewSalesServiceHandler(saleService))
 	mux.HandleFunc("POST /uploads/product-images", catalogService.UploadProductImage)
 	mux.HandleFunc("GET /uploads/product-images/{filename}", catalogService.ServeProductImage)
 	mux.HandleFunc("GET /csrf", security.CSRFToken)

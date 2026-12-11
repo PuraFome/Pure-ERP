@@ -1,0 +1,138 @@
+syntax = "proto3";
+
+package stock.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/money.proto";
+
+option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
+
+service SalesService {
+  rpc CompleteSale(CompleteSaleRequest) returns (CompleteSaleResponse);
+  rpc ListSales(ListSalesRequest) returns (ListSalesResponse);
+  rpc CompleteSaleReturn(CompleteSaleReturnRequest) returns (CompleteSaleReturnResponse);
+  rpc ApproveSaleReturnRefund(ApproveSaleReturnRefundRequest) returns (ApproveSaleReturnRefundResponse);
+}
+
+message SaleItemInput {
+  string product_id = 1;
+  int64 quantity = 2;
+  google.type.Money confirmed_unit_price = 3;
+}
+
+message SalePaymentInput {
+  string method = 1;
+  int64 amount_minor = 2;
+}
+
+message CompleteSaleRequest {
+  string session_id = 1;
+  string idempotency_key = 2;
+  repeated SaleItemInput items = 3;
+  repeated SalePaymentInput payments = 4;
+}
+
+message SaleItem {
+  string product_id = 1;
+  string sku = 2;
+  string product_name = 3;
+  int64 quantity = 4;
+  google.type.Money unit_price = 5;
+  int64 line_total_minor = 6;
+  int64 quantity_returned = 7;
+}
+
+message SalePayment {
+  string method = 1;
+  int64 amount_minor = 2;
+}
+
+message Sale {
+  string id = 1;
+  string session_id = 2;
+  string status = 3;
+  string fiscal_status = 4;
+  string currency_code = 5;
+  int32 currency_scale = 6;
+  int64 total_minor = 7;
+  repeated SaleItem items = 8;
+  repeated SalePayment payments = 9;
+  string idempotency_key = 10;
+  string actor_user_id = 11;
+  google.protobuf.Timestamp created_at = 12;
+  int64 total_refunded_minor = 13;
+  repeated SaleReturn returns = 14;
+}
+
+message ListSalesRequest {
+  string search_query = 1;
+  int64 limit = 2;
+  int64 offset = 3;
+  google.protobuf.Timestamp created_after = 4;
+  google.protobuf.Timestamp created_before = 5;
+}
+
+message ListSalesResponse {
+  repeated Sale sales = 1;
+  int64 total_count = 2;
+}
+
+message CompleteSaleResponse {
+  Sale sale = 1;
+  bool replayed = 2;
+}
+
+message SaleReturnItemInput {
+  string product_id = 1;
+  int64 quantity_returned = 2;
+  int64 quantity_restockable = 3;
+}
+
+message CompleteSaleReturnRequest {
+  string sale_id = 1;
+  string session_id = 2;
+  string idempotency_key = 3;
+  string reason = 4;
+  repeated SaleReturnItemInput items = 5;
+  int64 requested_refund_minor = 6;
+}
+
+message SaleReturnItem {
+  string product_id = 1;
+  string sku = 2;
+  string product_name = 3;
+  int64 quantity_returned = 4;
+  int64 quantity_restockable = 5;
+  int64 quantity_discarded = 6;
+}
+
+message SaleReturn {
+  string id = 1;
+  string sale_id = 2;
+  string session_id = 3;
+  string status = 4;
+  string reason = 5;
+  repeated SaleReturnItem items = 6;
+  int64 refund_amount_minor = 7;
+  string refund_method = 8;
+  string actor_user_id = 9;
+  google.protobuf.Timestamp created_at = 10;
+  int64 requested_refund_minor = 11;
+}
+
+message CompleteSaleReturnResponse {
+  SaleReturn sale_return = 1;
+  bool replayed = 2;
+}
+
+message ApproveSaleReturnRefundRequest {
+  string sale_return_id = 1;
+  int64 amount_minor = 2;
+  string method = 3;
+  string reference = 4;
+  string session_id = 5;
+}
+
+message ApproveSaleReturnRefundResponse {
+  SaleReturn sale_return = 1;
+}

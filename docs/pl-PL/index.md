@@ -32,6 +32,12 @@ Dokumentacja opisuje dostępne już funkcje, powiązane miejsca w kodzie i zadan
 
 {% include docs-screenshot.html locale="pl-PL" screen="cash-session" alt="Otwarta sesja kasowa" light_label="Jasny" dark_label="Ciemny" %}
 
+{% include docs-screenshot.html locale="pl-PL" screen="sales" alt="Ekran sprzedaży" light_label="Jasny" dark_label="Ciemny" %}
+
+Zwrot może być częściowy lub całkowity. Do zapasów wracają tylko towary dopuszczone do ponownej sprzedaży; zwrot pieniędzy nie przekracza otrzymanych płatności i wymaga zatwierdzenia administratora.
+
+Sprzedaż jest rejestrowana w otwartej sesji kasy. Płatności można podzielić; paragon nie jest dokumentem fiskalnym.
+
 ## Testy i ograniczenia
 
 CI uruchamia testy Go, testy jednostkowe Angular i Playwright. Testy przeglądarkowe używają imitowanego API; nie dowodzą transakcji CockroachDB ani prawdziwej akceptacji urzędu skarbowego. Pozostają testy równoległej sprzedaży, prób obejścia izolacji tenantów i odtworzenia kopii zapasowej. Brakuje też automatycznego pomiaru kontrastu WCAG 2.2 AA.
@@ -42,7 +48,7 @@ Sprzedaż nie zmienia jeszcze salda kasy. Usługa blokuje zamknięcie, gdy liczn
 
 1. Powiązać sprzedaż i statusy fiskalne ze stanem oraz zamknięciem kasy; wnioski i zatwierdzanie już działają.
 2. Zbudować sprzedaż wewnętrzną z koszykiem, ceną obliczaną po stronie serwera, płatnościami dzielonymi, idempotencją i atomowym zmniejszeniem stanu.
-3. Obsłużyć częściowe i pełne zwroty z uzasadnieniem, decyzją o ponownej sprzedaży lub utylizacji oraz zwrotem nieprzekraczającym otrzymanych płatności.
+3. Zwroty są dostępne w API i na stronie `/sales`: zapisywany jest powód oraz ilości do ponownej sprzedaży lub utylizacji; zwrot do wysokości otrzymanych płatności zatwierdza administrator.
 4. Zrealizować brazylijskie NFC-e model 65: dane podatkowe zatwierdzone przez księgowego, chroniony certyfikat i CSC, generowanie i podpis XML, homologacja w São Paulo, odpowiedzi i odrzucenia SEFAZ, przechowywanie XML/protokołu, DANFE z QR, anulowanie i awaryjny tryb dozwolony przez stan.
 5. W innych krajach informować, że wystawianie dokumentów fiskalnych jest w trakcie prac, i wyłączyć tę funkcję; integracje krajowe ocenić po MVP.
 6. Utworzyć responsywny katalog publiczny i wewnętrzną kolejkę próśb o uzupełnienie zapasów.

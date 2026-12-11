@@ -25,6 +25,7 @@ import { getProductMessage } from './product-translations';
 
 type ProductForm = {
   sku: string;
+  barcode: string;
   name: string;
   description: string;
   contentLocale: string;
@@ -97,6 +98,7 @@ export class ProductsPage {
     this.imageError = '';
     this.productForm = {
       sku: product.sku,
+      barcode: product.barcode,
       name: product.name,
       description: product.description,
       contentLocale: product.contentLocale,
@@ -147,6 +149,7 @@ export class ProductsPage {
         await this.catalog.updateProduct(create(UpdateProductRequestSchema, {
           id: this.editing.id,
           sku: this.productForm.sku,
+          barcode: this.productForm.barcode,
           name: this.productForm.name,
           description: this.productForm.description,
           contentLocale: this.productForm.contentLocale || this.contentLocale(),
@@ -161,6 +164,7 @@ export class ProductsPage {
       } else {
         await this.catalog.createProduct(create(CreateProductRequestSchema, {
           sku: this.productForm.sku,
+          barcode: this.productForm.barcode,
           name: this.productForm.name,
           description: this.productForm.description,
           contentLocale: this.productForm.contentLocale || this.contentLocale(),
@@ -229,6 +233,7 @@ export class ProductsPage {
       await this.catalog.updateProduct(create(UpdateProductRequestSchema, {
         id: product.id,
         sku: product.sku,
+        barcode: product.barcode,
         name: product.name,
         description: product.description,
         contentLocale: product.contentLocale,
@@ -321,7 +326,7 @@ export class ProductsPage {
   }
 
   private emptyForm(): ProductForm {
-    return { sku: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: '' };
+    return { sku: '', barcode: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: '' };
   }
 
   private generalMessage(id: string): string {

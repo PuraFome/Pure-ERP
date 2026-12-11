@@ -49,11 +49,11 @@ func (s *Service) ListStock(ctx context.Context, req *connect.Request[stockv1.Li
 	response := &stockv1.ListStockResponse{Items: make([]*stockv1.StockItem, 0)}
 	err = s.tenantDB.WithTenant(ctx, principal.TenantID, func(tx pgx.Tx) error {
 		response.Items = response.Items[:0]
-		where := `p.tenant_id = $1 AND ($2 = '' OR left(lower(p.name), length($2)) = $2 OR left(lower(p.sku), length($2)) = $2) AND (NOT $3 OR (p.low_stock_threshold IS NOT NULL AND COALESCE(b.quantity, 0) <= p.low_stock_threshold))`
+		where := `p.tenant_id = $1 AND ($2 = '' OR left(lower(p.name), length($2)) = $2 OR left(lower(p.sku), length($2)) = $2 OR left(lower(COALESCE(p.barcode, '')), length($2)) = $2) AND (NOT $3 OR (p.low_stock_threshold IS NOT NULL AND COALESCE(b.quantity, 0) <= p.low_stock_threshold))`
 		if err := tx.QueryRow(ctx, `SELECT count(*) FROM products p LEFT JOIN stock_balances b ON b.tenant_id = p.tenant_id AND b.product_id = p.id WHERE `+where, string(principal.TenantID), query, req.Msg.GetLowStockOnly()).Scan(&response.TotalCount); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT p.id::STRING, p.sku, p.name, p.content_locale, p.low_stock_threshold, p.active, COALESCE(b.quantity, 0), p.low_stock_threshold IS NOT NULL AND COALESCE(b.quantity, 0) <= p.low_stock_threshold FROM products p LEFT JOIN stock_balances b ON b.tenant_id = p.tenant_id AND b.product_id = p.id WHERE `+where+` ORDER BY lower(p.name), p.id LIMIT $4 OFFSET $5`, string(principal.TenantID), query, req.Msg.GetLowStockOnly(), limit, req.Msg.GetOffset())
+		rows, err := tx.Query(ctx, `SELECT p.id::STRING, p.sku, COALESCE(p.barcode, ''), p.name, p.content_locale, p.low_stock_threshold, p.active, COALESCE(b.quantity, 0), p.low_stock_threshold IS NOT NULL AND COALESCE(b.quantity, 0) <= p.low_stock_threshold FROM products p LEFT JOIN stock_balances b ON b.tenant_id = p.tenant_id AND b.product_id = p.id WHERE `+where+` ORDER BY lower(p.name), p.id LIMIT $4 OFFSET $5`, string(principal.TenantID), query, req.Msg.GetLowStockOnly(), limit, req.Msg.GetOffset())
 		if err != nil {
 			return err
 		}
@@ -63,7 +63,7 @@ func (s *Service) ListStock(ctx context.Context, req *connect.Request[stockv1.Li
 			var threshold *int64
 			var balance int64
 			var low bool
-			if err := rows.Scan(&product.Id, &product.Sku, &product.Name, &product.ContentLocale, &threshold, &product.Active, &balance, &low); err != nil {
+			if err := rows.Scan(&product.Id, &product.Sku, &product.Barcode, &product.Name, &product.ContentLocale, &threshold, &product.Active, &balance, &low); err != nil {
 				return err
 			}
 			product.LowStockThreshold = threshold
@@ -341,4 +341,3 @@ func apiError(err error) error {
 func invalidArgument(message string) error {
 	return connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("%s", message))
 }
-

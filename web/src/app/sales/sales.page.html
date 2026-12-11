@@ -1,0 +1,240 @@
+<section class="sales-page" aria-labelledby="sales-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">{{ message('title') }}</p>
+      <h1 id="sales-title">{{ message('title') }}</h1>
+    </div>
+    <a class="back-link" routerLink="/">{{ interfaceMessage('1515214639919547148') }}</a>
+  </div>
+
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite">{{ message('loading') }}</p>
+  } @else if (!canOperate()) {
+    <p class="empty-state">{{ message('noAccess') }}</p>
+  } @else if (registers().length === 0) {
+    <p class="empty-state">{{ message('noRegisters') }}</p>
+  } @else {
+    @if (registers().length > 1) {
+      <mat-form-field appearance="outline">
+        <mat-label>{{ message('chooseRegister') }}</mat-label>
+        <select matNativeControl name="register" [ngModel]="selectedRegisterId" (ngModelChange)="selectRegister($event)">
+          @for (register of registers(); track register.id) {
+            <option [value]="register.id">{{ register.code }} — {{ register.name }}</option>
+          }
+        </select>
+      </mat-form-field>
+    } @else {
+      <p class="selected-register"><strong>{{ registers()[0].code }}</strong> — {{ registers()[0].name }}</p>
+    }
+
+    @if (!isOpen()) {
+      <p class="empty-state">{{ message('noSession') }}</p>
+      <a class="session-link" routerLink="/cash">{{ message('openSession') }}</a>
+    } @else if (receipt(); as saleReceipt) {
+      <article class="sale-result" role="status" aria-labelledby="sale-result-title">
+        <div class="result-heading">
+          <div>
+            <p class="eyebrow">{{ message('success') }}</p>
+            <h2 id="sale-result-title">{{ message('receipt') }}</h2>
+          </div>
+          <strong>{{ formatMoney(saleReceipt.totalMinor) }}</strong>
+        </div>
+        @if (fiscalRequired()) { <p class="fiscal-pending">{{ message('fiscalPending') }}</p> }
+        <p class="receipt-note">{{ message('nonFiscal') }}</p>
+        <div class="receipt-items">
+          @for (item of saleReceipt.items; track item.name) {
+            <p><span>{{ item.quantity }} × {{ item.name }}</span><strong>{{ formatMoney(item.lineTotalMinor) }}</strong></p>
+          }
+        </div>
+        <div class="receipt-items">
+          @for (payment of saleReceipt.payments; track $index) {
+            <p><span>{{ paymentLabel(payment.method) }}</span><strong>{{ formatMoney(payment.amountMinor) }}</strong></p>
+          }
+        </div>
+        <p class="receipt-id">{{ saleReceipt.id }}</p>
+        <div class="sale-actions">
+          <button mat-stroked-button type="button" (click)="printReceipt()">{{ message('print') }}</button>
+          <button mat-flat-button type="button" (click)="startNewSale()">{{ message('title') }}</button>
+        </div>
+      </article>
+      <section class="receipt-print" aria-label="{{ message('nonFiscal') }}">
+        <h1>Pure ERP · {{ message('receipt') }}</h1>
+        <p>{{ message('nonFiscal') }}</p>
+        <p>{{ saleReceipt.id }}</p>
+        @for (item of saleReceipt.items; track item.name) {
+          <p>{{ item.quantity }} × {{ item.name }} <strong>{{ formatMoney(item.lineTotalMinor) }}</strong></p>
+        }
+        <hr>
+        <p><strong>{{ message('total') }}: {{ formatMoney(saleReceipt.totalMinor) }}</strong></p>
+        @for (payment of saleReceipt.payments; track $index) {
+          <p>{{ paymentLabel(payment.method) }} <strong>{{ formatMoney(payment.amountMinor) }}</strong></p>
+        }
+        @if (fiscalRequired()) { <p>{{ message('fiscalPending') }}</p> }
+      </section>
+    } @else {
+      <div class="sale-layout">
+        <section class="product-panel" aria-labelledby="products-title">
+          <h2 id="products-title">{{ message('products') }}</h2>
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>{{ message('search') }}</mat-label>
+            <input matInput name="productSearch" autocomplete="off" [ngModel]="searchQuery" (ngModelChange)="searchChanged($event)" placeholder="{{ message('search') }}">
+          </mat-form-field>
+          @if (loadingProducts()) { <p class="empty-state" aria-live="polite">{{ message('loading') }}</p> }
+          @else if (products().length === 0) { <p class="empty-state">{{ message('noProducts') }}</p> }
+          <div class="product-list">
+            @for (product of products(); track product.id) {
+              <article class="product-item">
+                <div>
+                  <strong>{{ product.name }}</strong>
+                  <span>{{ product.sku }} · {{ message('stock') }}: {{ available(product) }} {{ product.unit }}</span>
+                </div>
+                <strong class="product-price">{{ formatMoney(price(product)) }}</strong>
+                <button mat-stroked-button type="button" [disabled]="!hasStock(product) || busy()" (click)="addProduct(product)">{{ message('add') }}</button>
+              </article>
+            }
+          </div>
+        </section>
+
+        <section class="checkout-panel" aria-labelledby="cart-title">
+          <h2 id="cart-title">{{ message('cart') }}</h2>
+          @if (cart().length === 0) {
+            <p class="empty-state">{{ message('emptyCart') }}</p>
+          } @else {
+            <div class="cart-list">
+              @for (line of cart(); track line.product.id) {
+                <article class="cart-item">
+                  <div class="cart-product"><strong>{{ line.product.name }}</strong><span>{{ formatMoney(line.priceMinor) }} · {{ line.product.sku }}</span></div>
+                  <mat-form-field appearance="outline" class="quantity-field">
+                    <mat-label>{{ message('quantity') }}</mat-label>
+                    <input matInput type="number" min="1" step="1" [ngModel]="line.quantity" (ngModelChange)="setQuantity(line.product.id, $event)" [name]="'quantity-' + line.product.id" [attr.aria-invalid]="invalidQuantityIds().has(line.product.id)" [attr.aria-describedby]="invalidQuantityIds().has(line.product.id) ? 'quantity-error-' + line.product.id : null">
+                  </mat-form-field>
+                  @if (invalidQuantityIds().has(line.product.id)) { <p class="form-error" role="alert" [id]="'quantity-error-' + line.product.id">{{ message('invalidCart') }}</p> }
+                  <strong>{{ formatMoney(lineTotal(line)) }}</strong>
+                  <button mat-button type="button" (click)="removeProduct(line.product.id)">{{ message('remove') }}</button>
+                </article>
+              }
+            </div>
+            @if (priceNeedsConfirmation()) {
+              <div class="price-review" role="alert">
+                <p>{{ message('stalePrice') }}</p>
+                <button mat-stroked-button type="button" [disabled]="busy()" (click)="refreshPrices()">{{ message('refreshPrice') }}</button>
+                <label><input type="checkbox" [checked]="priceConfirmed()" (change)="confirmUpdatedPrices($any($event.target).checked)">{{ message('confirmPrice') }}</label>
+              </div>
+            }
+            <p class="sale-total"><span>{{ message('total') }}</span><strong>{{ formatMoney(totalMinor()) }}</strong></p>
+
+            <section class="payment-panel" aria-labelledby="payments-title">
+              <h3 id="payments-title">{{ message('payments') }}</h3>
+              @for (payment of payments(); track $index) {
+                <div class="payment-row">
+                  <span>{{ paymentLabel(payment.method) }}</span><strong>{{ paymentAmountValue(payment) }}</strong>
+                  <button mat-button type="button" (click)="removePayment($index)">{{ message('removePayment') }}</button>
+                </div>
+              }
+              <form class="payment-form" (ngSubmit)="addPayment()">
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ message('method') }}</mat-label>
+                  <mat-select name="paymentMethod" [(ngModel)]="paymentMethod">
+                    <mat-option value="cash">{{ message('paymentCash') }}</mat-option>
+                    <mat-option value="card">{{ message('paymentCard') }}</mat-option>
+                    <mat-option value="pix">{{ message('paymentPix') }}</mat-option>
+                    <mat-option value="other">{{ message('paymentOther') }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ message('amount') }} ({{ currency }})</mat-label>
+                  <input matInput name="paymentAmount" inputmode="decimal" required [(ngModel)]="paymentAmount">
+                </mat-form-field>
+                <button mat-stroked-button type="submit" [disabled]="!paymentAmount.trim()">{{ message('addPayment') }}</button>
+              </form>
+              <p class="payment-balance" [class.balanced]="paidMinor() === totalMinor()">{{ message('amount') }}: {{ formatMoney(paidMinor()) }} / {{ formatMoney(totalMinor()) }}</p>
+            </section>
+            <button mat-flat-button class="complete-sale" type="button" [disabled]="busy() || !cart().length || invalidQuantityIds().size > 0 || paidMinor() !== totalMinor() || priceNeedsConfirmation() && !priceConfirmed()" (click)="completeSale()">{{ message('confirm') }}</button>
+          }
+        </section>
+      </div>
+    }
+  }
+
+  @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+
+  <section class="sales-history" aria-labelledby="sales-history-title">
+    <h2 id="sales-history-title">{{ message('history') }}</h2>
+    <div class="history-filters">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ message('search') }}</mat-label>
+        <input matInput name="historySearch" [ngModel]="historySearch" (ngModelChange)="historySearchChanged($event)">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ message('after') }}</mat-label>
+        <input matInput type="date" name="historyAfter" [ngModel]="historyDates.after" (ngModelChange)="historyDateChanged('after', $event)">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ message('before') }}</mat-label>
+        <input matInput type="date" name="historyBefore" [ngModel]="historyDates.before" (ngModelChange)="historyDateChanged('before', $event)">
+      </mat-form-field>
+    </div>
+    @if (loadingHistory()) { <p class="empty-state" aria-live="polite">{{ message('loading') }}</p> }
+    @else if (salesHistory().length === 0) { <p class="empty-state">{{ message('noSales') }}</p> }
+    <div class="history-list">
+      @for (sale of salesHistory(); track sale.id) {
+        <article class="history-item">
+          <header class="history-item-heading">
+            <div><strong>{{ sale.id }}</strong><span>{{ saleDate(sale) }}</span></div>
+            <strong>{{ formatMoney(sale.totalMinor) }}</strong>
+          </header>
+          <p>{{ sale.actorUserId }} · {{ sale.fiscalStatus }}</p>
+          @if (hasRefund(sale)) { <p>{{ message('refund') }}: {{ formatMoney(sale.totalRefundedMinor) }}</p> }
+          <div class="history-lines">
+            @for (item of sale.items; track item.productId) {
+              <p>{{ item.productName }} · {{ item.quantity }} · {{ message('returned') }}: {{ item.quantityReturned }} · {{ message('stock') }}: {{ returnable(item) }}</p>
+            }
+          </div>
+          <div class="return-records">
+            @for (saleReturn of sale.returns; track saleReturn.id) {
+              <div class="return-record">
+                <span>{{ saleReturn.reason }} · {{ saleReturn.status === 'refund_pending' ? message('pendingRefund') : message('returnDone') }}</span>
+                @if (saleReturn.status === 'refund_pending' && canApproveRefund()) {
+                  <button mat-stroked-button type="button" [disabled]="busy() || !isOpen()" (click)="approveRefund(saleReturn)">{{ message('approveRefund') }} · {{ formatMoney(saleReturn.requestedRefundMinor) }}</button>
+                }
+              </div>
+            }
+          </div>
+          <button mat-stroked-button type="button" [disabled]="busy() || !isOpen() || sale.fiscalStatus === 'pending' || !saleHasReturnableItems(sale)" (click)="startReturn(sale)">{{ message('startReturn') }}</button>
+          @if (selectedReturnSale()?.id === sale.id) {
+            <form class="return-form" (ngSubmit)="submitReturn()">
+              <h3>{{ message('startReturn') }}</h3>
+              @for (item of sale.items; track item.productId) {
+                @if (hasReturnableQuantity(item)) {
+                  <div class="return-line">
+                    <strong>{{ item.productName }} · {{ message('stock') }}: {{ returnable(item) }}</strong>
+                    <mat-form-field appearance="outline">
+                      <mat-label>{{ message('quantity') }}</mat-label>
+                      <input matInput type="number" min="0" step="1" [name]="'return-' + item.productId" [ngModel]="returnQuantities[item.productId] ?? ''" (ngModelChange)="setReturnQuantity(item.productId, $event)">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                      <mat-label>{{ message('restockable') }}</mat-label>
+                      <input matInput type="number" min="0" step="1" [name]="'restock-' + item.productId" [ngModel]="restockableQuantities[item.productId] ?? ''" (ngModelChange)="setRestockableQuantity(item.productId, $event)">
+                    </mat-form-field>
+                  </div>
+                }
+              }
+              <mat-form-field appearance="outline">
+                <mat-label>{{ message('reason') }}</mat-label>
+                <input matInput name="returnReason" required minlength="3" maxlength="500" [(ngModel)]="returnReason">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ message('refund') }} ({{ currency }})</mat-label>
+                <input matInput name="requestedRefund" inputmode="decimal" [(ngModel)]="requestedRefund">
+              </mat-form-field>
+              <div class="return-actions">
+                <button mat-flat-button type="submit" [disabled]="busy() || !returnReason.trim()">{{ message('submitReturn') }}</button>
+                <button mat-button type="button" (click)="cancelReturn()">{{ message('cancel') }}</button>
+              </div>
+            </form>
+          }
+        </article>
+      }
+    </div>
+  </section>
+</section>

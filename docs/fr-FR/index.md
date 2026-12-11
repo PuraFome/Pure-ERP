@@ -32,6 +32,12 @@ Cette documentation présente les fonctions déjà disponibles, leurs référenc
 
 {% include docs-screenshot.html locale="fr-FR" screen="cash-session" alt="Session de caisse ouverte" light_label="Clair" dark_label="Sombre" %}
 
+{% include docs-screenshot.html locale="fr-FR" screen="sales" alt="Écran des ventes" light_label="Clair" dark_label="Sombre" %}
+
+Un retour peut être partiel ou total. Seuls les articles approuvés pour la revente sont remis en stock ; le remboursement est plafonné aux paiements reçus et nécessite l’approbation d’un administrateur.
+
+Les ventes sont enregistrées dans une session de caisse ouverte. Les paiements peuvent être répartis ; le reçu n’est pas un document fiscal.
+
 ## Tests et limites
 
 L’intégration continue exécute les tests Go, les tests unitaires Angular et Playwright. Les tests navigateur utilisent une API simulée; ils ne prouvent ni les transactions CockroachDB ni une autorisation réelle par l’administration fiscale. Les tests de ventes concurrentes, d’isolation entre magasins et de restauration de sauvegarde restent à faire; la mesure automatique du contraste WCAG 2.2 AA aussi.
@@ -42,7 +48,7 @@ Les ventes ne modifient pas encore le solde de caisse. La fermeture est bloquée
 
 1. Relier ventes et états fiscaux au solde et à la fermeture de la caisse; les demandes et décisions fonctionnent déjà.
 2. Créer les ventes internes : panier, prix recalculé côté serveur, paiements fractionnés, idempotence et déduction atomique du stock.
-3. Gérer les retours partiels ou complets avec motif, décision de remise en vente ou rebut et remboursement plafonné aux paiements reçus.
+3. Les retours sont implémentés dans l’API et sur `/sales` : le motif et les quantités destinées à la revente ou au rebut sont enregistrés ; seul un administrateur approuve un remboursement plafonné aux paiements reçus.
 4. Réaliser NFC-e modèle 65 au Brésil : données fiscales validées par le comptable, certificat et CSC protégés, génération et signature XML, homologation à São Paulo, réponses et rejets SEFAZ, conservation XML/protocole, DANFE avec QR, annulation et contingence permise par l’État.
 5. Ailleurs, afficher que la fiscalité est en développement et garder l’émission désactivée; étudier les intégrations nationales après le MVP.
 6. Créer un catalogue public adaptatif et une file interne de demandes de réapprovisionnement.

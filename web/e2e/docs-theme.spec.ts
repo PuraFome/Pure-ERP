@@ -138,9 +138,9 @@ test('all documentation locales render their screens and stay readable in every 
     await expect(page.locator('label[for="docs-language"]')).toHaveText(languageLabel);
     await expect(page.locator('label[for="docs-theme"]')).toHaveText(themeLabel);
     await expect(page.locator('#docs-language option')).toHaveCount(25);
-    await expect(page.locator('.docs-body img')).toHaveCount(5);
-    await expect(page.locator('.docs-shot')).toHaveCount(5);
-    await expect(page.locator('.docs-shot-controls button')).toHaveCount(10);
+    await expect(page.locator('.docs-body img')).toHaveCount(6);
+    await expect(page.locator('.docs-shot')).toHaveCount(6);
+    await expect(page.locator('.docs-shot-controls button')).toHaveCount(12);
     await expect.poll(() => page.locator('.docs-body img').evaluateAll((images) => images.every((image) => {
       const element = image as HTMLImageElement;
       return element.complete && element.naturalWidth > 0 && getComputedStyle(element).display !== 'none';

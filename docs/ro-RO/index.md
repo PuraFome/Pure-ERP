@@ -32,6 +32,12 @@ Documentația descrie funcțiile deja disponibile, referințele din cod și lucr
 
 {% include docs-screenshot.html locale="ro-RO" screen="cash-session" alt="Sesiune de casă deschisă" light_label="Luminos" dark_label="Întunecat" %}
 
+{% include docs-screenshot.html locale="ro-RO" screen="sales" alt="Ecran de vânzări" light_label="Luminos" dark_label="Întunecat" %}
+
+Returul poate fi parțial sau total. Numai produsele aprobate pentru revânzare revin în stoc; rambursarea este limitată la plățile primite și necesită aprobarea unui administrator.
+
+Vânzările sunt înregistrate într-o sesiune de casă deschisă. Plățile pot fi împărțite; bonul nu este un document fiscal.
+
 ## Teste și limite
 
 CI rulează teste Go, teste unitare Angular și Playwright. Testele de browser folosesc un API simulat; nu dovedesc tranzacțiile CockroachDB și nici aprobarea reală a autorității fiscale. Mai sunt necesare teste pentru vânzări concurente, verificări adversariale ale izolării tenantului și un exercițiu de restaurare a copiilor de siguranță. Lipsește și măsurarea automată a contrastului WCAG 2.2 AA.
@@ -42,7 +48,7 @@ Vânzările nu modifică încă soldul casei. Serviciul blochează închiderea c
 
 1. Conectarea vânzărilor și a stărilor fiscale la soldul și închiderea casei; cererile și aprobările funcționează deja.
 2. Vânzări interne cu coș, recalcularea prețului pe server, plăți împărțite, idempotentă și scădere atomică a stocului.
-3. Retururi parțiale și totale cu motiv, decizie de revânzare sau casare și rambursare limitată la plățile încasate.
+3. Retururile sunt implementate în API și în `/sales`: se înregistrează motivul și cantitățile pentru revânzare sau casare; numai administratorul aprobă rambursări în limita plăților primite.
 4. NFC-e model 65 pentru Brazilia: date fiscale validate de contabil, certificat și CSC protejate, generare și semnare XML, omologare în São Paulo, răspunsuri și respingeri SEFAZ, păstrarea XML/protocolului, DANFE cu QR, anulare și procedura de contingență permisă de stat.
 5. În celelalte țări, afișarea unui mesaj că emiterea fiscală este în dezvoltare și dezactivarea funcției; evaluarea integrărilor naționale după MVP.
 6. Catalog public adaptabil și coadă internă pentru solicitări de reaprovizionare.

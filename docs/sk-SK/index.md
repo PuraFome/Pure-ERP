@@ -32,6 +32,12 @@ Dokumentácia opisuje už dostupné funkcie, súvisiace odkazy na kód a zostáv
 
 {% include docs-screenshot.html locale="sk-SK" screen="cash-session" alt="Otvorená pokladničná relácia" light_label="Svetlý" dark_label="Tmavý" %}
 
+{% include docs-screenshot.html locale="sk-SK" screen="sales" alt="Obrazovka predaja" light_label="Svetlý" dark_label="Tmavý" %}
+
+Vrátenie môže byť čiastočné alebo úplné. Na sklad sa vrátia iba položky schválené na ďalší predaj; refundácia je obmedzená na prijaté platby a vyžaduje schválenie správcu.
+
+Predaj sa zaznamenáva v otvorenej pokladničnej relácii. Platby možno rozdeliť; účtenka nie je daňový doklad.
+
 ## Testy a obmedzenia
 
 CI spúšťa Go testy, Angular jednotkové testy a Playwright. Testy v prehliadači používajú simulované API; nedokazujú transakcie CockroachDB ani skutočné schválenie daňovým úradom. Chýbajú testy súbežného predaja, adversariálne kontroly izolácie tenantov a skúška obnovy zálohy. Nedokončené je aj automatické meranie kontrastu WCAG 2.2 AA.
@@ -42,7 +48,7 @@ Predaj zatiaľ nemení zostatok pokladnice. Služba blokuje zatvorenie, keď je 
 
 1. Prepojiť predaj a daňové stavy so zostatkom a zatvorením pokladnice; žiadosti a schvaľovanie už fungujú.
 2. Vybudovať interný predaj s košíkom, cenou prepočítanou na serveri, rozdelenými platbami, idempotenciou a atómovým odpočítaním zásob.
-3. Podporiť čiastočné a úplné vrátenie s dôvodom, rozhodnutím o opätovnom predaji alebo odpise a refundáciou najviac do výšky prijatých platieb.
+3. Vrátenie je implementované v API aj na stránke `/sales`: zaznamená sa dôvod a množstvo na ďalší predaj alebo likvidáciu; refundáciu do výšky prijatých platieb schvaľuje iba správca.
 4. Implementovať brazílske NFC-e model 65: daňové údaje overené účtovníkom, chránený certifikát a CSC, vytvorenie a podpis XML, homologácia v São Paule, odpovede a zamietnutia SEFAZ, uchovanie XML/protokolu, DANFE s QR kódom, zrušenie a štátom povolený núdzový postup.
 5. V ostatných krajinách zobraziť informáciu, že daňové vystavovanie sa pripravuje, a funkciu vypnúť; národné integrácie posúdiť po MVP.
 6. Vytvoriť responzívny verejný katalóg a interný rad požiadaviek na doplnenie zásob.

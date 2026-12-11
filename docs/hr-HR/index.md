@@ -32,6 +32,12 @@ Ova dokumentacija opisuje što ERP trenutačno radi, gdje se nalazi odgovarajuć
 
 {% include docs-screenshot.html locale="hr-HR" screen="cash-session" alt="Otvorena sesija blagajne" light_label="Svijetla" dark_label="Tamna" %}
 
+{% include docs-screenshot.html locale="hr-HR" screen="sales" alt="Zaslon prodaje" light_label="Svijetla" dark_label="Tamna" %}
+
+Povrat može biti djelomičan ili potpun. Samo odobreni artikli za daljnju prodaju vraćaju se na zalihu; povrat novca ograničen je na primljene uplate i zahtijeva odobrenje administratora.
+
+Prodaja se bilježi u otvorenoj blagajničkoj sesiji. Plaćanja se mogu podijeliti; potvrda nije fiskalni račun.
+
 ## Testiranje i poznata ograničenja
 
 CI pokreće Go testove, Angular unit testove i Playwright. Testovi u pregledniku koriste simulirani API; ne potvrđuju transakcije na CockroachDB-u ni stvarno izdavanje poreznog dokumenta. Još nedostaju testovi konkurentne prodaje, adversarijalne provjere izolacije među tenantima i vraćanja sigurnosne kopije. Automatska provjera kontrasta prema WCAG-u 2.2 AA također je na čekanju.
@@ -42,7 +48,7 @@ Prodaje još ne utječu na saldo blagajne. Servis blokira zatvaranje kada je bro
 
 1. Povezati prodaje i fiskalna stanja sa saldom i zatvaranjem blagajne; zahtjevi i odobravanje već rade.
 2. Uvesti interne prodaje: košaricu, preračun cijene na poslužitelju, podijeljena plaćanja, idempotentnost i atomsko smanjenje zalihe.
-3. Dodati djelomične i potpune povrate s razlogom, odlukom o ponovnoj prodaji ili otpisu te povratom novca najviše do primljenog iznosa.
+3. Povrati su implementirani u API-ju i na `/sales`: bilježe razlog i količine za daljnju prodaju ili otpis; samo administrator odobrava povrat novca do iznosa primljenih uplata.
 4. Implementirati NFC-e model 65 za Brazil: porezne podatke koje je potvrdio računovođa, zaštićeni certifikat i CSC, izradu i potpis XML-a, prvo testiranje u São Paulu, odgovore i odbijanja SEFAZ-a, XML i protokol, DANFE s QR kodom, otkazivanje i dopušteni izvanmrežni postupak.
 5. Za druge zemlje prikazati da je fiskalna funkcija u razvoju i držati je isključenom; njihove integracije procijeniti nakon MVP-a.
 6. Objaviti prilagodljiv javni katalog i interni popis zahtjeva za nedostupne proizvode.

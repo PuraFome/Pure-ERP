@@ -13,6 +13,7 @@ import {
   CreateCategoryResponseSchema,
   CreateProductResponseSchema,
   DeactivateProductResponseSchema,
+  GetProductResponseSchema,
   ListCategoriesResponseSchema,
   ListProductsResponseSchema,
   SetProductPriceResponseSchema,
@@ -40,6 +41,18 @@ import {
   ListCashMovementRequestsResponseSchema,
   DecideCashMovementRequestResponseSchema,
 } from '../src/app/gen/stock/v1/cash_session_pb';
+import {
+  ApproveSaleReturnRefundResponseSchema,
+  CompleteSaleResponseSchema,
+  CompleteSaleReturnResponseSchema,
+  ListSalesResponseSchema,
+  SaleItemSchema,
+  SalePaymentSchema,
+  SaleReturnItemSchema,
+  SaleReturnSchema,
+  SaleSchema,
+} from '../src/app/gen/stock/v1/sales_pb';
+import { MoneySchema } from '../src/app/gen/google/type/money_pb';
 
 const identity = {
   userId: '11111111-1111-4111-8111-111111111111',
@@ -54,7 +67,7 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
   let currentIdentityCalls = 0;
   const categories = [{ id: 'cat-1', name: 'Bebidas', active: true }];
   const products = [{
-    id: 'product-1', sku: 'CAF-001', name: 'Café', description: 'Café torrado', contentLocale: 'pt-BR',
+    id: 'product-1', sku: 'CAF-001', barcode: '7891234567890', name: 'Café', description: 'Café torrado', contentLocale: 'pt-BR',
     categoryId: 'cat-1', salePrice: { currencyCode: 'BRL', units: 18n, nanos: 900000000 }, unit: 'un',
     lowStockThreshold: 2n, imageUrl: '', active: true,
   }];
@@ -63,6 +76,8 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
   const cashRegisters = [{ id: 'register-1', code: 'CX-01', name: 'Caixa principal', active: true }];
   let cashSession: Record<string, unknown> | undefined;
   const cashRequests: Record<string, unknown>[] = [];
+  const sales: ReturnType<typeof create<typeof SaleSchema>>[] = [];
+  const saleReturns: ReturnType<typeof create<typeof SaleReturnSchema>>[] = [];
   if (seedPendingCashRequest) {
     cashSession = { id: 'session-1', registerId: 'register-1', registerCode: 'CX-01', registerName: 'Caixa principal',
       openedBy: identity.userId, openingFloat: 10000n, expectedCash: 10000n,
@@ -130,9 +145,14 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
           const body = route.request().postDataJSON() as { searchQuery?: string; categoryId?: string; includeInactive?: boolean };
           const query = (body.searchQuery ?? '').toLocaleLowerCase();
           const visible = products.filter(product => (body.includeInactive || product.active)
-            && (!query || product.name.toLocaleLowerCase().startsWith(query) || product.sku.toLocaleLowerCase().startsWith(query))
+              && (!query || product.name.toLocaleLowerCase().startsWith(query) || product.sku.toLocaleLowerCase().startsWith(query) || product.barcode.toLocaleLowerCase().startsWith(query))
             && (!body.categoryId || product.categoryId === body.categoryId));
           return [ListProductsResponseSchema, { products: visible, totalCount: BigInt(visible.length) }];
+        }
+        case 'GetProduct': {
+          const body = route.request().postDataJSON() as { id: string };
+          const product = products.find(item => item.id === body.id);
+          return product ? [GetProductResponseSchema, { product }] : undefined;
         }
         case 'CreateProduct': {
           const body = route.request().postDataJSON() as Record<string, unknown>;
@@ -204,6 +224,76 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
         }
         case 'GetActiveCashSession':
           return [GetActiveCashSessionResponseSchema, { session: cashSession }];
+        case 'CompleteSale': {
+          const body = route.request().postDataJSON() as {
+            sessionId: string; idempotencyKey: string;
+            items: { productId: string; quantity: string; confirmedUnitPrice?: { currencyCode: string; units: string; nanos: number } }[];
+            payments: { method: string; amountMinor: string }[];
+          };
+          const saleItems = body.items.map(item => {
+            const product = products.find(value => value.id === item.productId);
+            const unitPrice = item.confirmedUnitPrice;
+            const minor = BigInt(unitPrice?.units ?? '0') * 100n + BigInt(Math.trunc((unitPrice?.nanos ?? 0) / 10_000_000));
+            const quantity = BigInt(item.quantity);
+            return create(SaleItemSchema, {
+              productId: item.productId, sku: product?.sku ?? '', productName: product?.name ?? '', quantity,
+              unitPrice: create(MoneySchema, { currencyCode: unitPrice?.currencyCode ?? 'BRL', units: BigInt(unitPrice?.units ?? '0'), nanos: unitPrice?.nanos ?? 0 }),
+              lineTotalMinor: minor * quantity,
+            });
+          });
+          const salePayments = body.payments.map(payment => create(SalePaymentSchema, { method: payment.method, amountMinor: BigInt(payment.amountMinor) }));
+          const totalMinor = saleItems.reduce((sum, item) => sum + item.lineTotalMinor, 0n);
+          const sale = create(SaleSchema, {
+            id: 'sale-1', sessionId: body.sessionId, status: 'completed', fiscalStatus: 'not_required',
+            currencyCode: 'BRL', currencyScale: 2, totalMinor, items: saleItems, payments: salePayments,
+            idempotencyKey: body.idempotencyKey, actorUserId: identity.userId,
+            createdAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 },
+          });
+          sales.unshift(sale);
+          return [CompleteSaleResponseSchema, { sale, replayed: false }];
+        }
+        case 'ListSales':
+          return [ListSalesResponseSchema, { sales: sales.slice(0, 50), totalCount: BigInt(sales.length) }];
+        case 'CompleteSaleReturn': {
+          const body = route.request().postDataJSON() as {
+            saleId: string; sessionId: string; reason: string; requestedRefundMinor: string;
+            items: { productId: string; quantityReturned: string; quantityRestockable: string }[];
+          };
+          const sale = sales.find(item => item.id === body.saleId);
+          if (!sale) return undefined;
+          const items = body.items.flatMap(input => {
+            const item = sale.items.find(value => value.productId === input.productId);
+            if (!item) return [];
+            const returned = BigInt(input.quantityReturned);
+            const restockable = BigInt(input.quantityRestockable);
+            item.quantityReturned += returned;
+            return [create(SaleReturnItemSchema, {
+              productId: item.productId, sku: item.sku, productName: item.productName,
+              quantityReturned: returned, quantityRestockable: restockable, quantityDiscarded: returned - restockable,
+            })];
+          });
+          const saleReturn = create(SaleReturnSchema, {
+            id: `return-${saleReturns.length + 1}`, saleId: sale.id, sessionId: body.sessionId,
+            status: BigInt(body.requestedRefundMinor) > 0n ? 'refund_pending' : 'completed', reason: body.reason,
+            items, refundAmountMinor: 0n, refundMethod: '', actorUserId: identity.userId,
+            requestedRefundMinor: BigInt(body.requestedRefundMinor),
+            createdAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 },
+          });
+          sale.returns.push(saleReturn);
+          saleReturns.push(saleReturn);
+          return [CompleteSaleReturnResponseSchema, { saleReturn, replayed: false }];
+        }
+        case 'ApproveSaleReturnRefund': {
+          const body = route.request().postDataJSON() as { saleReturnId: string; amountMinor: string; method: string };
+          const saleReturn = saleReturns.find(item => item.id === body.saleReturnId);
+          const sale = sales.find(item => item.id === saleReturn?.saleId);
+          if (!saleReturn || !sale) return undefined;
+          saleReturn.status = 'refunded';
+          saleReturn.refundAmountMinor = BigInt(body.amountMinor);
+          saleReturn.refundMethod = body.method;
+          sale.totalRefundedMinor += BigInt(body.amountMinor);
+          return [ApproveSaleReturnRefundResponseSchema, { saleReturn }];
+        }
         case 'OpenCashSession': {
           const body = route.request().postDataJSON() as { registerId: string; openingFloat: string };
           const register = cashRegisters.find(item => item.id === body.registerId);

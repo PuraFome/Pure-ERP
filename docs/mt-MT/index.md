@@ -32,6 +32,12 @@ Din id-dokumentazzjoni tispjega x’diġà jaħdem, fejn jinsab il-kodiċi relat
 
 {% include docs-screenshot.html locale="mt-MT" screen="cash-session" alt="Sessjoni miftuħa tar-reġistru tal-flus" light_label="Ċar" dark_label="Skur" %}
 
+{% include docs-screenshot.html locale="mt-MT" screen="sales" alt="Skrin tal-bejgħ" light_label="Ċar" dark_label="Skur" %}
+
+Ir-ritorn jista’ jkun parzjali jew sħiħ. L-istokk jiżdied biss b’oġġetti approvati għall-bejgħ mill-ġdid; ir-rifużjoni ma taqbiżx il-ħlasijiet riċevuti u teħtieġ l-approvazzjoni tal-amministratur.
+
+Il-bejgħ jiġi rreġistrat f’sessjoni miftuħa tal-cash register. Il-ħlasijiet jistgħu jinqasmu; l-irċevuta mhijiex dokument fiskali.
+
 ## Testijiet u limiti
 
 CI tħaddem testijiet Go, testijiet unitarji Angular u Playwright. It-testijiet tal-browser jużaw API simulata; ma jipprovawx tranżazzjonijiet CockroachDB jew approvazzjoni reali mill-awtorità tat-taxxa. Għad hemm bżonn testijiet ta’ bejgħ konkorrenti, verifiki avversarji tal-iżolament tat-tenant u prova ta’ restawr tal-backup. Għadha nieqsa wkoll il-kejl awtomatiku tal-kuntrast WCAG 2.2 AA.
@@ -42,7 +48,7 @@ Il-bejgħ għadu ma jbiddilx il-bilanċ tar-reġistru tal-flus. Is-servizz jimbl
 
 1. Rabat il-bejgħ u l-istatus fiskali mal-bilanċ u l-għeluq tal-kaxxa; it-talbiet u l-approvazzjonijiet diġà jaħdmu.
 2. Ibni bejgħ intern b’basket, kalkolu tal-prezz fuq is-server, pagamenti maqsuma, idempotenza u tnaqqis atomiku tal-istokk.
-3. Appoġġja prospetti parzjali u sħaħ b’raġuni, għażla ta’ bejgħ mill-ġdid jew skartar u rifużjoni limitata għall-ħlasijiet riċevuti.
+3. Ir-ritorni huma implimentati fl-API u fuq `/sales`: jiġu rreġistrati r-raġuni u l-kwantitajiet għall-bejgħ mill-ġdid jew għar-rimi; amministratur biss japprova rifużjoni sal-ammont riċevut.
 4. Implimenta NFC-e mudell 65 fil-Brażil: dejta fiskali vvalidata mill-accountant, ċertifikat u CSC protetti, ġenerazzjoni u firma XML, prova ta’ homologação f’São Paulo, tweġibiet u rifjuti SEFAZ, ħażna tal-XML/protokoll, DANFE b’QR, kanċellazzjoni u proċedura ta’ kontinġenza permessa mill-istat.
 5. F’pajjiżi oħra, uri li l-ħruġ fiskali qed jiġi żviluppat u żomm il-funzjoni mitfija; evalwa l-integrazzjonijiet nazzjonali wara l-MVP.
 6. Oħloq katalgu pubbliku adattiv u kju intern għal talbiet ta’ riforniment.

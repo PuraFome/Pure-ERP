@@ -28,6 +28,7 @@ import { CASH_SESSION_CLIENT } from './cash-session-client';
 import { getCashRegisterMessage } from './cash-register-translations';
 import { getCashSessionMessage } from './cash-session-translations';
 import { getCashApprovalMessage } from './cash-approval-translations';
+import { formatMinorUnits, parseMinorUnits } from '../money';
 
 @Component({
   selector: 'app-cash-session-page',
@@ -198,40 +199,11 @@ export class CashSessionPage {
   }
 
   protected formatMoney(minor: bigint): string {
-    const scale = this.currencyScale();
-    const unit = 10n ** BigInt(scale);
-    const absolute = minor < 0n ? -minor : minor;
-    const whole = absolute / unit;
-    const fraction = (absolute % unit).toString().padStart(scale, '0');
-    const template = new Intl.NumberFormat(this.locale(), { style: 'currency', currency: this.currency, minimumFractionDigits: scale, maximumFractionDigits: scale })
-      .formatToParts(minor < 0n ? -1 : 0);
-    const grouped = new Intl.NumberFormat(this.locale(), { useGrouping: true, maximumFractionDigits: 0 }).format(whole);
-    return template.map(part => {
-      if (part.type === 'integer') return grouped;
-      if (part.type === 'group') return '';
-      if (part.type === 'fraction') return fraction;
-      return part.value;
-    }).join('');
+    return formatMinorUnits(minor, this.currency, this.locale());
   }
 
   private parseMinor(value: string): bigint | undefined {
-    const raw = value.trim();
-    if (!raw) return undefined;
-    const parts = new Intl.NumberFormat(this.locale(), { style: 'currency', currency: this.currency }).formatToParts(12345.6);
-    const decimal = parts.find(part => part.type === 'decimal')?.value ?? ',';
-    const group = parts.find(part => part.type === 'group')?.value;
-    let normalized = raw.replace(/[\s\u00a0]/g, '');
-    if (group) normalized = normalized.split(group).join('');
-    if (decimal !== '.') normalized = normalized.replace(decimal, '.');
-    const scale = this.currencyScale();
-    const fractionPattern = scale > 0 ? `(?:\\.\\d{1,${scale}})?` : '';
-    if (!new RegExp(`^\\d+${fractionPattern}$`).test(normalized)) return undefined;
-    const [whole, fraction = ''] = normalized.split('.');
-    return BigInt(whole) * (10n ** BigInt(scale)) + BigInt((fraction + '0'.repeat(scale)).slice(0, scale) || '0');
-  }
-
-  private currencyScale(): number {
-    return new Intl.NumberFormat(this.locale(), { style: 'currency', currency: this.currency }).resolvedOptions().maximumFractionDigits ?? 2;
+    return parseMinorUnits(value, this.currency, this.locale());
   }
 
   private async initialize(): Promise<void> {

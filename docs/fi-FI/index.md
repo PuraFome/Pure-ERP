@@ -32,6 +32,12 @@ Tämä sivu kertoo, mitä ERP-järjestelmässä toimii nyt, mistä toteutuksen l
 
 {% include docs-screenshot.html locale="fi-FI" screen="cash-session" alt="Avoin kassaistunto" light_label="Vaalea" dark_label="Tumma" %}
 
+{% include docs-screenshot.html locale="fi-FI" screen="sales" alt="Myyntinäkymä" light_label="Vaalea" dark_label="Tumma" %}
+
+Palautus voi olla osittainen tai kokonainen. Varastoon palautetaan vain jälleenmyyntiin hyväksytyt tuotteet; hyvitys rajataan saatuihin maksuihin ja vaatii ylläpitäjän hyväksynnän.
+
+Myynti kirjataan avoimeen kassavuoroon. Maksut voi jakaa; kuitti ei ole verotosite.
+
 ## Testaus ja rajat
 
 CI suorittaa Go-testit, Angular-yksikkötestit ja Playwright-testit. Selaintestit käyttävät API-mockia; ne eivät todenna CockroachDB:n transaktioita eivätkä oikeaa veroviranomaisen hyväksyntää. Samanaikaisen myynnin testit, tenant-eristyksen hyökkäystestit ja varmuuskopion palautus puuttuvat. WCAG 2.2 AA -kontrastin automaattinen mittaus on myös tekemättä.
@@ -42,7 +48,7 @@ Myynnit eivät vielä muuta kassan saldoa. Palvelu estää sulkemisen, jos ratka
 
 1. Kytke myynnit ja verotilat kassan saldoon ja sulkemiseen; pyynnöt ja hyväksynnät toimivat jo.
 2. Toteuta sisäinen myynti ostoskorilla, palvelimen laskemalla hinnalla, jaetuilla maksuilla, idempotenssilla ja atomisella varaston vähennyksellä.
-3. Lisää osittaiset ja täydet palautukset perusteluineen, päätös jälleenmyynnistä tai hävityksestä sekä palautus, joka ei ylitä vastaanotettua summaa.
+3. Palautukset on toteutettu API:ssa ja `/sales`-näkymässä: syy sekä jälleenmyyntiin tai hävikkiin menevät määrät tallennetaan; vain ylläpitäjä hyväksyy saatujen maksujen suuruisen hyvityksen.
 4. Toteuta Brasilian NFC-e-malli 65: kirjanpitäjän vahvistamat verotiedot, suojattu varmenne ja CSC, XML:n muodostus ja allekirjoitus, ensimmäinen testi São Paulossa, SEFAZ-vastaukset ja hylkäykset, XML:n ja protokollan säilytys, QR-koodillinen DANFE, peruutus ja osavaltion sallima varamenettely.
 5. Näytä muissa maissa, että verotositteiden käsittely on kehitteillä, ja pidä toiminto pois käytöstä; arvioi maiden integraatiot MVP:n jälkeen.
 6. Julkaise responsiivinen julkinen luettelo ja sisäinen jono saatavuuspyynnöille.

@@ -13,6 +13,7 @@ import { getProductMessage } from './catalog/product-translations';
 import { getInventoryMessage } from './inventory/inventory-translations';
 import { getCashRegisterMessage } from './cash/cash-register-translations';
 import { getCashSessionMessage } from './cash/cash-session-translations';
+import { getSalesMessage } from './sales/sales-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
@@ -118,6 +119,10 @@ export class App {
 
   protected cashSessionNavLabel(): string {
     return getCashSessionMessage(this.selectedLocale(), 'title');
+  }
+
+  protected salesNavLabel(): string {
+    return getSalesMessage(this.selectedLocale(), 'title');
   }
 
   protected async login(): Promise<void> {

@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"strings"
 	"testing"
 
 	"google.golang.org/genproto/googleapis/type/money"
@@ -46,7 +47,7 @@ func TestProductInputOptionalLowStockThreshold(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := productInput("SKU-1", "Produto", "", "pt-BR", "", tt.threshold, "")
+			got, err := productInput("SKU-1", "Produto", "", "", "pt-BR", "", tt.threshold, "")
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("productInput() error = %v, wantErr %v", err, tt.wantErr)
 			}
@@ -54,6 +55,22 @@ func TestProductInputOptionalLowStockThreshold(t *testing.T) {
 				t.Fatalf("productInput() threshold = %v, want %v", got.lowStockThreshold, tt.threshold)
 			}
 		})
+	}
+}
+
+func TestProductInputNormalizesAndValidatesBarcode(t *testing.T) {
+	got, err := productInput("SKU-1", "Produto", "  ab-001  ", "", "pt-BR", "", nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.barcode != "AB-001" {
+		t.Fatalf("barcode = %q, want AB-001", got.barcode)
+	}
+
+	for _, barcode := range []string{strings.Repeat("1", 121), "bad\ncode"} {
+		if _, err := productInput("SKU-1", "Produto", barcode, "", "pt-BR", "", nil, ""); err == nil {
+			t.Errorf("productInput(%q) error = nil, want invalid barcode", barcode)
+		}
 	}
 }
 

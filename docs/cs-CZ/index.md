@@ -32,6 +32,12 @@ Tato stránka popisuje, co ERP již umí, kde je příslušný kód a co zbývá
 
 {% include docs-screenshot.html locale="cs-CZ" screen="cash-session" alt="Otevřená pokladní směna" light_label="Světlý" dark_label="Tmavý" %}
 
+{% include docs-screenshot.html locale="cs-CZ" screen="sales" alt="Obrazovka prodeje" light_label="Světlý" dark_label="Tmavý" %}
+
+Vrácení může být částečné nebo úplné. Na sklad se vracejí jen schválené kusy k dalšímu prodeji; vrácení peněz je omezeno na přijaté platby a vyžaduje schválení správce.
+
+Prodej se zaznamenává v otevřené pokladní relaci. Platby lze rozdělit; účtenka není daňovým dokladem.
+
 ## Testy a omezení
 
 CI spouští testy Go, unit testy Angularu a Playwright. Testy v prohlížeči používají simulované API; neověřují transakce v CockroachDB ani skutečné vystavení daňového dokladu. Zbývají testy souběžného prodeje, bezpečnostní testy izolace tenantů a obnova zálohy. Automatické měření kontrastu podle WCAG 2.2 AA také čeká na doplnění.
@@ -42,7 +48,7 @@ Prodeje zatím nemění stav pokladny. Služba odmítne uzavření, pokud je č�
 
 1. Propojit prodeje a daňové stavy se zůstatkem a uzavřením pokladny; žádosti a schvalování už fungují.
 2. Dokončit interní prodej: košík, přepočet cen na serveru, rozdělené platby, idempotence a atomické snížení zásob.
-3. Přidat částečné i úplné vratky s důvodem, rozhodnutím o opětovném prodeji či vyřazení a refundací nejvýše do přijaté částky.
+3. Vrácení je implementováno v API a na `/sales`: zaznamenává důvod a množství k dalšímu prodeji nebo likvidaci; vrácení peněz do výše přijatých plateb schvaluje pouze správce.
 4. Implementovat NFC-e model 65 pro Brazílii: účetním ověřené daňové údaje, zabezpečený certifikát a CSC, tvorbu a podpis XML, první testy v São Paulu, odpovědi a odmítnutí SEFAZ, uložení XML/protokolu, DANFE s QR kódem, storno a povolený nouzový režim.
 5. V ostatních zemích zobrazit upozornění, že je fiskální funkce ve vývoji, a ponechat ji vypnutou; integrace řešit až po MVP.
 6. Připravit responzivní veřejný katalog a interní seznam požadavků na nedostupné zboží.

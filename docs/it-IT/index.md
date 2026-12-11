@@ -32,6 +32,12 @@ Questa documentazione descrive ciò che è già disponibile, i riferimenti al co
 
 {% include docs-screenshot.html locale="it-IT" screen="cash-session" alt="Sessione di cassa aperta" light_label="Chiaro" dark_label="Scuro" %}
 
+{% include docs-screenshot.html locale="it-IT" screen="sales" alt="Schermata vendite" light_label="Chiaro" dark_label="Scuro" %}
+
+Il reso può essere parziale o totale. Tornano a magazzino solo gli articoli approvati per la rivendita; il rimborso è limitato ai pagamenti ricevuti e richiede l’approvazione di un amministratore.
+
+Le vendite vengono registrate in una sessione di cassa aperta. I pagamenti possono essere suddivisi; la ricevuta non è un documento fiscale.
+
 ## Test e limiti
 
 La CI esegue test Go, test unitari Angular e Playwright. I test del browser usano un’API simulata: non dimostrano le transazioni CockroachDB né l’autorizzazione fiscale reale. Mancano test di vendita concorrente, verifiche avversarie dell’isolamento tra tenant e prova di ripristino dei backup. È ancora da aggiungere anche la misurazione automatica del contrasto WCAG 2.2 AA.
@@ -42,7 +48,7 @@ Le vendite non aggiornano ancora il saldo di cassa. Il servizio impedisce la chi
 
 1. Collegare vendite e stati fiscali al saldo e alla chiusura della cassa; richieste e approvazioni sono già operative.
 2. Realizzare le vendite interne con carrello, prezzo ricalcolato dal server, pagamenti suddivisi, idempotenza e scarico atomico delle scorte.
-3. Gestire resi parziali e totali con motivazione, scelta tra rivendita e scarto e rimborso non superiore agli importi incassati.
+3. I resi sono implementati nell’API e in `/sales`: vengono registrati il motivo e le quantità da rivendere o scartare; solo un amministratore approva rimborsi entro i pagamenti ricevuti.
 4. Completare NFC-e modello 65 in Brasile: dati fiscali verificati dal commercialista, certificato e CSC protetti, generazione e firma XML, omologazione a San Paolo, risposte e rifiuti SEFAZ, conservazione di XML/protocollo, DANFE con QR, annullamento e procedura di emergenza consentita dallo Stato.
 5. Negli altri Paesi, mostrare che l’emissione fiscale è in sviluppo e lasciare la funzione disattivata; valutare le integrazioni nazionali dopo l’MVP.
 6. Creare un catalogo pubblico responsivo e una coda interna per le richieste di rifornimento.

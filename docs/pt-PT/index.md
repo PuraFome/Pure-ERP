@@ -32,6 +32,12 @@ Esta documentação descreve as funcionalidades já disponíveis, as referência
 
 {% include docs-screenshot.html locale="pt-PT" screen="cash-session" alt="Sessão de caixa aberta" light_label="Claro" dark_label="Escuro" %}
 
+{% include docs-screenshot.html locale="pt-PT" screen="sales" alt="Ecrã de vendas" light_label="Claro" dark_label="Escuro" %}
+
+A devolução pode ser parcial ou total. Só os artigos aprovados para revenda regressam ao stock; o reembolso não pode exceder os pagamentos recebidos e requer aprovação do administrador.
+
+As vendas são registadas numa sessão de caixa aberta. Os pagamentos podem ser divididos; o recibo não é um documento fiscal.
+
 ## Testes e limitações
 
 O CI executa testes Go, testes unitários Angular e Playwright. Os testes no browser usam uma API simulada; não comprovam transacções CockroachDB nem autorização real da autoridade tributária. Faltam testes de vendas concorrentes, verificações adversariais do isolamento entre tenants e um ensaio de recuperação de cópia de segurança. Também falta a medição automática do contraste WCAG 2.2 AA.
@@ -42,7 +48,7 @@ As vendas ainda não alteram o saldo da caixa. O serviço impede o fecho se o co
 
 1. Ligar vendas e estados fiscais ao saldo e ao fecho da caixa; os pedidos e as aprovações já funcionam.
 2. Implementar vendas internas com carrinho, preço recalculado no servidor, pagamentos divididos, idempotência e baixa atómica de stock.
-3. Suportar devoluções parciais e totais com motivo, decisão entre revenda ou abate e reembolso limitado aos pagamentos recebidos.
+3. As devoluções estão implementadas na API e em `/sales`: registam o motivo e as quantidades para revenda ou abate; só o administrador aprova reembolsos até ao valor recebido.
 4. Implementar NFC-e modelo 65 no Brasil: dados fiscais validados pelo contabilista, certificado e CSC protegidos, geração e assinatura XML, homologação em São Paulo, respostas e rejeições SEFAZ, arquivo de XML/protocolo, DANFE com QR, cancelamento e contingência permitida pelo estado.
 5. Nos outros países, indicar que a emissão fiscal está em desenvolvimento e manter a função desactivada; avaliar as integrações nacionais depois do MVP.
 6. Criar catálogo público responsivo e fila interna de pedidos de reposição.

@@ -32,6 +32,12 @@ Denne side beskriver, hvad ERP-systemet kan nu, hvor koden findes, og hvad der m
 
 {% include docs-screenshot.html locale="da-DK" screen="cash-session" alt="Åben kassession" light_label="Lys" dark_label="Mørk" %}
 
+{% include docs-screenshot.html locale="da-DK" screen="sales" alt="Salgsskærm" light_label="Lys" dark_label="Mørk" %}
+
+Returnering kan være delvis eller fuld. Kun varer godkendt til videresalg lægges tilbage på lager; tilbagebetaling er begrænset til modtagne betalinger og kræver administratorens godkendelse.
+
+Salg registreres i en åben kassesession. Betalinger kan opdeles; kvitteringen er ikke en skattebillet.
+
 ## Test og begrænsninger
 
 CI kører Go-tests, Angular-unit-tests og Playwright. Browsertestene bruger et simuleret API; de validerer ikke transaktioner i CockroachDB eller faktisk udstedelse af et skattedokument. Test af samtidige salg, adversarial tenant-isolation og gendannelse af backup mangler stadig. Automatisk kontrastmåling efter WCAG 2.2 AA mangler også.
@@ -42,7 +48,7 @@ Salg påvirker endnu ikke kassens saldo. Servicen afviser lukning, når tællere
 
 1. Knyt salg og skattedokumenters status til kassebeholdning og lukning; anmodninger og godkendelse fungerer allerede.
 2. Implementér internt salg med kurv, serverberegnede priser, delte betalinger, idempotens og atomisk lagerreduktion.
-3. Tilføj delvise og fulde returneringer med årsag, valg af videresalg eller kassation og tilbagebetaling begrænset til modtagne betalinger.
+3. Returnering er implementeret i API’et og på `/sales`: årsag og antal til videresalg eller kassation registreres; kun administratoren kan godkende en tilbagebetaling op til de modtagne betalinger.
 4. Implementér NFC-e model 65 i Brasilien: skattedata valideret af revisor, beskyttet certifikat og CSC, XML-generering og signering, første test i São Paulo, SEFAZ-svar og afvisninger, opbevaring af XML/protokol, DANFE med QR-kode, annullering og tilladt beredskabsdrift.
 5. Vis, at skattefunktionen er under udvikling, i andre lande, og hold den deaktiveret; vurder landenes integrationer efter MVP.
 6. Udgiv et responsivt offentligt katalog og en intern liste over forespørgsler på varer, der ikke er på lager.

@@ -32,6 +32,12 @@ Deze documentatie laat zien wat het ERP nu al kan, waar de bijbehorende code sta
 
 {% include docs-screenshot.html locale="nl-NL" screen="cash-session" alt="Geopende kassasessie" light_label="Licht" dark_label="Donker" %}
 
+{% include docs-screenshot.html locale="nl-NL" screen="sales" alt="Verkoopscherm" light_label="Licht" dark_label="Donker" %}
+
+Retouren kunnen gedeeltelijk of volledig zijn. Alleen goedgekeurde artikelen voor wederverkoop gaan terug naar de voorraad; terugbetaling is beperkt tot ontvangen betalingen en vereist goedkeuring van een beheerder.
+
+Verkopen worden geregistreerd in een open kassasessie. Betalingen kunnen worden gesplitst; de bon is geen fiscaal document.
+
 ## Tests en beperkingen
 
 CI voert Go-tests, Angular-unittests en Playwright uit. De browsertests gebruiken een nagebootste API; ze bewijzen geen transacties op CockroachDB en geen echte fiscale goedkeuring. Tests voor gelijktijdige verkoop, aanvallen op tenantisolatie en herstel van een back-up ontbreken nog. Ook een automatische WCAG 2.2 AA-contrastmeting moet nog worden toegevoegd.
@@ -42,7 +48,7 @@ Verkopen werken nog niet door in het kassaldo. De service weigert een sessie te 
 
 1. Verkopen en fiscale statussen aan het kassasaldo en de afsluiting koppelen; verzoeken en goedkeuring werken al.
 2. Interne verkoop toevoegen met winkelmand, prijsberekening op de server, gesplitste betalingen, idempotentie en een atomaire voorraadboeking.
-3. Gedeeltelijke en volledige retouren ondersteunen, met reden, keuze voor herverkoop of afschrijving en een terugbetaling die niet hoger is dan het ontvangen bedrag.
+3. Retouren zijn geïmplementeerd in de API en op `/sales`: de reden en aantallen voor wederverkoop of afschrijving worden vastgelegd; alleen een beheerder keurt terugbetaling tot het ontvangen bedrag goed.
 4. NFC-e model 65 voor Brazilië volledig realiseren: door de accountant gecontroleerde fiscale gegevens, beveiligd certificaat en CSC, XML opbouwen en ondertekenen, eerst testen in São Paulo, SEFAZ-antwoorden en afwijzingen verwerken, XML/protocol bewaren, DANFE met QR-code, annulering en toegestane noodprocedure.
 5. In andere landen melden dat fiscale uitgifte in ontwikkeling is en de functie uitgeschakeld houden; de integraties daar na het MVP beoordelen.
 6. Een responsieve openbare catalogus en een interne lijst voor voorraadverzoeken bouwen.

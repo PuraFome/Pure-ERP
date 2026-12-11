@@ -16,7 +16,7 @@
 .image-field { display: grid; align-content: start; gap: .45rem; padding-block: .5rem 1.25rem; color: var(--mat-sys-on-surface); }
 .image-field span { font-size: .85rem; font-weight: 500; }
 .image-field input { max-width: 100%; }
-.image-field small, .product-meta span, .product-sku { color: var(--mat-sys-on-surface-variant); font-size: .8rem; }
+.image-field small, .product-meta span, .product-sku, .product-barcode { color: var(--mat-sys-on-surface-variant); font-size: .8rem; }
 .form-actions, .price-form { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .price-form mat-form-field { flex: 1 1 16rem; }
 .product-list { display: grid; gap: .65rem; margin: 0; padding: 0; list-style: none; }

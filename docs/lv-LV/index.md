@@ -32,6 +32,12 @@ lang: lv-LV
 
 {% include docs-screenshot.html locale="lv-LV" screen="cash-session" alt="Atvērta kases sesija" light_label="Gaišs" dark_label="Tumšs" %}
 
+{% include docs-screenshot.html locale="lv-LV" screen="sales" alt="Pārdošanas ekrāns" light_label="Gaišs" dark_label="Tumšs" %}
+
+Atgriešana var būt daļēja vai pilna. Krājumā atgriež tikai tālākai pārdošanai apstiprinātās preces; atmaksa nepārsniedz saņemtos maksājumus un ir jāapstiprina administratoram.
+
+Pārdošana tiek reģistrēta atvērtā kases sesijā. Maksājumus var sadalīt; čeks nav fiskāls dokuments.
+
 ## Testi un ierobežojumi
 
 CI izpilda Go, Angular vienību un Playwright testus. Pārlūka testi izmanto API imitāciju; tie nepierāda CockroachDB transakcijas vai īstu nodokļu iestādes atļauju. Vēl jāveic vienlaicīgas pārdošanas testi, tenant izolācijas drošības pārbaudes un dublējuma atjaunošanas izmēģinājums. Nav arī automātiskas WCAG 2.2 AA kontrasta mērīšanas.
@@ -42,7 +48,7 @@ Pārdošana vēl nemaina kases atlikumu. Pakalpojums neļauj aizvērt sesiju, ja
 
 1. Sasaistīt pārdošanu un nodokļu statusu ar kases atlikumu un slēgšanu; pieprasījumi un apstiprināšana jau darbojas.
 2. Ieviest iekšējo pārdošanu ar grozu, servera cenu aprēķinu, dalītiem maksājumiem, idempotenci un atomisku krājumu samazināšanu.
-3. Atbalstīt daļēju un pilnu atgriešanu ar iemeslu, atkārtotas pārdošanas vai norakstīšanas lēmumu un atmaksu, kas nepārsniedz saņemto maksājumu.
+3. Atgriešana ir ieviesta API un `/sales`: tiek reģistrēts iemesls un daudzums tālākpārdošanai vai norakstīšanai; atmaksu saņemto maksājumu apmērā apstiprina tikai administrators.
 4. Ieviest Brazīlijas NFC-e modeli 65: grāmatveža pārbaudīti nodokļu dati, aizsargāts sertifikāts un CSC, XML ģenerēšana/parakstīšana, homologācija Sanpaulu, SEFAZ atbildes un noraidījumi, XML/protokola glabāšana, DANFE ar QR kodu, atcelšana un štata atļautā ārkārtas procedūra.
 5. Citās valstīs rādīt paziņojumu, ka fiskālā izsniegšana tiek izstrādāta, un turēt funkciju atspējotu; valstu integrācijas izvērtēt pēc MVP.
 6. Izveidot responsīvu publisko katalogu un iekšēju krājumu pieprasījumu rindu.

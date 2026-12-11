@@ -19,6 +19,9 @@ var (
 	ErrInvalidPayment             = errors.New("pagamento inválido")
 	ErrInvalidRefund              = errors.New("reembolso inválido")
 	ErrRefundExceedsReceipts      = errors.New("reembolso excede recebimentos")
+	ErrInvalidSaleReturn          = errors.New("devolução inválida")
+	ErrSaleReturnQuantityExceeded = errors.New("quantidade devolvida excede a venda")
+	ErrSaleReturnNotRefundable    = errors.New("devolução não aguarda reembolso")
 	ErrCashWouldBeNegative        = errors.New("movimentação deixaria o numerário negativo")
 	ErrCashAmountOverflow         = errors.New("valor de caixa excede o limite suportado")
 	ErrInvalidCashCount           = errors.New("contagem de numerário inválida")
@@ -309,6 +312,16 @@ func ValidateRefund(received, alreadyRefunded, requested int64) error {
 	}
 	if requested > received-alreadyRefunded {
 		return ErrRefundExceedsReceipts
+	}
+	return nil
+}
+
+func ValidateReturnQuantity(sold, alreadyReturned, requested, restockable int64) error {
+	if sold <= 0 || alreadyReturned < 0 || requested <= 0 || restockable < 0 || restockable > requested || alreadyReturned > sold {
+		return ErrInvalidSaleReturn
+	}
+	if requested > sold-alreadyReturned {
+		return ErrSaleReturnQuantityExceeded
 	}
 	return nil
 }

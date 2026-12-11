@@ -35,6 +35,10 @@
           <input matInput name="sku" required maxlength="80" [(ngModel)]="productForm.sku">
         </mat-form-field>
         <mat-form-field appearance="outline">
+          <mat-label>{{ message('barcode') }}</mat-label>
+          <input matInput name="barcode" maxlength="120" [(ngModel)]="productForm.barcode">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>{{ message('name') }}</mat-label>
           <input matInput name="name" required maxlength="160" [(ngModel)]="productForm.name">
         </mat-form-field>
@@ -99,6 +103,7 @@
           <div class="product-main">
             <strong>{{ product.name }}</strong>
             <span class="product-sku">{{ message('sku') }}: {{ product.sku }}</span>
+            @if (product.barcode) { <span class="product-barcode">{{ message('barcode') }}: {{ product.barcode }}</span> }
             @if (product.description) { <p>{{ product.description }}</p> }
             @if (!product.active) { <span class="status-pill">{{ inactiveLabel() }}</span> }
           </div>

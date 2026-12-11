@@ -32,6 +32,12 @@ Siin on kirjas, mida ERP praegu teeb, kust vastav kood leitakse ja mis on MVP ja
 
 {% include docs-screenshot.html locale="et-EE" screen="cash-session" alt="Avatud kassavahetus" light_label="Hele" dark_label="Tume" %}
 
+{% include docs-screenshot.html locale="et-EE" screen="sales" alt="Müügivaade" light_label="Hele" dark_label="Tume" %}
+
+Tagastus võib olla osaline või täielik. Laos taastatakse ainult edasimüügiks kinnitatud kaubad; tagasimakse ei ületa saadud makseid ja vajab administraatori kinnitust.
+
+Müük registreeritakse avatud kassaseansis. Makseid saab jagada; kviitung ei ole maksudokument.
+
 ## Testid ja piirangud
 
 CI käivitab Go testid, Angulari ühiktestid ja Playwrighti. Brauseritestid kasutavad võltsitud API-t ega tõesta CockroachDB tehinguid või päris maksudokumendi kinnitamist. Puudu on samaaegse müügi testid, tenantide eraldatuse ründekatsed ja varukoopia taastamise proov. Ka WCAG 2.2 AA kontrasti automaatne mõõtmine on tegemata.
@@ -42,7 +48,7 @@ Müük ei mõjuta veel kassajääki. Teenus keeldub sulgemisest, kui lahendamata
 
 1. Siduda müük ja maksustaatused kassajäägi ning sulgemisega; taotlused ja kinnitused juba toimivad.
 2. Valmis teha sisemüük koos ostukorvi, serveripoolse hinnastamise, osamaksete, idempotentsuse ja aatomse laoseisu vähendamisega.
-3. Lisada osaline ja täielik tagastus põhjuse, uuesti müügi või mahakandmise otsuse ning saadud summaga piiratud tagasimaksega.
+3. Tagastused on rakendatud API-s ja lehel `/sales`: salvestatakse põhjus ning edasimüügiks või mahakandmiseks mõeldud kogused; saadud maksete piires tagasimakse kinnitab ainult administraator.
 4. Rakendada Brasiilia NFC-e mudel 65: raamatupidaja kinnitatud maksuandmed, kaitstud sertifikaat ja CSC, XML-i loomine ja allkirjastamine, São Paulo testkeskkond, SEFAZ-i vastused ja keeldumised, XML-i/protokolli säilitamine, QR-koodiga DANFE, tühistamine ning osariigi lubatud katkestusprotseduur.
 5. Näidata teistes riikides hoiatust, et maksudokumentide väljastamine on arendamisel, ja jätta funktsioon välja; nende integratsioone hinnata pärast MVP-d.
 6. Luua mobiilisõbralik avalik kataloog ja sisemine laoseisu päringute järjekord.

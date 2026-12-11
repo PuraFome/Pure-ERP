@@ -32,6 +32,12 @@ Ez a dokumentáció bemutatja a már működő funkciókat, a kapcsolódó kódo
 
 {% include docs-screenshot.html locale="hu-HU" screen="cash-session" alt="Nyitott pénztári műszak" light_label="Világos" dark_label="Sötét" %}
 
+{% include docs-screenshot.html locale="hu-HU" screen="sales" alt="Értékesítési képernyő" light_label="Világos" dark_label="Sötét" %}
+
+A visszáru lehet részleges vagy teljes. Csak a továbbértékesítésre jóváhagyott tételek kerülnek vissza a készletbe; a visszatérítés nem haladhatja meg a beérkezett fizetéseket, és adminisztrátori jóváhagyást igényel.
+
+Az értékesítést nyitott pénztári munkamenetben rögzíti a rendszer. A fizetés felosztható; a nyugta nem adóügyi bizonylat.
+
 ## Tesztek és korlátok
 
 A CI Go-teszteket, Angular egységteszteket és Playwrightot futtat. A böngészős tesztek szimulált API-t használnak; nem bizonyítják a CockroachDB-tranzakciókat vagy a valódi adóhatósági engedélyezést. A párhuzamos értékesítés, a tenantok elkülönítésének támadó tesztjei és a biztonsági mentés visszaállítása még hátravan. A WCAG 2.2 AA kontraszt automatikus mérése is hiányzik.
@@ -42,7 +48,7 @@ Az eladások még nem módosítják a pénztár egyenlegét. A szolgáltatás me
 
 1. Az eladásokat és adózási állapotokat a pénztáregyenleghez és záráshoz kapcsolni; a kérelmek és jóváhagyások már működnek.
 2. Belső értékesítés kosárral, szerveroldali árképzéssel, megosztott fizetésekkel, idempotenciával és atomi készletcsökkentéssel.
-3. Részleges és teljes visszáru indoklással, újraértékesítési vagy selejtezési döntéssel, a beérkezett fizetés összegére korlátozott visszatérítéssel.
+3. A visszáru API-ja és `/sales` felülete elkészült: rögzíti az okot, valamint a továbbértékesítendő vagy selejtezendő mennyiséget; a beérkezett fizetésekig csak adminisztrátor hagyhat jóvá visszatérítést.
 4. Brazil NFC-e 65-ös modell: könyvelő által ellenőrzött adóadatok, védett tanúsítvány és CSC, XML létrehozása/aláírása, São Pauló-i homologáció, SEFAZ-válaszok és elutasítások, XML/protokoll megőrzése, QR-kódos DANFE, sztornó és az állam által engedélyezett tartalékfolyamat.
 5. Más országokban jelezni, hogy az adóügyi kiállítás fejlesztés alatt van, és kikapcsolva tartani; a nemzeti integrációkat az MVP után értékelni.
 6. Reszponzív nyilvános katalógus és belső készletigénylési sor létrehozása.

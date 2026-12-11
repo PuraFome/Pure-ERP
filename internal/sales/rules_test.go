@@ -65,6 +65,27 @@ func TestValidateRefundDoesNotExceedRecordedReceipts(t *testing.T) {
 	}
 }
 
+func TestValidateReturnQuantity(t *testing.T) {
+	tests := []struct {
+		name                                string
+		sold, prior, requested, restockable int64
+		want                                error
+	}{
+		{name: "partial restock", sold: 5, prior: 1, requested: 2, restockable: 1},
+		{name: "fully discarded", sold: 2, requested: 2, restockable: 0},
+		{name: "over returned", sold: 3, prior: 2, requested: 2, restockable: 1, want: ErrSaleReturnQuantityExceeded},
+		{name: "restock exceeds returned", sold: 2, requested: 1, restockable: 2, want: ErrInvalidSaleReturn},
+		{name: "zero return", sold: 1, requested: 0, want: ErrInvalidSaleReturn},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := ValidateReturnQuantity(tt.sold, tt.prior, tt.requested, tt.restockable); !errors.Is(err, tt.want) {
+				t.Fatalf("ValidateReturnQuantity() error = %v, want %v", err, tt.want)
+			}
+		})
+	}
+}
+
 func TestExpectedCashExcludesNonCashPayments(t *testing.T) {
 	got, err := ExpectedCash(CashSession{OpeningFloat: 10000, CashSales: 4000, CashRefunds: 1000, Supplies: 500, Withdrawals: 250})
 	if err != nil {

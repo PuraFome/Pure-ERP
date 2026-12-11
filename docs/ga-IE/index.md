@@ -32,6 +32,12 @@ Míníonn an leathanach seo na gnéithe atá ag obair cheana, na tagairtí cód 
 
 {% include docs-screenshot.html locale="ga-IE" screen="cash-session" alt="Seisiún airgid oscailte" light_label="Solas" dark_label="Dorcha" %}
 
+{% include docs-screenshot.html locale="ga-IE" screen="sales" alt="Scáileán díolacháin" light_label="Solas" dark_label="Dorcha" %}
+
+Is féidir le haisíocaíocht a bheith páirteach nó iomlán. Ní chuirtear ar ais sa stoc ach earraí atá ceadaithe lena n-athdhíol; ní sháraíonn an aisíocaíocht na híocaíochtaí a fuarthas agus teastaíonn cead riarthóra.
+
+Déantar díolacháin a thaifeadadh i seisiún cláir oscailte. Is féidir íocaíochtaí a roinnt; ní doiciméad cánach é an admháil.
+
 ## Tástálacha agus teorainneacha
 
 Ritheann CI tástálacha Go, aonaid Angular agus Playwright. Úsáideann na tástálacha brabhsálaí API bréige; ní chruthaíonn siad idirbhearta CockroachDB ná fíorú cánach. Tá tástálacha díolacháin chomhthráthacha, seiceálacha ionsaitheacha ar aonrú tionóntaí agus athchóiriú cúltaca fós le déanamh. Tá tomhas uathoibríoch codarsnachta WCAG 2.2 AA ar iarraidh freisin.
@@ -42,7 +48,7 @@ Ní athraíonn díolacháin iarmhéid an chláir airgid fós. Cuirtear cosc ar d
 
 1. Díolacháin agus stádas cánach a nascadh le hiarmhéid agus dúnadh an chláir; tá iarratais agus ceadú ar fáil cheana.
 2. Díolacháin inmheánacha le ciseán, praghsáil ar an bhfreastalaí, íocaíochtaí roinnte, idempotency agus laghdú stoic adamhach.
-3. Tuairisceáin pháirteacha agus iomlána le cúis, cinneadh athdhíola nó diúscartha, agus aisíocaíocht nach sáraíonn an méid a fuarthas.
+3. Tá aisíocaíochtaí curtha i bhfeidhm san API agus ar `/sales`: taifeadtar an chúis agus na cainníochtaí lena n-athdhíol nó lena ndiúscairt; ní fhéadfaidh ach riarthóir aisíocaíocht suas le híocaíochtaí a fuarthas a cheadú.
 4. NFC-e samhail 65 sa Bhrasaíl: sonraí cánach fíoraithe ag cuntasóir, deimhniú agus CSC cosanta, XML a ghiniúint agus a shíniú, tástáil homologação i São Paulo, freagraí/diúltuithe SEFAZ, XML/prótacal a stóráil, DANFE le QR, cealú agus nós imeachta teagmhais a cheadaíonn an stát.
 5. I dtíortha eile, taispeáin go bhfuil eisiúint cánach á forbairt agus coinnigh an ghné díchumasaithe; déan measúnú ar chomhtháthuithe náisiúnta tar éis an MVP.
 6. Catalóg phoiblí shofhreagrach agus scuaine inmheánach d’iarratais athstocála.
