@@ -17,7 +17,7 @@ O seletor acima abre a documentação nos 24 idiomas oficiais da União Europeia
 | Área | O que está implementado | O que ainda falta |
 | --- | --- | --- |
 | Fundação e segurança | Go, Connect, Protocol Buffers, Angular Material e CockroachDB com TLS. Tenant obtido de membership autenticada; RLS forçada nas tabelas tenant-scoped; transações `SERIALIZABLE`; proteção CSRF, senha Argon2id e sessão opaca em cookie. | Homologação de produção, análise de ameaças, medição de contraste WCAG 2.2 AA, backup e restauração comprovados no ambiente escolhido. |
-| Acesso | Login, seleção da loja após validar senha, revalidação de membership, TOTP obrigatório para admins, controle de sessão e permissões aplicadas no servidor. Senhas novas exigem 12 caracteres. | Convites de usuários e recuperação de senha. O SMTP ficará configurável; as credenciais ainda não foram fornecidas. |
+| Acesso | Login, seleção da loja após validar senha, revalidação de membership, TOTP obrigatório para admins, controle de sessão e permissões aplicadas no servidor. Senhas novas exigem 12 caracteres. | Convites de usuários e recuperação de senha por SMTP ainda pendentes. |
 | Categorias e produtos | CRUD de categorias; cadastro, busca por nome/SKU/código de barras, edição, ativação e inativação de produtos; barcode opcional e único por tenant; preço obrigatório (inclusive R$ 0,00); imagem opcional JPG/PNG/WebP de até 5 MB; importação CSV de produtos e saldos iniciais com prévia sem gravação e confirmação atômica; trilha de auditoria. | Revisão operacional dos textos legais. |
 | Catálogo público | Disponível em `/store/{slug}` sem conta. Administrador/estoque publica cada produto explicitamente; padrão desligado. Apenas produto ativo/publicado, nome, descrição, categoria ativa, imagem, preço e disponibilidade booleana são expostos. | Formulário de solicitação e fila interna virão depois de concluir rate limit distribuído, aviso/retensão de contato e isolamento público; não reservar estoque nem prometer reposição. |
 | Estoque | Saldo inicial, entrada, ajuste por contagem, ledger imutável, projeção, histórico paginado e reconciliação. Ajustes que reduzem saldo exigem admin; saldo negativo é recusado. Chaves de idempotência protegem gravações. | Teste de concorrência real contra CockroachDB e fluxo completo de solicitação/aprovação para exceções autorizadas. |
@@ -41,6 +41,14 @@ O seletor acima abre a documentação nos 24 idiomas oficiais da União Europeia
 | `/store/{slug}` | Catálogo público somente leitura, sem login, com publicação explícita e estoque exibido como disponível/indisponível | [Tela pública](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/public-catalog/public-catalog.page.ts), [API](https://github.com/PuraFome/Pure-ERP/blob/main/internal/catalog/public.go) |
 
 A aplicação revalida cada perfil na API. Ocultar um botão na interface não concede nem substitui autorização. Operações de domínio usam o tenant da membership autenticada e Row-Level Security; IDs de rota ou payload não escolhem o tenant.
+
+### Acesso — contrato de convites e recuperação
+
+Somente admin pode convidar um usuário para o tenant ativo e escolher um único perfil (`admin`, `stock` ou `sales`). O convite é enviado ao e-mail normalizado com token opaco de uso único, armazenado somente como hash e válido por 24 horas. O aceite cria a conta com nome e senha quando o e-mail ainda não existe ou adiciona a membership e o perfil à conta existente; o token só pode ser consumido uma vez. Um convite expirado ou já usado não altera conta nem permissões.
+
+A solicitação de recuperação sempre apresenta a mesma resposta, tenha o e-mail uma conta elegível ou não. O link de redefinição usa token de uso único armazenado como hash, expira em uma hora e, ao confirmar a nova senha (mínimo de 12 caracteres), consome todos os links pendentes e revoga as sessões existentes. Limites por endereço de rede e e-mail reduzem abuso; respostas e logs não revelam a existência de uma conta.
+
+O envio usa SMTP configurável por `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USERNAME` e `SMTP_PASSWORD`, exigindo STARTTLS. Sem SMTP configurado, convites falham sem gravar token e a recuperação continua retornando a resposta neutra, sem criar um link inutilizável. O SMTP de produção continua dependendo das credenciais e do domínio fornecidos pelo operador.
 
 ### Importação inicial por CSV
 
@@ -124,5 +132,5 @@ Ainda faltam isolamento adversarial entre tenants nas tabelas de domínio, resta
 4. **NFC-e no Brasil:** configurar empresa, UF, certificado e CSC com segredos protegidos; usar os dados fiscais de produto fornecidos e validados pelo contador; implementar geração e assinatura do XML, homologação SP, autorização/consulta/rejeição, armazenamento de XML/protocolo, DANFE com QR Code, cancelamento e contingência permitida pela UF. O lançamento e o caixa devem refletir o estado fiscal.
 5. **Outros países:** mostrar aviso de que a emissão fiscal está em desenvolvimento e manter a função desativada. Avaliar cada integração nacional depois do MVP.
 6. **Catálogo e reposição:** catálogo público responsivo por slug e publicação opt-in concluído. Faltam formulário sem conta e fila interna com estado/histórico, somente após rate limit distribuído e aviso/retensão de privacidade. Não expor dados internos ou de clientes, não reservar estoque e não prometer prazo.
-7. **Operação e relatórios:** painel e exportações CSV implementados conforme o contrato acima; importação inicial de catálogo por CSV concluída. Faltam convites e recuperação de conta com SMTP configurável.
+7. **Operação e relatórios:** painel e exportações CSV implementados conforme o contrato acima; importação inicial de catálogo por CSV concluída. Convites e recuperação precisam implementar o contrato de SMTP acima; a credencial e o domínio de envio de produção serão fornecidos pelo operador.
 8. **Gate de lançamento:** completar testes de concorrência e isolamento, executar Playwright em telas e viewports suportados, revisar temas e traduções, validar acessibilidade, backup/restore, privacidade, suporte e operação fiscal do Brasil.
