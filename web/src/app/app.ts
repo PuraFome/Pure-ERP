@@ -14,6 +14,7 @@ import { getInventoryMessage } from './inventory/inventory-translations';
 import { getCashRegisterMessage } from './cash/cash-register-translations';
 import { getCashSessionMessage } from './cash/cash-session-translations';
 import { getSalesMessage } from './sales/sales-translations';
+import { getReportsMessage } from './reports/reports-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
@@ -123,6 +124,10 @@ export class App {
 
   protected salesNavLabel(): string {
     return getSalesMessage(this.selectedLocale(), 'title');
+  }
+
+  protected reportsNavLabel(): string {
+    return getReportsMessage(this.selectedLocale(), 'title');
   }
 
   protected async login(): Promise<void> {

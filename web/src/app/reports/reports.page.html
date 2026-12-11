@@ -1,0 +1,121 @@
+<main class="reports-page" aria-labelledby="reports-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Pure ERP</p>
+      <h1 id="reports-title">{{ message('title') }}</h1>
+      <p class="description">{{ message('description') }}</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <p class="status-message" role="status">{{ message('loading') }}</p>
+  } @else if (!canAccess()) {
+    <p class="status-message error" role="alert">{{ message('noAccess') }}</p>
+  } @else {
+    @if (errorMessage()) {
+      <p class="status-message error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    @if (summary(); as report) {
+      <section class="summary-section" aria-labelledby="summary-title">
+        <h2 id="summary-title">{{ message('summary') }}</h2>
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>{{ message('completedSales') }}</span>
+            <strong>{{ formatCount(report.completedSaleCount) }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>{{ message('gross') }}</span>
+            <strong>{{ formatMoney(report.grossMinor) }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>{{ message('refunds') }}</span>
+            <strong>{{ formatMoney(report.refundedMinor) }}</strong>
+          </article>
+          <article class="metric-card emphasis">
+            <span>{{ message('net') }}</span>
+            <strong>{{ formatMoney(report.netMinor) }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>{{ message('openSessions') }}</span>
+            <strong>{{ formatCount(report.openCashSessionCount) }}</strong>
+          </article>
+          <article class="metric-card">
+            <span>{{ message('lowStock') }}</span>
+            <strong>{{ formatCount(report.lowStockCount) }}</strong>
+          </article>
+        </div>
+
+        <div class="detail-grid">
+          <section class="detail-card" aria-labelledby="payments-title">
+            <h3 id="payments-title">{{ message('payments') }}</h3>
+            @if (report.payments.length) {
+              <ul>
+                @for (payment of report.payments; track payment.method) {
+                  <li><span>{{ paymentLabel(payment.method) }}</span><strong>{{ formatMoney(payment.amountMinor) }}</strong></li>
+                }
+              </ul>
+            } @else {
+              <p>—</p>
+            }
+          </section>
+          <section class="detail-card" aria-labelledby="low-stock-title">
+            <h3 id="low-stock-title">{{ message('lowStock') }}</h3>
+            @if (report.lowStockProducts.length) {
+              <ul>
+                @for (product of report.lowStockProducts; track product.productId) {
+                  <li><span>{{ product.name }} <small>{{ product.sku }}</small></span><strong>{{ formatCount(product.balance) }} / {{ formatCount(product.threshold) }}</strong></li>
+                }
+              </ul>
+            } @else {
+              <p>—</p>
+            }
+          </section>
+        </div>
+      </section>
+    } @else if (!errorMessage()) {
+      <p class="status-message error" role="alert">{{ message('error') }}</p>
+    }
+
+    <section class="export-section" aria-labelledby="exports-title">
+      <h2 id="exports-title">{{ message('exports') }}</h2>
+      @if (exportDatasets().includes('sales')) {
+        <div class="export-tools">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ message('startDate') }}</mat-label>
+            <input matInput type="date" name="startDate" [(ngModel)]="startDate">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ message('endDate') }}</mat-label>
+            <input matInput type="date" name="endDate" [(ngModel)]="endDate">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ message('allSales') }}</mat-label>
+            <mat-select name="saleStatus" [(ngModel)]="saleStatus">
+              <mat-option value="all">{{ message('allSales') }}</mat-option>
+              <mat-option value="completed">{{ message('completedOnly') }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ message('allMethods') }}</mat-label>
+            <mat-select name="paymentMethod" [(ngModel)]="paymentMethod">
+              <mat-option value="all">{{ message('allMethods') }}</mat-option>
+              <mat-option value="cash">{{ message('cash') }}</mat-option>
+              <mat-option value="card">{{ message('card') }}</mat-option>
+              <mat-option value="pix">{{ message('pix') }}</mat-option>
+              <mat-option value="other">{{ message('other') }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      }
+      <div class="export-actions">
+        @for (dataset of exportDatasets(); track dataset) {
+          <button mat-stroked-button type="button" [disabled]="!!exporting()" (click)="downloadCSV(dataset)">
+            {{ message(dataset) }}
+            @if (exporting() === dataset) { <span class="visually-hidden">{{ message('loading') }}</span> }
+          </button>
+        }
+      </div>
+    </section>
+  }
+</main>
