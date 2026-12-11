@@ -6,7 +6,9 @@ Este documento define a verificação automatizada da interface antes de impleme
 
 Em 11 de dezembro de 2026, o Playwright verifica manualmente algumas combinações de contraste nas páginas da documentação, catálogo público e produtos. Ainda não há uma auditoria axe-core da interface completa, nem revisão manual concluída com teclado e leitor de tela.
 
-A primeira execução de axe-core pelas rotas autenticadas e pelo catálogo público encontrou uma violação séria compartilhada: o link `.brand` define `aria-label="Pure ERP"`, mas o nome não inclui o texto visível. O scan é considerado falho até remover ou corrigir esse rótulo e reexecutar todos os casos.
+A primeira execução de axe-core pelas rotas autenticadas e pelo catálogo público encontrou uma violação séria compartilhada: o link `.brand` definia `aria-label="Pure ERP"`, mas o nome não incluía o texto visível. O rótulo redundante foi removido.
+
+A segunda execução confirmou o modo claro da tela de categorias e encontrou falhas no modo escuro: o rosa primário `#c2185b` tem contraste de 2,9:1 a 3,29:1 contra superfícies escuras (o mínimo para texto normal é 4,5:1), incluindo textos de destaque, link de retorno e botões. Também encontrou um botão cujo texto visível é “Editar”, mas o nome acessível traduzido é “Edit Bebidas”. Os scans continuam falhando até corrigir as cores e sincronizar os rótulos visíveis e acessíveis.
 
 O teste automatizado deve cobrir as rotas principais de catálogo, estoque, caixa, vendas, relatórios, acesso e catálogo público; temas claro e escuro; e os locales pt-BR e en-GB. Deve aguardar o carregamento dos dados da tela antes de avaliar o DOM. Violações WCAG 2.2 A/AA encontradas devem falhar o teste, com exceções documentadas e justificadas junto ao seletor afetado.
 
