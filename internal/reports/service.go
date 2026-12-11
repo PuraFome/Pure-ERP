@@ -292,7 +292,7 @@ func writeExportCSV(ctx context.Context, response http.ResponseWriter, tx pgx.Tx
 		err = write("created_at_utc", "sku", "product_name", "type", "quantity_delta", "counted_quantity", "reason", "source_reference", "actor_user_id")
 		if err == nil {
 			var rows pgx.Rows
-			rows, err = tx.Query(ctx, `SELECT m.created_at,m.sku,p.name,m.movement_type,m.quantity_delta,m.counted_quantity,m.reason,COALESCE(m.source_reference,''),m.actor_user_id::STRING FROM stock_movements m JOIN products p ON p.tenant_id=m.tenant_id AND p.id=m.product_id WHERE m.tenant_id=$1 AND m.created_at>=COALESCE($2::TIMESTAMPTZ,'-infinity'::TIMESTAMPTZ) AND m.created_at<COALESCE($3::TIMESTAMPTZ,'infinity'::TIMESTAMPTZ) ORDER BY m.created_at,m.id`, string(tenantID), filter.start, filter.end)
+			rows, err = tx.Query(ctx, `SELECT m.created_at,p.sku,p.name,m.movement_type,m.quantity_delta,m.counted_quantity,m.reason,COALESCE(m.source_reference,''),m.actor_user_id::STRING FROM stock_movements m JOIN products p ON p.tenant_id=m.tenant_id AND p.id=m.product_id WHERE m.tenant_id=$1 AND m.created_at>=COALESCE($2::TIMESTAMPTZ,'-infinity'::TIMESTAMPTZ) AND m.created_at<COALESCE($3::TIMESTAMPTZ,'infinity'::TIMESTAMPTZ) ORDER BY m.created_at,m.id`, string(tenantID), filter.start, filter.end)
 			if err == nil {
 				defer rows.Close()
 				for rows.Next() {
