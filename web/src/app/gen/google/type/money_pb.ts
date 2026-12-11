@@ -66,3 +66,4 @@ export type Money = Message<"google.type.Money"> & {
  */
 export const MoneySchema: GenMessage<Money> = /*@__PURE__*/
   messageDesc(file_google_type_money, 0);
+
