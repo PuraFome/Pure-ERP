@@ -28,6 +28,10 @@ A automação será executada na raiz do repositório com:
 
 O script deve falhar se o CockroachDB não estiver saudável, o backup ou a restauração falharem, a lista de tabelas divergir ou qualquer tabela tiver contagens diferentes. A restauração usa um nome de banco temporário e não substitui `pure_erp`.
 
+## Resultado local
+
+Em 11 de dezembro de 2026, a prova passou no container `cockroachdb/cockroach:v26.2.0`: backup de `pure_erp`, restauração sob nome temporário e comparação de contagem nas 33 tabelas públicas. O banco restaurado e os arquivos de backup temporários foram removidos ao final. Isso confirma o fluxo no nó único local, não a recuperação do ambiente de produção.
+
 ## Gate de produção
 
 Depois de selecionar o ambiente CockroachDB do piloto, repetir a prova no destino de backup escolhido e em um ambiente isolado de restauração. Registrar o plano/região, permissões, criptografia, retenção e expurgo; medir RPO/RTO e alertas de falha; confirmar que schema, roles, secrets e configuração da aplicação podem ser recompostos com segurança. O proprietário ainda precisa disponibilizar o acesso ao cluster e aprovar as metas operacionais.
