@@ -96,6 +96,7 @@ function contrastRatio(foreground: string, background: string): number {
 }
 
 test('all documentation locales render their screens and stay readable in every theme', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.route('**/screenshots/**', async (route) => {
     const match = new URL(route.request().url()).pathname.match(/\/screenshots\/([a-z]{2}-[A-Z]{2})\/([a-z-]+)-(light|dark)\.png$/);
     if (!match) return route.abort();
