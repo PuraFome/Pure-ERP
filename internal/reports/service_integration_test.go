@@ -5,6 +5,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
@@ -12,10 +13,19 @@ import (
 	"time"
 
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
+	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+type reportsTestAuthenticator struct {
+	principal auth.Principal
+}
+
+func (a reportsTestAuthenticator) Authenticate(context.Context, http.Header) (auth.Principal, error) {
+	return a.principal, nil
+}
 
 func TestReportsDB(t *testing.T) {
 	runtimeURL, migratorURL := os.Getenv("DATABASE_URL"), os.Getenv("MIGRATOR_DATABASE_URL")
@@ -45,6 +55,39 @@ func TestReportsDB(t *testing.T) {
 	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
 		t.Fatal(err)
 	}
+	foreignSlug := slug + "-other"
+	var foreignTenantID, foreignProductID string
+	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, foreignSlug).Scan(&foreignTenantID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cleanupCancel()
+		tx, err := migrator.Begin(cleanupCtx)
+		if err != nil {
+			t.Errorf("begin foreign cleanup: %v", err)
+			return
+		}
+		if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+foreignTenantID+"'"); err != nil {
+			_ = tx.Rollback(cleanupCtx)
+			t.Errorf("bind foreign cleanup tenant: %v", err)
+			return
+		}
+		for _, table := range []string{"products", "company_settings"} {
+			if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", foreignTenantID); err != nil {
+				_ = tx.Rollback(cleanupCtx)
+				t.Errorf("cleanup foreign %s: %v", table, err)
+				return
+			}
+		}
+		if err := tx.Commit(cleanupCtx); err != nil {
+			t.Errorf("commit foreign cleanup: %v", err)
+			return
+		}
+		if _, err := migrator.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, foreignTenantID); err != nil {
+			t.Errorf("cleanup foreign tenant: %v", err)
+		}
+	})
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cleanupCancel()
@@ -133,6 +176,24 @@ func TestReportsDB(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	foreignTx, err := migrator.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer foreignTx.Rollback(ctx)
+	if _, err := foreignTx.Exec(ctx, "SET LOCAL application_name = 'estoque."+foreignTenantID+"'"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := foreignTx.Exec(ctx, `INSERT INTO company_settings (tenant_id,company_name,country_code,region_code,default_locale,currency_code,timezone,fiscal_document_required) VALUES ($1,'Other reports test','BR','SP','pt-BR','BRL','America/Sao_Paulo',false)`, foreignTenantID); err != nil {
+		t.Fatal(err)
+	}
+	if err := foreignTx.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,content_locale,sale_price) VALUES ($1,gen_random_uuid(),'OTHER-SKU','Other tenant product','pt-BR',99.00) RETURNING id::STRING`, foreignTenantID).Scan(&foreignProductID); err != nil {
+		t.Fatal(err)
+	}
+	if err := foreignTx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+
 	// Read through the runtime role and its tenant-scoped transaction.
 	var summary *stockv1.GetDailySummaryResponse
 	if err := runtime.WithTenant(ctx, tenant.ID(tenantID), func(reportTx pgx.Tx) error {
@@ -154,6 +215,24 @@ func TestReportsDB(t *testing.T) {
 	}
 	if !strings.HasPrefix(response.Body.String(), "\uFEFF") || !strings.Contains(response.Body.String(), "'=BAD") || !strings.Contains(response.Body.String(), "Café") {
 		t.Fatalf("product export missing BOM, formula protection, or data: %q", response.Body.String())
+	}
+	for _, fixture := range []struct {
+		tenantID, expectedSKU, hiddenSKU string
+	}{
+		{tenantID, "'=BAD", "OTHER-SKU"},
+		{foreignTenantID, "OTHER-SKU", "'=BAD"},
+	} {
+		service := &Service{
+			identity: reportsTestAuthenticator{principal: auth.Principal{UserID: userID, TenantID: tenant.ID(fixture.tenantID), Roles: []string{"admin"}}},
+			db:       runtime,
+		}
+		request := httptest.NewRequest(http.MethodGet, "/reports/exports/products", nil)
+		request.SetPathValue("dataset", "products")
+		export := httptest.NewRecorder()
+		service.ExportCSV(export, request)
+		if export.Code != http.StatusOK || !strings.Contains(export.Body.String(), fixture.expectedSKU) || strings.Contains(export.Body.String(), fixture.hiddenSKU) {
+			t.Fatalf("tenant %s product export status=%d expected SKU=%s hidden SKU=%s body=%q", fixture.tenantID, export.Code, fixture.expectedSKU, fixture.hiddenSKU, export.Body.String())
+		}
 	}
 
 	salesResponse := httptest.NewRecorder()
