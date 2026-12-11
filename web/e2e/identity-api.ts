@@ -66,7 +66,7 @@ const identity = {
   defaultLocale: 'pt-BR',
 };
 
-export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep, roleCodes: string[] = ['admin'], seedPendingCashRequest = false): Promise<void> {
+export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep, roleCodes: string[] = ['admin'], seedPendingCashRequest = false, seedOpenCashSession = false): Promise<void> {
   identity.roleCodes = roleCodes;
   let currentIdentityCalls = 0;
   const categories = [{ id: 'cat-1', name: 'Bebidas', active: true }];
@@ -83,10 +83,12 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
   const cashRequests: Record<string, unknown>[] = [];
   const sales: ReturnType<typeof create<typeof SaleSchema>>[] = [];
   const saleReturns: ReturnType<typeof create<typeof SaleReturnSchema>>[] = [];
-  if (seedPendingCashRequest) {
+  if (seedOpenCashSession || seedPendingCashRequest) {
     cashSession = { id: 'session-1', registerId: 'register-1', registerCode: 'CX-01', registerName: 'Caixa principal',
       openedBy: identity.userId, openingFloat: 10000n, expectedCash: 10000n,
       openedAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 } };
+  }
+  if (seedPendingCashRequest) {
     cashRequests.push({ id: 'request-1', sessionId: 'session-1', kind: CashMovementKind.SUPPLY,
       amount: 500n, reason: 'Troco adicional', requestedBy: 'seller-1', status: 'pending',
       createdAt: { seconds: BigInt(Math.floor(Date.now() / 1000)), nanos: 0 } });

@@ -7,6 +7,7 @@ import { getCashSessionMessage } from '../src/app/cash/cash-session-translations
 import { getSalesMessage } from '../src/app/sales/sales-translations';
 import { supportedInterfaceLocales } from '../src/app/locale-translations';
 import { getPublicCatalogCopy } from '../src/app/public-catalog/public-catalog-translations';
+import { capturePageScreenshot } from './capture-screenshot';
 import { mockIdentityApi, testCredentials } from './identity-api';
 
 test('captures all documented screens after their data loads', async ({ page }) => {
@@ -51,7 +52,7 @@ test('captures all documented screens after their data loads', async ({ page }) 
             await expect(page.getByRole('heading', { name: getSalesMessage(locale, 'title'), exact: true })).toBeVisible();
             await expect(page.getByText('CAF-001')).toBeVisible();
           }
-          await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/${filename}-${theme}.png`), fullPage: true });
+          await capturePageScreenshot(page, resolve(process.cwd(), `../docs/screenshots/${locale}/${filename}-${theme}.png`));
         }
       }
     }
@@ -79,7 +80,7 @@ test('captures all documented screens after their data loads', async ({ page }) 
       await expect(page.getByRole('heading', { name: 'Caixa principal · CX-01' })).toBeVisible();
     }
     if (route === '/sales') await expect(page.getByText('CAF-001')).toBeVisible();
-    await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${filename}`), fullPage: true });
+    await capturePageScreenshot(page, resolve(process.cwd(), `../docs/screenshots/${filename}`));
   }
 
   for (const theme of ['light', 'dark'] as const) {
@@ -88,21 +89,19 @@ test('captures all documented screens after their data loads', async ({ page }) 
     await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
     await expect(page.getByRole('heading', { name: getSalesMessage('pt-BR', 'title'), exact: true })).toBeVisible();
     await expect(page.getByText('CAF-001')).toBeVisible();
-    await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/pt-BR/sales-${theme}.png`), fullPage: true });
+    await capturePageScreenshot(page, resolve(process.cwd(), `../docs/screenshots/pt-BR/sales-${theme}.png`));
   }
 });
 
 test('captures the cash session in every locale and theme', async ({ page }) => {
   test.setTimeout(180_000);
-  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['admin']);
+  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['admin'], false, true);
   await page.goto('/');
   await page.getByLabel('E-mail').fill(testCredentials.email);
   await page.getByLabel('Senha').fill(testCredentials.password);
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'loja-demo' }).click();
   await page.goto('/cash');
-  await page.getByLabel(`${getCashSessionMessage('pt-BR', 'openingFloat')} (BRL)`).fill('100,00');
-  await page.getByRole('button', { name: getCashSessionMessage('pt-BR', 'openSession') }).click();
   for (const locale of supportedInterfaceLocales) {
     await mkdir(resolve(process.cwd(), `../docs/screenshots/${locale}`), { recursive: true });
     for (const theme of ['light', 'dark'] as const) {
@@ -110,7 +109,7 @@ test('captures the cash session in every locale and theme', async ({ page }) => 
       await page.goto(`/cash?locale=${locale}`);
       await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
       await expect(page.getByRole('heading', { name: /CX-01/ })).toBeVisible({ timeout: 15_000 });
-      await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/cash-session-${theme}.png`), fullPage: true });
+      await capturePageScreenshot(page, resolve(process.cwd(), `../docs/screenshots/${locale}/cash-session-${theme}.png`));
     }
   }
 });
@@ -136,7 +135,7 @@ test('captures the public catalogue in every locale and theme', async ({ page })
       await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
       await expect(page.getByRole('heading', { name: getPublicCatalogCopy(locale).title })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Café' })).toBeVisible();
-      await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/public-catalog-${theme}.png`), fullPage: true });
+      await capturePageScreenshot(page, resolve(process.cwd(), `../docs/screenshots/${locale}/public-catalog-${theme}.png`));
     }
   }
 });
