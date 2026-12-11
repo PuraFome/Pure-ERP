@@ -1,36 +1,42 @@
 # Pure ERP
 
 [![CI](https://github.com/PuraFome/Pure-ERP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PuraFome/Pure-ERP/actions/workflows/ci.yml)
-[![Licença: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](LICENSE)
+[![Licença: AGPL-3.0-only](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0--only-blue.svg)](LICENSE)
 
-ERP open source para pequenas lojas, com gestão de produtos, estoque, caixa e vendas em uma aplicação web multiempresa.
+ERP open source para pequenas lojas. O Pure ERP reúne produtos, estoque, caixa e vendas em uma aplicação web multiempresa, com interface disponível em 25 idiomas.
 
-[Documentação](docs/index.md) · [Início rápido](#executar-localmente) · [Verificações](#verificações) · [Contribuir](#contribuir) · [Licença](#licença)
+**Estado:** MVP em desenvolvimento. O software ainda não está pronto para operação comercial ou emissão fiscal em produção. Consulte o [plano do MVP](docs/index.md#estado-da-implementação) para acompanhar o que está implementado e o que falta.
 
-> **Status:** MVP em desenvolvimento. O projeto ainda não está pronto para operação comercial ou emissão fiscal em produção. A NFC-e e os requisitos de implantação por mercado seguem pendentes.
+[Documentação](docs/index.md) · [Instalação](#instalação) · [Desenvolvimento](#desenvolvimento) · [Contribuição](#contribuição) · [Licença](#licença)
 
-## O que já funciona
+## Recursos
 
-- Empresas e usuários com autenticação, TOTP e perfis de acesso.
-- Cadastro de produtos e categorias, busca por SKU e código de barras.
-- Importação inicial de produtos e saldos por CSV, com prévia e confirmação integral.
-- Estoque com livro-razão, ajustes auditáveis e isolamento entre empresas.
-- Terminais e sessões de caixa, com pedidos de entrada e retirada de numerário.
-- Vendas com pagamentos divididos, recibo não fiscal e devoluções.
-- Catálogo público opcional em `/store/{slug}`, sem expor quantidades exatas de estoque.
-- Interface traduzida para 25 idiomas.
+- **Produtos e categorias:** cadastro, busca por nome, SKU e código de barras, ativação e importação inicial por CSV com prévia.
+- **Estoque:** saldos, entradas, ajustes auditáveis, histórico de movimentações e isolamento entre empresas.
+- **Caixa:** terminais, abertura e fechamento de sessões e pedidos de suprimento ou retirada com aprovação.
+- **Vendas:** carrinho, pagamentos divididos, recibo não fiscal e devoluções com controle de estoque e aprovação de reembolsos.
+- **Catálogo público:** publicação opcional de produtos por loja, sem expor quantidades exatas de estoque.
+- **Acesso:** autenticação, perfis de permissão por função, proteção de sessão e TOTP obrigatório para administradores.
+- **Interface:** tema claro, escuro ou do sistema e traduções para 25 idiomas.
 
-**Ainda em desenvolvimento:** integração NFC-e/SEFAZ, solicitações de reposição, relatórios, exportação CSV, convites, recuperação de senha e preparação de infraestrutura para produção. O [plano do MVP](docs/index.md) apresenta o estado e os critérios por área.
+Relatórios e exportação CSV estão em implementação. Integração fiscal brasileira (NFC-e/SEFAZ), convites e recuperação de senha também não estão disponíveis. O catálogo ainda não recebe solicitações de reposição. Consulte os [requisitos do produto](requisitos_mvp_estoque_vendas.md) e o [estado detalhado do MVP](docs/index.md).
 
 ## Capturas de tela
 
-Veja as telas e os idiomas disponíveis na [documentação do projeto](docs/index.md#telas-atuais). As capturas são geradas pelos testes Playwright nos temas claro e escuro.
+As capturas da aplicação nos temas claro e escuro estão na [documentação visual](docs/index.md#telas-atuais). Elas são geradas pelos fluxos Playwright do projeto.
 
-## Executar localmente
+## Instalação
 
-O ambiente de desenvolvimento usa Docker Compose. Requer Docker Desktop com Compose e Git. Os serviços de API, interface, banco e migração rodam nos containers do projeto.
+O ambiente local roda com Docker Compose. Você precisa do Docker Desktop com Compose e do Git. Os serviços de interface, API, banco de dados e migrações são executados nos containers do projeto.
 
-Gere uma chave local para criptografar os segredos TOTP. Mantenha o mesmo valor no arquivo `.env` entre inicializações:
+Clone o repositório e entre na pasta:
+
+```powershell
+git clone https://github.com/PuraFome/Pure-ERP.git
+Set-Location Pure-ERP
+```
+
+Crie uma chave local para criptografar os segredos TOTP. Mantenha o mesmo valor em `.env` nas próximas inicializações:
 
 ```powershell
 if (-not (Test-Path .env)) { New-Item -ItemType File .env | Out-Null }
@@ -54,11 +60,13 @@ Em outro terminal, inicie a interface:
 docker compose exec workspace npm --prefix web start -- --host 0.0.0.0
 ```
 
-A interface fica em [http://localhost:4200](http://localhost:4200) e a verificação da API em [http://localhost:8080/healthz](http://localhost:8080/healthz). O ambiente local não representa uma configuração de produção. O provisionamento de uma empresa é manual; veja os [passos e parâmetros completos](docs/index.md).
+A interface ficará em [http://localhost:4200](http://localhost:4200); a verificação de saúde da API fica em [http://localhost:8080/healthz](http://localhost:8080/healthz). O provisionamento inicial de uma empresa é manual. Veja os [passos completos e parâmetros](docs/index.md).
 
-## Verificações
+> Esse ambiente serve para desenvolvimento e avaliação. Ele não configura uma implantação de produção.
 
-Execute a suíte no container `workspace`:
+## Desenvolvimento
+
+Execute as verificações no container `workspace`:
 
 ```powershell
 docker compose exec -T workspace go test ./...
@@ -67,32 +75,33 @@ docker compose exec -T workspace npm --prefix web test -- --watch=false
 docker compose exec -T workspace npm --prefix web run test:e2e
 ```
 
-Para executar os testes de integração com CockroachDB (incluindo a disputa concorrente pela última unidade), aplique primeiro as migrações com `docker compose run --rm migrate` e rode:
+Para os testes de integração com CockroachDB, aplique primeiro as migrações e execute:
 
 ```powershell
+docker compose run --rm migrate
 docker compose run -T --rm -v pure-erp_cockroach-runtime-certs:/cockroach/runtime-certs:ro -e "DATABASE_URL=postgres://runtime@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/runtime-certs/ca.crt&sslcert=/cockroach/runtime-certs/client.runtime.crt&sslkey=/cockroach/runtime-certs/client.runtime.key" migrate go test ./... -count=1
 ```
 
-Esse comando usa a credencial de migração para preparar/limpar dados de teste e a identidade de runtime para a aplicação, mantendo os testes de integração habilitados.
+O CI também verifica contratos Protocol Buffers, formatação e análise Go, build da interface e cobertura dos idiomas e da documentação. Para alterar contratos, edite os arquivos em `proto/` e regenere os clientes:
 
-O CI também verifica geração e compatibilidade dos contratos Protocol Buffers, formatação e análise Go, build do frontend e idiomas/documentação. Para atualizar contratos, edite `proto/` e gere os clientes versionados com `npm exec --prefix web -- buf generate`.
+```powershell
+docker compose exec -T workspace npm exec --prefix web -- buf generate
+```
 
-## Arquitetura e documentação
+## Arquitetura
 
-O backend usa Go e Connect RPC; a interface é Angular. CockroachDB armazena os dados com transações serializáveis e Row-Level Security por empresa. Contratos Protocol Buffers compartilhados geram os clientes Go e TypeScript. Docker Compose define o ambiente de desenvolvimento e separa as credenciais de execução das credenciais de migração.
+O backend usa Go e Connect RPC; a interface usa Angular. Os contratos Protocol Buffers geram clientes Go e TypeScript. CockroachDB armazena dados com transações serializáveis e Row-Level Security por empresa. Docker Compose define o ambiente local e separa credenciais de execução e de migração.
 
-- [Visão geral, estado do MVP e plano de entrega](docs/index.md)
-- [Requisitos e decisões de produto](requisitos_mvp_estoque_vendas.md)
-- [Documentação das capturas e dos idiomas](docs/)
+Veja a [visão geral da arquitetura e das rotas](docs/index.md#rotas-e-código) e a [documentação do projeto](docs/).
 
-## Comunidade
+## Contribuição
 
-Use as [issues do GitHub](https://github.com/PuraFome/Pure-ERP/issues) para relatar problemas ou propor melhorias. Antes de abrir uma issue, consulte o [estado do MVP](docs/index.md#estado-da-implementação) e os [requisitos do produto](requisitos_mvp_estoque_vendas.md) para verificar o escopo já decidido.
+Issues e pull requests são bem-vindos. Para propor uma mudança maior, abra uma issue com o problema e o escopo. Ao enviar um pull request, descreva a alteração e as verificações executadas.
 
-## Contribuir
-
-Contribuições são bem-vindas. Abra uma issue para discutir mudanças maiores e um pull request com contexto, escopo e verificações executadas. Mudanças nos contratos devem incluir os arquivos gerados; alterações visíveis precisam atualizar traduções e documentação conforme os padrões do projeto.
+Mudanças visíveis para usuários devem atualizar os 25 idiomas. Mudanças de comportamento também devem atualizar os requisitos ou a documentação em `docs/`, conforme o caso. Consulte o [plano do MVP](docs/index.md) antes de iniciar trabalho em uma área ainda não definida.
 
 ## Licença
 
-O código original deste projeto está disponível sob a **GNU Affero General Public License v3.0 somente** (AGPL-3.0-only). Em especial, a seção 13 exige que uma versão modificada ofereça seu código-fonte correspondente aos usuários que interagem com ela pela rede. Consulte [LICENSE](LICENSE). Componentes de terceiros mantêm suas próprias licenças e avisos.
+O código original do Pure ERP é disponibilizado sob a **GNU Affero General Public License v3.0 somente** (AGPL-3.0-only). A licença exige que usuários que interajam pela rede com uma versão modificada possam obter o código-fonte correspondente, conforme a seção 13.
+
+Leia o texto integral em [`LICENSE`](LICENSE). Dependências e outros componentes de terceiros podem ter licenças e avisos próprios.
