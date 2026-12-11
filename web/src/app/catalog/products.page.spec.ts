@@ -17,6 +17,8 @@ describe('route /catalog/products', () => {
     updateProduct: ReturnType<typeof vi.fn>;
     setProductPrice: ReturnType<typeof vi.fn>;
     deactivateProduct: ReturnType<typeof vi.fn>;
+    previewCatalogCsvImport: ReturnType<typeof vi.fn>;
+    commitCatalogCsvImport: ReturnType<typeof vi.fn>;
   };
   let identityClient: { getCurrentIdentity: ReturnType<typeof vi.fn> };
 
@@ -28,6 +30,8 @@ describe('route /catalog/products', () => {
       updateProduct: vi.fn().mockResolvedValue({ product }),
       setProductPrice: vi.fn().mockResolvedValue({ product }),
       deactivateProduct: vi.fn().mockResolvedValue({ product: { ...product, active: false } }),
+      previewCatalogCsvImport: vi.fn().mockResolvedValue({ rowCount: 1, validRowCount: 1, issues: [] }),
+      commitCatalogCsvImport: vi.fn().mockResolvedValue({ importId: 'import-1', productCount: 1, openingMovementCount: 1, replayed: false }),
     };
     identityClient = { getCurrentIdentity: vi.fn().mockResolvedValue({ roleCodes: ['stock'], currencyCode: 'BRL', defaultLocale: 'pt-BR' }) };
     await TestBed.configureTestingModule({
@@ -58,6 +62,33 @@ describe('route /catalog/products', () => {
     expect(root.textContent).toContain('7891234567890');
     expect(root.textContent).toContain('Café');
     expect(root.querySelector('[data-testid="new-product"]')).toBeTruthy();
+    expect(root.querySelector('[data-testid="csv-import-file"]')).toBeNull();
+  });
+
+  it('previews and confirms a CSV import only for administrators', async () => {
+    identityClient.getCurrentIdentity.mockResolvedValueOnce({ roleCodes: ['admin'], currencyCode: 'BRL', defaultLocale: 'pt-BR' });
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-testid="csv-import-file"]')).toBeTruthy();
+    const page = fixture.componentInstance as unknown as {
+      csvContent: string;
+      csvIdempotencyKey: string;
+      previewCsv(): Promise<void>;
+      commitCsv(): Promise<void>;
+    };
+    page.csvContent = 'sku,name,description,category,price,initial_quantity,low_stock_threshold,barcode,content_locale\nSKU-2,Chá,,,8.00,4,,,pt-BR\n';
+    page.csvIdempotencyKey = '88888888-8888-4888-8888-888888888888';
+    await page.previewCsv();
+    fixture.detectChanges();
+    expect(catalogClient.previewCatalogCsvImport).toHaveBeenCalledWith(expect.objectContaining({ csvContent: page.csvContent }));
+    expect(root.querySelector('[data-testid="csv-import-confirm"]')).toBeTruthy();
+    await page.commitCsv();
+    fixture.detectChanges();
+    expect(catalogClient.commitCatalogCsvImport).toHaveBeenCalledWith(expect.objectContaining({
+      csvContent: page.csvContent,
+      idempotencyKey: page.csvIdempotencyKey,
+    }));
+    expect(root.textContent).toContain('Importação concluída: 1 produtos.');
   });
 
   it('keeps public publication disabled unless the catalog manager opts in', async () => {

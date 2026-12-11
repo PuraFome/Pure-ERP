@@ -13,13 +13,14 @@ ERP open source para pequenas lojas, com gestão de produtos, estoque, caixa e v
 
 - Empresas e usuários com autenticação, TOTP e perfis de acesso.
 - Cadastro de produtos e categorias, busca por SKU e código de barras.
+- Importação inicial de produtos e saldos por CSV, com prévia e confirmação integral.
 - Estoque com livro-razão, ajustes auditáveis e isolamento entre empresas.
 - Terminais e sessões de caixa, com pedidos de entrada e retirada de numerário.
 - Vendas com pagamentos divididos, recibo não fiscal e devoluções.
 - Catálogo público opcional em `/store/{slug}`, sem expor quantidades exatas de estoque.
 - Interface traduzida para 25 idiomas.
 
-**Ainda em desenvolvimento:** integração NFC-e/SEFAZ, solicitações de reposição, relatórios, importação inicial e exportação CSV, convites, recuperação de senha e preparação de infraestrutura para produção. A próxima entrega planejada é importar produtos e saldos iniciais por CSV com prévia, validação integral e confirmação transacional. O [plano do MVP](docs/index.md) apresenta o estado e os critérios por área.
+**Ainda em desenvolvimento:** integração NFC-e/SEFAZ, solicitações de reposição, relatórios, exportação CSV, convites, recuperação de senha e preparação de infraestrutura para produção. O [plano do MVP](docs/index.md) apresenta o estado e os critérios por área.
 
 ## Capturas de tela
 

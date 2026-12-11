@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file stock/v1/catalog.proto.
  */
 export const file_stock_v1_catalog: GenFile = /*@__PURE__*/
-  fileDesc("ChZzdG9jay92MS9jYXRhbG9nLnByb3RvEghzdG9jay52MSKUAQoIQ2F0ZWdvcnkSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZhY3RpdmUYAyABKAgSLgoKY3JlYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiMQoVTGlzdENhdGVnb3JpZXNSZXF1ZXN0EhgKEGluY2x1ZGVfaW5hY3RpdmUYASABKAgiQAoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRImCgpjYXRlZ29yaWVzGAEgAygLMhIuc3RvY2sudjEuQ2F0ZWdvcnkiJQoVQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0EgwKBG5hbWUYASABKAkiPgoWQ3JlYXRlQ2F0ZWdvcnlSZXNwb25zZRIkCghjYXRlZ29yeRgBIAEoCzISLnN0b2NrLnYxLkNhdGVnb3J5IkEKFVVwZGF0ZUNhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg4KBmFjdGl2ZRgDIAEoCCI+ChZVcGRhdGVDYXRlZ29yeVJlc3BvbnNlEiQKCGNhdGVnb3J5GAEgASgLMhIuc3RvY2sudjEuQ2F0ZWdvcnkijgMKB1Byb2R1Y3QSCgoCaWQYASABKAkSCwoDc2t1GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSFgoOY29udGVudF9sb2NhbGUYBSABKAkSEwoLY2F0ZWdvcnlfaWQYBiABKAkSJgoKc2FsZV9wcmljZRgHIAEoCzISLmdvb2dsZS50eXBlLk1vbmV5EgwKBHVuaXQYCCABKAkSIAoTbG93X3N0b2NrX3RocmVzaG9sZBgJIAEoA0gAiAEBEhEKCWltYWdlX3VybBgKIAEoCRIOCgZhY3RpdmUYCyABKAgSLgoKY3JlYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHYmFyY29kZRgOIAEoCRIWCg5wdWJsaWNfdmlzaWJsZRgPIAEoCEIWChRfbG93X3N0b2NrX3RocmVzaG9sZCJ5ChNMaXN0UHJvZHVjdHNSZXF1ZXN0EhgKEGluY2x1ZGVfaW5hY3RpdmUYASABKAgSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFEhQKDHNlYXJjaF9xdWVyeRgEIAEoCRITCgtjYXRlZ29yeV9pZBgFIAEoCSJQChRMaXN0UHJvZHVjdHNSZXNwb25zZRIjCghwcm9kdWN0cxgBIAMoCzIRLnN0b2NrLnYxLlByb2R1Y3QSEwoLdG90YWxfY291bnQYAiABKAMiHwoRR2V0UHJvZHVjdFJlcXVlc3QSCgoCaWQYASABKAkiOAoSR2V0UHJvZHVjdFJlc3BvbnNlEiIKB3Byb2R1Y3QYASABKAsyES5zdG9jay52MS5Qcm9kdWN0IpECChRDcmVhdGVQcm9kdWN0UmVxdWVzdBILCgNza3UYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIWCg5jb250ZW50X2xvY2FsZRgEIAEoCRITCgtjYXRlZ29yeV9pZBgFIAEoCRIgChNsb3dfc3RvY2tfdGhyZXNob2xkGAYgASgDSACIAQESEQoJaW1hZ2VfdXJsGAcgASgJEiYKCnNhbGVfcHJpY2UYCCABKAsyEi5nb29nbGUudHlwZS5Nb25leRIPCgdiYXJjb2RlGAkgASgJEhYKDnB1YmxpY192aXNpYmxlGAogASgIQhYKFF9sb3dfc3RvY2tfdGhyZXNob2xkIjsKFUNyZWF0ZVByb2R1Y3RSZXNwb25zZRIiCgdwcm9kdWN0GAEgASgLMhEuc3RvY2sudjEuUHJvZHVjdCKFAgoUVXBkYXRlUHJvZHVjdFJlcXVlc3QSCgoCaWQYASABKAkSCwoDc2t1GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSFgoOY29udGVudF9sb2NhbGUYBSABKAkSEwoLY2F0ZWdvcnlfaWQYBiABKAkSIAoTbG93X3N0b2NrX3RocmVzaG9sZBgHIAEoA0gAiAEBEhEKCWltYWdlX3VybBgIIAEoCRIOCgZhY3RpdmUYCSABKAgSDwoHYmFyY29kZRgKIAEoCRIWCg5wdWJsaWNfdmlzaWJsZRgLIAEoCEIWChRfbG93X3N0b2NrX3RocmVzaG9sZCI7ChVVcGRhdGVQcm9kdWN0UmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QiTAoWU2V0UHJvZHVjdFByaWNlUmVxdWVzdBIKCgJpZBgBIAEoCRImCgpzYWxlX3ByaWNlGAIgASgLMhIuZ29vZ2xlLnR5cGUuTW9uZXkiPQoXU2V0UHJvZHVjdFByaWNlUmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QiJgoYRGVhY3RpdmF0ZVByb2R1Y3RSZXF1ZXN0EgoKAmlkGAEgASgJIj8KGURlYWN0aXZhdGVQcm9kdWN0UmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QygQYKDkNhdGFsb2dTZXJ2aWNlElMKDkxpc3RDYXRlZ29yaWVzEh8uc3RvY2sudjEuTGlzdENhdGVnb3JpZXNSZXF1ZXN0GiAuc3RvY2sudjEuTGlzdENhdGVnb3JpZXNSZXNwb25zZRJTCg5DcmVhdGVDYXRlZ29yeRIfLnN0b2NrLnYxLkNyZWF0ZUNhdGVnb3J5UmVxdWVzdBogLnN0b2NrLnYxLkNyZWF0ZUNhdGVnb3J5UmVzcG9uc2USUwoOVXBkYXRlQ2F0ZWdvcnkSHy5zdG9jay52MS5VcGRhdGVDYXRlZ29yeVJlcXVlc3QaIC5zdG9jay52MS5VcGRhdGVDYXRlZ29yeVJlc3BvbnNlEk0KDExpc3RQcm9kdWN0cxIdLnN0b2NrLnYxLkxpc3RQcm9kdWN0c1JlcXVlc3QaHi5zdG9jay52MS5MaXN0UHJvZHVjdHNSZXNwb25zZRJHCgpHZXRQcm9kdWN0Ehsuc3RvY2sudjEuR2V0UHJvZHVjdFJlcXVlc3QaHC5zdG9jay52MS5HZXRQcm9kdWN0UmVzcG9uc2USUAoNQ3JlYXRlUHJvZHVjdBIeLnN0b2NrLnYxLkNyZWF0ZVByb2R1Y3RSZXF1ZXN0Gh8uc3RvY2sudjEuQ3JlYXRlUHJvZHVjdFJlc3BvbnNlElAKDVVwZGF0ZVByb2R1Y3QSHi5zdG9jay52MS5VcGRhdGVQcm9kdWN0UmVxdWVzdBofLnN0b2NrLnYxLlVwZGF0ZVByb2R1Y3RSZXNwb25zZRJWCg9TZXRQcm9kdWN0UHJpY2USIC5zdG9jay52MS5TZXRQcm9kdWN0UHJpY2VSZXF1ZXN0GiEuc3RvY2sudjEuU2V0UHJvZHVjdFByaWNlUmVzcG9uc2USXAoRRGVhY3RpdmF0ZVByb2R1Y3QSIi5zdG9jay52MS5EZWFjdGl2YXRlUHJvZHVjdFJlcXVlc3QaIy5zdG9jay52MS5EZWFjdGl2YXRlUHJvZHVjdFJlc3BvbnNlQjZaNGdpdGh1Yi5jb20vUHVyYUZvbWUvUHVyZS1FUlAvZ2VuL2dvL3N0b2NrL3YxO3N0b2NrdjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_google_type_money]);
+  fileDesc("ChZzdG9jay92MS9jYXRhbG9nLnByb3RvEghzdG9jay52MSKUAQoIQ2F0ZWdvcnkSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZhY3RpdmUYAyABKAgSLgoKY3JlYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiMQoVTGlzdENhdGVnb3JpZXNSZXF1ZXN0EhgKEGluY2x1ZGVfaW5hY3RpdmUYASABKAgiQAoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRImCgpjYXRlZ29yaWVzGAEgAygLMhIuc3RvY2sudjEuQ2F0ZWdvcnkiJQoVQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0EgwKBG5hbWUYASABKAkiPgoWQ3JlYXRlQ2F0ZWdvcnlSZXNwb25zZRIkCghjYXRlZ29yeRgBIAEoCzISLnN0b2NrLnYxLkNhdGVnb3J5IkEKFVVwZGF0ZUNhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg4KBmFjdGl2ZRgDIAEoCCI+ChZVcGRhdGVDYXRlZ29yeVJlc3BvbnNlEiQKCGNhdGVnb3J5GAEgASgLMhIuc3RvY2sudjEuQ2F0ZWdvcnkijgMKB1Byb2R1Y3QSCgoCaWQYASABKAkSCwoDc2t1GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSFgoOY29udGVudF9sb2NhbGUYBSABKAkSEwoLY2F0ZWdvcnlfaWQYBiABKAkSJgoKc2FsZV9wcmljZRgHIAEoCzISLmdvb2dsZS50eXBlLk1vbmV5EgwKBHVuaXQYCCABKAkSIAoTbG93X3N0b2NrX3RocmVzaG9sZBgJIAEoA0gAiAEBEhEKCWltYWdlX3VybBgKIAEoCRIOCgZhY3RpdmUYCyABKAgSLgoKY3JlYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHYmFyY29kZRgOIAEoCRIWCg5wdWJsaWNfdmlzaWJsZRgPIAEoCEIWChRfbG93X3N0b2NrX3RocmVzaG9sZCJ5ChNMaXN0UHJvZHVjdHNSZXF1ZXN0EhgKEGluY2x1ZGVfaW5hY3RpdmUYASABKAgSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFEhQKDHNlYXJjaF9xdWVyeRgEIAEoCRITCgtjYXRlZ29yeV9pZBgFIAEoCSJQChRMaXN0UHJvZHVjdHNSZXNwb25zZRIjCghwcm9kdWN0cxgBIAMoCzIRLnN0b2NrLnYxLlByb2R1Y3QSEwoLdG90YWxfY291bnQYAiABKAMiHwoRR2V0UHJvZHVjdFJlcXVlc3QSCgoCaWQYASABKAkiOAoSR2V0UHJvZHVjdFJlc3BvbnNlEiIKB3Byb2R1Y3QYASABKAsyES5zdG9jay52MS5Qcm9kdWN0IpECChRDcmVhdGVQcm9kdWN0UmVxdWVzdBILCgNza3UYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIWCg5jb250ZW50X2xvY2FsZRgEIAEoCRITCgtjYXRlZ29yeV9pZBgFIAEoCRIgChNsb3dfc3RvY2tfdGhyZXNob2xkGAYgASgDSACIAQESEQoJaW1hZ2VfdXJsGAcgASgJEiYKCnNhbGVfcHJpY2UYCCABKAsyEi5nb29nbGUudHlwZS5Nb25leRIPCgdiYXJjb2RlGAkgASgJEhYKDnB1YmxpY192aXNpYmxlGAogASgIQhYKFF9sb3dfc3RvY2tfdGhyZXNob2xkIjsKFUNyZWF0ZVByb2R1Y3RSZXNwb25zZRIiCgdwcm9kdWN0GAEgASgLMhEuc3RvY2sudjEuUHJvZHVjdCKFAgoUVXBkYXRlUHJvZHVjdFJlcXVlc3QSCgoCaWQYASABKAkSCwoDc2t1GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSFgoOY29udGVudF9sb2NhbGUYBSABKAkSEwoLY2F0ZWdvcnlfaWQYBiABKAkSIAoTbG93X3N0b2NrX3RocmVzaG9sZBgHIAEoA0gAiAEBEhEKCWltYWdlX3VybBgIIAEoCRIOCgZhY3RpdmUYCSABKAgSDwoHYmFyY29kZRgKIAEoCRIWCg5wdWJsaWNfdmlzaWJsZRgLIAEoCEIWChRfbG93X3N0b2NrX3RocmVzaG9sZCI7ChVVcGRhdGVQcm9kdWN0UmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QiTAoWU2V0UHJvZHVjdFByaWNlUmVxdWVzdBIKCgJpZBgBIAEoCRImCgpzYWxlX3ByaWNlGAIgASgLMhIuZ29vZ2xlLnR5cGUuTW9uZXkiPQoXU2V0UHJvZHVjdFByaWNlUmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QiJgoYRGVhY3RpdmF0ZVByb2R1Y3RSZXF1ZXN0EgoKAmlkGAEgASgJIj8KGURlYWN0aXZhdGVQcm9kdWN0UmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QiTgoOQ3N2SW1wb3J0SXNzdWUSEwoLbGluZV9udW1iZXIYASABKAUSEwoLY29sdW1uX25hbWUYAiABKAkSEgoKaXNzdWVfY29kZRgDIAEoCSI1Ch5QcmV2aWV3Q2F0YWxvZ0NzdkltcG9ydFJlcXVlc3QSEwoLY3N2X2NvbnRlbnQYASABKAkidwofUHJldmlld0NhdGFsb2dDc3ZJbXBvcnRSZXNwb25zZRIRCglyb3dfY291bnQYASABKAUSFwoPdmFsaWRfcm93X2NvdW50GAIgASgFEigKBmlzc3VlcxgDIAMoCzIYLnN0b2NrLnYxLkNzdkltcG9ydElzc3VlIk0KHUNvbW1pdENhdGFsb2dDc3ZJbXBvcnRSZXF1ZXN0EhMKC2Nzdl9jb250ZW50GAEgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgCIAEoCSJ8Ch5Db21taXRDYXRhbG9nQ3N2SW1wb3J0UmVzcG9uc2USEQoJaW1wb3J0X2lkGAEgASgJEhUKDXByb2R1Y3RfY291bnQYAiABKAUSHgoWb3BlbmluZ19tb3ZlbWVudF9jb3VudBgDIAEoBRIQCghyZXBsYXllZBgEIAEoCDLeBwoOQ2F0YWxvZ1NlcnZpY2USUwoOTGlzdENhdGVnb3JpZXMSHy5zdG9jay52MS5MaXN0Q2F0ZWdvcmllc1JlcXVlc3QaIC5zdG9jay52MS5MaXN0Q2F0ZWdvcmllc1Jlc3BvbnNlElMKDkNyZWF0ZUNhdGVnb3J5Eh8uc3RvY2sudjEuQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0GiAuc3RvY2sudjEuQ3JlYXRlQ2F0ZWdvcnlSZXNwb25zZRJTCg5VcGRhdGVDYXRlZ29yeRIfLnN0b2NrLnYxLlVwZGF0ZUNhdGVnb3J5UmVxdWVzdBogLnN0b2NrLnYxLlVwZGF0ZUNhdGVnb3J5UmVzcG9uc2USTQoMTGlzdFByb2R1Y3RzEh0uc3RvY2sudjEuTGlzdFByb2R1Y3RzUmVxdWVzdBoeLnN0b2NrLnYxLkxpc3RQcm9kdWN0c1Jlc3BvbnNlEkcKCkdldFByb2R1Y3QSGy5zdG9jay52MS5HZXRQcm9kdWN0UmVxdWVzdBocLnN0b2NrLnYxLkdldFByb2R1Y3RSZXNwb25zZRJQCg1DcmVhdGVQcm9kdWN0Eh4uc3RvY2sudjEuQ3JlYXRlUHJvZHVjdFJlcXVlc3QaHy5zdG9jay52MS5DcmVhdGVQcm9kdWN0UmVzcG9uc2USUAoNVXBkYXRlUHJvZHVjdBIeLnN0b2NrLnYxLlVwZGF0ZVByb2R1Y3RSZXF1ZXN0Gh8uc3RvY2sudjEuVXBkYXRlUHJvZHVjdFJlc3BvbnNlElYKD1NldFByb2R1Y3RQcmljZRIgLnN0b2NrLnYxLlNldFByb2R1Y3RQcmljZVJlcXVlc3QaIS5zdG9jay52MS5TZXRQcm9kdWN0UHJpY2VSZXNwb25zZRJcChFEZWFjdGl2YXRlUHJvZHVjdBIiLnN0b2NrLnYxLkRlYWN0aXZhdGVQcm9kdWN0UmVxdWVzdBojLnN0b2NrLnYxLkRlYWN0aXZhdGVQcm9kdWN0UmVzcG9uc2USbgoXUHJldmlld0NhdGFsb2dDc3ZJbXBvcnQSKC5zdG9jay52MS5QcmV2aWV3Q2F0YWxvZ0NzdkltcG9ydFJlcXVlc3QaKS5zdG9jay52MS5QcmV2aWV3Q2F0YWxvZ0NzdkltcG9ydFJlc3BvbnNlEmsKFkNvbW1pdENhdGFsb2dDc3ZJbXBvcnQSJy5zdG9jay52MS5Db21taXRDYXRhbG9nQ3N2SW1wb3J0UmVxdWVzdBooLnN0b2NrLnYxLkNvbW1pdENhdGFsb2dDc3ZJbXBvcnRSZXNwb25zZUI2WjRnaXRodWIuY29tL1B1cmFGb21lL1B1cmUtRVJQL2dlbi9nby9zdG9jay92MTtzdG9ja3YxYgZwcm90bzM", [file_google_protobuf_timestamp, file_google_type_money]);
 
 /**
  * @generated from message stock.v1.Category
@@ -582,6 +582,131 @@ export const DeactivateProductResponseSchema: GenMessage<DeactivateProductRespon
   messageDesc(file_stock_v1_catalog, 19);
 
 /**
+ * @generated from message stock.v1.CsvImportIssue
+ */
+export type CsvImportIssue = Message<"stock.v1.CsvImportIssue"> & {
+  /**
+   * @generated from field: int32 line_number = 1;
+   */
+  lineNumber: number;
+
+  /**
+   * @generated from field: string column_name = 2;
+   */
+  columnName: string;
+
+  /**
+   * @generated from field: string issue_code = 3;
+   */
+  issueCode: string;
+};
+
+/**
+ * Describes the message stock.v1.CsvImportIssue.
+ * Use `create(CsvImportIssueSchema)` to create a new message.
+ */
+export const CsvImportIssueSchema: GenMessage<CsvImportIssue> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 20);
+
+/**
+ * @generated from message stock.v1.PreviewCatalogCsvImportRequest
+ */
+export type PreviewCatalogCsvImportRequest = Message<"stock.v1.PreviewCatalogCsvImportRequest"> & {
+  /**
+   * @generated from field: string csv_content = 1;
+   */
+  csvContent: string;
+};
+
+/**
+ * Describes the message stock.v1.PreviewCatalogCsvImportRequest.
+ * Use `create(PreviewCatalogCsvImportRequestSchema)` to create a new message.
+ */
+export const PreviewCatalogCsvImportRequestSchema: GenMessage<PreviewCatalogCsvImportRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 21);
+
+/**
+ * @generated from message stock.v1.PreviewCatalogCsvImportResponse
+ */
+export type PreviewCatalogCsvImportResponse = Message<"stock.v1.PreviewCatalogCsvImportResponse"> & {
+  /**
+   * @generated from field: int32 row_count = 1;
+   */
+  rowCount: number;
+
+  /**
+   * @generated from field: int32 valid_row_count = 2;
+   */
+  validRowCount: number;
+
+  /**
+   * @generated from field: repeated stock.v1.CsvImportIssue issues = 3;
+   */
+  issues: CsvImportIssue[];
+};
+
+/**
+ * Describes the message stock.v1.PreviewCatalogCsvImportResponse.
+ * Use `create(PreviewCatalogCsvImportResponseSchema)` to create a new message.
+ */
+export const PreviewCatalogCsvImportResponseSchema: GenMessage<PreviewCatalogCsvImportResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 22);
+
+/**
+ * @generated from message stock.v1.CommitCatalogCsvImportRequest
+ */
+export type CommitCatalogCsvImportRequest = Message<"stock.v1.CommitCatalogCsvImportRequest"> & {
+  /**
+   * @generated from field: string csv_content = 1;
+   */
+  csvContent: string;
+
+  /**
+   * @generated from field: string idempotency_key = 2;
+   */
+  idempotencyKey: string;
+};
+
+/**
+ * Describes the message stock.v1.CommitCatalogCsvImportRequest.
+ * Use `create(CommitCatalogCsvImportRequestSchema)` to create a new message.
+ */
+export const CommitCatalogCsvImportRequestSchema: GenMessage<CommitCatalogCsvImportRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 23);
+
+/**
+ * @generated from message stock.v1.CommitCatalogCsvImportResponse
+ */
+export type CommitCatalogCsvImportResponse = Message<"stock.v1.CommitCatalogCsvImportResponse"> & {
+  /**
+   * @generated from field: string import_id = 1;
+   */
+  importId: string;
+
+  /**
+   * @generated from field: int32 product_count = 2;
+   */
+  productCount: number;
+
+  /**
+   * @generated from field: int32 opening_movement_count = 3;
+   */
+  openingMovementCount: number;
+
+  /**
+   * @generated from field: bool replayed = 4;
+   */
+  replayed: boolean;
+};
+
+/**
+ * Describes the message stock.v1.CommitCatalogCsvImportResponse.
+ * Use `create(CommitCatalogCsvImportResponseSchema)` to create a new message.
+ */
+export const CommitCatalogCsvImportResponseSchema: GenMessage<CommitCatalogCsvImportResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 24);
+
+/**
  * @generated from service stock.v1.CatalogService
  */
 export const CatalogService: GenService<{
@@ -656,6 +781,22 @@ export const CatalogService: GenService<{
     methodKind: "unary";
     input: typeof DeactivateProductRequestSchema;
     output: typeof DeactivateProductResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.CatalogService.PreviewCatalogCsvImport
+   */
+  previewCatalogCsvImport: {
+    methodKind: "unary";
+    input: typeof PreviewCatalogCsvImportRequestSchema;
+    output: typeof PreviewCatalogCsvImportResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.CatalogService.CommitCatalogCsvImport
+   */
+  commitCatalogCsvImport: {
+    methodKind: "unary";
+    input: typeof CommitCatalogCsvImportRequestSchema;
+    output: typeof CommitCatalogCsvImportResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_stock_v1_catalog, 0);

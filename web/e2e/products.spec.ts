@@ -13,7 +13,7 @@ async function openProducts(page: import('@playwright/test').Page, role: 'stock'
   await page.getByRole('button', { name: 'loja-demo' }).click();
   await page.getByRole('link', { name: 'Produtos' }).click();
   await expect(page).toHaveURL(/\/catalog\/products$/);
-  await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Produtos', exact: true })).toBeVisible();
 }
 
 test('route /catalog/products creates, searches, edits and deactivates a product with image upload', async ({ page }) => {
@@ -77,6 +77,36 @@ test('administrators can change sale prices and the product route adapts to a mo
   await expect(page.locator('[data-product-id="product-1"]')).toContainText('R$ 21,75');
   const width = await page.locator('body').evaluate(element => element.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
+});
+
+test('administrators can preview and confirm an all-valid initial catalogue CSV', async ({ page }) => {
+  await openProducts(page, 'admin');
+  let committedContent = '';
+  await page.route('**/api/stock.v1.CatalogService/PreviewCatalogCsvImport', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ rowCount: 1, validRowCount: 1, issues: [] }),
+  }));
+  await page.route('**/api/stock.v1.CatalogService/CommitCatalogCsvImport', async route => {
+    committedContent = (route.request().postDataJSON() as { csvContent: string }).csvContent;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ importId: 'import-1', productCount: 1, openingMovementCount: 1, replayed: false }),
+    });
+  });
+
+  const csv = 'sku,name,description,category,price,initial_quantity,low_stock_threshold,barcode,content_locale\nCHA-002,Chá verde,,Bebidas,12.50,4,,,pt-BR\n';
+  await page.getByTestId('csv-import-file').setInputFiles({
+    name: 'catalogo.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv, 'utf8'),
+  });
+  await page.getByTestId('csv-import-preview').click();
+  await expect(page.locator('.csv-import-preview')).toContainText('Linhas válidas: 1 de 1.');
+  await page.getByTestId('csv-import-confirm').click();
+  await expect(page.getByRole('status')).toContainText(getProductMessage('pt-BR', 'csvSuccess').replace('{count}', '1'));
+  expect(committedContent).toBe(csv);
 });
 
 test('product route renders translated labels in every supported locale', async ({ page }) => {

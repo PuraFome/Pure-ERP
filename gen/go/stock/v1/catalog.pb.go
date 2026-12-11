@@ -1263,6 +1263,290 @@ func (x *DeactivateProductResponse) GetProduct() *Product {
 	return nil
 }
 
+type CsvImportIssue struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LineNumber    int32                  `protobuf:"varint,1,opt,name=line_number,json=lineNumber,proto3" json:"line_number,omitempty"`
+	ColumnName    string                 `protobuf:"bytes,2,opt,name=column_name,json=columnName,proto3" json:"column_name,omitempty"`
+	IssueCode     string                 `protobuf:"bytes,3,opt,name=issue_code,json=issueCode,proto3" json:"issue_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CsvImportIssue) Reset() {
+	*x = CsvImportIssue{}
+	mi := &file_stock_v1_catalog_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CsvImportIssue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CsvImportIssue) ProtoMessage() {}
+
+func (x *CsvImportIssue) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_catalog_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CsvImportIssue.ProtoReflect.Descriptor instead.
+func (*CsvImportIssue) Descriptor() ([]byte, []int) {
+	return file_stock_v1_catalog_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *CsvImportIssue) GetLineNumber() int32 {
+	if x != nil {
+		return x.LineNumber
+	}
+	return 0
+}
+
+func (x *CsvImportIssue) GetColumnName() string {
+	if x != nil {
+		return x.ColumnName
+	}
+	return ""
+}
+
+func (x *CsvImportIssue) GetIssueCode() string {
+	if x != nil {
+		return x.IssueCode
+	}
+	return ""
+}
+
+type PreviewCatalogCsvImportRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CsvContent    string                 `protobuf:"bytes,1,opt,name=csv_content,json=csvContent,proto3" json:"csv_content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewCatalogCsvImportRequest) Reset() {
+	*x = PreviewCatalogCsvImportRequest{}
+	mi := &file_stock_v1_catalog_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewCatalogCsvImportRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewCatalogCsvImportRequest) ProtoMessage() {}
+
+func (x *PreviewCatalogCsvImportRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_catalog_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewCatalogCsvImportRequest.ProtoReflect.Descriptor instead.
+func (*PreviewCatalogCsvImportRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_catalog_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *PreviewCatalogCsvImportRequest) GetCsvContent() string {
+	if x != nil {
+		return x.CsvContent
+	}
+	return ""
+}
+
+type PreviewCatalogCsvImportResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RowCount      int32                  `protobuf:"varint,1,opt,name=row_count,json=rowCount,proto3" json:"row_count,omitempty"`
+	ValidRowCount int32                  `protobuf:"varint,2,opt,name=valid_row_count,json=validRowCount,proto3" json:"valid_row_count,omitempty"`
+	Issues        []*CsvImportIssue      `protobuf:"bytes,3,rep,name=issues,proto3" json:"issues,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewCatalogCsvImportResponse) Reset() {
+	*x = PreviewCatalogCsvImportResponse{}
+	mi := &file_stock_v1_catalog_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewCatalogCsvImportResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewCatalogCsvImportResponse) ProtoMessage() {}
+
+func (x *PreviewCatalogCsvImportResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_catalog_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewCatalogCsvImportResponse.ProtoReflect.Descriptor instead.
+func (*PreviewCatalogCsvImportResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_catalog_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *PreviewCatalogCsvImportResponse) GetRowCount() int32 {
+	if x != nil {
+		return x.RowCount
+	}
+	return 0
+}
+
+func (x *PreviewCatalogCsvImportResponse) GetValidRowCount() int32 {
+	if x != nil {
+		return x.ValidRowCount
+	}
+	return 0
+}
+
+func (x *PreviewCatalogCsvImportResponse) GetIssues() []*CsvImportIssue {
+	if x != nil {
+		return x.Issues
+	}
+	return nil
+}
+
+type CommitCatalogCsvImportRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	CsvContent     string                 `protobuf:"bytes,1,opt,name=csv_content,json=csvContent,proto3" json:"csv_content,omitempty"`
+	IdempotencyKey string                 `protobuf:"bytes,2,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CommitCatalogCsvImportRequest) Reset() {
+	*x = CommitCatalogCsvImportRequest{}
+	mi := &file_stock_v1_catalog_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommitCatalogCsvImportRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommitCatalogCsvImportRequest) ProtoMessage() {}
+
+func (x *CommitCatalogCsvImportRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_catalog_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommitCatalogCsvImportRequest.ProtoReflect.Descriptor instead.
+func (*CommitCatalogCsvImportRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_catalog_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *CommitCatalogCsvImportRequest) GetCsvContent() string {
+	if x != nil {
+		return x.CsvContent
+	}
+	return ""
+}
+
+func (x *CommitCatalogCsvImportRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
+type CommitCatalogCsvImportResponse struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	ImportId             string                 `protobuf:"bytes,1,opt,name=import_id,json=importId,proto3" json:"import_id,omitempty"`
+	ProductCount         int32                  `protobuf:"varint,2,opt,name=product_count,json=productCount,proto3" json:"product_count,omitempty"`
+	OpeningMovementCount int32                  `protobuf:"varint,3,opt,name=opening_movement_count,json=openingMovementCount,proto3" json:"opening_movement_count,omitempty"`
+	Replayed             bool                   `protobuf:"varint,4,opt,name=replayed,proto3" json:"replayed,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *CommitCatalogCsvImportResponse) Reset() {
+	*x = CommitCatalogCsvImportResponse{}
+	mi := &file_stock_v1_catalog_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommitCatalogCsvImportResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommitCatalogCsvImportResponse) ProtoMessage() {}
+
+func (x *CommitCatalogCsvImportResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_catalog_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommitCatalogCsvImportResponse.ProtoReflect.Descriptor instead.
+func (*CommitCatalogCsvImportResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_catalog_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *CommitCatalogCsvImportResponse) GetImportId() string {
+	if x != nil {
+		return x.ImportId
+	}
+	return ""
+}
+
+func (x *CommitCatalogCsvImportResponse) GetProductCount() int32 {
+	if x != nil {
+		return x.ProductCount
+	}
+	return 0
+}
+
+func (x *CommitCatalogCsvImportResponse) GetOpeningMovementCount() int32 {
+	if x != nil {
+		return x.OpeningMovementCount
+	}
+	return 0
+}
+
+func (x *CommitCatalogCsvImportResponse) GetReplayed() bool {
+	if x != nil {
+		return x.Replayed
+	}
+	return false
+}
+
 var File_stock_v1_catalog_proto protoreflect.FileDescriptor
 
 const file_stock_v1_catalog_proto_rawDesc = "" +
@@ -1372,7 +1656,30 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x18DeactivateProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"H\n" +
 	"\x19DeactivateProductResponse\x12+\n" +
-	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct2\x81\x06\n" +
+	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"q\n" +
+	"\x0eCsvImportIssue\x12\x1f\n" +
+	"\vline_number\x18\x01 \x01(\x05R\n" +
+	"lineNumber\x12\x1f\n" +
+	"\vcolumn_name\x18\x02 \x01(\tR\n" +
+	"columnName\x12\x1d\n" +
+	"\n" +
+	"issue_code\x18\x03 \x01(\tR\tissueCode\"A\n" +
+	"\x1ePreviewCatalogCsvImportRequest\x12\x1f\n" +
+	"\vcsv_content\x18\x01 \x01(\tR\n" +
+	"csvContent\"\x98\x01\n" +
+	"\x1fPreviewCatalogCsvImportResponse\x12\x1b\n" +
+	"\trow_count\x18\x01 \x01(\x05R\browCount\x12&\n" +
+	"\x0fvalid_row_count\x18\x02 \x01(\x05R\rvalidRowCount\x120\n" +
+	"\x06issues\x18\x03 \x03(\v2\x18.stock.v1.CsvImportIssueR\x06issues\"i\n" +
+	"\x1dCommitCatalogCsvImportRequest\x12\x1f\n" +
+	"\vcsv_content\x18\x01 \x01(\tR\n" +
+	"csvContent\x12'\n" +
+	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\"\xb4\x01\n" +
+	"\x1eCommitCatalogCsvImportResponse\x12\x1b\n" +
+	"\timport_id\x18\x01 \x01(\tR\bimportId\x12#\n" +
+	"\rproduct_count\x18\x02 \x01(\x05R\fproductCount\x124\n" +
+	"\x16opening_movement_count\x18\x03 \x01(\x05R\x14openingMovementCount\x12\x1a\n" +
+	"\breplayed\x18\x04 \x01(\bR\breplayed2\xde\a\n" +
 	"\x0eCatalogService\x12S\n" +
 	"\x0eListCategories\x12\x1f.stock.v1.ListCategoriesRequest\x1a .stock.v1.ListCategoriesResponse\x12S\n" +
 	"\x0eCreateCategory\x12\x1f.stock.v1.CreateCategoryRequest\x1a .stock.v1.CreateCategoryResponse\x12S\n" +
@@ -1383,7 +1690,9 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\rCreateProduct\x12\x1e.stock.v1.CreateProductRequest\x1a\x1f.stock.v1.CreateProductResponse\x12P\n" +
 	"\rUpdateProduct\x12\x1e.stock.v1.UpdateProductRequest\x1a\x1f.stock.v1.UpdateProductResponse\x12V\n" +
 	"\x0fSetProductPrice\x12 .stock.v1.SetProductPriceRequest\x1a!.stock.v1.SetProductPriceResponse\x12\\\n" +
-	"\x11DeactivateProduct\x12\".stock.v1.DeactivateProductRequest\x1a#.stock.v1.DeactivateProductResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
+	"\x11DeactivateProduct\x12\".stock.v1.DeactivateProductRequest\x1a#.stock.v1.DeactivateProductResponse\x12n\n" +
+	"\x17PreviewCatalogCsvImport\x12(.stock.v1.PreviewCatalogCsvImportRequest\x1a).stock.v1.PreviewCatalogCsvImportResponse\x12k\n" +
+	"\x16CommitCatalogCsvImport\x12'.stock.v1.CommitCatalogCsvImportRequest\x1a(.stock.v1.CommitCatalogCsvImportResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
 
 var (
 	file_stock_v1_catalog_proto_rawDescOnce sync.Once
@@ -1397,71 +1706,81 @@ func file_stock_v1_catalog_proto_rawDescGZIP() []byte {
 	return file_stock_v1_catalog_proto_rawDescData
 }
 
-var file_stock_v1_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_stock_v1_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_stock_v1_catalog_proto_goTypes = []any{
-	(*Category)(nil),                  // 0: stock.v1.Category
-	(*ListCategoriesRequest)(nil),     // 1: stock.v1.ListCategoriesRequest
-	(*ListCategoriesResponse)(nil),    // 2: stock.v1.ListCategoriesResponse
-	(*CreateCategoryRequest)(nil),     // 3: stock.v1.CreateCategoryRequest
-	(*CreateCategoryResponse)(nil),    // 4: stock.v1.CreateCategoryResponse
-	(*UpdateCategoryRequest)(nil),     // 5: stock.v1.UpdateCategoryRequest
-	(*UpdateCategoryResponse)(nil),    // 6: stock.v1.UpdateCategoryResponse
-	(*Product)(nil),                   // 7: stock.v1.Product
-	(*ListProductsRequest)(nil),       // 8: stock.v1.ListProductsRequest
-	(*ListProductsResponse)(nil),      // 9: stock.v1.ListProductsResponse
-	(*GetProductRequest)(nil),         // 10: stock.v1.GetProductRequest
-	(*GetProductResponse)(nil),        // 11: stock.v1.GetProductResponse
-	(*CreateProductRequest)(nil),      // 12: stock.v1.CreateProductRequest
-	(*CreateProductResponse)(nil),     // 13: stock.v1.CreateProductResponse
-	(*UpdateProductRequest)(nil),      // 14: stock.v1.UpdateProductRequest
-	(*UpdateProductResponse)(nil),     // 15: stock.v1.UpdateProductResponse
-	(*SetProductPriceRequest)(nil),    // 16: stock.v1.SetProductPriceRequest
-	(*SetProductPriceResponse)(nil),   // 17: stock.v1.SetProductPriceResponse
-	(*DeactivateProductRequest)(nil),  // 18: stock.v1.DeactivateProductRequest
-	(*DeactivateProductResponse)(nil), // 19: stock.v1.DeactivateProductResponse
-	(*timestamppb.Timestamp)(nil),     // 20: google.protobuf.Timestamp
-	(*money.Money)(nil),               // 21: google.type.Money
+	(*Category)(nil),                        // 0: stock.v1.Category
+	(*ListCategoriesRequest)(nil),           // 1: stock.v1.ListCategoriesRequest
+	(*ListCategoriesResponse)(nil),          // 2: stock.v1.ListCategoriesResponse
+	(*CreateCategoryRequest)(nil),           // 3: stock.v1.CreateCategoryRequest
+	(*CreateCategoryResponse)(nil),          // 4: stock.v1.CreateCategoryResponse
+	(*UpdateCategoryRequest)(nil),           // 5: stock.v1.UpdateCategoryRequest
+	(*UpdateCategoryResponse)(nil),          // 6: stock.v1.UpdateCategoryResponse
+	(*Product)(nil),                         // 7: stock.v1.Product
+	(*ListProductsRequest)(nil),             // 8: stock.v1.ListProductsRequest
+	(*ListProductsResponse)(nil),            // 9: stock.v1.ListProductsResponse
+	(*GetProductRequest)(nil),               // 10: stock.v1.GetProductRequest
+	(*GetProductResponse)(nil),              // 11: stock.v1.GetProductResponse
+	(*CreateProductRequest)(nil),            // 12: stock.v1.CreateProductRequest
+	(*CreateProductResponse)(nil),           // 13: stock.v1.CreateProductResponse
+	(*UpdateProductRequest)(nil),            // 14: stock.v1.UpdateProductRequest
+	(*UpdateProductResponse)(nil),           // 15: stock.v1.UpdateProductResponse
+	(*SetProductPriceRequest)(nil),          // 16: stock.v1.SetProductPriceRequest
+	(*SetProductPriceResponse)(nil),         // 17: stock.v1.SetProductPriceResponse
+	(*DeactivateProductRequest)(nil),        // 18: stock.v1.DeactivateProductRequest
+	(*DeactivateProductResponse)(nil),       // 19: stock.v1.DeactivateProductResponse
+	(*CsvImportIssue)(nil),                  // 20: stock.v1.CsvImportIssue
+	(*PreviewCatalogCsvImportRequest)(nil),  // 21: stock.v1.PreviewCatalogCsvImportRequest
+	(*PreviewCatalogCsvImportResponse)(nil), // 22: stock.v1.PreviewCatalogCsvImportResponse
+	(*CommitCatalogCsvImportRequest)(nil),   // 23: stock.v1.CommitCatalogCsvImportRequest
+	(*CommitCatalogCsvImportResponse)(nil),  // 24: stock.v1.CommitCatalogCsvImportResponse
+	(*timestamppb.Timestamp)(nil),           // 25: google.protobuf.Timestamp
+	(*money.Money)(nil),                     // 26: google.type.Money
 }
 var file_stock_v1_catalog_proto_depIdxs = []int32{
-	20, // 0: stock.v1.Category.created_at:type_name -> google.protobuf.Timestamp
-	20, // 1: stock.v1.Category.updated_at:type_name -> google.protobuf.Timestamp
+	25, // 0: stock.v1.Category.created_at:type_name -> google.protobuf.Timestamp
+	25, // 1: stock.v1.Category.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: stock.v1.ListCategoriesResponse.categories:type_name -> stock.v1.Category
 	0,  // 3: stock.v1.CreateCategoryResponse.category:type_name -> stock.v1.Category
 	0,  // 4: stock.v1.UpdateCategoryResponse.category:type_name -> stock.v1.Category
-	21, // 5: stock.v1.Product.sale_price:type_name -> google.type.Money
-	20, // 6: stock.v1.Product.created_at:type_name -> google.protobuf.Timestamp
-	20, // 7: stock.v1.Product.updated_at:type_name -> google.protobuf.Timestamp
+	26, // 5: stock.v1.Product.sale_price:type_name -> google.type.Money
+	25, // 6: stock.v1.Product.created_at:type_name -> google.protobuf.Timestamp
+	25, // 7: stock.v1.Product.updated_at:type_name -> google.protobuf.Timestamp
 	7,  // 8: stock.v1.ListProductsResponse.products:type_name -> stock.v1.Product
 	7,  // 9: stock.v1.GetProductResponse.product:type_name -> stock.v1.Product
-	21, // 10: stock.v1.CreateProductRequest.sale_price:type_name -> google.type.Money
+	26, // 10: stock.v1.CreateProductRequest.sale_price:type_name -> google.type.Money
 	7,  // 11: stock.v1.CreateProductResponse.product:type_name -> stock.v1.Product
 	7,  // 12: stock.v1.UpdateProductResponse.product:type_name -> stock.v1.Product
-	21, // 13: stock.v1.SetProductPriceRequest.sale_price:type_name -> google.type.Money
+	26, // 13: stock.v1.SetProductPriceRequest.sale_price:type_name -> google.type.Money
 	7,  // 14: stock.v1.SetProductPriceResponse.product:type_name -> stock.v1.Product
 	7,  // 15: stock.v1.DeactivateProductResponse.product:type_name -> stock.v1.Product
-	1,  // 16: stock.v1.CatalogService.ListCategories:input_type -> stock.v1.ListCategoriesRequest
-	3,  // 17: stock.v1.CatalogService.CreateCategory:input_type -> stock.v1.CreateCategoryRequest
-	5,  // 18: stock.v1.CatalogService.UpdateCategory:input_type -> stock.v1.UpdateCategoryRequest
-	8,  // 19: stock.v1.CatalogService.ListProducts:input_type -> stock.v1.ListProductsRequest
-	10, // 20: stock.v1.CatalogService.GetProduct:input_type -> stock.v1.GetProductRequest
-	12, // 21: stock.v1.CatalogService.CreateProduct:input_type -> stock.v1.CreateProductRequest
-	14, // 22: stock.v1.CatalogService.UpdateProduct:input_type -> stock.v1.UpdateProductRequest
-	16, // 23: stock.v1.CatalogService.SetProductPrice:input_type -> stock.v1.SetProductPriceRequest
-	18, // 24: stock.v1.CatalogService.DeactivateProduct:input_type -> stock.v1.DeactivateProductRequest
-	2,  // 25: stock.v1.CatalogService.ListCategories:output_type -> stock.v1.ListCategoriesResponse
-	4,  // 26: stock.v1.CatalogService.CreateCategory:output_type -> stock.v1.CreateCategoryResponse
-	6,  // 27: stock.v1.CatalogService.UpdateCategory:output_type -> stock.v1.UpdateCategoryResponse
-	9,  // 28: stock.v1.CatalogService.ListProducts:output_type -> stock.v1.ListProductsResponse
-	11, // 29: stock.v1.CatalogService.GetProduct:output_type -> stock.v1.GetProductResponse
-	13, // 30: stock.v1.CatalogService.CreateProduct:output_type -> stock.v1.CreateProductResponse
-	15, // 31: stock.v1.CatalogService.UpdateProduct:output_type -> stock.v1.UpdateProductResponse
-	17, // 32: stock.v1.CatalogService.SetProductPrice:output_type -> stock.v1.SetProductPriceResponse
-	19, // 33: stock.v1.CatalogService.DeactivateProduct:output_type -> stock.v1.DeactivateProductResponse
-	25, // [25:34] is the sub-list for method output_type
-	16, // [16:25] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	20, // 16: stock.v1.PreviewCatalogCsvImportResponse.issues:type_name -> stock.v1.CsvImportIssue
+	1,  // 17: stock.v1.CatalogService.ListCategories:input_type -> stock.v1.ListCategoriesRequest
+	3,  // 18: stock.v1.CatalogService.CreateCategory:input_type -> stock.v1.CreateCategoryRequest
+	5,  // 19: stock.v1.CatalogService.UpdateCategory:input_type -> stock.v1.UpdateCategoryRequest
+	8,  // 20: stock.v1.CatalogService.ListProducts:input_type -> stock.v1.ListProductsRequest
+	10, // 21: stock.v1.CatalogService.GetProduct:input_type -> stock.v1.GetProductRequest
+	12, // 22: stock.v1.CatalogService.CreateProduct:input_type -> stock.v1.CreateProductRequest
+	14, // 23: stock.v1.CatalogService.UpdateProduct:input_type -> stock.v1.UpdateProductRequest
+	16, // 24: stock.v1.CatalogService.SetProductPrice:input_type -> stock.v1.SetProductPriceRequest
+	18, // 25: stock.v1.CatalogService.DeactivateProduct:input_type -> stock.v1.DeactivateProductRequest
+	21, // 26: stock.v1.CatalogService.PreviewCatalogCsvImport:input_type -> stock.v1.PreviewCatalogCsvImportRequest
+	23, // 27: stock.v1.CatalogService.CommitCatalogCsvImport:input_type -> stock.v1.CommitCatalogCsvImportRequest
+	2,  // 28: stock.v1.CatalogService.ListCategories:output_type -> stock.v1.ListCategoriesResponse
+	4,  // 29: stock.v1.CatalogService.CreateCategory:output_type -> stock.v1.CreateCategoryResponse
+	6,  // 30: stock.v1.CatalogService.UpdateCategory:output_type -> stock.v1.UpdateCategoryResponse
+	9,  // 31: stock.v1.CatalogService.ListProducts:output_type -> stock.v1.ListProductsResponse
+	11, // 32: stock.v1.CatalogService.GetProduct:output_type -> stock.v1.GetProductResponse
+	13, // 33: stock.v1.CatalogService.CreateProduct:output_type -> stock.v1.CreateProductResponse
+	15, // 34: stock.v1.CatalogService.UpdateProduct:output_type -> stock.v1.UpdateProductResponse
+	17, // 35: stock.v1.CatalogService.SetProductPrice:output_type -> stock.v1.SetProductPriceResponse
+	19, // 36: stock.v1.CatalogService.DeactivateProduct:output_type -> stock.v1.DeactivateProductResponse
+	22, // 37: stock.v1.CatalogService.PreviewCatalogCsvImport:output_type -> stock.v1.PreviewCatalogCsvImportResponse
+	24, // 38: stock.v1.CatalogService.CommitCatalogCsvImport:output_type -> stock.v1.CommitCatalogCsvImportResponse
+	28, // [28:39] is the sub-list for method output_type
+	17, // [17:28] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_stock_v1_catalog_proto_init() }
@@ -1478,7 +1797,7 @@ func file_stock_v1_catalog_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_stock_v1_catalog_proto_rawDesc), len(file_stock_v1_catalog_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

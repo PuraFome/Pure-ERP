@@ -69,7 +69,7 @@ for (const locale of interfaceLocaleOptions()) {
 
     await page.getByRole('link', { name: getProductMessage(locale.code, 'title') }).click();
     await expect(page).toHaveURL(/\/catalog\/products/);
-    await expect(page.getByRole('heading', { name: getProductMessage(locale.code, 'title') })).toBeVisible();
+    await expect(page.getByRole('heading', { name: getProductMessage(locale.code, 'title'), exact: true })).toBeVisible();
     await expect(page.getByLabel(getProductMessage(locale.code, 'search'))).toBeVisible();
     await expect(page.getByText('Café', { exact: true })).toBeVisible();
     const productContrast = await page.locator('.products-page').evaluate(element => {

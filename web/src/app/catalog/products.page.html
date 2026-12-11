@@ -26,6 +26,43 @@
     </mat-form-field>
   </div>
 
+  @if (canChangePrice()) {
+    <section class="csv-import" aria-labelledby="csv-import-title">
+      <div class="csv-import-heading">
+        <div>
+          <h2 id="csv-import-title">{{ message('csvImport') }}</h2>
+          <p>{{ message('csvHint') }}</p>
+        </div>
+        <button mat-stroked-button type="button" (click)="downloadCsvTemplate()">{{ message('csvTemplate') }}</button>
+      </div>
+      <label class="csv-file-field">
+        <span>{{ message('csvChooseFile') }}</span>
+        <input type="file" accept=".csv,text/csv" data-testid="csv-import-file" (change)="onCsvSelected($event)">
+      </label>
+      @if (csvFileName()) { <p class="csv-file-name">{{ csvFileName() }}</p> }
+      <div class="csv-import-actions">
+        <button mat-flat-button type="button" data-testid="csv-import-preview" [disabled]="busy() || !csvFileName()" (click)="previewCsv()">{{ message('csvPreview') }}</button>
+        @if (csvError()) { <p class="form-error" role="alert">{{ csvError() }}</p> }
+        @if (csvSuccess()) { <p class="form-success" role="status">{{ csvSuccess() }}</p> }
+      </div>
+      @if (csvPreview(); as preview) {
+        <div class="csv-import-preview" aria-live="polite">
+          <p>{{ csvRowsSummary(preview) }}</p>
+          @if (preview.issues.length > 0) {
+            <p class="form-error">{{ message('csvNoPartial') }}</p>
+            <ul class="csv-issues">
+              @for (issue of preview.issues; track $index) { <li>{{ csvIssueLabel(issue) }}</li> }
+            </ul>
+          } @else if (preview.validRowCount > 0) {
+            <button mat-flat-button type="button" data-testid="csv-import-confirm" [disabled]="busy()" (click)="commitCsv()">{{ message('csvConfirm') }}</button>
+          } @else {
+            <p class="form-error">{{ message('csvEmpty') }}</p>
+          }
+        </div>
+      }
+    </section>
+  }
+
   @if (canManage()) {
     <form class="product-form" (ngSubmit)="saveProduct()">
       <h2>{{ editing ? editing.name : message('new') }}</h2>

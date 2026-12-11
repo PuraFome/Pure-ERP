@@ -12,13 +12,16 @@ import { IDENTITY_CLIENT } from '../app';
 import { getInterfaceMessage } from '../locale-translations';
 import {
   CreateProductRequestSchema,
+  CommitCatalogCsvImportRequestSchema,
   DeactivateProductRequestSchema,
   ListCategoriesRequestSchema,
   ListProductsRequestSchema,
+  PreviewCatalogCsvImportRequestSchema,
   SetProductPriceRequestSchema,
   UpdateProductRequestSchema,
   type Category,
   type Product,
+  type PreviewCatalogCsvImportResponse,
 } from '../gen/stock/v1/catalog_pb';
 import { CATALOG_CLIENT, PRODUCT_IMAGE_UPLOADER } from './catalog-client';
 import { getProductMessage } from './product-translations';
@@ -53,6 +56,10 @@ export class ProductsPage {
   protected readonly errorMessage = signal('');
   protected readonly canManage = signal(false);
   protected readonly canChangePrice = signal(false);
+  protected readonly csvPreview = signal<PreviewCatalogCsvImportResponse | null>(null);
+  protected readonly csvFileName = signal('');
+  protected readonly csvError = signal('');
+  protected readonly csvSuccess = signal('');
   protected readonly locale = signal(this.readInterfaceLocale());
   protected readonly contentLocale = signal('pt-BR');
   protected readonly currency = signal('BRL');
@@ -64,6 +71,8 @@ export class ProductsPage {
   protected imageError = '';
   protected priceValue = '';
   protected productForm: ProductForm = this.emptyForm();
+  private csvContent = '';
+  private csvIdempotencyKey = '';
 
   constructor() {
     void this.initialize();
@@ -90,6 +99,107 @@ export class ProductsPage {
 
   protected async filterCategory(): Promise<void> {
     await this.loadProducts();
+  }
+
+  protected downloadCsvTemplate(): void {
+    const blob = new Blob(['sku,name,description,category,price,initial_quantity,low_stock_threshold,barcode,content_locale\r\n'], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'pure-erp-products-template.csv';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  protected async onCsvSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    this.csvPreview.set(null);
+    this.csvError.set('');
+    this.csvSuccess.set('');
+    this.csvFileName.set('');
+    this.csvContent = '';
+    this.csvIdempotencyKey = '';
+    if (!file) return;
+    if (file.size === 0 || file.size > 2 * 1024 * 1024) {
+      this.csvError.set(this.message('csvIssueFile'));
+      input.value = '';
+      return;
+    }
+    try {
+      this.csvContent = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+      this.csvFileName.set(file.name);
+      this.csvIdempotencyKey = crypto.randomUUID();
+    } catch {
+      this.csvError.set(this.message('csvIssueFile'));
+      input.value = '';
+    }
+  }
+
+  protected async previewCsv(): Promise<void> {
+    if (!this.canChangePrice() || !this.csvContent || this.busy()) return;
+    this.busy.set(true);
+    this.csvError.set('');
+    this.csvSuccess.set('');
+    try {
+      const result = await this.catalog.previewCatalogCsvImport(create(PreviewCatalogCsvImportRequestSchema, { csvContent: this.csvContent }));
+      this.csvPreview.set(result);
+    } catch {
+      this.csvError.set(this.message('csvFailure'));
+      this.csvPreview.set(null);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async commitCsv(): Promise<void> {
+    const preview = this.csvPreview();
+    if (!this.canChangePrice() || !preview || preview.issues.length > 0 || preview.validRowCount === 0 || !this.csvIdempotencyKey || this.busy()) return;
+    this.busy.set(true);
+    this.csvError.set('');
+    try {
+      const result = await this.catalog.commitCatalogCsvImport(create(CommitCatalogCsvImportRequestSchema, {
+        csvContent: this.csvContent,
+        idempotencyKey: this.csvIdempotencyKey,
+      }));
+      this.csvSuccess.set(this.message('csvSuccess').replace('{count}', new Intl.NumberFormat(this.locale()).format(result.productCount)));
+      this.csvPreview.set(null);
+      await this.loadProducts();
+    } catch {
+      this.csvError.set(this.message('csvFailure'));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected csvIssueLabel(issue: NonNullable<PreviewCatalogCsvImportResponse['issues']>[number]): string {
+    const column = this.csvColumnLabel(issue.columnName);
+    const reason = this.message(this.csvIssueKey(issue.issueCode));
+    const line = new Intl.NumberFormat(this.locale()).format(issue.lineNumber);
+    return column ? `${line} · ${column}: ${reason}` : `${line} · ${reason}`;
+  }
+
+  protected csvRowsSummary(preview: PreviewCatalogCsvImportResponse): string {
+    return this.message('csvSummary')
+      .replace('{valid}', new Intl.NumberFormat(this.locale()).format(preview.validRowCount))
+      .replace('{total}', new Intl.NumberFormat(this.locale()).format(preview.rowCount));
+  }
+
+  private csvColumnLabel(column: string): string {
+    const keys: Record<string, Parameters<typeof getProductMessage>[1]> = {
+      sku: 'sku', name: 'name', description: 'description', category: 'category', price: 'salePrice',
+      initial_quantity: 'csvInitialQuantity', low_stock_threshold: 'lowStock', barcode: 'barcode', content_locale: 'csvContentLocale',
+    };
+    return keys[column] ? this.message(keys[column]) : '';
+  }
+
+  private csvIssueKey(code: string): Parameters<typeof getProductMessage>[1] {
+    if (code === 'file') return 'csvIssueFile';
+    if (code === 'header') return 'csvIssueHeader';
+    if (code === 'row') return 'csvIssueRow';
+    if (code === 'category') return 'csvIssueCategory';
+    if (code.startsWith('duplicate_') || code.startsWith('existing_')) return 'csvIssueDuplicate';
+    return 'csvIssueValue';
   }
 
   protected editProduct(product: Product): void {
