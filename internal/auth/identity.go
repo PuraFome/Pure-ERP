@@ -269,16 +269,16 @@ func (s *IdentityService) GetCurrentIdentity(ctx context.Context, req *connect.R
 	if err != nil {
 		return nil, err
 	}
-	var currency, locale string
+	var country, currency, locale string
 	err = s.tenantDB.WithTenant(ctx, principal.TenantID, func(tx pgx.Tx) error {
-		return tx.QueryRow(ctx, `SELECT currency_code, default_locale FROM company_settings WHERE tenant_id = $1`, string(principal.TenantID)).Scan(&currency, &locale)
+		return tx.QueryRow(ctx, `SELECT country_code, currency_code, default_locale FROM company_settings WHERE tenant_id = $1`, string(principal.TenantID)).Scan(&country, &currency, &locale)
 	})
 	if err != nil {
 		return nil, internalError()
 	}
 	return connect.NewResponse(&stockv1.GetCurrentIdentityResponse{
 		UserId: principal.UserID, TenantId: string(principal.TenantID), RoleCodes: principal.Roles,
-		CurrencyCode: currency, DefaultLocale: locale,
+		CurrencyCode: currency, DefaultLocale: locale, CountryCode: country,
 	}), nil
 }
 

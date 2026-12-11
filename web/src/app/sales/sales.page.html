@@ -7,6 +7,10 @@
     <a class="back-link" routerLink="/">{{ interfaceMessage('1515214639919547148') }}</a>
   </div>
 
+  @if (countryCode() && countryCode() !== 'BR') {
+    <p class="fiscal-market-notice" role="note">{{ message('fiscalMarketNotice') }}</p>
+  }
+
   @if (loading()) {
     <p class="empty-state" aria-live="polite">{{ message('loading') }}</p>
   } @else if (!canOperate()) {

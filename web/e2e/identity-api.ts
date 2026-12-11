@@ -64,10 +64,12 @@ const identity = {
   roleCodes: ['admin'] as string[],
   currencyCode: 'BRL',
   defaultLocale: 'pt-BR',
+  countryCode: 'BR',
 };
 
-export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep, roleCodes: string[] = ['admin'], seedPendingCashRequest = false, seedOpenCashSession = false): Promise<void> {
+export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep, roleCodes: string[] = ['admin'], seedPendingCashRequest = false, seedOpenCashSession = false, countryCode = 'BR'): Promise<void> {
   identity.roleCodes = roleCodes;
+  identity.countryCode = countryCode;
   let currentIdentityCalls = 0;
   const categories = [{ id: 'cat-1', name: 'Bebidas', active: true }];
   const products = [{

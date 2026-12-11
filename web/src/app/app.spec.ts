@@ -21,6 +21,7 @@ describe('App route / authentication screens', () => {
     roleCodes: ['admin'],
     currencyCode: 'BRL',
     defaultLocale: 'pt-BR',
+    countryCode: 'BR',
   };
 
   beforeEach(async () => {

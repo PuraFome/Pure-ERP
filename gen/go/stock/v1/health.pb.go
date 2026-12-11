@@ -600,6 +600,7 @@ type GetCurrentIdentityResponse struct {
 	RoleCodes     []string               `protobuf:"bytes,3,rep,name=role_codes,json=roleCodes,proto3" json:"role_codes,omitempty"`
 	CurrencyCode  string                 `protobuf:"bytes,4,opt,name=currency_code,json=currencyCode,proto3" json:"currency_code,omitempty"`
 	DefaultLocale string                 `protobuf:"bytes,5,opt,name=default_locale,json=defaultLocale,proto3" json:"default_locale,omitempty"`
+	CountryCode   string                 `protobuf:"bytes,6,opt,name=country_code,json=countryCode,proto3" json:"country_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -665,6 +666,13 @@ func (x *GetCurrentIdentityResponse) GetCurrencyCode() string {
 func (x *GetCurrentIdentityResponse) GetDefaultLocale() string {
 	if x != nil {
 		return x.DefaultLocale
+	}
+	return ""
+}
+
+func (x *GetCurrentIdentityResponse) GetCountryCode() string {
+	if x != nil {
+		return x.CountryCode
 	}
 	return ""
 }
@@ -1065,14 +1073,15 @@ const file_stock_v1_health_proto_rawDesc = "" +
 	"\x14CompleteTOTPResponse\"\x0f\n" +
 	"\rLogoutRequest\"\x10\n" +
 	"\x0eLogoutResponse\"\x1b\n" +
-	"\x19GetCurrentIdentityRequest\"\xbd\x01\n" +
+	"\x19GetCurrentIdentityRequest\"\xe0\x01\n" +
 	"\x1aGetCurrentIdentityResponse\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
 	"\ttenant_id\x18\x02 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
 	"role_codes\x18\x03 \x03(\tR\troleCodes\x12#\n" +
 	"\rcurrency_code\x18\x04 \x01(\tR\fcurrencyCode\x12%\n" +
-	"\x0edefault_locale\x18\x05 \x01(\tR\rdefaultLocale\"L\n" +
+	"\x0edefault_locale\x18\x05 \x01(\tR\rdefaultLocale\x12!\n" +
+	"\fcountry_code\x18\x06 \x01(\tR\vcountryCode\"L\n" +
 	"\x17CreateInvitationRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1b\n" +
 	"\trole_code\x18\x02 \x01(\tR\broleCode\"\x1a\n" +

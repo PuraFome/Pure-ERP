@@ -4,7 +4,7 @@ const keys = ['title','search','searchHint','loading','noAccess','noRegisters','
 type Key = (typeof keys)[number];
 const returnKeys = ['history','noSales','startReturn','reason','returned','restockable','refund','submitReturn','pendingRefund','approveRefund','returnDone','returnError'] as const;
 type ReturnKey = (typeof returnKeys)[number];
-type SalesKey = Key | 'confirmPrice' | ReturnKey | 'after' | 'before' | 'cancel';
+type SalesKey = Key | 'confirmPrice' | 'fiscalMarketNotice' | ReturnKey | 'after' | 'before' | 'cancel';
 
 const rows: Record<string, readonly string[]> = {
   'pt-BR': ['Vendas','Buscar produto','Nome, SKU ou código de barras','Carregando vendas…','Seu perfil não pode registrar vendas.','Nenhum terminal ativo disponível.','Terminal de caixa','Abra uma sessão de caixa para iniciar uma venda.','Abrir caixa','Produtos','Nenhum produto encontrado.','Disponível','Adicionar','Carrinho','Adicione produtos para iniciar a venda.','Quantidade (un)','Remover','Total','Pagamentos','Forma de pagamento','Valor','Adicionar pagamento','Remover pagamento','Concluir venda','O preço de um ou mais produtos mudou. O carrinho foi atualizado; confira os valores e confirme novamente.','Atualizar preço','Venda concluída','Documento fiscal pendente de emissão.','Imprimir comprovante','Comprovante não fiscal','Comprovante de venda','Dinheiro','Cartão','Pix','Outro','Não foi possível concluir a venda. Confira os dados e tente novamente.','Informe quantidades inteiras disponíveis e pagamentos que somem o total.'],
@@ -94,7 +94,36 @@ const returnFilterLabels: Record<string, readonly [string,string,string]> = {
   'sk-SK':['Od dátumu','Do dátumu','Zrušiť'],'sl-SI':['Od datuma','Do datuma','Prekliči'],'es-ES':['Desde la fecha','Hasta la fecha','Cancelar'],'sv-SE':['Från datum','Till datum','Avbryt'],
 };
 
+const fiscalMarketNotices: Record<string, string> = {
+  'pt-BR': 'A emissão fiscal integrada ainda está em desenvolvimento neste país. Esta tela não emite documentos fiscais.',
+  'bg-BG': 'Интегрираното фискално издаване все още се разработва за тази държава. Този екран не издава фискални документи.',
+  'hr-HR': 'Integrirano fiskalno izdavanje za ovu je državu još u razvoju. Ovaj zaslon ne izdaje fiskalne dokumente.',
+  'cs-CZ': 'Integrované daňové doklady se pro tuto zemi stále vyvíjejí. Tato obrazovka daňové doklady nevystavuje.',
+  'da-DK': 'Integreret skatteudstedelse er stadig under udvikling i dette land. Denne skærm udsteder ikke skattedokumenter.',
+  'nl-NL': 'Geïntegreerde fiscale uitgifte wordt voor dit land nog ontwikkeld. Dit scherm geeft geen fiscale documenten uit.',
+  'en-GB': 'Integrated fiscal issuing is still in development for this country. This screen does not issue fiscal documents.',
+  'et-EE': 'Selle riigi integreeritud maksudokumentide väljastamine on alles arendamisel. See vaade maksudokumente ei väljasta.',
+  'fi-FI': 'Integroitu verotositteiden laatiminen on tässä maassa vielä kehitteillä. Tämä näkymä ei laadi verotositteita.',
+  'fr-FR': 'L’émission fiscale intégrée est encore en développement dans ce pays. Cet écran n’émet pas de documents fiscaux.',
+  'de-DE': 'Die integrierte Ausstellung von Steuerbelegen wird für dieses Land noch entwickelt. Auf dieser Seite werden keine Steuerbelege ausgestellt.',
+  'el-GR': 'Η ενσωματωμένη έκδοση φορολογικών παραστατικών βρίσκεται ακόμη υπό ανάπτυξη για αυτήν τη χώρα. Αυτή η οθόνη δεν εκδίδει φορολογικά παραστατικά.',
+  'hu-HU': 'Az integrált adóügyi bizonylatkiállítás még fejlesztés alatt áll ebben az országban. Ez a képernyő nem állít ki adóügyi bizonylatot.',
+  'ga-IE': 'Tá eisiúint chomhtháite doiciméad fioscach á forbairt fós sa tír seo. Ní eisíonn an scáileán seo doiciméid fhioscacha.',
+  'it-IT': 'L’emissione fiscale integrata è ancora in fase di sviluppo per questo Paese. Questa schermata non emette documenti fiscali.',
+  'lv-LV': 'Integrēta fiskālo dokumentu izsniegšana šajā valstī vēl tiek izstrādāta. Šis skats fiskālos dokumentus neizsniedz.',
+  'lt-LT': 'Integruotas fiskalinių dokumentų išrašymas šioje šalyje dar kuriamas. Šis ekranas fiskalinių dokumentų neišrašo.',
+  'mt-MT': 'Il-ħruġ fiskali integrat għal dan il-pajjiż għadu qed jiġi żviluppat. Din l-iskrin ma toħroġx dokumenti fiskali.',
+  'pl-PL': 'Zintegrowane wystawianie dokumentów fiskalnych dla tego kraju jest w trakcie opracowywania. Ten ekran nie wystawia dokumentów fiskalnych.',
+  'pt-PT': 'A emissão fiscal integrada ainda está em desenvolvimento neste país. Este ecrã não emite documentos fiscais.',
+  'ro-RO': 'Emiterea fiscală integrată pentru această țară este încă în curs de dezvoltare. Acest ecran nu emite documente fiscale.',
+  'sk-SK': 'Integrované vystavovanie fiškálnych dokladov sa pre túto krajinu ešte vyvíja. Táto obrazovka fiškálne doklady nevystavuje.',
+  'sl-SI': 'Integrirano izdajanje davčnih dokumentov za to državo je še v razvoju. Ta zaslon ne izdaja davčnih dokumentov.',
+  'es-ES': 'La emisión fiscal integrada todavía está en desarrollo para este país. Esta pantalla no emite documentos fiscales.',
+  'sv-SE': 'Integrerad utfärdning av skattedokument utvecklas fortfarande för det här landet. Den här vyn utfärdar inga skattedokument.',
+};
+
 export function getSalesMessage(locale: string, key: SalesKey): string {
+  if (key === 'fiscalMarketNotice') return fiscalMarketNotices[locale] ?? fiscalMarketNotices['en-GB'];
   const filterIndex = (['after','before','cancel'] as const).indexOf(key as 'after'|'before'|'cancel');
   if (filterIndex >= 0) return (returnFilterLabels[locale] ?? returnFilterLabels['en-GB'])[filterIndex];
   const returnIndex = returnKeys.indexOf(key as ReturnKey);
@@ -108,7 +137,7 @@ export function salesLocales(): string[] { return interfaceLocaleOptions().map(l
 export function hasSalesLocale(locale: string): boolean {
   const values = rows[locale];
   const returns = returnRows[locale];
-  return values !== undefined && values.length === keys.length && values.every(value => value.length > 0) && !!confirmPriceLabels[locale] && returns?.length === returnKeys.length && returns.every(value => value.length > 0);
+  return values !== undefined && values.length === keys.length && values.every(value => value.length > 0) && !!confirmPriceLabels[locale] && !!fiscalMarketNotices[locale] && returns?.length === returnKeys.length && returns.every(value => value.length > 0);
 }
 
 export const salesReturnTranslationKeys = returnKeys;

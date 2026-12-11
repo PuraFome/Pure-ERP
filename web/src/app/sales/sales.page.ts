@@ -56,6 +56,7 @@ export class SalesPage {
   protected readonly payments = signal<PaymentLine[]>([]);
   protected readonly receipt = signal<Receipt | null>(null);
   protected readonly fiscalRequired = signal(false);
+  protected readonly countryCode = signal('');
   protected readonly priceNeedsConfirmation = signal(false);
   protected readonly priceConfirmed = signal(false);
   protected readonly loadingProducts = signal(false);
@@ -378,6 +379,7 @@ export class SalesPage {
     try {
       const identity = await this.identityClient.getCurrentIdentity(create(GetCurrentIdentityRequestSchema));
       this.locale.set(this.readLocale(identity.defaultLocale));
+      this.countryCode.set(identity.countryCode.toUpperCase());
       this.currency = identity.currencyCode || 'BRL';
       this.currencyScale = new Intl.NumberFormat(this.locale(), { style: 'currency', currency: this.currency }).resolvedOptions().maximumFractionDigits ?? 2;
       this.canOperate.set(identity.roleCodes.includes('admin') || identity.roleCodes.includes('sales'));

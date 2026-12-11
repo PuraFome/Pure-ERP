@@ -7,6 +7,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -66,6 +67,7 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	t.Cleanup(migrator.Close)
 
 	slug := "account-flow-test-" + time.Now().UTC().Format("20060102150405.000000000")
+	accountEmail := slug + "-invite@example.invalid"
 	var tenantID, adminID, invitedID string
 	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
 		t.Fatal(err)
@@ -83,7 +85,7 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 			t.Errorf("bind cleanup tenant: %v", err)
 			return
 		}
-		for _, table := range []string{"password_reset_tokens", "auth_sessions", "invitations", "tenant_membership_roles", "auth_user_tenant_index", "tenant_memberships"} {
+		for _, table := range []string{"password_reset_tokens", "auth_sessions", "invitations", "tenant_membership_roles", "auth_user_tenant_index", "tenant_memberships", "company_settings"} {
 			column := "tenant_id"
 			if table == "password_reset_tokens" || table == "auth_sessions" {
 				continue
@@ -142,6 +144,9 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	if _, err := setupTx.Exec(ctx, `INSERT INTO auth_user_tenant_index (tenant_id,user_id) VALUES ($1,$2)`, tenantID, adminID); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := setupTx.Exec(ctx, `INSERT INTO company_settings (tenant_id,company_name,country_code,region_code,default_locale,currency_code,timezone,fiscal_document_required) VALUES ($1,'Company test','PT','11','pt-PT','EUR','Europe/Lisbon',false)`, tenantID); err != nil {
+		t.Fatal(err)
+	}
 	if err := setupTx.Commit(ctx); err != nil {
 		t.Fatal(err)
 	}
@@ -154,17 +159,38 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	createRequest := connect.NewRequest(&stockv1.CreateInvitationRequest{Email: "new-user@example.invalid", RoleCode: "sales"})
+	for _, key := range []string{"reset-ip:unknown", "reset-email:" + accountEmail, "reset-complete-ip:unknown"} {
+		if err := service.clearRateLimit(ctx, key); err != nil {
+			t.Fatalf("clear rate limit for integration fixture: %v", err)
+		}
+	}
+	identityRequest := connect.NewRequest(&stockv1.GetCurrentIdentityRequest{})
+	identityRequest.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
+	identityResponse, err := service.GetCurrentIdentity(ctx, identityRequest)
+	if err != nil {
+		t.Fatalf("get current identity: %v", err)
+	}
+	if identityResponse.Msg.GetCountryCode() != "PT" {
+		t.Fatalf("current identity country = %q, want PT", identityResponse.Msg.GetCountryCode())
+	}
+	createRequest := connect.NewRequest(&stockv1.CreateInvitationRequest{Email: accountEmail, RoleCode: "sales"})
 	createRequest.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
 	if _, err := service.CreateInvitation(ctx, createRequest); err != nil {
 		t.Fatal(err)
 	}
-	if len(mailer.links) != 1 || mailer.links[0].recipient != "new-user@example.invalid" || mailer.links[0].path != "/invite/"+tenantID || mailer.links[0].lifetime != invitationLifetime {
+	if len(mailer.links) != 1 || mailer.links[0].recipient != accountEmail || mailer.links[0].path != "/invite/"+tenantID || mailer.links[0].lifetime != invitationLifetime {
 		t.Fatalf("unexpected invitation email: %#v", mailer.links)
+	}
+	var existingAccountCount int
+	if err := migrator.QueryRow(ctx, `SELECT count(*) FROM users WHERE email=$1`, accountEmail).Scan(&existingAccountCount); err != nil {
+		t.Fatal(err)
+	}
+	if existingAccountCount != 0 {
+		t.Fatalf("invitation fixture email %q already exists", accountEmail)
 	}
 	var storedInvitationHash []byte
 	if err := tenant.Wrap(runtime).WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
-		return tx.QueryRow(ctx, `SELECT token_hash FROM invitations WHERE tenant_id=$1 AND email='new-user@example.invalid'`, tenantID).Scan(&storedInvitationHash)
+		return tx.QueryRow(ctx, `SELECT token_hash FROM invitations WHERE tenant_id=$1 AND email=$2`, tenantID, accountEmail).Scan(&storedInvitationHash)
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -194,7 +220,7 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	if err != nil || acceptResponse.Msg.GetAccountExists() {
 		t.Fatalf("accept new invitation: response=%#v err=%v", acceptResponse, err)
 	}
-	if err := migrator.QueryRow(ctx, `SELECT id::STRING FROM users WHERE email='new-user@example.invalid'`).Scan(&invitedID); err != nil {
+	if err := migrator.QueryRow(ctx, `SELECT id::STRING FROM users WHERE email=$1`, accountEmail).Scan(&invitedID); err != nil {
 		t.Fatal(err)
 	}
 	var roleCount, tenantIndexCount int
@@ -218,7 +244,7 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 		t.Fatalf("unknown address changed response or sent mail: links=%#v err=%v", mailer.links, err)
 	}
 	mailer.err = errors.New("SMTP unavailable")
-	failedReset := connect.NewRequest(&stockv1.RequestPasswordResetRequest{Email: "new-user@example.invalid"})
+	failedReset := connect.NewRequest(&stockv1.RequestPasswordResetRequest{Email: accountEmail})
 	if _, err := service.RequestPasswordReset(ctx, failedReset); err != nil || len(mailer.links) != 1 {
 		t.Fatalf("failed reset delivery changed public response or sent mail: links=%#v err=%v", mailer.links, err)
 	}
@@ -230,7 +256,7 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	if failedResetCount != 0 {
 		t.Fatalf("failed reset email left %d usable records", failedResetCount)
 	}
-	resetRequest := connect.NewRequest(&stockv1.RequestPasswordResetRequest{Email: "NEW-USER@example.invalid"})
+	resetRequest := connect.NewRequest(&stockv1.RequestPasswordResetRequest{Email: strings.ToUpper(accountEmail)})
 	if _, err := service.RequestPasswordReset(ctx, resetRequest); err != nil {
 		t.Fatal(err)
 	}

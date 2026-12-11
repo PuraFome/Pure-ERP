@@ -64,6 +64,20 @@ test('route /sales labels render in every supported locale', async ({ page }) =>
   }
 });
 
+test('route /sales displays the fiscal notice for other markets in every supported locale', async ({ page }) => {
+  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['sales'], false, true, 'PT');
+  await page.goto('/');
+  await page.getByLabel('E-mail').fill(testCredentials.email);
+  await page.getByLabel('Senha').fill(testCredentials.password);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('button', { name: 'loja-demo' }).click();
+  for (const locale of salesLocales()) {
+    await page.goto(`/sales?locale=${locale}`);
+    await expect(page.getByRole('heading', { name: getSalesMessage(locale, 'title'), exact: true })).toBeVisible();
+    await expect(page.locator('.fiscal-market-notice')).toHaveText(getSalesMessage(locale, 'fiscalMarketNotice'));
+  }
+});
+
 test('route /sales records a partial return and an administrator approves its refund', async ({ page }) => {
   await signInWithOpenSession(page, ['admin']);
   await page.goto('/sales');

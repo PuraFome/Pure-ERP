@@ -28,7 +28,7 @@ describe('route /sales', () => {
   };
 
   beforeEach(async () => {
-    identityClient = { getCurrentIdentity: vi.fn().mockResolvedValue({ roleCodes: ['sales'], currencyCode: 'BRL', defaultLocale: 'pt-BR' }) };
+    identityClient = { getCurrentIdentity: vi.fn().mockResolvedValue({ roleCodes: ['sales'], currencyCode: 'BRL', defaultLocale: 'pt-BR', countryCode: 'BR' }) };
     catalogClient = {
       listProducts: vi.fn().mockResolvedValue({ products: [product], totalCount: 1n }),
       getProduct: vi.fn().mockResolvedValue({ product }),
@@ -100,6 +100,17 @@ describe('route /sales', () => {
     expect(request.payments.map((payment: { amountMinor: bigint }) => payment.amountMinor)).toEqual([1890n, 1890n]);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Comprovante não fiscal');
+  });
+
+  it('shows a localized fiscal integration notice for tenants outside Brazil', async () => {
+    identityClient.getCurrentIdentity.mockResolvedValue({ roleCodes: ['sales'], currencyCode: 'EUR', defaultLocale: 'pt-PT', countryCode: 'PT' });
+    const fixture = await render();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.fiscal-market-notice')?.textContent).toContain('A emissão fiscal integrada ainda está em desenvolvimento neste país.');
+  });
+
+  it('does not show the unsupported-market notice for Brazilian tenants', async () => {
+    const fixture = await render();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.fiscal-market-notice')).toBeNull();
   });
 
   it('refreshes changed prices and requires a new explicit confirmation', async () => {

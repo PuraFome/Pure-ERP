@@ -75,6 +75,7 @@ message GetCurrentIdentityResponse {
   repeated string role_codes = 3;
   string currency_code = 4;
   string default_locale = 5;
+  string country_code = 6;
 }
 
 message CreateInvitationRequest {
