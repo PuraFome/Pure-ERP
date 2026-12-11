@@ -75,6 +75,8 @@ docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-p
 
 Para os testes de integração com CockroachDB, primeiro aplique as migrações e depois rode a suíte com a URL de conexão descrita em [Testes e limites](docs/index.md#testes-e-limites). O CI também valida formatação e análise Go, contratos Protocol Buffers, build da interface, traduções e documentação.
 
+A prova de isolamento dos CSVs no CockroachDB já cobre produtos em dois tenants; a matriz para saldos, movimentos e vendas/devoluções está sendo ampliada. Os detalhes e limites atuais estão em [Testes e limites](docs/index.md#testes-e-limites).
+
 O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local nas 33 tabelas públicas. O destino de backup e os objetivos de recuperação de produção ainda dependem do ambiente escolhido.
 
 A [auditoria de acessibilidade](docs/accessibility.md) registra 17 scans axe-core aprovados nos fluxos principais, relatórios e catálogo público, nos temas claro, escuro e escuro do sistema, pt-BR/en-GB e viewports desktop/móvel. A revisão manual de teclado, leitor de tela e tradução ainda é necessária antes do lançamento.
