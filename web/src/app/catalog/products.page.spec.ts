@@ -8,7 +8,7 @@ describe('route /catalog/products', () => {
   const product = {
     id: 'product-1', sku: 'CAF-001', barcode: '7891234567890', name: 'Café', description: '', contentLocale: 'pt-BR',
     categoryId: 'cat-1', salePrice: { currencyCode: 'BRL', units: 18n, nanos: 900000000 }, unit: 'un',
-    lowStockThreshold: 2n, imageUrl: '', active: true,
+    lowStockThreshold: 2n, imageUrl: '', active: true, publicVisible: false,
   };
   let catalogClient: {
     listProducts: ReturnType<typeof vi.fn>;
@@ -58,6 +58,18 @@ describe('route /catalog/products', () => {
     expect(root.textContent).toContain('7891234567890');
     expect(root.textContent).toContain('Café');
     expect(root.querySelector('[data-testid="new-product"]')).toBeTruthy();
+  });
+
+  it('keeps public publication disabled unless the catalog manager opts in', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance as unknown as {
+      productForm: { publicVisible: boolean; sku: string; name: string; salePrice: string };
+      saveProduct(): Promise<void>;
+    };
+    expect(page.productForm.publicVisible).toBe(false);
+    page.productForm = { ...page.productForm, publicVisible: true, sku: 'PUB-1', name: 'Público', salePrice: '1,00' };
+    await page.saveProduct();
+    expect(catalogClient.createProduct).toHaveBeenCalledWith(expect.objectContaining({ publicVisible: true }));
   });
 
   it('requires the sale price and sends the tenant currency for every new product', async () => {

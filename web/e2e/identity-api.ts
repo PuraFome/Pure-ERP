@@ -70,6 +70,7 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
     id: 'product-1', sku: 'CAF-001', barcode: '7891234567890', name: 'Café', description: 'Café torrado', contentLocale: 'pt-BR',
     categoryId: 'cat-1', salePrice: { currencyCode: 'BRL', units: 18n, nanos: 900000000 }, unit: 'un',
     lowStockThreshold: 2n, imageUrl: '', active: true,
+    publicVisible: false,
   }];
   const stockItems = [{ product: products[0], physicalBalance: 3n, lowStock: false }];
   const movements: Record<string, unknown>[] = [];

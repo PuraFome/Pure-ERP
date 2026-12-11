@@ -6,6 +6,7 @@ import { getCashRegisterMessage } from '../src/app/cash/cash-register-translatio
 import { getCashSessionMessage } from '../src/app/cash/cash-session-translations';
 import { getSalesMessage } from '../src/app/sales/sales-translations';
 import { supportedInterfaceLocales } from '../src/app/locale-translations';
+import { getPublicCatalogCopy } from '../src/app/public-catalog/public-catalog-translations';
 import { mockIdentityApi, testCredentials } from './identity-api';
 
 test('captures all documented screens after their data loads', async ({ page }) => {
@@ -110,6 +111,32 @@ test('captures the cash session in every locale and theme', async ({ page }) => 
       await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
       await expect(page.getByRole('heading', { name: /CX-01/ })).toBeVisible();
       await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/cash-session-${theme}.png`), fullPage: true });
+    }
+  }
+});
+
+test('captures the public catalogue in every locale and theme', async ({ page }) => {
+  test.setTimeout(180_000);
+  await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED);
+  await page.route('**/api/stock.v1.IdentityService/GetCurrentIdentity', route => route.fulfill({
+    status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'unauthenticated', message: 'unauthenticated' }),
+  }));
+  await page.route('**/api/public/catalog/loja-demo', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: JSON.stringify({ slug: 'loja-demo', currency: 'BRL', products: [
+      { id: 'published-1', name: 'Café', description: 'Torra média', category: 'Bebidas', price: '18.90', available: true },
+      { id: 'published-2', name: 'Chá', description: '', price: '8.00', available: false },
+    ] }),
+  }));
+  for (const locale of supportedInterfaceLocales) {
+    await mkdir(resolve(process.cwd(), `../docs/screenshots/${locale}`), { recursive: true });
+    for (const theme of ['light', 'dark'] as const) {
+      await page.goto(`/store/loja-demo?locale=${locale}`);
+      await page.evaluate(value => localStorage.setItem('pure-erp.theme', value), theme);
+      await page.reload();
+      await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
+      await expect(page.getByRole('heading', { name: getPublicCatalogCopy(locale).title })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Café' })).toBeVisible();
+      await page.screenshot({ path: resolve(process.cwd(), `../docs/screenshots/${locale}/public-catalog-${theme}.png`), fullPage: true });
     }
   }
 });

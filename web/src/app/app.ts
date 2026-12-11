@@ -30,7 +30,7 @@ import {
 
 type ThemeMode = 'system' | 'light' | 'dark';
 type ApiStatus = 'checking' | 'connected' | 'offline';
-type AuthView = 'loading' | 'login' | 'tenants' | 'totp' | 'totpSetup' | 'authenticated';
+type AuthView = 'loading' | 'login' | 'tenants' | 'totp' | 'totpSetup' | 'authenticated' | 'public';
 
 export const API_TRANSPORT = createConnectTransport({ baseUrl: '/api', fetch: csrfFetch });
 
@@ -204,7 +204,7 @@ export class App {
       this.authView.set('authenticated');
     } catch {
       this.identity.set(null);
-      this.authView.set('login');
+      this.authView.set(/^\/store\/[a-z0-9-]+$/.test(window.location.pathname) ? 'public' : 'login');
     }
   }
 

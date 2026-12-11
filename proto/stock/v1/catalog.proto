@@ -68,6 +68,7 @@ message Product {
   google.protobuf.Timestamp created_at = 12;
   google.protobuf.Timestamp updated_at = 13;
   string barcode = 14;
+  bool public_visible = 15;
 }
 
 message ListProductsRequest {
@@ -101,6 +102,7 @@ message CreateProductRequest {
   string image_url = 7;
   google.type.Money sale_price = 8;
   string barcode = 9;
+  bool public_visible = 10;
 }
 
 message CreateProductResponse {
@@ -118,6 +120,7 @@ message UpdateProductRequest {
   string image_url = 8;
   bool active = 9;
   string barcode = 10;
+  bool public_visible = 11;
 }
 
 message UpdateProductResponse {

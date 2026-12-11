@@ -395,6 +395,7 @@ type Product struct {
 	CreatedAt         *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt         *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	Barcode           string                 `protobuf:"bytes,14,opt,name=barcode,proto3" json:"barcode,omitempty"`
+	PublicVisible     bool                   `protobuf:"varint,15,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -525,6 +526,13 @@ func (x *Product) GetBarcode() string {
 		return x.Barcode
 	}
 	return ""
+}
+
+func (x *Product) GetPublicVisible() bool {
+	if x != nil {
+		return x.PublicVisible
+	}
+	return false
 }
 
 type ListProductsRequest struct {
@@ -754,6 +762,7 @@ type CreateProductRequest struct {
 	ImageUrl          string                 `protobuf:"bytes,7,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
 	SalePrice         *money.Money           `protobuf:"bytes,8,opt,name=sale_price,json=salePrice,proto3" json:"sale_price,omitempty"`
 	Barcode           string                 `protobuf:"bytes,9,opt,name=barcode,proto3" json:"barcode,omitempty"`
+	PublicVisible     bool                   `protobuf:"varint,10,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -851,6 +860,13 @@ func (x *CreateProductRequest) GetBarcode() string {
 	return ""
 }
 
+func (x *CreateProductRequest) GetPublicVisible() bool {
+	if x != nil {
+		return x.PublicVisible
+	}
+	return false
+}
+
 type CreateProductResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Product       *Product               `protobuf:"bytes,1,opt,name=product,proto3" json:"product,omitempty"`
@@ -907,6 +923,7 @@ type UpdateProductRequest struct {
 	ImageUrl          string                 `protobuf:"bytes,8,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
 	Active            bool                   `protobuf:"varint,9,opt,name=active,proto3" json:"active,omitempty"`
 	Barcode           string                 `protobuf:"bytes,10,opt,name=barcode,proto3" json:"barcode,omitempty"`
+	PublicVisible     bool                   `protobuf:"varint,11,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -1009,6 +1026,13 @@ func (x *UpdateProductRequest) GetBarcode() string {
 		return x.Barcode
 	}
 	return ""
+}
+
+func (x *UpdateProductRequest) GetPublicVisible() bool {
+	if x != nil {
+		return x.PublicVisible
+	}
+	return false
 }
 
 type UpdateProductResponse struct {
@@ -1267,7 +1291,7 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06active\x18\x03 \x01(\bR\x06active\"H\n" +
 	"\x16UpdateCategoryResponse\x12.\n" +
-	"\bcategory\x18\x01 \x01(\v2\x12.stock.v1.CategoryR\bcategory\"\x82\x04\n" +
+	"\bcategory\x18\x01 \x01(\v2\x12.stock.v1.CategoryR\bcategory\"\xa9\x04\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -1287,7 +1311,8 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x18\n" +
-	"\abarcode\x18\x0e \x01(\tR\abarcodeB\x16\n" +
+	"\abarcode\x18\x0e \x01(\tR\abarcode\x12%\n" +
+	"\x0epublic_visible\x18\x0f \x01(\bR\rpublicVisibleB\x16\n" +
 	"\x14_low_stock_threshold\"\xb2\x01\n" +
 	"\x13ListProductsRequest\x12)\n" +
 	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\x12\x14\n" +
@@ -1303,7 +1328,7 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x11GetProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"A\n" +
 	"\x12GetProductResponse\x12+\n" +
-	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xdd\x02\n" +
+	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\x84\x03\n" +
 	"\x14CreateProductRequest\x12\x10\n" +
 	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1315,10 +1340,12 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\timage_url\x18\a \x01(\tR\bimageUrl\x121\n" +
 	"\n" +
 	"sale_price\x18\b \x01(\v2\x12.google.type.MoneyR\tsalePrice\x12\x18\n" +
-	"\abarcode\x18\t \x01(\tR\abarcodeB\x16\n" +
+	"\abarcode\x18\t \x01(\tR\abarcode\x12%\n" +
+	"\x0epublic_visible\x18\n" +
+	" \x01(\bR\rpublicVisibleB\x16\n" +
 	"\x14_low_stock_threshold\"D\n" +
 	"\x15CreateProductResponse\x12+\n" +
-	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xd2\x02\n" +
+	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xf9\x02\n" +
 	"\x14UpdateProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -1331,7 +1358,8 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\timage_url\x18\b \x01(\tR\bimageUrl\x12\x16\n" +
 	"\x06active\x18\t \x01(\bR\x06active\x12\x18\n" +
 	"\abarcode\x18\n" +
-	" \x01(\tR\abarcodeB\x16\n" +
+	" \x01(\tR\abarcode\x12%\n" +
+	"\x0epublic_visible\x18\v \x01(\bR\rpublicVisibleB\x16\n" +
 	"\x14_low_stock_threshold\"D\n" +
 	"\x15UpdateProductResponse\x12+\n" +
 	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"[\n" +

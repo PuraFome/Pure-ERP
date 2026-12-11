@@ -69,6 +69,10 @@
           <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)">
           <small>{{ message('imageHint') }}</small>
         </label>
+        <label class="public-visible-field">
+          <input type="checkbox" name="publicVisible" [(ngModel)]="productForm.publicVisible">
+          <span>{{ message('publicVisible') }}</span>
+        </label>
       </div>
       @if (imageError) { <p class="form-error" role="alert">{{ imageError }}</p> }
       @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }

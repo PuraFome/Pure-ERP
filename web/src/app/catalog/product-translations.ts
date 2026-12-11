@@ -1,7 +1,19 @@
 import { interfaceLocaleOptions } from '../locale-translations';
 
 const keys = ['title','search','new','sku','name','description','category','allCategories','salePrice','lowStock','image','chooseImage','save','none','loading','loadError','saveError','imageHint','updatePrice'] as const;
-type Key = (typeof keys)[number] | 'thresholdHint' | 'barcode';
+type Key = (typeof keys)[number] | 'thresholdHint' | 'barcode' | 'publicVisible';
+
+const publicVisibleLabels: Record<string, string> = {
+  'pt-BR': 'Mostrar no catálogo público', 'bg-BG': 'Показване в публичния каталог', 'hr-HR': 'Prikaži u javnom katalogu',
+  'cs-CZ': 'Zobrazit ve veřejném katalogu', 'da-DK': 'Vis i det offentlige katalog', 'nl-NL': 'Tonen in openbare catalogus',
+  'en-GB': 'Show in public catalogue', 'et-EE': 'Näita avalikus kataloogis', 'fi-FI': 'Näytä julkisessa luettelossa',
+  'fr-FR': 'Afficher dans le catalogue public', 'de-DE': 'Im öffentlichen Katalog anzeigen', 'el-GR': 'Εμφάνιση στον δημόσιο κατάλογο',
+  'hu-HU': 'Megjelenítés a nyilvános katalógusban', 'ga-IE': 'Taispeáin sa chatalóg phoiblí', 'it-IT': 'Mostra nel catalogo pubblico',
+  'lv-LV': 'Rādīt publiskajā katalogā', 'lt-LT': 'Rodyti viešajame kataloge', 'mt-MT': 'Uri fil-katalgu pubbliku',
+  'pl-PL': 'Pokaż w katalogu publicznym', 'pt-PT': 'Mostrar no catálogo público', 'ro-RO': 'Afișează în catalogul public',
+  'sk-SK': 'Zobraziť vo verejnom katalógu', 'sl-SI': 'Prikaži v javnem katalogu', 'es-ES': 'Mostrar en el catálogo público',
+  'sv-SE': 'Visa i den offentliga katalogen',
+};
 
 const barcodeLabels: Record<string, string> = {
   'pt-BR': 'Código de barras (opcional)', 'bg-BG': 'Баркод (незадължителен)', 'hr-HR': 'Barkod (neobavezno)',
@@ -72,6 +84,7 @@ const translations: Record<string, readonly string[]> = {
 };
 
 export function getProductMessage(locale: string, key: Key): string {
+  if (key === 'publicVisible') return publicVisibleLabels[locale] ?? publicVisibleLabels['pt-BR'];
   if (key === 'thresholdHint') return thresholdHints[locale] ?? thresholdHints['pt-BR'];
   if (key === 'barcode') return barcodeLabels[locale] ?? barcodeLabels['en-GB'];
   const index = keys.indexOf(key);
@@ -84,5 +97,5 @@ export function productTranslationLocales(): readonly string[] {
   return interfaceLocaleOptions().map(locale => locale.code).filter(locale => locale === 'pt-BR' || translations[locale]?.length === keys.length);
 }
 
-export const productTranslationKeys = [...keys, 'barcode'] as const;
+export const productTranslationKeys = [...keys, 'barcode', 'publicVisible'] as const;
 export const productTranslationMessageCount = productTranslationKeys.length;

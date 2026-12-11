@@ -1,0 +1,32 @@
+<section class="public-catalog" aria-labelledby="public-catalog-title">
+  @if (loading()) {
+    <p class="catalog-state" aria-live="polite">{{ copy.loading }}</p>
+  } @else if (failed()) {
+    <p class="catalog-state catalog-error" role="alert">{{ copy.unavailable }}</p>
+  } @else if (catalog(); as result) {
+    <header class="catalog-heading">
+      <p class="eyebrow">{{ result.slug }}</p>
+      <h1 id="public-catalog-title">{{ copy.title }}</h1>
+    </header>
+    @if (result.products.length === 0) {
+      <p class="catalog-state">{{ copy.empty }}</p>
+    } @else {
+      <ul class="product-grid">
+        @for (product of result.products; track product.id) {
+          <li class="public-product">
+            @if (product.imageUrl) { <img [src]="product.imageUrl" [alt]="product.name" loading="lazy"> }
+            <div class="product-copy">
+              @if (product.category) { <span class="product-category">{{ product.category }}</span> }
+              <h2>{{ product.name }}</h2>
+              @if (product.description) { <p>{{ product.description }}</p> }
+              <strong class="product-price">{{ price(product.price, result.currency) }}</strong>
+              <span class="availability" [class.unavailable]="!product.available">
+                {{ product.available ? copy.available : copy.outOfStock }}
+              </span>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

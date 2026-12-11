@@ -5,6 +5,7 @@ import { InventoryPage } from './inventory/inventory.page';
 import { CashRegistersPage } from './cash/cash-registers.page';
 import { CashSessionPage } from './cash/cash-session.page';
 import { SalesPage } from './sales/sales.page';
+import { PublicCatalogPage } from './public-catalog/public-catalog.page';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', children: [] },
@@ -14,5 +15,6 @@ export const routes: Routes = [
   { path: 'settings/cash-registers', component: CashRegistersPage },
   { path: 'cash', component: CashSessionPage },
   { path: 'sales', component: SalesPage },
+  { path: 'store/:slug', component: PublicCatalogPage },
   { path: '**', redirectTo: '/' },
 ];

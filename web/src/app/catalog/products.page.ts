@@ -32,6 +32,7 @@ type ProductForm = {
   categoryId: string;
   salePrice: string;
   lowStockThreshold: string | number;
+  publicVisible: boolean;
 };
 
 @Component({
@@ -105,6 +106,7 @@ export class ProductsPage {
       categoryId: product.categoryId,
       salePrice: this.moneyInput(product.salePrice),
       lowStockThreshold: product.lowStockThreshold?.toString() ?? '',
+      publicVisible: product.publicVisible,
     };
   }
 
@@ -157,6 +159,7 @@ export class ProductsPage {
           ...this.stockThresholdField(),
           imageUrl,
           active: this.editing.active,
+          publicVisible: this.productForm.publicVisible,
         }));
         if (this.canChangePrice() && this.moneyInput(this.editing.salePrice) !== this.productForm.salePrice) {
           await this.catalog.setProductPrice(create(SetProductPriceRequestSchema, { id: this.editing.id, salePrice }));
@@ -172,6 +175,7 @@ export class ProductsPage {
           ...this.stockThresholdField(),
           imageUrl,
           salePrice,
+          publicVisible: this.productForm.publicVisible,
         }));
       }
       this.cancelEdit();
@@ -326,7 +330,7 @@ export class ProductsPage {
   }
 
   private emptyForm(): ProductForm {
-    return { sku: '', barcode: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: '' };
+    return { sku: '', barcode: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: '', publicVisible: false };
   }
 
   private generalMessage(id: string): string {

@@ -15,4 +15,10 @@ describe('product interface translations', () => {
       expect(getProductMessage(locale.code, 'thresholdHint'), `${locale.code}.thresholdHint`).toBeTruthy();
     }
   });
+
+  it('labels opt-in public publication in every supported locale', () => {
+    for (const locale of interfaceLocaleOptions()) {
+      expect(getProductMessage(locale.code, 'publicVisible'), `${locale.code}.publicVisible`).toBeTruthy();
+    }
+  });
 });

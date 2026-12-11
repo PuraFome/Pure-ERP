@@ -107,6 +107,8 @@
           <button mat-flat-button type="submit" [disabled]="busy()" i18n>Verificar código</button>
         </form>
       </section>
+    } @else if (authView() === 'public') {
+      <router-outlet />
     } @else {
       @if (router.url.split('?')[0] === '/catalog/categories' || router.url.split('?')[0] === '/catalog/products' || router.url.split('?')[0] === '/inventory' || router.url.split('?')[0] === '/settings/cash-registers' || router.url.split('?')[0] === '/cash' || router.url.split('?')[0] === '/sales') {
         <router-outlet />

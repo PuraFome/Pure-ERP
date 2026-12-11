@@ -107,6 +107,7 @@ test('all documentation locales render their screens and stay readable in every 
   for (const locale of locales) {
     const pagePath = locale === 'pt-BR' ? join(docsRoot, 'index.md') : join(docsRoot, locale, 'index.md');
     const markdown = readFileSync(pagePath, 'utf8');
+    const screenshotCount = (markdown.match(/^\{% include docs-screenshot\.html /gm) ?? []).length;
     const include = markdown.match(/\{% include docs-controls\.html ([^%]+)%\}/)?.[1] ?? '';
     const languageLabel = includeLabel(include, 'language_label');
     const themeLabel = includeLabel(include, 'theme_label');
@@ -138,9 +139,9 @@ test('all documentation locales render their screens and stay readable in every 
     await expect(page.locator('label[for="docs-language"]')).toHaveText(languageLabel);
     await expect(page.locator('label[for="docs-theme"]')).toHaveText(themeLabel);
     await expect(page.locator('#docs-language option')).toHaveCount(25);
-    await expect(page.locator('.docs-body img')).toHaveCount(6);
-    await expect(page.locator('.docs-shot')).toHaveCount(6);
-    await expect(page.locator('.docs-shot-controls button')).toHaveCount(12);
+    await expect(page.locator('.docs-body img')).toHaveCount(screenshotCount);
+    await expect(page.locator('.docs-shot')).toHaveCount(screenshotCount);
+    await expect(page.locator('.docs-shot-controls button')).toHaveCount(screenshotCount * 2);
     await expect.poll(() => page.locator('.docs-body img').evaluateAll((images) => images.every((image) => {
       const element = image as HTMLImageElement;
       return element.complete && element.naturalWidth > 0 && getComputedStyle(element).display !== 'none';
