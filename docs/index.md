@@ -43,6 +43,8 @@ O seletor acima abre a documentação nos 24 idiomas oficiais da União Europeia
 | `/reset-password` | Solicita link sem revelar se o e-mail tem conta; o token abre a troca de senha | [Tela](../web/src/app/auth/recovery.page.ts), [API](https://github.com/PuraFome/Pure-ERP/blob/main/internal/auth/account.go) |
 | `/store/{slug}` | Catálogo público somente leitura, sem login, com publicação explícita e estoque exibido como disponível/indisponível | [Tela pública](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/public-catalog/public-catalog.page.ts), [API](https://github.com/PuraFome/Pure-ERP/blob/main/internal/catalog/public.go) |
 
+As telas de acesso são carregadas sob demanda nas rotas correspondentes. A autorização para convidar e exportar é sempre conferida novamente pela API.
+
 A aplicação revalida cada perfil na API. Ocultar um botão na interface não concede nem substitui autorização. Operações de domínio usam o tenant da membership autenticada e Row-Level Security; IDs de rota ou payload não escolhem o tenant.
 
 ### Acesso — contrato de convites e recuperação
