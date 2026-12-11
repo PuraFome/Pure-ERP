@@ -5,6 +5,8 @@
 
 ERP open source para pequenas lojas, com gestão de produtos, estoque, caixa e vendas em uma aplicação web multiempresa.
 
+[Documentação](docs/index.md) · [Início rápido](#executar-localmente) · [Verificações](#verificações) · [Contribuir](#contribuir) · [Licença](#licença)
+
 > **Status:** MVP em desenvolvimento. O projeto ainda não está pronto para operação comercial ou emissão fiscal em produção. A NFC-e e os requisitos de implantação por mercado seguem pendentes.
 
 ## O que já funciona
@@ -25,7 +27,7 @@ Veja as telas e os idiomas disponíveis na [documentação do projeto](docs/inde
 
 ## Executar localmente
 
-O ambiente de desenvolvimento usa Docker Compose. Requer Docker Desktop com Compose; os serviços de API, interface e migração rodam nos containers do projeto.
+O ambiente de desenvolvimento usa Docker Compose. Requer Docker Desktop com Compose e Git. Os serviços de API, interface, banco e migração rodam nos containers do projeto.
 
 Gere uma chave local para criptografar os segredos TOTP. Mantenha o mesmo valor no arquivo `.env` entre inicializações:
 
@@ -81,6 +83,10 @@ O backend usa Go e Connect RPC; a interface é Angular. CockroachDB armazena os 
 - [Visão geral, estado do MVP e plano de entrega](docs/index.md)
 - [Requisitos e decisões de produto](requisitos_mvp_estoque_vendas.md)
 - [Documentação das capturas e dos idiomas](docs/)
+
+## Comunidade
+
+Use as [issues do GitHub](https://github.com/PuraFome/Pure-ERP/issues) para relatar problemas ou propor melhorias. Antes de abrir uma issue, consulte o [estado do MVP](docs/index.md#estado-da-implementação) e os [requisitos do produto](requisitos_mvp_estoque_vendas.md) para verificar o escopo já decidido.
 
 ## Contribuir
 
