@@ -75,6 +75,8 @@ docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-p
 
 Para os testes de integração com CockroachDB, primeiro aplique as migrações e depois rode a suíte com a URL de conexão descrita em [Testes e limites](docs/index.md#testes-e-limites). O CI também valida formatação e análise Go, contratos Protocol Buffers, build da interface, traduções e documentação.
 
+O [runbook de backup e restauração](docs/backup-restore.md) descreve a prova local no CockroachDB. Ela valida o procedimento de desenvolvimento; o destino de backup e os objetivos de recuperação de produção ainda dependem do ambiente escolhido.
+
 Para alterar contratos, edite os arquivos em `proto/` e regenere os clientes:
 
 ```powershell
