@@ -1,12 +1,33 @@
 # Pure ERP
 
-Monorepo do MVP de estoque e vendas. A versão 1.5 dos requisitos registra a proposta inicial; as decisões posteriores do proprietário, refletidas em [docs](docs/index.md), definem o plano vigente. No Brasil, esse plano inclui NFC-e, começando pela homologação em SP. Nos demais países, o MVP mostrará um aviso de que a emissão fiscal está em desenvolvimento; as integrações ficam para depois.
+[![CI](https://github.com/PuraFome/Pure-ERP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PuraFome/Pure-ERP/actions/workflows/ci.yml)
+[![Licença: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](LICENSE)
 
-## Ambiente local
+ERP open source para pequenas lojas, com gestão de produtos, estoque, caixa e vendas em uma aplicação web multiempresa.
 
-O único pré-requisito no host é Docker Desktop. A imagem de desenvolvimento fixa Go 1.26.11 e Node.js 24.23.0. O CockroachDB 26.2 inicia como nó único com TLS; o Compose cria identidades/certificados separados para `runtime` e `migrator`. CA, certificados privados e dados ficam em volumes Docker, fora do repositório.
+> **Status:** MVP em desenvolvimento. O projeto ainda não está pronto para operação comercial ou emissão fiscal em produção. A NFC-e e os requisitos de implantação por mercado seguem pendentes.
 
-Antes de iniciar a API, gere uma chave local de 32 bytes para criptografar segredos TOTP. O arquivo `.env` é ignorado pelo Git; mantenha a chave estável para conseguir descriptografar as credenciais MFA já salvas.
+## O que já funciona
+
+- Empresas e usuários com autenticação, TOTP e perfis de acesso.
+- Cadastro de produtos e categorias, busca por SKU e código de barras.
+- Estoque com livro-razão, ajustes auditáveis e isolamento entre empresas.
+- Terminais e sessões de caixa, com pedidos de entrada e retirada de numerário.
+- Vendas com pagamentos divididos, recibo não fiscal e devoluções.
+- Catálogo público opcional em `/store/{slug}`, sem expor quantidades exatas de estoque.
+- Interface traduzida para 25 idiomas.
+
+**Ainda em desenvolvimento:** integração NFC-e/SEFAZ, solicitações de reposição, relatórios, importação e exportação, convites, recuperação de senha e preparação de infraestrutura para produção. O [plano do MVP](docs/index.md) apresenta o estado e os critérios por área.
+
+## Capturas de tela
+
+Veja as telas e os idiomas disponíveis na [documentação do projeto](docs/index.md#telas-atuais). As capturas são geradas pelos testes Playwright nos temas claro e escuro.
+
+## Executar localmente
+
+O ambiente de desenvolvimento usa Docker Compose. Requer Docker Desktop com Compose; os serviços de API, interface e migração rodam nos containers do projeto.
+
+Gere uma chave local para criptografar os segredos TOTP. Mantenha o mesmo valor no arquivo `.env` entre inicializações:
 
 ```powershell
 if (-not (Test-Path .env)) { New-Item -ItemType File .env | Out-Null }
@@ -16,80 +37,47 @@ if (-not (Select-String -Path .env -Pattern '^MFA_ENCRYPTION_KEY=' -Quiet)) {
 }
 ```
 
+Inicie o banco, aplique as migrações e rode a API:
+
 ```powershell
 docker compose up -d --build db workspace
 docker compose run --rm migrate
 docker compose exec workspace go run ./cmd/api
 ```
 
-Em outro terminal:
+Em outro terminal, inicie a interface:
 
 ```powershell
 docker compose exec workspace npm --prefix web start -- --host 0.0.0.0
 ```
 
-A interface abre em `http://localhost:4200`, a verificação da API em `http://localhost:8080/healthz`, o SQL em `localhost:26257` e o painel CockroachDB em `http://localhost:8081`. O cluster local usa TLS, mas não representa uma configuração de produção.
+A interface fica em [http://localhost:4200](http://localhost:4200) e a verificação da API em [http://localhost:8080/healthz](http://localhost:8080/healthz). O ambiente local não representa uma configuração de produção. O provisionamento de uma empresa é manual; veja os [passos e parâmetros completos](docs/index.md).
 
-As dependências do frontend podem ser restauradas no container `workspace` com `npm ci --prefix web`. Os contratos Protocol Buffers ficam em `proto/`; os clientes Go e TypeScript gerados são versionados em `gen/go/` e `web/src/app/gen/`. Após alterar um `.proto`, gere os clientes com `npm exec --prefix web -- buf generate` na raiz.
+## Verificações
 
-## Migrações e persistência
-
-As migrações versionadas ficam embutidas no comando `cmd/migrate` e são executadas pela role `migrator`, separada da role de runtime. O serviço Compose de migração é pontual e monta os certificados privilegiados apenas durante sua execução. Rode-o depois de iniciar o banco e antes da API. As migrações criam identidade, memberships, sessões, TOTP, convites, configuração da empresa, categorias, produtos, depósito principal, projeção de saldo, livro-razão, terminais e sessões de caixa, movimentos de numerário e auditoria; as tabelas tenant-scoped usam `ENABLE` e `FORCE ROW LEVEL SECURITY`. As memberships permitem vários perfis por usuário/loja. Os índices de SKU, código de barras e categoria impedem duplicatas desconsiderando maiúsculas/minúsculas.
-
-O pacote `internal/tenant` abre transações `SERIALIZABLE`, valida o UUID e associa `SET LOCAL application_name` à transação para que as políticas RLS filtrem as linhas. O chamador deve obter o tenant de uma membership autenticada; o pacote não transforma IDs de payload em autorização. A tabela global `auth_user_tenant_index` contém somente IDs e existe para descobrir as lojas após a senha ser validada; qualquer tenant escolhido continua sujeito à revalidação da membership por RLS antes de emitir uma sessão. Não há tenant nem empresa de demonstração provisionados. País, região, locale, moeda e fuso precisam ser fornecidos no provisionamento e validados conforme a matriz de mercados.
-
-Operações mutáveis do Connect exigem o token no cookie `__Host-pure-erp-csrf` e no cabeçalho `X-CSRF-Token`. O cliente obtém o cookie em `GET /api/csrf`. `PUBLIC_ORIGIN` é obrigatório e deve ser a origem exata do frontend; o Compose local define `http://localhost:4200`. O proxy de desenvolvimento preserva o host original para manter essa validação.
-
-O login confere a senha antes de listar as lojas do índice mínimo de descoberta e, na seleção, revalida a membership dentro da transação RLS. Senhas novas exigem 12 caracteres, sem regra de composição, e são armazenadas com Argon2id (`m=65536,t=3,p=4`) em formato versionado. A sessão usa token aleatório opaco em cookie `HttpOnly`, `Secure`, `SameSite=Lax`, com 12h de inatividade e 7 dias absolutos por padrão; `SESSION_IDLE_TIMEOUT` e `SESSION_ABSOLUTE_TIMEOUT` permitem ajustar esses prazos. Administradores precisam registrar e confirmar TOTP antes de receber a sessão. O segredo TOTP usa AES-GCM versionado com a chave `MFA_ENCRYPTION_KEY`.
-
-O `CatalogService` oferece cadastro, consulta e atualização de categorias e produtos, busca paginada por prefixo de nome/SKU/código de barras e filtro de categoria. O código de barras é opcional, normalizado em maiúsculas e único por tenant. Admin e estoque podem alterar dados do catálogo; alteração de preço é exclusiva do admin e a API usa `google.type.Money`, moeda ISO da empresa e escala decimal dessa moeda. O limite de estoque baixo pode ficar vazio para desativar o alerta; zero explícito alerta quando o saldo também for zero. Operações de escrita geram `audit_events` dentro da mesma transação tenant-scoped. Produtos não têm exclusão física.
-
-O `InventoryService` grava saldo inicial, entradas manuais e ajustes por contagem física como movimentos imutáveis. Movimentos e projeção de saldo são confirmados na mesma transação serializável, com chave de idempotência por tenant. Ajustes que reduzem saldo exigem perfil de administrador; contagem negativa e saldo negativo são recusados. O histórico é paginado e a conferência compara o ledger com a projeção sem alterar dados. Cada tenant recebe um único depósito principal.
-
-O `CashRegisterService` permite que só o administrador cadastre, renomeie e desative terminais; vendedor e administrador consultam os terminais ativos. Uma sessão aberta impede que o terminal seja desativado, e um índice único limita cada terminal a uma sessão aberta.
-
-O `CashSessionService` permite que vendedor ou administrador abra e feche a sessão. O backend registra os operadores, fundo inicial, contagem e diferença. O vendedor pode solicitar suprimento ou retirada com valor positivo e justificativa; um administrador aprova ou rejeita. A aprovação registra o movimento e a decisão na mesma transação. Pedidos pendentes impedem o fechamento, e o admin também pode lançar movimentos diretamente. Vendas com exigência fiscal incrementam o contador que bloqueia o fechamento; a autorização e a resolução desse estado ainda não foram implementadas.
-
-As regras puras de venda agregam itens repetidos, conferem saldo e pagamentos e calculam totais sem ponto flutuante. A reconfirmação de preço exige a lista completa dos produtos consultados.
-
-O serviço inicial de conclusão de venda e a migração `000014_sales.sql` gravam venda, itens, pagamentos, movimento de estoque e atualização da sessão de caixa na mesma transação. A configuração fiscal da loja define se a venda incrementa o contador de documentos pendentes. O contrato `SalesService` está em `proto/stock/v1/sales.proto`, com clientes Go/TypeScript gerados. O teste de integração `TestSaleCompleteDB` cobre conclusão, retry idempotente, conflito de chave, baixa única de estoque, atualização de dinheiro e bloqueio fiscal no CockroachDB local.
-
-As devoluções parciais e totais também têm persistência transacional, limite de reembolso ao valor recebido, quantidade revendável/descartada, reposição de estoque aprovada, idempotência e aprovação administrativa do reembolso. O teste `TestSaleCompleteDB` cobre o fluxo no CockroachDB; o Playwright cobre a devolução parcial e a aprovação administrativa em `/sales`.
-
-Os testes `TestCashMovementRequestDB` e `TestSaleCompleteDB` exercitam caixa e vendas no CockroachDB local com as roles `runtime` e `migrator`. Eles criam e removem os dados de teste. Após `docker compose up -d db`, aplique as migrações e rode os testes:
+Execute a suíte no container `workspace`:
 
 ```powershell
-docker compose run --rm migrate
-docker compose run -T --rm -v pure-erp_cockroach-runtime-certs:/cockroach/runtime-certs:ro -e "DATABASE_URL=postgres://runtime@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/runtime-certs/ca.crt&sslcert=/cockroach/runtime-certs/client.runtime.crt&sslkey=/cockroach/runtime-certs/client.runtime.key" migrate go test ./internal/sales -run 'Test(CashMovementRequestDB|SaleCompleteDB)$' -count=1 -v
+docker compose exec -T workspace go test ./...
+docker compose exec -T workspace npm exec --prefix web -- buf lint
+docker compose exec -T workspace npm --prefix web test -- --watch=false
+docker compose exec -T workspace npm --prefix web run test:e2e
 ```
 
-O provisionamento é manual e não cria valores de empresa padrão. O comando cria tenant em estado `provisioning`, o primeiro administrador, a membership e as configurações informadas. Não altera para `active`; a ativação depende da validação fiscal/operacional do mercado. Exemplo no PowerShell, com valores reais fornecidos pelo operador:
+O CI também verifica geração e compatibilidade dos contratos Protocol Buffers, formatação e análise Go, build do frontend e idiomas/documentação. Para atualizar contratos, edite `proto/` e gere os clientes versionados com `npm exec --prefix web -- buf generate`.
 
-```powershell
-$securePassword = Read-Host 'Senha inicial do administrador' -AsSecureString
-$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
-try {
-  $env:INITIAL_ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
-  docker compose run --rm provision go run ./cmd/provision-tenant --slug <slug> --admin-name <nome> --admin-email <email> --company-name <empresa> --country-code <pais> --region-code <regiao> --locale <locale> --currency-code <moeda> --timezone <fuso> --fiscal-document-required=<true-ou-false> --external-fiscal-system <emissor-ou-procedimento-validado>
-} finally {
-  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
-  Remove-Item Env:INITIAL_ADMIN_PASSWORD -ErrorAction SilentlyContinue
-}
-```
+## Arquitetura e documentação
 
-## Reproduzir o spike de isolamento
+O backend usa Go e Connect RPC; a interface é Angular. CockroachDB armazena os dados com transações serializáveis e Row-Level Security por empresa. Contratos Protocol Buffers compartilhados geram os clientes Go e TypeScript. Docker Compose define o ambiente de desenvolvimento e separa as credenciais de execução das credenciais de migração.
 
-O spike executa contra a role `runtime` com certificado próprio. A role `migrator` prepara as tabelas de demonstração; em seguida, o comando Go testa isolamento A/B, ausência e reset do contexto, `WITH CHECK`, contexto inválido e retry após conflito `SERIALIZABLE`:
+- [Visão geral, estado do MVP e plano de entrega](docs/index.md)
+- [Requisitos e decisões de produto](requisitos_mvp_estoque_vendas.md)
+- [Documentação das capturas e dos idiomas](docs/)
 
-```powershell
-docker compose exec -T db /cockroach/cockroach sql --certs-dir=/cockroach/certs --user=migrator --database=pure_erp --host=localhost:26257 --file=/docker/spikes/tenant_rls.sql
-docker compose exec workspace go run ./cmd/tenant-rls-spike
-```
+## Contribuir
 
-Essas tabelas são específicas do spike local; o resultado não substitui a validação de plano/região, backup, restore e isolamento no CockroachDB Cloud escolhido para o piloto.
+Contribuições são bem-vindas. Abra uma issue para discutir mudanças maiores e um pull request com contexto, escopo e verificações executadas. Mudanças nos contratos devem incluir os arquivos gerados; alterações visíveis precisam atualizar traduções e documentação conforme os padrões do projeto.
 
-O MVP segue em andamento. Identidade, TOTP, provisionamento manual, categorias, produtos, estoque, terminais, sessões de caixa, pedidos de movimento com aprovação, conclusão de venda, devoluções e a tela `/sales` estão conectados e cobertos por testes unitários/integração. A tela de vendas registra pagamentos divididos, confirma preços atualizados, imprime recibo não fiscal e acompanha devoluções com aprovação de reembolso. O catálogo público está sendo implementado em etapas: a primeira expõe somente produtos ativos e disponibilidade sem quantidade; solicitações de reposição aguardam rate limit distribuído, aviso/retensão de privacidade e fila interna. O fluxo não poderá reservar estoque nem prometer prazo. Autorização fiscal, relatórios, importação CSV e exportação também estão pendentes. Convites e recuperação de senha com SMTP configurável continuam pendentes. As strings das telas entregues estão disponíveis nos 25 locales; revisão humana das traduções é um gate de produção. Acesso/plano/região CockroachDB Cloud, backups, restauração, matrizes jurídica/fiscal por mercado e prontidão comercial continuam como gates dos requisitos 1.5.
+## Licença
 
-Por decisão de produto, a emissão de NFC-e modelo 65 para o Brasil agora faz parte do MVP. A confirmação da venda baixa o estoque e registra os pagamentos na mesma transação. Se o documento fiscal for exigido, a venda fica pendente de autorização e bloqueia o fechamento do caixa até a situação fiscal ser resolvida. A integração com SEFAZ e a tela que informa que os outros países ainda estão em desenvolvimento estão planejadas, mas ainda não implementadas. A página de [documentação do projeto](docs/index.md) reúne o estado por área, capturas Playwright, referências ao código e o plano fiscal.
-
-`docker compose down --volumes` remove o banco local, os certificados e os dados de desenvolvimento.
+O código original deste projeto está disponível sob a **GNU Affero General Public License v3.0 somente** (AGPL-3.0-only). Em especial, a seção 13 exige que uma versão modificada ofereça seu código-fonte correspondente aos usuários que interagem com ela pela rede. Consulte [LICENSE](LICENSE). Componentes de terceiros mantêm suas próprias licenças e avisos.
