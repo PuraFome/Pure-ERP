@@ -14,6 +14,7 @@ import (
 
 type isolationTenantFixture struct {
 	id, slug, userID, categoryID, locationID, productID string
+	registerID, sessionID, saleID, returnID             string
 }
 
 var tenantRLSTables = []string{
@@ -165,6 +166,24 @@ func TestCoreTenantIsolationDB(t *testing.T) {
 	for index, own := range fixtures {
 		other := fixtures[1-index]
 		err := db.WithTenant(ctx, ID(own.id), func(tx pgx.Tx) error {
+			for _, table := range tenantRLSTables {
+				expectedRows := int64(1)
+				if table == "payment_records" {
+					expectedRows = 2
+				}
+				var ownRows, otherRows int64
+				query := "SELECT count(*) FROM " + pgx.Identifier{"public", table}.Sanitize() + " WHERE tenant_id=$1"
+				if err := tx.QueryRow(ctx, query, own.id).Scan(&ownRows); err != nil {
+					return fmt.Errorf("read own rows from %s: %w", table, err)
+				}
+				if err := tx.QueryRow(ctx, query, other.id).Scan(&otherRows); err != nil {
+					return fmt.Errorf("probe foreign tenant rows in %s: %w", table, err)
+				}
+				if ownRows != expectedRows || otherRows != 0 {
+					return fmt.Errorf("tenant %s sees %d own and %d foreign rows in %s; want %d and 0", own.slug, ownRows, otherRows, table, expectedRows)
+				}
+			}
+
 			var categories, products, balances, movements int64
 			if err := tx.QueryRow(ctx, `SELECT count(*) FROM categories`).Scan(&categories); err != nil {
 				return err
@@ -273,6 +292,12 @@ func seedIsolationTenant(ctx context.Context, migrator *pgxpool.Pool, fixture is
 	if _, err := tx.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id,user_id) VALUES ($1,$2)`, fixture.id, fixture.userID); err != nil {
 		return fixture, err
 	}
+	if _, err := tx.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,'admin')`, fixture.id, fixture.userID); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO invitations (tenant_id,id,email,role_code,token_hash,expires_at,invited_by) VALUES ($1,gen_random_uuid(),$2,'sales',$3,now()+INTERVAL '1 hour',$4)`, fixture.id, "invite-"+fixture.slug+"@example.invalid", []byte(fixture.slug), fixture.userID); err != nil {
+		return fixture, err
+	}
 	if err := tx.QueryRow(ctx, `INSERT INTO categories (tenant_id,id,name) VALUES ($1,gen_random_uuid(),$2) RETURNING id::STRING`, fixture.id, fixture.slug).Scan(&fixture.categoryID); err != nil {
 		return fixture, err
 	}
@@ -282,10 +307,50 @@ func seedIsolationTenant(ctx context.Context, migrator *pgxpool.Pool, fixture is
 	if err := tx.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,content_locale,category_id,sale_price) VALUES ($1,gen_random_uuid(),$2,$2,'pt-BR',$3,10.00) RETURNING id::STRING`, fixture.id, fixture.slug, fixture.categoryID).Scan(&fixture.productID); err != nil {
 		return fixture, err
 	}
+	if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id,id,actor_type,actor_user_id,entity_type,entity_id,action,correlation_id) VALUES ($1,gen_random_uuid(),'user',$2,'product',$3,'created',$4)`, fixture.id, fixture.userID, fixture.productID, fixture.slug); err != nil {
+		return fixture, err
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO stock_balances (tenant_id,location_id,product_id,quantity) VALUES ($1,$2,$3,$4)`, fixture.id, fixture.locationID, fixture.productID, index+3); err != nil {
 		return fixture, err
 	}
 	if _, err := tx.Exec(ctx, `INSERT INTO stock_movements (tenant_id,location_id,product_id,movement_type,quantity_delta,reason,idempotency_key,actor_user_id) VALUES ($1,$2,$3,'manual_receipt',1,'fixture',gen_random_uuid(),$4)`, fixture.id, fixture.locationID, fixture.productID, fixture.userID); err != nil {
+		return fixture, err
+	}
+	if err := tx.QueryRow(ctx, `INSERT INTO cash_registers (tenant_id,id,code,name,created_by,updated_by) VALUES ($1,gen_random_uuid(),'CX-01','Principal',$2,$2) RETURNING id::STRING`, fixture.id, fixture.userID).Scan(&fixture.registerID); err != nil {
+		return fixture, err
+	}
+	if err := tx.QueryRow(ctx, `INSERT INTO cash_sessions (tenant_id,id,register_id,opened_by,opening_float) VALUES ($1,gen_random_uuid(),$2,$3,1000) RETURNING id::STRING`, fixture.id, fixture.registerID, fixture.userID).Scan(&fixture.sessionID); err != nil {
+		return fixture, err
+	}
+	var cashMovementID string
+	if err := tx.QueryRow(ctx, `INSERT INTO cash_movements (tenant_id,id,session_id,movement_type,amount,expected_cash_after,reason,idempotency_key,actor_user_id) VALUES ($1,gen_random_uuid(),$2,'supply',100,1100,'fixture movement',gen_random_uuid(),$3) RETURNING id::STRING`, fixture.id, fixture.sessionID, fixture.userID).Scan(&cashMovementID); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO cash_movement_requests (tenant_id,id,session_id,movement_type,amount,reason,idempotency_key,requested_by,status,decided_by,decision_key,decided_at,movement_id) VALUES ($1,gen_random_uuid(),$2,'supply',100,'fixture request',gen_random_uuid(),$3,'approved',$3,gen_random_uuid(),now(),$4)`, fixture.id, fixture.sessionID, fixture.userID, cashMovementID); err != nil {
+		return fixture, err
+	}
+	if err := tx.QueryRow(ctx, `INSERT INTO sales (tenant_id,id,session_id,status,fiscal_status,currency_code,currency_scale,total_minor,idempotency_key,request_fingerprint,actor_user_id) VALUES ($1,gen_random_uuid(),$2,'completed','not_required','BRL',2,1000,gen_random_uuid(),$3,$4) RETURNING id::STRING`, fixture.id, fixture.sessionID, []byte("sale-"+fixture.slug), fixture.userID).Scan(&fixture.saleID); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO sale_items (tenant_id,sale_id,product_id,sku,product_name,quantity,unit_price,line_total_minor) VALUES ($1,$2,$3,$4,$4,1,10.00,1000)`, fixture.id, fixture.saleID, fixture.productID, fixture.slug); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO sale_payments (tenant_id,sale_id,payment_index,method,amount_minor) VALUES ($1,$2,0,'cash',1000)`, fixture.id, fixture.saleID); err != nil {
+		return fixture, err
+	}
+	if err := tx.QueryRow(ctx, `INSERT INTO sale_returns (tenant_id,id,sale_id,cash_session_id,status,reason,idempotency_key,request_fingerprint,requested_refund_minor,refund_amount_minor,refund_method,actor_user_id,approved_by,refunded_at) VALUES ($1,gen_random_uuid(),$2,$3,'refunded','fixture return',gen_random_uuid(),$4,1000,1000,'cash',$5,$5,now()) RETURNING id::STRING`, fixture.id, fixture.saleID, fixture.sessionID, []byte("return-"+fixture.slug), fixture.userID).Scan(&fixture.returnID); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO sale_return_items (tenant_id,sale_return_id,sale_id,product_id,sku,product_name,quantity_returned,quantity_restockable,quantity_discarded) VALUES ($1,$2,$3,$4,$5,$5,1,1,0)`, fixture.id, fixture.returnID, fixture.saleID, fixture.productID, fixture.slug); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO payment_records (tenant_id,sale_id,cash_session_id,direction,method,amount_minor,currency_code_snapshot,recorded_by) VALUES ($1,$2,$3,'collection','cash',1000,'BRL',$4)`, fixture.id, fixture.saleID, fixture.sessionID, fixture.userID); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO payment_records (tenant_id,sale_id,sale_return_id,cash_session_id,direction,method,amount_minor,currency_code_snapshot,recorded_by) VALUES ($1,$2,$3,$4,'refund','cash',1000,'BRL',$5)`, fixture.id, fixture.saleID, fixture.returnID, fixture.sessionID, fixture.userID); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO catalog_csv_imports (tenant_id,idempotency_key,request_fingerprint,product_count,opening_movement_count,actor_user_id) VALUES ($1,gen_random_uuid(),$2,1,1,$3)`, fixture.id, []byte("import-"+fixture.slug), fixture.userID); err != nil {
 		return fixture, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -313,7 +378,13 @@ fixturesLoop:
 			t.Errorf("set cleanup tenant %s: %v", fixture.slug, err)
 			continue
 		}
-		for _, table := range []string{"stock_movements", "stock_balances", "products", "categories", "stock_locations", "company_settings", "tenant_memberships"} {
+		for _, table := range []string{
+			"sale_return_items", "payment_records", "sale_returns", "sale_payments", "sale_items", "sales",
+			"cash_movement_requests", "cash_movements", "cash_sessions", "cash_registers",
+			"stock_movements", "stock_balances", "products", "categories", "stock_locations",
+			"catalog_csv_imports", "audit_events", "invitations", "tenant_membership_roles",
+			"company_settings", "tenant_memberships",
+		} {
 			if _, err := tx.Exec(ctx, `DELETE FROM `+table+` WHERE tenant_id=$1`, fixture.id); err != nil {
 				_ = tx.Rollback(ctx)
 				t.Errorf("cleanup %s for %s: %v", table, fixture.slug, err)
