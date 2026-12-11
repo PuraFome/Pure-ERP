@@ -77,7 +77,7 @@ Para os testes de integração com CockroachDB, primeiro aplique as migrações 
 
 O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local nas 33 tabelas públicas. O destino de backup e os objetivos de recuperação de produção ainda dependem do ambiente escolhido.
 
-A [auditoria de acessibilidade](docs/accessibility.md) registra os scans axe-core aprovados nos principais fluxos, em temas claro e escuro e nos locales pt-BR e en-GB. A revisão manual de teclado, leitor de tela e tradução ainda é necessária antes do lançamento.
+A [auditoria de acessibilidade](docs/accessibility.md) registra os scans axe-core aprovados nos principais fluxos, em temas claro e escuro e nos locales pt-BR e en-GB; relatórios e viewport móvel ainda estão sendo adicionados. A revisão manual de teclado, leitor de tela e tradução ainda é necessária antes do lançamento.
 
 Para alterar contratos, edite os arquivos em `proto/` e regenere os clientes:
 
