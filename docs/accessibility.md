@@ -4,7 +4,7 @@ Este documento define a verificação automatizada da interface antes de impleme
 
 ## Estado
 
-Em 11 de dezembro de 2026, axe-core passou em 16 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, acesso, relatórios e catálogo público, nos pares tema claro/pt-BR e escuro/en-GB. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A preferência escura do sistema ainda precisa de um scan próprio, pois não aplica a classe `theme-dark`. A suíte E2E completa passou com 65 testes e um teste de API real ignorado porque requer credenciais locais; os 71 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
+Em 11 de dezembro de 2026, axe-core passou em 17 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, acesso, relatórios e catálogo público, nos temas claro/pt-BR, escuro/en-GB e preferência escura do sistema no estoque. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A suíte E2E completa passou com 66 testes e um teste de API real ignorado porque requer credenciais locais; os 71 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
 
 A primeira execução de axe-core pelas rotas autenticadas e pelo catálogo público encontrou uma violação séria compartilhada: o link `.brand` definia `aria-label="Pure ERP"`, mas o nome não incluía o texto visível. O rótulo redundante foi removido.
 
@@ -23,7 +23,7 @@ O tema automático do sistema deve ser testado como claro e escuro, além das es
 1. [x] Integrar axe-core à suíte Playwright executada em Docker.
 2. [x] Auditar as rotas, temas e locales definidos acima; aguardar a hidratação e os dados de cada tela.
 3. [x] Corrigir as violações A/AA encontradas e executar novamente os scans.
-4. [ ] Testar o tema escuro do sistema, expandir outras combinações de idioma/viewport e concluir a revisão manual com teclado, leitor de tela e conteúdo traduzido.
+4. [ ] Expandir outras combinações de idioma/tema/viewport e concluir a revisão manual com teclado, leitor de tela e conteúdo traduzido.
 
 ## Capturas de tela
 
