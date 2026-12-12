@@ -18,7 +18,7 @@ ERP de código aberto para pequenas lojas. Gerencie produtos, estoque, caixa e v
 - **Catálogo público:** publicação opcional de produtos sem expor a quantidade exata em estoque.
 - **Interface:** temas claro e escuro, além do tema do sistema; traduções para 25 idiomas.
 
-Convites e recuperação de senha dependem de SMTP configurado. Emissão de NFC-e/SEFAZ e solicitações de reposição pelo catálogo ainda não estão disponíveis. Consulte a [documentação do MVP](docs/index.md) para detalhes e limitações.
+Convites e recuperação de senha dependem de SMTP configurado. Imagens no catálogo público ainda não carregam para visitantes sem sessão; essa correção está em andamento. Emissão de NFC-e/SEFAZ e solicitações de reposição pelo catálogo ainda não estão disponíveis. Consulte a [documentação do MVP](docs/index.md) para detalhes e limitações.
 
 ## Capturas de tela
 
