@@ -1,14 +1,14 @@
 ---
-title: NFC-e de São Paulo — escopo do piloto
+title: NFC-e de São Paulo — evolução fiscal posterior ao MVP
 layout: default
 lang: pt-BR
 ---
 
-# NFC-e de São Paulo — escopo do piloto
+# NFC-e de São Paulo — evolução fiscal posterior ao MVP
 
-Este documento define o menor fluxo fiscal que pode ser validado para o piloto brasileiro. Não substitui orientação do contador nem homologação com credenciais reais.
+**Decisão de escopo de 12/12/2026:** o MVP atual terá somente a tela `/fiscal-demo`, com registros e estados fictícios e aviso claro de que nenhuma emissão real ocorre. Este roteiro descreve uma possível fase fiscal futura, fora do MVP; não habilitar chamadas à SEFAZ nem tratar os exemplos como documentos válidos. Não substitui orientação do contador nem homologação com credenciais reais.
 
-## Incluído no piloto
+## Escopo candidato para uma fase fiscal futura (fora do MVP atual)
 
 - Uma empresa/tenant configurada para São Paulo e ambiente de homologação.
 - Venda padrão de NFC-e: emitir, receber autorização ou rejeição, consultar situação e cancelar nota autorizada.

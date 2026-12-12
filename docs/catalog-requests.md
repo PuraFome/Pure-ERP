@@ -14,7 +14,7 @@ Este documento registra a implementação da Fase 5 do MVP. O catálogo público
 
 O fluxo de privacidade, envio e fila foi implementado nas rotas `/settings/privacy`, `/store/{slug}` e `/catalog/requests`. `PrivacyService` é exclusivo de Admin; a fila permite Admin e Estoque. O pacote `internal/ratelimit` fornece contadores atômicos no CockroachDB compartilhados entre pools e namespaces; o envio público aplica cinco pedidos por tenant e origem de rede a cada 15 minutos. Replays idempotentes não consomem cota. O limite falha fechado se o banco estiver indisponível.
 
-O formulário só é exposto quando o aviso e a retenção estão configurados. O prazo não tem valor padrão; Admin pode limpar a configuração para desligar os pedidos. Suíte Playwright, testes unitários e de integração no Docker e backup/restauração após a migration 000029 passaram; cada push executa os gates do CI. A revisão operacional do aviso e do prazo continua sendo responsabilidade de cada tenant.
+O formulário só é exposto quando o aviso de privacidade está configurado. O prazo padrão aprovado é 90 dias; Admin pode ajustar esse prazo ou limpar a configuração para desligar os pedidos. Suíte Playwright, testes unitários e de integração no Docker e backup/restauração após as migrations 000029 e 000030 passaram; cada push executa os gates do CI. A revisão operacional do aviso continua sendo responsabilidade de cada tenant.
 
 ## Fluxo do cliente
 
@@ -23,7 +23,7 @@ O formulário só é exposto quando o aviso e a retenção estão configurados. 
 - Antes do envio, a página apresenta o controlador e o aviso configurado pelo tenant. A solicitação registra a versão do aviso exibido; trocar a versão não altera registros anteriores.
 - A confirmação informa que a equipe recebeu o pedido para análise. Ela não reserva estoque, cria venda, promete reposição ou envia notificações ao cliente.
 - Se o tenant não tiver controlador, URL/versão do aviso e prazo de retenção válidos, a API não aceita pedidos e a tela não oferece o formulário.
-- A configuração de privacidade pertence ao tenant e não tem prazo padrão. Admin define o prazo de retenção; sem um valor salvo, a submissão segue bloqueada.
+- A configuração do aviso pertence ao tenant e precisa estar completa. O prazo padrão de retenção é 90 dias e pode ser ajustado pelo Admin.
 
 ## Integração
 
@@ -40,8 +40,8 @@ Admin e estoque podem consultar e atualizar solicitações do próprio tenant; v
 - O worker remove, no startup e a cada hora, contadores sem uso há 24 horas. Esse prazo excede as janelas atuais de 15 minutos; a migration 000030 indexa `updated_at` para a limpeza.
 - A implementação usa `RemoteAddr` por padrão. `TRUSTED_PROXY_CIDRS` permite confiar explicitamente em proxies configurados; nesse caso, a aplicação resolve `X-Forwarded-For` da direita para a esquerda e seleciona o primeiro endereço fora das redes confiáveis. A borda precisa sobrescrever/acrescentar o endereço real do cliente. Cabeçalhos encaminhados enviados por origens não confiáveis são ignorados.
 - A fila usa RLS forçada e o tenant da sessão autenticada em todas as operações internas. O slug do catálogo é a única origem do tenant no envio público.
-- Cada solicitação conserva a referência à versão do aviso exibido, o prazo configurado e a data final de retenção. Ao fim do prazo, um processo remove nome, contato e qualquer hash derivado desses dados; métricas agregadas sem esses dados podem permanecer.
-- O prazo exato é configuração do tenant e precisa de aprovação do responsável de privacidade antes da habilitação. Não definir um prazo global por código sem essa aprovação.
+- Cada solicitação conserva a referência à versão do aviso exibido, o prazo configurado e a data final de retenção. Solicitações abertas expiram após o prazo contado do envio; se fechadas ou canceladas antes, o prazo passa a contar do fechamento. Ao expirar, o processo remove nome, contato e qualquer hash derivado desses dados; métricas agregadas sem esses dados podem permanecer.
+- O padrão aprovado é 90 dias. Admin pode definir outro prazo para o tenant ou limpar a configuração para desabilitar novas solicitações.
 
 ## Critérios de aceite
 

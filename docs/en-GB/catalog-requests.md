@@ -24,7 +24,7 @@ Administrators and stock staff can view and update requests for their own tenant
 
 The PostgreSQL-compatible rate limiter applies five requests per tenant and network origin in a 15-minute window, shared between API instances. A database failure rejects a new request. Idempotent replays do not consume quota; reuse of a key with a different payload is rejected while the request data is retained.
 
-The tenant administrator chooses the retention period; there is no default. After a request is closed or canceled and its retention deadline passes, the service removes the name, contact details and payload fingerprint derived from them. A hash of the random idempotency key remains so a retry cannot create a duplicate without retaining customer details.
+The approved default retention period is 90 days. Open requests expire after that period from submission; if closed or canceled sooner, the period starts at closure. The service then removes the name, contact details and payload fingerprint derived from them. A hash of the random idempotency key remains so a retry cannot create a duplicate without retaining customer details. Administrators can change the tenant's period or clear it to disable new requests.
 
 The implementation is covered by Docker unit, Playwright and CockroachDB tests for tenant isolation, CSRF, rate limiting, idempotency, role checks, transitions and retention. The local backup/restore drill covers all 35 public tables. The public catalogue and internal queue are localized in 25 interface locales. Production privacy/legal review, trusted proxy configuration and production backup proof remain separate launch gates.
 
