@@ -19,6 +19,8 @@ service CatalogService {
   rpc DeactivateProduct(DeactivateProductRequest) returns (DeactivateProductResponse);
   rpc PreviewCatalogCsvImport(PreviewCatalogCsvImportRequest) returns (PreviewCatalogCsvImportResponse);
   rpc CommitCatalogCsvImport(CommitCatalogCsvImportRequest) returns (CommitCatalogCsvImportResponse);
+  rpc ListCatalogRequests(ListCatalogRequestsRequest) returns (ListCatalogRequestsResponse);
+  rpc UpdateCatalogRequest(UpdateCatalogRequestRequest) returns (UpdateCatalogRequestResponse);
 }
 
 message Category {
@@ -195,3 +197,37 @@ message CommitCatalogCsvImportResponse {
   int32 opening_movement_count = 3;
   bool replayed = 4;
 }
+
+enum CatalogRequestStatus {
+  CATALOG_REQUEST_STATUS_UNSPECIFIED = 0;
+  CATALOG_REQUEST_STATUS_NEW = 1;
+  CATALOG_REQUEST_STATUS_IN_PROGRESS = 2;
+  CATALOG_REQUEST_STATUS_CLOSED = 3;
+  CATALOG_REQUEST_STATUS_CANCELED = 4;
+}
+
+message CatalogRequest {
+  string id = 1;
+  string product_id = 2;
+  string product_name = 3;
+  int64 quantity = 4;
+  string customer_name = 5;
+  string contact = 6;
+  CatalogRequestStatus status = 7;
+  string notice_version = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp retention_until = 10;
+  bool personal_data_expired = 11;
+}
+
+message ListCatalogRequestsRequest {
+  CatalogRequestStatus status = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListCatalogRequestsResponse { repeated CatalogRequest requests = 1; }
+message UpdateCatalogRequestRequest {
+  string id = 1;
+  CatalogRequestStatus status = 2;
+}
+message UpdateCatalogRequestResponse { CatalogRequest request = 1; }

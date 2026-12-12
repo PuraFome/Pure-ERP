@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5"
@@ -40,9 +41,19 @@ func publicCatalogImageURL(slug, imageURL string) string {
 }
 
 type PublicCatalog struct {
-	Slug     string          `json:"slug"`
-	Currency string          `json:"currency"`
-	Products []PublicProduct `json:"products"`
+	Slug          string              `json:"slug"`
+	Currency      string              `json:"currency"`
+	Products      []PublicProduct     `json:"products"`
+	PrivacyNotice PublicPrivacyNotice `json:"privacyNotice"`
+}
+
+type PublicPrivacyNotice struct {
+	ControllerName string     `json:"controllerName,omitempty"`
+	PrivacyContact string     `json:"privacyContact,omitempty"`
+	NoticeURL      string     `json:"noticeUrl,omitempty"`
+	NoticeVersion  string     `json:"noticeVersion,omitempty"`
+	EffectiveAt    *time.Time `json:"effectiveAt,omitempty"`
+	RequestEnabled bool       `json:"requestEnabled"`
 }
 
 type PublicProduct struct {
@@ -83,9 +94,15 @@ func (s *PublicService) ServeCatalog(w http.ResponseWriter, r *http.Request) {
 	}
 	catalog := PublicCatalog{Slug: slug, Products: make([]PublicProduct, 0)}
 	err = s.tenantDB.WithTenant(r.Context(), parsedTenantID, func(tx pgx.Tx) error {
-		if err := tx.QueryRow(r.Context(), `SELECT currency_code FROM company_settings WHERE tenant_id=$1`, tenantID).Scan(&catalog.Currency); err != nil {
+		var retention *int64
+		if err := tx.QueryRow(r.Context(), `SELECT currency_code,COALESCE(privacy_controller_name,''),COALESCE(privacy_contact,''),COALESCE(privacy_notice_url,''),COALESCE(privacy_notice_version,''),privacy_policy_effective_at,request_retention_days FROM company_settings WHERE tenant_id=$1`, tenantID).Scan(&catalog.Currency, &catalog.PrivacyNotice.ControllerName, &catalog.PrivacyNotice.PrivacyContact, &catalog.PrivacyNotice.NoticeURL, &catalog.PrivacyNotice.NoticeVersion, &catalog.PrivacyNotice.EffectiveAt, &retention); err != nil {
 			return err
 		}
+		if catalog.PrivacyNotice.EffectiveAt != nil {
+			value := catalog.PrivacyNotice.EffectiveAt.UTC()
+			catalog.PrivacyNotice.EffectiveAt = &value
+		}
+		catalog.PrivacyNotice.RequestEnabled = privacyRequestEnabled(catalog.PrivacyNotice.ControllerName, catalog.PrivacyNotice.PrivacyContact, catalog.PrivacyNotice.NoticeURL, catalog.PrivacyNotice.NoticeVersion, catalog.PrivacyNotice.EffectiveAt, retention)
 		rows, err := tx.Query(r.Context(), `SELECT p.id::STRING,p.name,p.description,COALESCE(c.name,''),COALESCE(p.image_url,''),p.sale_price::STRING,COALESCE(sb.quantity,0)>0
 			FROM products p
 			LEFT JOIN categories c ON c.tenant_id=p.tenant_id AND c.id=p.category_id AND c.active

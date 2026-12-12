@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package stock.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
+
+service PrivacyService {
+  rpc GetPrivacySettings(GetPrivacySettingsRequest) returns (GetPrivacySettingsResponse);
+  rpc UpdatePrivacySettings(UpdatePrivacySettingsRequest) returns (UpdatePrivacySettingsResponse);
+}
+
+message PrivacySettings {
+  string controller_name = 1;
+  string privacy_contact = 2;
+  string notice_url = 3;
+  string notice_version = 4;
+  google.protobuf.Timestamp effective_at = 5;
+  optional int32 request_retention_days = 6;
+}
+message GetPrivacySettingsRequest {}
+message GetPrivacySettingsResponse { PrivacySettings settings = 1; }
+message UpdatePrivacySettingsRequest { PrivacySettings settings = 1; }
+message UpdatePrivacySettingsResponse { PrivacySettings settings = 1; }

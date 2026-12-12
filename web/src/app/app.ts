@@ -17,6 +17,7 @@ import { getCashSessionMessage } from './cash/cash-session-translations';
 import { getSalesMessage } from './sales/sales-translations';
 import { getReportsMessage } from './reports/reports-translations';
 import { getAccountShellMessage } from './auth/account-shell-translations';
+import { getCatalogRequestAdminMessage } from './catalog/catalog-request-admin-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
@@ -144,6 +145,10 @@ export class App {
     return getAccountShellMessage(this.selectedLocale(), 'access');
   }
 
+  protected privacyNavLabel(): string { return getCatalogRequestAdminMessage(this.selectedLocale(), 'title'); }
+
+  protected catalogRequestsNavLabel(): string { return getCatalogRequestAdminMessage(this.selectedLocale(), 'queueTitle'); }
+
   protected accountMessage(key: 'forgotPassword'): string {
     return getAccountShellMessage(this.selectedLocale(), key);
   }
@@ -154,7 +159,7 @@ export class App {
 
   private isShellPath(url: string): boolean {
     const path = url.split('?')[0];
-    return ['/catalog/categories', '/catalog/products', '/inventory', '/settings/cash-registers', '/settings/fiscal-profile', '/settings/access', '/cash', '/sales', '/reports', '/reset-password'].includes(path)
+    return ['/catalog/categories', '/catalog/products', '/catalog/requests', '/inventory', '/settings/cash-registers', '/settings/fiscal-profile', '/settings/privacy', '/settings/access', '/cash', '/sales', '/reports', '/reset-password'].includes(path)
       || path.startsWith('/invite/');
   }
 

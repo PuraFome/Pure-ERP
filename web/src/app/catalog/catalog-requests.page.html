@@ -1,0 +1,49 @@
+<section class="catalog-requests-page" aria-labelledby="catalog-requests-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">{{ message('queueTitle') }}</p>
+      <h1 id="catalog-requests-title">{{ message('queueTitle') }}</h1>
+      <p class="intro">{{ message('queueIntro') }}</p>
+    </div>
+    <a class="back-link" routerLink="/">{{ interfaceMessage('1515214639919547148') }}</a>
+  </div>
+  @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+  @if (successMessage()) { <p class="form-success" role="status">{{ successMessage() }}</p> }
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite">{{ message('queueLoading') }}</p>
+  } @else if (!canManage()) {
+    <p class="empty-state">{{ message('queueNoAccess') }}</p>
+  } @else if (requests().length === 0) {
+    <p class="empty-state">{{ message('queueEmpty') }}</p>
+  } @else {
+    <ul class="request-list" aria-label="{{ message('queueTitle') }}">
+      @for (request of requests(); track request.id) {
+        <li class="request-card">
+          <div class="request-heading">
+            <h2>{{ request.productName }}</h2>
+            <span class="status-pill" [attr.data-status]="request.status">{{ statusLabel(request.status) }}</span>
+          </div>
+          <dl class="request-details">
+            <div><dt>{{ message('quantity') }}</dt><dd>{{ request.quantity }}</dd></div>
+            <div><dt>{{ message('customer') }}</dt><dd>{{ request.personalDataExpired ? message('expired') : request.customerName }}</dd></div>
+            <div><dt>{{ message('contactValue') }}</dt><dd>{{ request.personalDataExpired ? message('expired') : request.contact }}</dd></div>
+            <div><dt>{{ message('noticeVersionValue') }}</dt><dd>{{ request.noticeVersion }}</dd></div>
+            <div><dt>{{ message('createdAt') }}</dt><dd>{{ receivedAt(request) }}</dd></div>
+            @if (request.retentionUntil) { <div><dt>{{ message('retentionUntil') }}</dt><dd>{{ retentionUntil(request) }}</dd></div> }
+          </dl>
+          @if (request.status === CatalogRequestStatus.NEW) {
+            <div class="request-actions">
+              <button mat-flat-button type="button" [disabled]="busyId() !== ''" (click)="updateStatus(request, CatalogRequestStatus.IN_PROGRESS)">{{ message('inProgress') }}</button>
+              <button mat-stroked-button type="button" [disabled]="busyId() !== ''" (click)="updateStatus(request, CatalogRequestStatus.CANCELED)">{{ message('canceled') }}</button>
+            </div>
+          } @else if (request.status === CatalogRequestStatus.IN_PROGRESS) {
+            <div class="request-actions">
+              <button mat-flat-button type="button" [disabled]="busyId() !== ''" (click)="updateStatus(request, CatalogRequestStatus.CLOSED)">{{ message('closed') }}</button>
+              <button mat-stroked-button type="button" [disabled]="busyId() !== ''" (click)="updateStatus(request, CatalogRequestStatus.CANCELED)">{{ message('canceled') }}</button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

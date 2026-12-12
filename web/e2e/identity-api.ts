@@ -23,6 +23,9 @@ import {
   SetProductPriceResponseSchema,
   UpdateCategoryResponseSchema,
   UpdateProductResponseSchema,
+  CatalogRequestStatus,
+  ListCatalogRequestsResponseSchema,
+  UpdateCatalogRequestResponseSchema,
 } from '../src/app/gen/stock/v1/catalog_pb';
 import {
   ListMovementsResponseSchema,
@@ -58,6 +61,7 @@ import {
 } from '../src/app/gen/stock/v1/sales_pb';
 import { MoneySchema } from '../src/app/gen/google/type/money_pb';
 import { GetFiscalProfileResponseSchema, UpdateFiscalProfileResponseSchema } from '../src/app/gen/stock/v1/fiscal_profile_pb';
+import { GetPrivacySettingsResponseSchema, UpdatePrivacySettingsResponseSchema } from '../src/app/gen/stock/v1/privacy_pb';
 
 const identity = {
   userId: '11111111-1111-4111-8111-111111111111',
@@ -88,6 +92,10 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
     companyName: 'Loja Demo', taxId: '', stateRegistration: '', taxRegime: '', addressStreet: '', addressNumber: '',
     addressComplement: '', addressDistrict: '', addressCity: '', municipalityCode: '', postalCode: '', state: '', nfceSeries: '',
   };
+  let privacySettings: Record<string, unknown> = {
+    controllerName: '', privacyContact: '', noticeUrl: '', noticeVersion: '', requestRetentionDays: undefined,
+  };
+  const catalogRequests: Record<string, unknown>[] = [];
   const sales: ReturnType<typeof create<typeof SaleSchema>>[] = [];
   const saleReturns: ReturnType<typeof create<typeof SaleReturnSchema>>[] = [];
   if (seedOpenCashSession || seedPendingCashRequest) {
@@ -237,6 +245,23 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
           const body = route.request().postDataJSON() as { profile: Record<string, unknown> };
           Object.assign(fiscalProfile, body.profile);
           return [UpdateFiscalProfileResponseSchema, { profile: fiscalProfile }];
+        }
+        case 'GetPrivacySettings':
+          return [GetPrivacySettingsResponseSchema, { settings: privacySettings }];
+        case 'UpdatePrivacySettings': {
+          const body = route.request().postDataJSON() as { settings: Record<string, unknown> };
+          privacySettings = body.settings;
+          return [UpdatePrivacySettingsResponseSchema, { settings: privacySettings }];
+        }
+        case 'ListCatalogRequests':
+          return [ListCatalogRequestsResponseSchema, { requests: catalogRequests }];
+        case 'UpdateCatalogRequest': {
+          const body = route.request().postDataJSON() as { id: string; status: number };
+          const request = catalogRequests.find(item => item.id === body.id);
+          if (!request) return undefined;
+          request.status = body.status === CatalogRequestStatus.IN_PROGRESS ? 'CATALOG_REQUEST_STATUS_IN_PROGRESS'
+            : body.status === CatalogRequestStatus.CLOSED ? 'CATALOG_REQUEST_STATUS_CLOSED' : 'CATALOG_REQUEST_STATUS_CANCELED';
+          return [UpdateCatalogRequestResponseSchema, { request }];
         }
         case 'CreateCashRegister': {
           const body = route.request().postDataJSON() as { code: string; name: string };

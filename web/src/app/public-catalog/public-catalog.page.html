@@ -23,6 +23,37 @@
               <span class="availability" [class.unavailable]="!product.available">
                 {{ product.available ? copy.available : copy.outOfStock }}
               </span>
+              @if (!product.available && requestsEnabled()) {
+                <button type="button" class="request-toggle" [attr.aria-expanded]="requestOpenFor() === product.id" [attr.aria-controls]="'request-form-' + product.id" (click)="toggleRequest(product.id)">{{ requestMessage('requestButton') }}</button>
+                @if (requestOpenFor() === product.id) {
+                  <aside class="privacy-notice" [attr.id]="'request-notice-' + product.id">
+                    <p>{{ requestMessage('disclaimer') }}</p>
+                    <p><strong>{{ catalog()?.privacyNotice?.controllerName }}</strong> · {{ catalog()?.privacyNotice?.privacyContact }}</p>
+                    <p><a [href]="catalog()?.privacyNotice?.noticeUrl" target="_blank" rel="noopener noreferrer">{{ catalog()?.privacyNotice?.noticeUrl }}</a> · {{ catalog()?.privacyNotice?.noticeVersion }}</p>
+                  </aside>
+                  @if (requestSucceeded()) {
+                    <p class="request-success" role="status">{{ requestMessage('received') }}</p>
+                  } @else {
+                    <form class="request-form" [attr.id]="'request-form-' + product.id" (ngSubmit)="submitRequest(product)">
+                      <h3>{{ requestMessage('requestTitle') }}</h3>
+                      <label>
+                        {{ requestMessage('customerName') }}
+                        <input name="customerName" [(ngModel)]="requestName" maxlength="120" required autocomplete="name" [attr.aria-describedby]="'request-notice-' + product.id">
+                      </label>
+                      <label>
+                        {{ requestMessage('contact') }}
+                        <input name="contact" [(ngModel)]="requestContact" maxlength="254" required [attr.aria-describedby]="'request-notice-' + product.id">
+                      </label>
+                      <label>
+                        {{ requestMessage('quantity') }}
+                        <input name="quantity" type="number" min="1" step="1" [(ngModel)]="requestQuantity" required>
+                      </label>
+                      @if (requestFailed()) { <p class="request-error" role="alert">{{ requestMessage('error') }}</p> }
+                      <button type="submit" [disabled]="requestBusy() || !requestValid()">{{ requestBusy() ? requestMessage('sending') : requestMessage('send') }}</button>
+                    </form>
+                  }
+                }
+              }
             </div>
           </li>
         }

@@ -8,14 +8,18 @@ import { SalesPage } from './sales/sales.page';
 import { ReportsPage } from './reports/reports.page';
 import { PublicCatalogPage } from './public-catalog/public-catalog.page';
 import { FiscalProfilePage } from './settings/fiscal-profile.page';
+import { PrivacyPage } from './settings/privacy.page';
+import { CatalogRequestsPage } from './catalog/catalog-requests.page';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', children: [] },
   { path: 'catalog/categories', component: CategoriesPage },
   { path: 'catalog/products', component: ProductsPage },
+  { path: 'catalog/requests', component: CatalogRequestsPage },
   { path: 'inventory', component: InventoryPage },
   { path: 'settings/cash-registers', component: CashRegistersPage },
   { path: 'settings/fiscal-profile', component: FiscalProfilePage },
+  { path: 'settings/privacy', component: PrivacyPage },
   { path: 'cash', component: CashSessionPage },
   { path: 'sales', component: SalesPage },
   { path: 'reports', component: ReportsPage },

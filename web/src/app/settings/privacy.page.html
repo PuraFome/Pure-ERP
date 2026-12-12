@@ -1,0 +1,35 @@
+<section class="privacy-page" aria-labelledby="privacy-title">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">{{ message('title') }}</p>
+      <h1 id="privacy-title">{{ message('title') }}</h1>
+      <p class="intro">{{ message('intro') }}</p>
+    </div>
+    <a class="back-link" routerLink="/">{{ interfaceMessage('1515214639919547148') }}</a>
+  </div>
+  <p class="notice">{{ message('warning') }}</p>
+  @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+  @if (successMessage()) { <p class="form-success" role="status">{{ successMessage() }}</p> }
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite">{{ message('loading') }}</p>
+  } @else if (!canManage()) {
+    <p class="empty-state">{{ message('noAccess') }}</p>
+  } @else {
+    <form class="privacy-form" novalidate (ngSubmit)="save()">
+      <label>{{ message('controller') }}<input name="controllerName" [(ngModel)]="settings.controllerName" maxlength="160" required autocomplete="organization"></label>
+      <label>{{ message('contact') }}<input name="privacyContact" [(ngModel)]="settings.privacyContact" maxlength="254" required autocomplete="email"></label>
+      <label>{{ message('noticeUrl') }}<input name="noticeUrl" type="url" [(ngModel)]="settings.noticeUrl" maxlength="2048" required autocomplete="url"></label>
+      <label>{{ message('noticeVersion') }}<input name="noticeVersion" [(ngModel)]="settings.noticeVersion" maxlength="80" required></label>
+      <label>{{ message('effectiveAt') }}<input name="effectiveAt" type="datetime-local" [(ngModel)]="settings.effectiveAt" required></label>
+      <label>
+        {{ message('retentionDays') }}
+        <input name="requestRetentionDays" type="number" min="1" max="3650" step="1" [(ngModel)]="settings.requestRetentionDays" aria-describedby="retention-help">
+        <span id="retention-help" class="field-help">{{ message('retentionHelp') }}</span>
+      </label>
+      <button mat-flat-button type="submit" [disabled]="busy() || !isValid()">{{ busy() ? message('saving') : message('save') }}</button>
+      @if (hasConfiguration()) {
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="disableRequests()">{{ disableMessage() }}</button>
+      }
+    </form>
+  }
+</section>

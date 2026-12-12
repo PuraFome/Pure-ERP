@@ -15,3 +15,17 @@
 .availability.unavailable { background: var(--mat-sys-surface-container-high); color: var(--mat-sys-on-surface-variant); }
 .catalog-state { padding: 1rem; border-radius: .75rem; background: var(--mat-sys-surface-container); color: var(--mat-sys-on-surface-variant); }
 .catalog-error { background: var(--mat-sys-error-container); color: var(--mat-sys-on-error-container); }
+.request-toggle, .request-form button { min-height: 44px; padding: .55rem .9rem; border: 1px solid var(--mat-sys-primary); border-radius: .5rem; background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); font: inherit; cursor: pointer; }
+.request-toggle { justify-self: start; }
+.request-toggle:focus-visible, .request-form button:focus-visible { outline: 3px solid var(--mat-sys-primary); outline-offset: 3px; }
+.request-form button:disabled { opacity: .6; cursor: wait; }
+.privacy-notice { padding: .75rem; border-inline-start: 3px solid var(--mat-sys-primary); background: var(--mat-sys-surface-container); overflow-wrap: anywhere; }
+.privacy-notice p { margin: 0 0 .5rem; }
+.privacy-notice a { color: var(--mat-sys-primary); }
+.request-form { display: grid; gap: .75rem; padding: .75rem; border: 1px solid var(--mat-sys-outline-variant); border-radius: .75rem; }
+.request-form h3 { margin: 0; font-size: 1.05rem; }
+.request-form label { display: grid; gap: .35rem; font-weight: 600; }
+.request-form input { box-sizing: border-box; width: 100%; min-height: 44px; padding: .6rem .75rem; border: 1px solid var(--mat-sys-outline); border-radius: .4rem; background: var(--mat-sys-surface); color: var(--mat-sys-on-surface); font: inherit; }
+.request-form input:focus-visible { outline: 3px solid var(--mat-sys-primary); outline-offset: 2px; }
+.request-error { color: var(--mat-sys-error); }
+.request-success { color: var(--mat-sys-primary); }

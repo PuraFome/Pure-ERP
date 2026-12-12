@@ -66,6 +66,12 @@ const (
 	// CatalogServiceCommitCatalogCsvImportProcedure is the fully-qualified name of the CatalogService's
 	// CommitCatalogCsvImport RPC.
 	CatalogServiceCommitCatalogCsvImportProcedure = "/stock.v1.CatalogService/CommitCatalogCsvImport"
+	// CatalogServiceListCatalogRequestsProcedure is the fully-qualified name of the CatalogService's
+	// ListCatalogRequests RPC.
+	CatalogServiceListCatalogRequestsProcedure = "/stock.v1.CatalogService/ListCatalogRequests"
+	// CatalogServiceUpdateCatalogRequestProcedure is the fully-qualified name of the CatalogService's
+	// UpdateCatalogRequest RPC.
+	CatalogServiceUpdateCatalogRequestProcedure = "/stock.v1.CatalogService/UpdateCatalogRequest"
 )
 
 // CatalogServiceClient is a client for the stock.v1.CatalogService service.
@@ -81,6 +87,8 @@ type CatalogServiceClient interface {
 	DeactivateProduct(context.Context, *connect.Request[v1.DeactivateProductRequest]) (*connect.Response[v1.DeactivateProductResponse], error)
 	PreviewCatalogCsvImport(context.Context, *connect.Request[v1.PreviewCatalogCsvImportRequest]) (*connect.Response[v1.PreviewCatalogCsvImportResponse], error)
 	CommitCatalogCsvImport(context.Context, *connect.Request[v1.CommitCatalogCsvImportRequest]) (*connect.Response[v1.CommitCatalogCsvImportResponse], error)
+	ListCatalogRequests(context.Context, *connect.Request[v1.ListCatalogRequestsRequest]) (*connect.Response[v1.ListCatalogRequestsResponse], error)
+	UpdateCatalogRequest(context.Context, *connect.Request[v1.UpdateCatalogRequestRequest]) (*connect.Response[v1.UpdateCatalogRequestResponse], error)
 }
 
 // NewCatalogServiceClient constructs a client for the stock.v1.CatalogService service. By default,
@@ -160,6 +168,18 @@ func NewCatalogServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(catalogServiceMethods.ByName("CommitCatalogCsvImport")),
 			connect.WithClientOptions(opts...),
 		),
+		listCatalogRequests: connect.NewClient[v1.ListCatalogRequestsRequest, v1.ListCatalogRequestsResponse](
+			httpClient,
+			baseURL+CatalogServiceListCatalogRequestsProcedure,
+			connect.WithSchema(catalogServiceMethods.ByName("ListCatalogRequests")),
+			connect.WithClientOptions(opts...),
+		),
+		updateCatalogRequest: connect.NewClient[v1.UpdateCatalogRequestRequest, v1.UpdateCatalogRequestResponse](
+			httpClient,
+			baseURL+CatalogServiceUpdateCatalogRequestProcedure,
+			connect.WithSchema(catalogServiceMethods.ByName("UpdateCatalogRequest")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -176,6 +196,8 @@ type catalogServiceClient struct {
 	deactivateProduct       *connect.Client[v1.DeactivateProductRequest, v1.DeactivateProductResponse]
 	previewCatalogCsvImport *connect.Client[v1.PreviewCatalogCsvImportRequest, v1.PreviewCatalogCsvImportResponse]
 	commitCatalogCsvImport  *connect.Client[v1.CommitCatalogCsvImportRequest, v1.CommitCatalogCsvImportResponse]
+	listCatalogRequests     *connect.Client[v1.ListCatalogRequestsRequest, v1.ListCatalogRequestsResponse]
+	updateCatalogRequest    *connect.Client[v1.UpdateCatalogRequestRequest, v1.UpdateCatalogRequestResponse]
 }
 
 // ListCategories calls stock.v1.CatalogService.ListCategories.
@@ -233,6 +255,16 @@ func (c *catalogServiceClient) CommitCatalogCsvImport(ctx context.Context, req *
 	return c.commitCatalogCsvImport.CallUnary(ctx, req)
 }
 
+// ListCatalogRequests calls stock.v1.CatalogService.ListCatalogRequests.
+func (c *catalogServiceClient) ListCatalogRequests(ctx context.Context, req *connect.Request[v1.ListCatalogRequestsRequest]) (*connect.Response[v1.ListCatalogRequestsResponse], error) {
+	return c.listCatalogRequests.CallUnary(ctx, req)
+}
+
+// UpdateCatalogRequest calls stock.v1.CatalogService.UpdateCatalogRequest.
+func (c *catalogServiceClient) UpdateCatalogRequest(ctx context.Context, req *connect.Request[v1.UpdateCatalogRequestRequest]) (*connect.Response[v1.UpdateCatalogRequestResponse], error) {
+	return c.updateCatalogRequest.CallUnary(ctx, req)
+}
+
 // CatalogServiceHandler is an implementation of the stock.v1.CatalogService service.
 type CatalogServiceHandler interface {
 	ListCategories(context.Context, *connect.Request[v1.ListCategoriesRequest]) (*connect.Response[v1.ListCategoriesResponse], error)
@@ -246,6 +278,8 @@ type CatalogServiceHandler interface {
 	DeactivateProduct(context.Context, *connect.Request[v1.DeactivateProductRequest]) (*connect.Response[v1.DeactivateProductResponse], error)
 	PreviewCatalogCsvImport(context.Context, *connect.Request[v1.PreviewCatalogCsvImportRequest]) (*connect.Response[v1.PreviewCatalogCsvImportResponse], error)
 	CommitCatalogCsvImport(context.Context, *connect.Request[v1.CommitCatalogCsvImportRequest]) (*connect.Response[v1.CommitCatalogCsvImportResponse], error)
+	ListCatalogRequests(context.Context, *connect.Request[v1.ListCatalogRequestsRequest]) (*connect.Response[v1.ListCatalogRequestsResponse], error)
+	UpdateCatalogRequest(context.Context, *connect.Request[v1.UpdateCatalogRequestRequest]) (*connect.Response[v1.UpdateCatalogRequestResponse], error)
 }
 
 // NewCatalogServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -321,6 +355,18 @@ func NewCatalogServiceHandler(svc CatalogServiceHandler, opts ...connect.Handler
 		connect.WithSchema(catalogServiceMethods.ByName("CommitCatalogCsvImport")),
 		connect.WithHandlerOptions(opts...),
 	)
+	catalogServiceListCatalogRequestsHandler := connect.NewUnaryHandler(
+		CatalogServiceListCatalogRequestsProcedure,
+		svc.ListCatalogRequests,
+		connect.WithSchema(catalogServiceMethods.ByName("ListCatalogRequests")),
+		connect.WithHandlerOptions(opts...),
+	)
+	catalogServiceUpdateCatalogRequestHandler := connect.NewUnaryHandler(
+		CatalogServiceUpdateCatalogRequestProcedure,
+		svc.UpdateCatalogRequest,
+		connect.WithSchema(catalogServiceMethods.ByName("UpdateCatalogRequest")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/stock.v1.CatalogService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case CatalogServiceListCategoriesProcedure:
@@ -345,6 +391,10 @@ func NewCatalogServiceHandler(svc CatalogServiceHandler, opts ...connect.Handler
 			catalogServicePreviewCatalogCsvImportHandler.ServeHTTP(w, r)
 		case CatalogServiceCommitCatalogCsvImportProcedure:
 			catalogServiceCommitCatalogCsvImportHandler.ServeHTTP(w, r)
+		case CatalogServiceListCatalogRequestsProcedure:
+			catalogServiceListCatalogRequestsHandler.ServeHTTP(w, r)
+		case CatalogServiceUpdateCatalogRequestProcedure:
+			catalogServiceUpdateCatalogRequestHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -396,4 +446,12 @@ func (UnimplementedCatalogServiceHandler) PreviewCatalogCsvImport(context.Contex
 
 func (UnimplementedCatalogServiceHandler) CommitCatalogCsvImport(context.Context, *connect.Request[v1.CommitCatalogCsvImportRequest]) (*connect.Response[v1.CommitCatalogCsvImportResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.CatalogService.CommitCatalogCsvImport is not implemented"))
+}
+
+func (UnimplementedCatalogServiceHandler) ListCatalogRequests(context.Context, *connect.Request[v1.ListCatalogRequestsRequest]) (*connect.Response[v1.ListCatalogRequestsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.CatalogService.ListCatalogRequests is not implemented"))
+}
+
+func (UnimplementedCatalogServiceHandler) UpdateCatalogRequest(context.Context, *connect.Request[v1.UpdateCatalogRequestRequest]) (*connect.Response[v1.UpdateCatalogRequestResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.CatalogService.UpdateCatalogRequest is not implemented"))
 }

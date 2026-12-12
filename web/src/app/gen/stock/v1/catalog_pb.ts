@@ -2,8 +2,8 @@
 // @generated from file stock/v1/catalog.proto (package stock.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Money } from "../../google/type/money_pb";
@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file stock/v1/catalog.proto.
  */
 export const file_stock_v1_catalog: GenFile = /*@__PURE__*/
-  fileDesc("ChZzdG9jay92MS9jYXRhbG9nLnByb3RvEghzdG9jay52MSKUAQoIQ2F0ZWdvcnkSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZhY3RpdmUYAyABKAgSLgoKY3JlYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiMQoVTGlzdENhdGVnb3JpZXNSZXF1ZXN0EhgKEGluY2x1ZGVfaW5hY3RpdmUYASABKAgiQAoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRImCgpjYXRlZ29yaWVzGAEgAygLMhIuc3RvY2sudjEuQ2F0ZWdvcnkiJQoVQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0EgwKBG5hbWUYASABKAkiPgoWQ3JlYXRlQ2F0ZWdvcnlSZXNwb25zZRIkCghjYXRlZ29yeRgBIAEoCzISLnN0b2NrLnYxLkNhdGVnb3J5IkEKFVVwZGF0ZUNhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg4KBmFjdGl2ZRgDIAEoCCI+ChZVcGRhdGVDYXRlZ29yeVJlc3BvbnNlEiQKCGNhdGVnb3J5GAEgASgLMhIuc3RvY2sudjEuQ2F0ZWdvcnkipgQKB1Byb2R1Y3QSCgoCaWQYASABKAkSCwoDc2t1GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSFgoOY29udGVudF9sb2NhbGUYBSABKAkSEwoLY2F0ZWdvcnlfaWQYBiABKAkSJgoKc2FsZV9wcmljZRgHIAEoCzISLmdvb2dsZS50eXBlLk1vbmV5EgwKBHVuaXQYCCABKAkSIAoTbG93X3N0b2NrX3RocmVzaG9sZBgJIAEoA0gAiAEBEhEKCWltYWdlX3VybBgKIAEoCRIOCgZhY3RpdmUYCyABKAgSLgoKY3JlYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHYmFyY29kZRgOIAEoCRIWCg5wdWJsaWNfdmlzaWJsZRgPIAEoCBILCgNuY20YECABKAkSDAoEY2ZvcBgRIAEoCRIQCgh0YXhfY29kZRgSIAEoCRIXCgp0YXhfb3JpZ2luGBMgASgFSAGIAQESHgoWcGlzX3RheF9zaXR1YXRpb25fY29kZRgUIAEoCRIhChljb2ZpbnNfdGF4X3NpdHVhdGlvbl9jb2RlGBUgASgJQhYKFF9sb3dfc3RvY2tfdGhyZXNob2xkQg0KC190YXhfb3JpZ2luInkKE0xpc3RQcm9kdWN0c1JlcXVlc3QSGAoQaW5jbHVkZV9pbmFjdGl2ZRgBIAEoCBINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUSFAoMc2VhcmNoX3F1ZXJ5GAQgASgJEhMKC2NhdGVnb3J5X2lkGAUgASgJIlAKFExpc3RQcm9kdWN0c1Jlc3BvbnNlEiMKCHByb2R1Y3RzGAEgAygLMhEuc3RvY2sudjEuUHJvZHVjdBITCgt0b3RhbF9jb3VudBgCIAEoAyIfChFHZXRQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCSI4ChJHZXRQcm9kdWN0UmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QiqQMKFENyZWF0ZVByb2R1Y3RSZXF1ZXN0EgsKA3NrdRgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhYKDmNvbnRlbnRfbG9jYWxlGAQgASgJEhMKC2NhdGVnb3J5X2lkGAUgASgJEiAKE2xvd19zdG9ja190aHJlc2hvbGQYBiABKANIAIgBARIRCglpbWFnZV91cmwYByABKAkSJgoKc2FsZV9wcmljZRgIIAEoCzISLmdvb2dsZS50eXBlLk1vbmV5Eg8KB2JhcmNvZGUYCSABKAkSFgoOcHVibGljX3Zpc2libGUYCiABKAgSCwoDbmNtGAsgASgJEgwKBGNmb3AYDCABKAkSEAoIdGF4X2NvZGUYDSABKAkSFwoKdGF4X29yaWdpbhgOIAEoBUgBiAEBEh4KFnBpc190YXhfc2l0dWF0aW9uX2NvZGUYDyABKAkSIQoZY29maW5zX3RheF9zaXR1YXRpb25fY29kZRgQIAEoCUIWChRfbG93X3N0b2NrX3RocmVzaG9sZEINCgtfdGF4X29yaWdpbiI7ChVDcmVhdGVQcm9kdWN0UmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QijQQKFFVwZGF0ZVByb2R1Y3RSZXF1ZXN0EgoKAmlkGAEgASgJEgsKA3NrdRgCIAEoCRIMCgRuYW1lGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEhYKDmNvbnRlbnRfbG9jYWxlGAUgASgJEhMKC2NhdGVnb3J5X2lkGAYgASgJEiAKE2xvd19zdG9ja190aHJlc2hvbGQYByABKANIAIgBARIRCglpbWFnZV91cmwYCCABKAkSDgoGYWN0aXZlGAkgASgIEg8KB2JhcmNvZGUYCiABKAkSFgoOcHVibGljX3Zpc2libGUYCyABKAgSEAoDbmNtGAwgASgJSAGIAQESEQoEY2ZvcBgNIAEoCUgCiAEBEhUKCHRheF9jb2RlGA4gASgJSAOIAQESFwoKdGF4X29yaWdpbhgPIAEoBUgEiAEBEiMKFnBpc190YXhfc2l0dWF0aW9uX2NvZGUYECABKAlIBYgBARImChljb2ZpbnNfdGF4X3NpdHVhdGlvbl9jb2RlGBEgASgJSAaIAQFCFgoUX2xvd19zdG9ja190aHJlc2hvbGRCBgoEX25jbUIHCgVfY2ZvcEILCglfdGF4X2NvZGVCDQoLX3RheF9vcmlnaW5CGQoXX3Bpc190YXhfc2l0dWF0aW9uX2NvZGVCHAoaX2NvZmluc190YXhfc2l0dWF0aW9uX2NvZGUiOwoVVXBkYXRlUHJvZHVjdFJlc3BvbnNlEiIKB3Byb2R1Y3QYASABKAsyES5zdG9jay52MS5Qcm9kdWN0IkwKFlNldFByb2R1Y3RQcmljZVJlcXVlc3QSCgoCaWQYASABKAkSJgoKc2FsZV9wcmljZRgCIAEoCzISLmdvb2dsZS50eXBlLk1vbmV5Ij0KF1NldFByb2R1Y3RQcmljZVJlc3BvbnNlEiIKB3Byb2R1Y3QYASABKAsyES5zdG9jay52MS5Qcm9kdWN0IiYKGERlYWN0aXZhdGVQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCSI/ChlEZWFjdGl2YXRlUHJvZHVjdFJlc3BvbnNlEiIKB3Byb2R1Y3QYASABKAsyES5zdG9jay52MS5Qcm9kdWN0Ik4KDkNzdkltcG9ydElzc3VlEhMKC2xpbmVfbnVtYmVyGAEgASgFEhMKC2NvbHVtbl9uYW1lGAIgASgJEhIKCmlzc3VlX2NvZGUYAyABKAkiNQoeUHJldmlld0NhdGFsb2dDc3ZJbXBvcnRSZXF1ZXN0EhMKC2Nzdl9jb250ZW50GAEgASgJIncKH1ByZXZpZXdDYXRhbG9nQ3N2SW1wb3J0UmVzcG9uc2USEQoJcm93X2NvdW50GAEgASgFEhcKD3ZhbGlkX3Jvd19jb3VudBgCIAEoBRIoCgZpc3N1ZXMYAyADKAsyGC5zdG9jay52MS5Dc3ZJbXBvcnRJc3N1ZSJNCh1Db21taXRDYXRhbG9nQ3N2SW1wb3J0UmVxdWVzdBITCgtjc3ZfY29udGVudBgBIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAiABKAkifAoeQ29tbWl0Q2F0YWxvZ0NzdkltcG9ydFJlc3BvbnNlEhEKCWltcG9ydF9pZBgBIAEoCRIVCg1wcm9kdWN0X2NvdW50GAIgASgFEh4KFm9wZW5pbmdfbW92ZW1lbnRfY291bnQYAyABKAUSEAoIcmVwbGF5ZWQYBCABKAgy3gcKDkNhdGFsb2dTZXJ2aWNlElMKDkxpc3RDYXRlZ29yaWVzEh8uc3RvY2sudjEuTGlzdENhdGVnb3JpZXNSZXF1ZXN0GiAuc3RvY2sudjEuTGlzdENhdGVnb3JpZXNSZXNwb25zZRJTCg5DcmVhdGVDYXRlZ29yeRIfLnN0b2NrLnYxLkNyZWF0ZUNhdGVnb3J5UmVxdWVzdBogLnN0b2NrLnYxLkNyZWF0ZUNhdGVnb3J5UmVzcG9uc2USUwoOVXBkYXRlQ2F0ZWdvcnkSHy5zdG9jay52MS5VcGRhdGVDYXRlZ29yeVJlcXVlc3QaIC5zdG9jay52MS5VcGRhdGVDYXRlZ29yeVJlc3BvbnNlEk0KDExpc3RQcm9kdWN0cxIdLnN0b2NrLnYxLkxpc3RQcm9kdWN0c1JlcXVlc3QaHi5zdG9jay52MS5MaXN0UHJvZHVjdHNSZXNwb25zZRJHCgpHZXRQcm9kdWN0Ehsuc3RvY2sudjEuR2V0UHJvZHVjdFJlcXVlc3QaHC5zdG9jay52MS5HZXRQcm9kdWN0UmVzcG9uc2USUAoNQ3JlYXRlUHJvZHVjdBIeLnN0b2NrLnYxLkNyZWF0ZVByb2R1Y3RSZXF1ZXN0Gh8uc3RvY2sudjEuQ3JlYXRlUHJvZHVjdFJlc3BvbnNlElAKDVVwZGF0ZVByb2R1Y3QSHi5zdG9jay52MS5VcGRhdGVQcm9kdWN0UmVxdWVzdBofLnN0b2NrLnYxLlVwZGF0ZVByb2R1Y3RSZXNwb25zZRJWCg9TZXRQcm9kdWN0UHJpY2USIC5zdG9jay52MS5TZXRQcm9kdWN0UHJpY2VSZXF1ZXN0GiEuc3RvY2sudjEuU2V0UHJvZHVjdFByaWNlUmVzcG9uc2USXAoRRGVhY3RpdmF0ZVByb2R1Y3QSIi5zdG9jay52MS5EZWFjdGl2YXRlUHJvZHVjdFJlcXVlc3QaIy5zdG9jay52MS5EZWFjdGl2YXRlUHJvZHVjdFJlc3BvbnNlEm4KF1ByZXZpZXdDYXRhbG9nQ3N2SW1wb3J0Eiguc3RvY2sudjEuUHJldmlld0NhdGFsb2dDc3ZJbXBvcnRSZXF1ZXN0Gikuc3RvY2sudjEuUHJldmlld0NhdGFsb2dDc3ZJbXBvcnRSZXNwb25zZRJrChZDb21taXRDYXRhbG9nQ3N2SW1wb3J0Eicuc3RvY2sudjEuQ29tbWl0Q2F0YWxvZ0NzdkltcG9ydFJlcXVlc3QaKC5zdG9jay52MS5Db21taXRDYXRhbG9nQ3N2SW1wb3J0UmVzcG9uc2VCNlo0Z2l0aHViLmNvbS9QdXJhRm9tZS9QdXJlLUVSUC9nZW4vZ28vc3RvY2svdjE7c3RvY2t2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_google_type_money]);
+  fileDesc("ChZzdG9jay92MS9jYXRhbG9nLnByb3RvEghzdG9jay52MSKUAQoIQ2F0ZWdvcnkSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZhY3RpdmUYAyABKAgSLgoKY3JlYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiMQoVTGlzdENhdGVnb3JpZXNSZXF1ZXN0EhgKEGluY2x1ZGVfaW5hY3RpdmUYASABKAgiQAoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRImCgpjYXRlZ29yaWVzGAEgAygLMhIuc3RvY2sudjEuQ2F0ZWdvcnkiJQoVQ3JlYXRlQ2F0ZWdvcnlSZXF1ZXN0EgwKBG5hbWUYASABKAkiPgoWQ3JlYXRlQ2F0ZWdvcnlSZXNwb25zZRIkCghjYXRlZ29yeRgBIAEoCzISLnN0b2NrLnYxLkNhdGVnb3J5IkEKFVVwZGF0ZUNhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg4KBmFjdGl2ZRgDIAEoCCI+ChZVcGRhdGVDYXRlZ29yeVJlc3BvbnNlEiQKCGNhdGVnb3J5GAEgASgLMhIuc3RvY2sudjEuQ2F0ZWdvcnkipgQKB1Byb2R1Y3QSCgoCaWQYASABKAkSCwoDc2t1GAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSFgoOY29udGVudF9sb2NhbGUYBSABKAkSEwoLY2F0ZWdvcnlfaWQYBiABKAkSJgoKc2FsZV9wcmljZRgHIAEoCzISLmdvb2dsZS50eXBlLk1vbmV5EgwKBHVuaXQYCCABKAkSIAoTbG93X3N0b2NrX3RocmVzaG9sZBgJIAEoA0gAiAEBEhEKCWltYWdlX3VybBgKIAEoCRIOCgZhY3RpdmUYCyABKAgSLgoKY3JlYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHYmFyY29kZRgOIAEoCRIWCg5wdWJsaWNfdmlzaWJsZRgPIAEoCBILCgNuY20YECABKAkSDAoEY2ZvcBgRIAEoCRIQCgh0YXhfY29kZRgSIAEoCRIXCgp0YXhfb3JpZ2luGBMgASgFSAGIAQESHgoWcGlzX3RheF9zaXR1YXRpb25fY29kZRgUIAEoCRIhChljb2ZpbnNfdGF4X3NpdHVhdGlvbl9jb2RlGBUgASgJQhYKFF9sb3dfc3RvY2tfdGhyZXNob2xkQg0KC190YXhfb3JpZ2luInkKE0xpc3RQcm9kdWN0c1JlcXVlc3QSGAoQaW5jbHVkZV9pbmFjdGl2ZRgBIAEoCBINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUSFAoMc2VhcmNoX3F1ZXJ5GAQgASgJEhMKC2NhdGVnb3J5X2lkGAUgASgJIlAKFExpc3RQcm9kdWN0c1Jlc3BvbnNlEiMKCHByb2R1Y3RzGAEgAygLMhEuc3RvY2sudjEuUHJvZHVjdBITCgt0b3RhbF9jb3VudBgCIAEoAyIfChFHZXRQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCSI4ChJHZXRQcm9kdWN0UmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QiqQMKFENyZWF0ZVByb2R1Y3RSZXF1ZXN0EgsKA3NrdRgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhYKDmNvbnRlbnRfbG9jYWxlGAQgASgJEhMKC2NhdGVnb3J5X2lkGAUgASgJEiAKE2xvd19zdG9ja190aHJlc2hvbGQYBiABKANIAIgBARIRCglpbWFnZV91cmwYByABKAkSJgoKc2FsZV9wcmljZRgIIAEoCzISLmdvb2dsZS50eXBlLk1vbmV5Eg8KB2JhcmNvZGUYCSABKAkSFgoOcHVibGljX3Zpc2libGUYCiABKAgSCwoDbmNtGAsgASgJEgwKBGNmb3AYDCABKAkSEAoIdGF4X2NvZGUYDSABKAkSFwoKdGF4X29yaWdpbhgOIAEoBUgBiAEBEh4KFnBpc190YXhfc2l0dWF0aW9uX2NvZGUYDyABKAkSIQoZY29maW5zX3RheF9zaXR1YXRpb25fY29kZRgQIAEoCUIWChRfbG93X3N0b2NrX3RocmVzaG9sZEINCgtfdGF4X29yaWdpbiI7ChVDcmVhdGVQcm9kdWN0UmVzcG9uc2USIgoHcHJvZHVjdBgBIAEoCzIRLnN0b2NrLnYxLlByb2R1Y3QijQQKFFVwZGF0ZVByb2R1Y3RSZXF1ZXN0EgoKAmlkGAEgASgJEgsKA3NrdRgCIAEoCRIMCgRuYW1lGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEhYKDmNvbnRlbnRfbG9jYWxlGAUgASgJEhMKC2NhdGVnb3J5X2lkGAYgASgJEiAKE2xvd19zdG9ja190aHJlc2hvbGQYByABKANIAIgBARIRCglpbWFnZV91cmwYCCABKAkSDgoGYWN0aXZlGAkgASgIEg8KB2JhcmNvZGUYCiABKAkSFgoOcHVibGljX3Zpc2libGUYCyABKAgSEAoDbmNtGAwgASgJSAGIAQESEQoEY2ZvcBgNIAEoCUgCiAEBEhUKCHRheF9jb2RlGA4gASgJSAOIAQESFwoKdGF4X29yaWdpbhgPIAEoBUgEiAEBEiMKFnBpc190YXhfc2l0dWF0aW9uX2NvZGUYECABKAlIBYgBARImChljb2ZpbnNfdGF4X3NpdHVhdGlvbl9jb2RlGBEgASgJSAaIAQFCFgoUX2xvd19zdG9ja190aHJlc2hvbGRCBgoEX25jbUIHCgVfY2ZvcEILCglfdGF4X2NvZGVCDQoLX3RheF9vcmlnaW5CGQoXX3Bpc190YXhfc2l0dWF0aW9uX2NvZGVCHAoaX2NvZmluc190YXhfc2l0dWF0aW9uX2NvZGUiOwoVVXBkYXRlUHJvZHVjdFJlc3BvbnNlEiIKB3Byb2R1Y3QYASABKAsyES5zdG9jay52MS5Qcm9kdWN0IkwKFlNldFByb2R1Y3RQcmljZVJlcXVlc3QSCgoCaWQYASABKAkSJgoKc2FsZV9wcmljZRgCIAEoCzISLmdvb2dsZS50eXBlLk1vbmV5Ij0KF1NldFByb2R1Y3RQcmljZVJlc3BvbnNlEiIKB3Byb2R1Y3QYASABKAsyES5zdG9jay52MS5Qcm9kdWN0IiYKGERlYWN0aXZhdGVQcm9kdWN0UmVxdWVzdBIKCgJpZBgBIAEoCSI/ChlEZWFjdGl2YXRlUHJvZHVjdFJlc3BvbnNlEiIKB3Byb2R1Y3QYASABKAsyES5zdG9jay52MS5Qcm9kdWN0Ik4KDkNzdkltcG9ydElzc3VlEhMKC2xpbmVfbnVtYmVyGAEgASgFEhMKC2NvbHVtbl9uYW1lGAIgASgJEhIKCmlzc3VlX2NvZGUYAyABKAkiNQoeUHJldmlld0NhdGFsb2dDc3ZJbXBvcnRSZXF1ZXN0EhMKC2Nzdl9jb250ZW50GAEgASgJIncKH1ByZXZpZXdDYXRhbG9nQ3N2SW1wb3J0UmVzcG9uc2USEQoJcm93X2NvdW50GAEgASgFEhcKD3ZhbGlkX3Jvd19jb3VudBgCIAEoBRIoCgZpc3N1ZXMYAyADKAsyGC5zdG9jay52MS5Dc3ZJbXBvcnRJc3N1ZSJNCh1Db21taXRDYXRhbG9nQ3N2SW1wb3J0UmVxdWVzdBITCgtjc3ZfY29udGVudBgBIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYAiABKAkifAoeQ29tbWl0Q2F0YWxvZ0NzdkltcG9ydFJlc3BvbnNlEhEKCWltcG9ydF9pZBgBIAEoCRIVCg1wcm9kdWN0X2NvdW50GAIgASgFEh4KFm9wZW5pbmdfbW92ZW1lbnRfY291bnQYAyABKAUSEAoIcmVwbGF5ZWQYBCABKAgizAIKDkNhdGFsb2dSZXF1ZXN0EgoKAmlkGAEgASgJEhIKCnByb2R1Y3RfaWQYAiABKAkSFAoMcHJvZHVjdF9uYW1lGAMgASgJEhAKCHF1YW50aXR5GAQgASgDEhUKDWN1c3RvbWVyX25hbWUYBSABKAkSDwoHY29udGFjdBgGIAEoCRIuCgZzdGF0dXMYByABKA4yHi5zdG9jay52MS5DYXRhbG9nUmVxdWVzdFN0YXR1cxIWCg5ub3RpY2VfdmVyc2lvbhgIIAEoCRIuCgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIzCg9yZXRlbnRpb25fdW50aWwYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFXBlcnNvbmFsX2RhdGFfZXhwaXJlZBgLIAEoCCJrChpMaXN0Q2F0YWxvZ1JlcXVlc3RzUmVxdWVzdBIuCgZzdGF0dXMYASABKA4yHi5zdG9jay52MS5DYXRhbG9nUmVxdWVzdFN0YXR1cxINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUiSQobTGlzdENhdGFsb2dSZXF1ZXN0c1Jlc3BvbnNlEioKCHJlcXVlc3RzGAEgAygLMhguc3RvY2sudjEuQ2F0YWxvZ1JlcXVlc3QiWQobVXBkYXRlQ2F0YWxvZ1JlcXVlc3RSZXF1ZXN0EgoKAmlkGAEgASgJEi4KBnN0YXR1cxgCIAEoDjIeLnN0b2NrLnYxLkNhdGFsb2dSZXF1ZXN0U3RhdHVzIkkKHFVwZGF0ZUNhdGFsb2dSZXF1ZXN0UmVzcG9uc2USKQoHcmVxdWVzdBgBIAEoCzIYLnN0b2NrLnYxLkNhdGFsb2dSZXF1ZXN0Ks4BChRDYXRhbG9nUmVxdWVzdFN0YXR1cxImCiJDQVRBTE9HX1JFUVVFU1RfU1RBVFVTX1VOU1BFQ0lGSUVEEAASHgoaQ0FUQUxPR19SRVFVRVNUX1NUQVRVU19ORVcQARImCiJDQVRBTE9HX1JFUVVFU1RfU1RBVFVTX0lOX1BST0dSRVNTEAISIQodQ0FUQUxPR19SRVFVRVNUX1NUQVRVU19DTE9TRUQQAxIjCh9DQVRBTE9HX1JFUVVFU1RfU1RBVFVTX0NBTkNFTEVEEAQyqQkKDkNhdGFsb2dTZXJ2aWNlElMKDkxpc3RDYXRlZ29yaWVzEh8uc3RvY2sudjEuTGlzdENhdGVnb3JpZXNSZXF1ZXN0GiAuc3RvY2sudjEuTGlzdENhdGVnb3JpZXNSZXNwb25zZRJTCg5DcmVhdGVDYXRlZ29yeRIfLnN0b2NrLnYxLkNyZWF0ZUNhdGVnb3J5UmVxdWVzdBogLnN0b2NrLnYxLkNyZWF0ZUNhdGVnb3J5UmVzcG9uc2USUwoOVXBkYXRlQ2F0ZWdvcnkSHy5zdG9jay52MS5VcGRhdGVDYXRlZ29yeVJlcXVlc3QaIC5zdG9jay52MS5VcGRhdGVDYXRlZ29yeVJlc3BvbnNlEk0KDExpc3RQcm9kdWN0cxIdLnN0b2NrLnYxLkxpc3RQcm9kdWN0c1JlcXVlc3QaHi5zdG9jay52MS5MaXN0UHJvZHVjdHNSZXNwb25zZRJHCgpHZXRQcm9kdWN0Ehsuc3RvY2sudjEuR2V0UHJvZHVjdFJlcXVlc3QaHC5zdG9jay52MS5HZXRQcm9kdWN0UmVzcG9uc2USUAoNQ3JlYXRlUHJvZHVjdBIeLnN0b2NrLnYxLkNyZWF0ZVByb2R1Y3RSZXF1ZXN0Gh8uc3RvY2sudjEuQ3JlYXRlUHJvZHVjdFJlc3BvbnNlElAKDVVwZGF0ZVByb2R1Y3QSHi5zdG9jay52MS5VcGRhdGVQcm9kdWN0UmVxdWVzdBofLnN0b2NrLnYxLlVwZGF0ZVByb2R1Y3RSZXNwb25zZRJWCg9TZXRQcm9kdWN0UHJpY2USIC5zdG9jay52MS5TZXRQcm9kdWN0UHJpY2VSZXF1ZXN0GiEuc3RvY2sudjEuU2V0UHJvZHVjdFByaWNlUmVzcG9uc2USXAoRRGVhY3RpdmF0ZVByb2R1Y3QSIi5zdG9jay52MS5EZWFjdGl2YXRlUHJvZHVjdFJlcXVlc3QaIy5zdG9jay52MS5EZWFjdGl2YXRlUHJvZHVjdFJlc3BvbnNlEm4KF1ByZXZpZXdDYXRhbG9nQ3N2SW1wb3J0Eiguc3RvY2sudjEuUHJldmlld0NhdGFsb2dDc3ZJbXBvcnRSZXF1ZXN0Gikuc3RvY2sudjEuUHJldmlld0NhdGFsb2dDc3ZJbXBvcnRSZXNwb25zZRJrChZDb21taXRDYXRhbG9nQ3N2SW1wb3J0Eicuc3RvY2sudjEuQ29tbWl0Q2F0YWxvZ0NzdkltcG9ydFJlcXVlc3QaKC5zdG9jay52MS5Db21taXRDYXRhbG9nQ3N2SW1wb3J0UmVzcG9uc2USYgoTTGlzdENhdGFsb2dSZXF1ZXN0cxIkLnN0b2NrLnYxLkxpc3RDYXRhbG9nUmVxdWVzdHNSZXF1ZXN0GiUuc3RvY2sudjEuTGlzdENhdGFsb2dSZXF1ZXN0c1Jlc3BvbnNlEmUKFFVwZGF0ZUNhdGFsb2dSZXF1ZXN0EiUuc3RvY2sudjEuVXBkYXRlQ2F0YWxvZ1JlcXVlc3RSZXF1ZXN0GiYuc3RvY2sudjEuVXBkYXRlQ2F0YWxvZ1JlcXVlc3RSZXNwb25zZUI2WjRnaXRodWIuY29tL1B1cmFGb21lL1B1cmUtRVJQL2dlbi9nby9zdG9jay92MTtzdG9ja3YxYgZwcm90bzM", [file_google_protobuf_timestamp, file_google_type_money]);
 
 /**
  * @generated from message stock.v1.Category
@@ -804,6 +804,192 @@ export const CommitCatalogCsvImportResponseSchema: GenMessage<CommitCatalogCsvIm
   messageDesc(file_stock_v1_catalog, 24);
 
 /**
+ * @generated from message stock.v1.CatalogRequest
+ */
+export type CatalogRequest = Message<"stock.v1.CatalogRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string product_id = 2;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 3;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: int64 quantity = 4;
+   */
+  quantity: bigint;
+
+  /**
+   * @generated from field: string customer_name = 5;
+   */
+  customerName: string;
+
+  /**
+   * @generated from field: string contact = 6;
+   */
+  contact: string;
+
+  /**
+   * @generated from field: stock.v1.CatalogRequestStatus status = 7;
+   */
+  status: CatalogRequestStatus;
+
+  /**
+   * @generated from field: string notice_version = 8;
+   */
+  noticeVersion: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 9;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp retention_until = 10;
+   */
+  retentionUntil?: Timestamp | undefined;
+
+  /**
+   * @generated from field: bool personal_data_expired = 11;
+   */
+  personalDataExpired: boolean;
+};
+
+/**
+ * Describes the message stock.v1.CatalogRequest.
+ * Use `create(CatalogRequestSchema)` to create a new message.
+ */
+export const CatalogRequestSchema: GenMessage<CatalogRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 25);
+
+/**
+ * @generated from message stock.v1.ListCatalogRequestsRequest
+ */
+export type ListCatalogRequestsRequest = Message<"stock.v1.ListCatalogRequestsRequest"> & {
+  /**
+   * @generated from field: stock.v1.CatalogRequestStatus status = 1;
+   */
+  status: CatalogRequestStatus;
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 3;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message stock.v1.ListCatalogRequestsRequest.
+ * Use `create(ListCatalogRequestsRequestSchema)` to create a new message.
+ */
+export const ListCatalogRequestsRequestSchema: GenMessage<ListCatalogRequestsRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 26);
+
+/**
+ * @generated from message stock.v1.ListCatalogRequestsResponse
+ */
+export type ListCatalogRequestsResponse = Message<"stock.v1.ListCatalogRequestsResponse"> & {
+  /**
+   * @generated from field: repeated stock.v1.CatalogRequest requests = 1;
+   */
+  requests: CatalogRequest[];
+};
+
+/**
+ * Describes the message stock.v1.ListCatalogRequestsResponse.
+ * Use `create(ListCatalogRequestsResponseSchema)` to create a new message.
+ */
+export const ListCatalogRequestsResponseSchema: GenMessage<ListCatalogRequestsResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 27);
+
+/**
+ * @generated from message stock.v1.UpdateCatalogRequestRequest
+ */
+export type UpdateCatalogRequestRequest = Message<"stock.v1.UpdateCatalogRequestRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: stock.v1.CatalogRequestStatus status = 2;
+   */
+  status: CatalogRequestStatus;
+};
+
+/**
+ * Describes the message stock.v1.UpdateCatalogRequestRequest.
+ * Use `create(UpdateCatalogRequestRequestSchema)` to create a new message.
+ */
+export const UpdateCatalogRequestRequestSchema: GenMessage<UpdateCatalogRequestRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 28);
+
+/**
+ * @generated from message stock.v1.UpdateCatalogRequestResponse
+ */
+export type UpdateCatalogRequestResponse = Message<"stock.v1.UpdateCatalogRequestResponse"> & {
+  /**
+   * @generated from field: stock.v1.CatalogRequest request = 1;
+   */
+  request?: CatalogRequest | undefined;
+};
+
+/**
+ * Describes the message stock.v1.UpdateCatalogRequestResponse.
+ * Use `create(UpdateCatalogRequestResponseSchema)` to create a new message.
+ */
+export const UpdateCatalogRequestResponseSchema: GenMessage<UpdateCatalogRequestResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_catalog, 29);
+
+/**
+ * @generated from enum stock.v1.CatalogRequestStatus
+ */
+export enum CatalogRequestStatus {
+  /**
+   * @generated from enum value: CATALOG_REQUEST_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: CATALOG_REQUEST_STATUS_NEW = 1;
+   */
+  NEW = 1,
+
+  /**
+   * @generated from enum value: CATALOG_REQUEST_STATUS_IN_PROGRESS = 2;
+   */
+  IN_PROGRESS = 2,
+
+  /**
+   * @generated from enum value: CATALOG_REQUEST_STATUS_CLOSED = 3;
+   */
+  CLOSED = 3,
+
+  /**
+   * @generated from enum value: CATALOG_REQUEST_STATUS_CANCELED = 4;
+   */
+  CANCELED = 4,
+}
+
+/**
+ * Describes the enum stock.v1.CatalogRequestStatus.
+ */
+export const CatalogRequestStatusSchema: GenEnum<CatalogRequestStatus> = /*@__PURE__*/
+  enumDesc(file_stock_v1_catalog, 0);
+
+/**
  * @generated from service stock.v1.CatalogService
  */
 export const CatalogService: GenService<{
@@ -894,6 +1080,22 @@ export const CatalogService: GenService<{
     methodKind: "unary";
     input: typeof CommitCatalogCsvImportRequestSchema;
     output: typeof CommitCatalogCsvImportResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.CatalogService.ListCatalogRequests
+   */
+  listCatalogRequests: {
+    methodKind: "unary";
+    input: typeof ListCatalogRequestsRequestSchema;
+    output: typeof ListCatalogRequestsResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.CatalogService.UpdateCatalogRequest
+   */
+  updateCatalogRequest: {
+    methodKind: "unary";
+    input: typeof UpdateCatalogRequestRequestSchema;
+    output: typeof UpdateCatalogRequestResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_stock_v1_catalog, 0);

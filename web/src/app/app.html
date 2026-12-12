@@ -18,6 +18,9 @@
       @if (authView() === 'authenticated') {
         <a class="catalog-link" routerLink="/catalog/categories" i18n>Categorias</a>
         <a class="catalog-link" routerLink="/catalog/products">{{ productNavLabel() }}</a>
+        @if (identity()?.roleCodes?.includes('admin') || identity()?.roleCodes?.includes('stock')) {
+          <a class="catalog-link" routerLink="/catalog/requests">{{ catalogRequestsNavLabel() }}</a>
+        }
         <a class="catalog-link" routerLink="/inventory">{{ inventoryNavLabel() }}</a>
         @if (identity()?.roleCodes?.includes('admin') || identity()?.roleCodes?.includes('sales')) {
           <a class="catalog-link" routerLink="/sales">{{ salesNavLabel() }}</a>
@@ -30,6 +33,7 @@
           <a class="catalog-link" routerLink="/settings/access">{{ accessNavLabel() }}</a>
           <a class="catalog-link" routerLink="/settings/cash-registers">{{ cashRegisterNavLabel() }}</a>
           <a class="catalog-link" routerLink="/settings/fiscal-profile">{{ fiscalProfileNavLabel() }}</a>
+          <a class="catalog-link" routerLink="/settings/privacy">{{ privacyNavLabel() }}</a>
         }
       }
 
