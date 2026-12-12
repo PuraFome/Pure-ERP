@@ -4,7 +4,7 @@ Este documento registra a verificação automatizada e os gates manuais de acess
 
 ## Estado
 
-Em 12 de dezembro de 2026, axe-core passou em 19 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, demonstração fiscal, acesso, relatórios e catálogo público. A varredura da demo encontrou contraste insuficiente no selo “DEMO” em tema escuro; a cor foi ajustada para o token de superfície e a suíte de acessibilidade passou novamente. As rotas foram verificadas em claro/pt-BR e escuro/en-GB; o estoque também foi verificado com preferência escura do sistema. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A execução E2E completa mais recente teve 79 aprovações e um teste de API real ignorado porque requer credenciais locais; os 100 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
+Em 12 de dezembro de 2026, axe-core passou em 19 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, demonstração fiscal, acesso, relatórios e catálogo público. A varredura da demo encontrou contraste insuficiente no selo “DEMO” em tema escuro; a cor foi ajustada para o token de superfície e a suíte de acessibilidade passou novamente. As rotas foram verificadas em claro/pt-BR e escuro/en-GB; o estoque também foi verificado com preferência escura do sistema. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A matriz exigida para as jornadas críticas — 390×844, 768×1024, 1440×900 e reflow equivalente a 200% — ainda não foi executada em estoque, vendas e catálogo público. A execução E2E completa mais recente teve 79 aprovações e um teste de API real ignorado porque requer credenciais locais; os 100 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
 
 A primeira execução de axe-core pelas rotas autenticadas e pelo catálogo público encontrou uma violação séria compartilhada: o link `.brand` definia `aria-label="Pure ERP"`, mas o nome não incluía o texto visível. O rótulo redundante foi removido.
 
@@ -30,7 +30,8 @@ O tema automático do sistema deve ser testado como claro e escuro, além das es
 2. [x] Auditar as rotas, temas e locales definidos acima; aguardar a hidratação e os dados de cada tela.
 3. [x] Corrigir as violações A/AA encontradas e executar novamente os scans.
 4. [x] Verificar por Playwright os fluxos críticos de venda e caixa com Tab/Enter, foco após mudança de estado, ordem dos próximos controles e contraste do indicador; corrigir as perdas encontradas.
-5. [ ] Concluir a revisão manual com teclado, leitor de tela e conteúdo traduzido; expandir outras combinações de idioma/tema/viewport conforme necessidade do piloto.
+5. [ ] Executar Playwright nas rotas de estoque, vendas e catálogo em 390×844, 768×1024, 1440×900 e largura de reflow equivalente a 200%; verificar overflow e acesso aos controles essenciais.
+6. [ ] Concluir a revisão manual com teclado, leitor de tela e conteúdo traduzido; expandir outras combinações de idioma/tema/viewport conforme necessidade do piloto.
 
 ## Capturas de tela
 
