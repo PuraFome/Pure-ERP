@@ -104,6 +104,10 @@ O teste que gera as imagens está em [docs-screenshots.spec.ts](https://github.c
 
 {% include docs-screenshot.html locale="pt-BR" screen="sales" alt="Tela de vendas com produtos, carrinho e pagamentos" light_label="Claro" dark_label="Escuro" %}
 
+### Demonstração fiscal
+
+<figure><img src="{{ '/screenshots/fiscal-demo.png' | relative_url }}" alt="Demonstração fiscal com aviso de que os dados são fictícios e nada foi enviado à SEFAZ" loading="lazy"></figure>
+
 Em `/sales`, admin e vendedor precisam de uma sessão de caixa aberta. A tela mostra preço e saldo atuais, exige unidades inteiras e aceita pagamentos divididos que somem o total. Se o preço mudar antes da confirmação, a tela busca o preço atual e pede confirmação explícita novamente. O recibo de impressão identifica a venda e avisa que não é documento fiscal. A busca por prefixo cobre nome, SKU e código de barras opcional.
 
 O histórico permite filtrar vendas por texto e período. A devolução aceita quantidades parciais, separa itens revendáveis e descartados, registra o motivo e limita o reembolso ao valor recebido. O reembolso fica pendente até aprovação administrativa; estoque, pagamentos, caixa e auditoria são atualizados de forma transacional.
