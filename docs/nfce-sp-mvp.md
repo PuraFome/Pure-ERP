@@ -34,6 +34,8 @@ Certificado, chave privada e eventual CSC são segredos: cifrar em repouso com c
 
 O adaptador deve ser uma fronteira substituível (`emitir`, `consultar`, `cancelar`); regras fiscais e SOAP/XML não devem ser embutidos nos handlers de vendas. Não implementar XMLDSig nem composição visual de QR Code manualmente. Antes de selecionar dependência, verificar suporte ao leiaute atual, assinatura, XSD, licença compatível e atividade de manutenção. A biblioteca GoNFE avaliada declara NFC-e/QR Code versão 2; não adotá-la sem suporte validado ao QR Code v3 exigido no piloto.
 
+No fluxo online do QR Code v3, a NT 2025.001 documenta a URL da UF com parâmetro `p` formado por chave de acesso, versão `3` e ambiente (`tpAmb`), sem parâmetro de assinatura. URL e host devem vir da configuração oficial de SP, nunca de entrada pública. A emissão offline e sua assinatura de QR Code ficam fora do piloto inicial.
+
 ## Gates de aceite
 
 - XML de emissão e cancelamento valida contra XSD vigente e passa a homologação de SP.
