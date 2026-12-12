@@ -73,56 +73,35 @@ func TestReportsDB(t *testing.T) {
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cleanupCancel()
-		tx, err := migrator.Begin(cleanupCtx)
-		if err != nil {
-			t.Errorf("begin foreign cleanup: %v", err)
-			return
-		}
-		if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+foreignTenantID+"'"); err != nil {
-			_ = tx.Rollback(cleanupCtx)
-			t.Errorf("bind foreign cleanup tenant: %v", err)
-			return
-		}
-		for _, table := range []string{"payment_records", "sale_return_items", "sale_returns", "sale_items", "sale_payments", "sales", "cash_sessions", "cash_registers", "stock_movements", "stock_balances", "products", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
-			if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", foreignTenantID); err != nil {
-				_ = tx.Rollback(cleanupCtx)
-				t.Errorf("cleanup foreign %s: %v", table, err)
-				return
+		if err := tenant.Wrap(migrator).WithTenant(cleanupCtx, tenant.ID(foreignTenantID), func(tx pgx.Tx) error {
+			for _, table := range []string{"payment_records", "sale_return_items", "sale_returns", "sale_items", "sale_payments", "sales", "cash_sessions", "cash_registers", "stock_movements", "stock_balances", "products", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
+				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", foreignTenantID); err != nil {
+					return fmt.Errorf("cleanup foreign %s: %w", table, err)
+				}
 			}
-		}
-		if err := tx.Commit(cleanupCtx); err != nil {
-			t.Errorf("commit foreign cleanup: %v", err)
-			return
-		}
-		if _, err := migrator.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, foreignTenantID); err != nil {
-			t.Errorf("cleanup foreign tenant: %v", err)
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, foreignTenantID); err != nil {
+				return fmt.Errorf("cleanup foreign tenant: %w", err)
+			}
+			return nil
+		}); err != nil {
+			t.Errorf("cleanup foreign tenant transaction: %v", err)
 		}
 	})
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cleanupCancel()
-		tx, err := migrator.Begin(cleanupCtx)
-		if err != nil {
-			t.Errorf("begin cleanup: %v", err)
-			return
-		}
-		defer tx.Rollback(cleanupCtx)
-		if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+tenantID+"'"); err != nil {
-			t.Errorf("bind cleanup tenant: %v", err)
-			return
-		}
-		for _, table := range []string{"payment_records", "sale_return_items", "sale_returns", "sale_items", "sale_payments", "sales", "cash_sessions", "cash_registers", "stock_movements", "stock_balances", "products", "categories", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
-			if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", tenantID); err != nil {
-				t.Errorf("cleanup %s: %v", table, err)
-				return
+		if err := tenant.Wrap(migrator).WithTenant(cleanupCtx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+			for _, table := range []string{"payment_records", "sale_return_items", "sale_returns", "sale_items", "sale_payments", "sales", "cash_sessions", "cash_registers", "stock_movements", "stock_balances", "products", "categories", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
+				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", tenantID); err != nil {
+					return fmt.Errorf("cleanup %s: %w", table, err)
+				}
 			}
-		}
-		if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
-			t.Errorf("cleanup tenant: %v", err)
-			return
-		}
-		if err := tx.Commit(cleanupCtx); err != nil {
-			t.Errorf("commit cleanup: %v", err)
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
+				return fmt.Errorf("cleanup tenant: %w", err)
+			}
+			return nil
+		}); err != nil {
+			t.Errorf("cleanup tenant transaction: %v", err)
 		}
 	})
 

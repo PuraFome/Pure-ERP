@@ -83,7 +83,7 @@ docker compose exec -T workspace npm --prefix web test -- --watch=false
 docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-playwright workspace npm --prefix web run test:e2e
 ```
 
-Os testes de integração com CockroachDB precisam das migrações aplicadas e das variáveis `DATABASE_URL` e `MIGRATOR_DATABASE_URL`. Consulte o [plano do MVP](docs/index.md) para a cobertura atual e as validações pendentes. O CI também verifica formatação e análise Go, contratos Protocol Buffers, build da interface, traduções, documentação e fluxos Playwright.
+Os testes de integração com CockroachDB precisam das migrações aplicadas e das variáveis `DATABASE_URL` e `MIGRATOR_DATABASE_URL`. `TestRecordMovementConcurrentDB` comprova que o perfil de estoque não pode reduzir saldo por ajuste físico e que um admin autenticado com sessão TOTP pode confirmar a contagem. As limpezas de `TestReportsDB` e `TestCoreTenantIsolationDB` preservam RLS e repetem a transação quando o CockroachDB pede retry serializável. Consulte o [plano do MVP](docs/index.md) para a cobertura atual e as demais validações pendentes. O CI também verifica formatação e análise Go, contratos Protocol Buffers, build da interface, traduções, documentação e fluxos Playwright.
 
 Para alterar contratos, edite os arquivos em `proto/` e regenere os clientes:
 

@@ -47,7 +47,7 @@ func TestRecordMovementConcurrentDB(t *testing.T) {
 	t.Cleanup(migrator.Close)
 
 	slug := fmt.Sprintf("inventory-concurrency-%d", time.Now().UnixNano())
-	var tenantID, userID, locationID, productID string
+	var tenantID, userID, adminUserID, locationID, productID string
 	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
 		t.Fatal(err)
 	}
@@ -70,8 +70,11 @@ func TestRecordMovementConcurrentDB(t *testing.T) {
 				return
 			}
 		}
-		if userID != "" {
-			if _, err := tx.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, userID); err != nil {
+		for _, id := range []string{userID, adminUserID} {
+			if id == "" {
+				continue
+			}
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, id); err != nil {
 				t.Errorf("cleanup user: %v", err)
 				return
 			}
@@ -89,6 +92,10 @@ func TestRecordMovementConcurrentDB(t *testing.T) {
 	if err := migrator.QueryRow(ctx, `INSERT INTO users (id,name,email,password_hash) VALUES (gen_random_uuid(),'Inventory test',$1,'test-only') RETURNING id::STRING`, userEmail).Scan(&userID); err != nil {
 		t.Fatal(err)
 	}
+	adminEmail := "admin-" + slug + "@example.invalid"
+	if err := migrator.QueryRow(ctx, `INSERT INTO users (id,name,email,password_hash) VALUES (gen_random_uuid(),'Inventory admin test',$1,'test-only') RETURNING id::STRING`, adminEmail).Scan(&adminUserID); err != nil {
+		t.Fatal(err)
+	}
 	tokens := make([]string, 2)
 	tokenHashes := make([][32]byte, 2)
 	for i := range tokens {
@@ -96,6 +103,10 @@ func TestRecordMovementConcurrentDB(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+	}
+	adminToken, adminTokenHash, err := auth.NewOpaqueToken()
+	if err != nil {
+		t.Fatal(err)
 	}
 	tx, err := migrator.Begin(ctx)
 	if err != nil {
@@ -114,6 +125,15 @@ func TestRecordMovementConcurrentDB(t *testing.T) {
 	if _, err := tx.Exec(ctx, `INSERT INTO auth_user_tenant_index (tenant_id,user_id) VALUES ($1,$2)`, tenantID, userID); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := tx.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id,user_id) VALUES ($1,$2)`, tenantID, adminUserID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,'admin')`, tenantID, adminUserID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO auth_user_tenant_index (tenant_id,user_id) VALUES ($1,$2)`, tenantID, adminUserID); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO company_settings (tenant_id,company_name,country_code,region_code,default_locale,currency_code,timezone,fiscal_document_required) VALUES ($1,'Inventory concurrency test','BR','SP','pt-BR','BRL','America/Sao_Paulo',false)`, tenantID); err != nil {
 		t.Fatal(err)
 	}
@@ -127,6 +147,9 @@ func TestRecordMovementConcurrentDB(t *testing.T) {
 		if _, err := tx.Exec(ctx, `INSERT INTO auth_sessions (id,user_id,token_hash,expires_at,mfa_level,tenant_id) VALUES (gen_random_uuid(),$1,$2,now()+INTERVAL '1 hour','password',$3)`, userID, tokenHash[:], tenantID); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO auth_sessions (id,user_id,token_hash,expires_at,mfa_level,tenant_id) VALUES (gen_random_uuid(),$1,$2,now()+INTERVAL '1 hour','totp',$3)`, adminUserID, adminTokenHash[:], tenantID); err != nil {
+		t.Fatal(err)
 	}
 	if err := tx.Commit(ctx); err != nil {
 		t.Fatal(err)
@@ -143,6 +166,11 @@ func TestRecordMovementConcurrentDB(t *testing.T) {
 		if principal, err := identity.Authenticate(ctx, header); err != nil || principal.TenantID != tenant.ID(tenantID) || !principal.HasRole("stock") {
 			t.Fatalf("authenticate inventory session = %#v, %v", principal, err)
 		}
+	}
+	adminHeader := make(http.Header)
+	adminHeader.Set("Cookie", "__Host-pure-erp-session="+adminToken)
+	if principal, err := identity.Authenticate(ctx, adminHeader); err != nil || principal.TenantID != tenant.ID(tenantID) || !principal.HasRole("admin") {
+		t.Fatalf("authenticate administrator session = %#v, %v", principal, err)
 	}
 	keys := []string{"22222222-2222-4222-8222-222222222221", "22222222-2222-4222-8222-222222222222"}
 	start := make(chan struct{})
@@ -211,6 +239,45 @@ func TestRecordMovementConcurrentDB(t *testing.T) {
 	mismatchRequest.Header().Set("Cookie", "__Host-pure-erp-session="+tokens[0])
 	if _, err := service.RecordMovement(ctx, mismatchRequest); connect.CodeOf(err) != connect.CodeAlreadyExists {
 		t.Fatalf("idempotency key mismatch error=%v; want already exists", err)
+	}
+
+	countedQuantity := int64(5)
+	stockAdjustment := connect.NewRequest(&stockv1.RecordMovementRequest{ProductId: productID, Kind: stockv1.MovementKind_MOVEMENT_KIND_ADJUSTMENT, CountedQuantity: &countedQuantity, Reason: "Physical count correction", IdempotencyKey: "33333333-3333-4333-8333-333333333331"})
+	stockAdjustment.Header().Set("Cookie", "__Host-pure-erp-session="+tokens[0])
+	if _, err := service.RecordMovement(ctx, stockAdjustment); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("stock user's negative physical-count adjustment error=%v; want permission denied", err)
+	}
+
+	adminAdjustment := connect.NewRequest(&stockv1.RecordMovementRequest{ProductId: productID, Kind: stockv1.MovementKind_MOVEMENT_KIND_ADJUSTMENT, CountedQuantity: &countedQuantity, Reason: "Physical count correction", IdempotencyKey: "33333333-3333-4333-8333-333333333332"})
+	adminAdjustment.Header().Set("Cookie", "__Host-pure-erp-session="+adminToken)
+	adjustment, err := service.RecordMovement(ctx, adminAdjustment)
+	if err != nil {
+		t.Fatalf("administrator's negative physical-count adjustment failed: %v", err)
+	}
+	if movement := adjustment.Msg.GetMovement(); movement.GetQuantityDelta() != -5 || movement.GetCountedQuantity() != 5 || movement.GetActorUserId() != adminUserID || adjustment.Msg.GetNewBalance() != 5 {
+		t.Fatalf("administrator adjustment=%#v new balance=%d; want delta -5, count 5, admin actor and balance 5", movement, adjustment.Msg.GetNewBalance())
+	}
+
+	verifyAdjustmentTx, err := migrator.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer verifyAdjustmentTx.Rollback(ctx)
+	if _, err := verifyAdjustmentTx.Exec(ctx, "SET LOCAL application_name = 'estoque."+tenantID+"'"); err != nil {
+		t.Fatal(err)
+	}
+	var adjustedMovementCount, adjustedLedgerBalance, adjustedProjectedBalance int64
+	if err := verifyAdjustmentTx.QueryRow(ctx, `SELECT count(*),COALESCE(sum(quantity_delta),0) FROM stock_movements WHERE tenant_id=$1 AND product_id=$2`, tenantID, productID).Scan(&adjustedMovementCount, &adjustedLedgerBalance); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyAdjustmentTx.QueryRow(ctx, `SELECT quantity FROM stock_balances WHERE tenant_id=$1 AND product_id=$2`, tenantID, productID).Scan(&adjustedProjectedBalance); err != nil {
+		t.Fatal(err)
+	}
+	if adjustedMovementCount != 3 || adjustedLedgerBalance != 5 || adjustedProjectedBalance != 5 {
+		t.Fatalf("after role-checked adjustment movement count=%d ledger=%d projected=%d; want 3, 5, 5", adjustedMovementCount, adjustedLedgerBalance, adjustedProjectedBalance)
+	}
+	if err := verifyAdjustmentTx.Commit(ctx); err != nil {
+		t.Fatal(err)
 	}
 
 	reconcileRequest := connect.NewRequest(&stockv1.ReconcileStockRequest{})

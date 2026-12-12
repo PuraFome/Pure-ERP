@@ -363,48 +363,33 @@ func cleanupIsolationFixtures(t *testing.T, migrator *pgxpool.Pool, fixtures []i
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-fixturesLoop:
 	for _, fixture := range fixtures {
 		if fixture.id == "" {
 			continue
 		}
-		tx, err := migrator.Begin(ctx)
-		if err != nil {
-			t.Errorf("begin cleanup for %s: %v", fixture.slug, err)
-			continue
-		}
-		if _, err := tx.Exec(ctx, `SET LOCAL application_name = 'estoque.`+fixture.id+`'`); err != nil {
-			_ = tx.Rollback(ctx)
-			t.Errorf("set cleanup tenant %s: %v", fixture.slug, err)
-			continue
-		}
-		for _, table := range []string{
-			"sale_return_items", "payment_records", "sale_returns", "sale_payments", "sale_items", "sales",
-			"cash_movement_requests", "cash_movements", "cash_sessions", "cash_registers",
-			"stock_movements", "stock_balances", "products", "categories", "stock_locations",
-			"catalog_csv_imports", "audit_events", "invitations", "tenant_membership_roles",
-			"company_settings", "tenant_memberships",
-		} {
-			if _, err := tx.Exec(ctx, `DELETE FROM `+table+` WHERE tenant_id=$1`, fixture.id); err != nil {
-				_ = tx.Rollback(ctx)
-				t.Errorf("cleanup %s for %s: %v", table, fixture.slug, err)
-				continue fixturesLoop
+		if err := Wrap(migrator).WithTenant(ctx, ID(fixture.id), func(tx pgx.Tx) error {
+			for _, table := range []string{
+				"sale_return_items", "payment_records", "sale_returns", "sale_payments", "sale_items", "sales",
+				"cash_movement_requests", "cash_movements", "cash_sessions", "cash_registers",
+				"stock_movements", "stock_balances", "products", "categories", "stock_locations",
+				"catalog_csv_imports", "audit_events", "invitations", "tenant_membership_roles",
+				"company_settings", "tenant_memberships",
+			} {
+				if _, err := tx.Exec(ctx, `DELETE FROM `+table+` WHERE tenant_id=$1`, fixture.id); err != nil {
+					return fmt.Errorf("cleanup %s: %w", table, err)
+				}
 			}
-		}
-		if fixture.userID != "" {
-			if _, err := tx.Exec(ctx, `DELETE FROM users WHERE id=$1`, fixture.userID); err != nil {
-				_ = tx.Rollback(ctx)
-				t.Errorf("cleanup user for %s: %v", fixture.slug, err)
-				continue
+			if fixture.userID != "" {
+				if _, err := tx.Exec(ctx, `DELETE FROM users WHERE id=$1`, fixture.userID); err != nil {
+					return fmt.Errorf("cleanup user: %w", err)
+				}
 			}
-		}
-		if _, err := tx.Exec(ctx, `DELETE FROM tenants WHERE id=$1`, fixture.id); err != nil {
-			_ = tx.Rollback(ctx)
-			t.Errorf("cleanup tenant %s: %v", fixture.slug, err)
-			continue
-		}
-		if err := tx.Commit(ctx); err != nil {
-			t.Errorf("commit cleanup for %s: %v", fixture.slug, err)
+			if _, err := tx.Exec(ctx, `DELETE FROM tenants WHERE id=$1`, fixture.id); err != nil {
+				return fmt.Errorf("cleanup tenant: %w", err)
+			}
+			return nil
+		}); err != nil {
+			t.Errorf("cleanup tenant %s transaction: %v", fixture.slug, err)
 		}
 	}
 }
