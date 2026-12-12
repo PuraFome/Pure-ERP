@@ -10,7 +10,20 @@ import (
 
 const onlineQRCodeVersion = "3"
 
-var accessKeyPattern = regexp.MustCompile(`^[0-9]{44}$`)
+var accessKeyPattern = regexp.MustCompile(`^[0-9A-Z]{44}$`)
+
+func validAccessKey(accessKey string) bool {
+	return accessKeyPattern.MatchString(accessKey) && digitsOnly(accessKey[:6]) && digitsOnly(accessKey[18:])
+}
+
+func digitsOnly(value string) bool {
+	for _, char := range value {
+		if char < '0' || char > '9' {
+			return false
+		}
+	}
+	return true
+}
 
 var ErrInvalidQRCodeInput = errors.New("invalid NFC-e QR Code input")
 
@@ -22,7 +35,7 @@ func OnlineQRCodeURL(baseURL, accessKey string, environment int) (string, error)
 	if err != nil || parsed == nil || parsed.Scheme != "https" || parsed.Host == "" || parsed.User != nil || parsed.RawQuery != "" || parsed.Fragment != "" {
 		return "", fmt.Errorf("%w: invalid trusted SEFAZ consultation URL", ErrInvalidQRCodeInput)
 	}
-	if !accessKeyPattern.MatchString(accessKey) || (environment != 1 && environment != 2) {
+	if !validAccessKey(accessKey) || (environment != 1 && environment != 2) {
 		return "", ErrInvalidQRCodeInput
 	}
 	parsed.RawQuery = "p=" + accessKey + "|" + onlineQRCodeVersion + "|" + fmt.Sprint(environment)
