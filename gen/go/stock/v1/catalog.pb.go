@@ -396,8 +396,16 @@ type Product struct {
 	UpdatedAt         *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	Barcode           string                 `protobuf:"bytes,14,opt,name=barcode,proto3" json:"barcode,omitempty"`
 	PublicVisible     bool                   `protobuf:"varint,15,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Accountant-provided product classification. These values are optional and
+	// are not tax advice or sufficient to authorize fiscal document issuance.
+	Ncm string `protobuf:"bytes,16,opt,name=ncm,proto3" json:"ncm,omitempty"`
+	// Suggested CFOP for the pilot; the applicable CFOP may vary by operation.
+	Cfop string `protobuf:"bytes,17,opt,name=cfop,proto3" json:"cfop,omitempty"`
+	// CST or CSOSN, according to the company's tax regime.
+	TaxCode       string `protobuf:"bytes,18,opt,name=tax_code,json=taxCode,proto3" json:"tax_code,omitempty"`
+	TaxOrigin     *int32 `protobuf:"varint,19,opt,name=tax_origin,json=taxOrigin,proto3,oneof" json:"tax_origin,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Product) Reset() {
@@ -533,6 +541,34 @@ func (x *Product) GetPublicVisible() bool {
 		return x.PublicVisible
 	}
 	return false
+}
+
+func (x *Product) GetNcm() string {
+	if x != nil {
+		return x.Ncm
+	}
+	return ""
+}
+
+func (x *Product) GetCfop() string {
+	if x != nil {
+		return x.Cfop
+	}
+	return ""
+}
+
+func (x *Product) GetTaxCode() string {
+	if x != nil {
+		return x.TaxCode
+	}
+	return ""
+}
+
+func (x *Product) GetTaxOrigin() int32 {
+	if x != nil && x.TaxOrigin != nil {
+		return *x.TaxOrigin
+	}
+	return 0
 }
 
 type ListProductsRequest struct {
@@ -763,6 +799,10 @@ type CreateProductRequest struct {
 	SalePrice         *money.Money           `protobuf:"bytes,8,opt,name=sale_price,json=salePrice,proto3" json:"sale_price,omitempty"`
 	Barcode           string                 `protobuf:"bytes,9,opt,name=barcode,proto3" json:"barcode,omitempty"`
 	PublicVisible     bool                   `protobuf:"varint,10,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
+	Ncm               string                 `protobuf:"bytes,11,opt,name=ncm,proto3" json:"ncm,omitempty"`
+	Cfop              string                 `protobuf:"bytes,12,opt,name=cfop,proto3" json:"cfop,omitempty"`
+	TaxCode           string                 `protobuf:"bytes,13,opt,name=tax_code,json=taxCode,proto3" json:"tax_code,omitempty"`
+	TaxOrigin         *int32                 `protobuf:"varint,14,opt,name=tax_origin,json=taxOrigin,proto3,oneof" json:"tax_origin,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -867,6 +907,34 @@ func (x *CreateProductRequest) GetPublicVisible() bool {
 	return false
 }
 
+func (x *CreateProductRequest) GetNcm() string {
+	if x != nil {
+		return x.Ncm
+	}
+	return ""
+}
+
+func (x *CreateProductRequest) GetCfop() string {
+	if x != nil {
+		return x.Cfop
+	}
+	return ""
+}
+
+func (x *CreateProductRequest) GetTaxCode() string {
+	if x != nil {
+		return x.TaxCode
+	}
+	return ""
+}
+
+func (x *CreateProductRequest) GetTaxOrigin() int32 {
+	if x != nil && x.TaxOrigin != nil {
+		return *x.TaxOrigin
+	}
+	return 0
+}
+
 type CreateProductResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Product       *Product               `protobuf:"bytes,1,opt,name=product,proto3" json:"product,omitempty"`
@@ -924,6 +992,10 @@ type UpdateProductRequest struct {
 	Active            bool                   `protobuf:"varint,9,opt,name=active,proto3" json:"active,omitempty"`
 	Barcode           string                 `protobuf:"bytes,10,opt,name=barcode,proto3" json:"barcode,omitempty"`
 	PublicVisible     bool                   `protobuf:"varint,11,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
+	Ncm               *string                `protobuf:"bytes,12,opt,name=ncm,proto3,oneof" json:"ncm,omitempty"`
+	Cfop              *string                `protobuf:"bytes,13,opt,name=cfop,proto3,oneof" json:"cfop,omitempty"`
+	TaxCode           *string                `protobuf:"bytes,14,opt,name=tax_code,json=taxCode,proto3,oneof" json:"tax_code,omitempty"`
+	TaxOrigin         *int32                 `protobuf:"varint,15,opt,name=tax_origin,json=taxOrigin,proto3,oneof" json:"tax_origin,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -1033,6 +1105,34 @@ func (x *UpdateProductRequest) GetPublicVisible() bool {
 		return x.PublicVisible
 	}
 	return false
+}
+
+func (x *UpdateProductRequest) GetNcm() string {
+	if x != nil && x.Ncm != nil {
+		return *x.Ncm
+	}
+	return ""
+}
+
+func (x *UpdateProductRequest) GetCfop() string {
+	if x != nil && x.Cfop != nil {
+		return *x.Cfop
+	}
+	return ""
+}
+
+func (x *UpdateProductRequest) GetTaxCode() string {
+	if x != nil && x.TaxCode != nil {
+		return *x.TaxCode
+	}
+	return ""
+}
+
+func (x *UpdateProductRequest) GetTaxOrigin() int32 {
+	if x != nil && x.TaxOrigin != nil {
+		return *x.TaxOrigin
+	}
+	return 0
 }
 
 type UpdateProductResponse struct {
@@ -1575,7 +1675,7 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06active\x18\x03 \x01(\bR\x06active\"H\n" +
 	"\x16UpdateCategoryResponse\x12.\n" +
-	"\bcategory\x18\x01 \x01(\v2\x12.stock.v1.CategoryR\bcategory\"\xa9\x04\n" +
+	"\bcategory\x18\x01 \x01(\v2\x12.stock.v1.CategoryR\bcategory\"\x9d\x05\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -1596,8 +1696,14 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x18\n" +
 	"\abarcode\x18\x0e \x01(\tR\abarcode\x12%\n" +
-	"\x0epublic_visible\x18\x0f \x01(\bR\rpublicVisibleB\x16\n" +
-	"\x14_low_stock_threshold\"\xb2\x01\n" +
+	"\x0epublic_visible\x18\x0f \x01(\bR\rpublicVisible\x12\x10\n" +
+	"\x03ncm\x18\x10 \x01(\tR\x03ncm\x12\x12\n" +
+	"\x04cfop\x18\x11 \x01(\tR\x04cfop\x12\x19\n" +
+	"\btax_code\x18\x12 \x01(\tR\ataxCode\x12\"\n" +
+	"\n" +
+	"tax_origin\x18\x13 \x01(\x05H\x01R\ttaxOrigin\x88\x01\x01B\x16\n" +
+	"\x14_low_stock_thresholdB\r\n" +
+	"\v_tax_origin\"\xb2\x01\n" +
 	"\x13ListProductsRequest\x12)\n" +
 	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
@@ -1612,7 +1718,7 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x11GetProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"A\n" +
 	"\x12GetProductResponse\x12+\n" +
-	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\x84\x03\n" +
+	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xf8\x03\n" +
 	"\x14CreateProductRequest\x12\x10\n" +
 	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1626,10 +1732,16 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"sale_price\x18\b \x01(\v2\x12.google.type.MoneyR\tsalePrice\x12\x18\n" +
 	"\abarcode\x18\t \x01(\tR\abarcode\x12%\n" +
 	"\x0epublic_visible\x18\n" +
-	" \x01(\bR\rpublicVisibleB\x16\n" +
-	"\x14_low_stock_threshold\"D\n" +
+	" \x01(\bR\rpublicVisible\x12\x10\n" +
+	"\x03ncm\x18\v \x01(\tR\x03ncm\x12\x12\n" +
+	"\x04cfop\x18\f \x01(\tR\x04cfop\x12\x19\n" +
+	"\btax_code\x18\r \x01(\tR\ataxCode\x12\"\n" +
+	"\n" +
+	"tax_origin\x18\x0e \x01(\x05H\x01R\ttaxOrigin\x88\x01\x01B\x16\n" +
+	"\x14_low_stock_thresholdB\r\n" +
+	"\v_tax_origin\"D\n" +
 	"\x15CreateProductResponse\x12+\n" +
-	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xf9\x02\n" +
+	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\x9a\x04\n" +
 	"\x14UpdateProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -1643,8 +1755,17 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x06active\x18\t \x01(\bR\x06active\x12\x18\n" +
 	"\abarcode\x18\n" +
 	" \x01(\tR\abarcode\x12%\n" +
-	"\x0epublic_visible\x18\v \x01(\bR\rpublicVisibleB\x16\n" +
-	"\x14_low_stock_threshold\"D\n" +
+	"\x0epublic_visible\x18\v \x01(\bR\rpublicVisible\x12\x15\n" +
+	"\x03ncm\x18\f \x01(\tH\x01R\x03ncm\x88\x01\x01\x12\x17\n" +
+	"\x04cfop\x18\r \x01(\tH\x02R\x04cfop\x88\x01\x01\x12\x1e\n" +
+	"\btax_code\x18\x0e \x01(\tH\x03R\ataxCode\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"tax_origin\x18\x0f \x01(\x05H\x04R\ttaxOrigin\x88\x01\x01B\x16\n" +
+	"\x14_low_stock_thresholdB\x06\n" +
+	"\x04_ncmB\a\n" +
+	"\x05_cfopB\v\n" +
+	"\t_tax_codeB\r\n" +
+	"\v_tax_origin\"D\n" +
 	"\x15UpdateProductResponse\x12+\n" +
 	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"[\n" +
 	"\x16SetProductPriceRequest\x12\x0e\n" +

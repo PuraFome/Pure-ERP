@@ -71,6 +71,14 @@ message Product {
   google.protobuf.Timestamp updated_at = 13;
   string barcode = 14;
   bool public_visible = 15;
+  // Accountant-provided product classification. These values are optional and
+  // are not tax advice or sufficient to authorize fiscal document issuance.
+  string ncm = 16;
+  // Suggested CFOP for the pilot; the applicable CFOP may vary by operation.
+  string cfop = 17;
+  // CST or CSOSN, according to the company's tax regime.
+  string tax_code = 18;
+  optional int32 tax_origin = 19;
 }
 
 message ListProductsRequest {
@@ -105,6 +113,10 @@ message CreateProductRequest {
   google.type.Money sale_price = 8;
   string barcode = 9;
   bool public_visible = 10;
+  string ncm = 11;
+  string cfop = 12;
+  string tax_code = 13;
+  optional int32 tax_origin = 14;
 }
 
 message CreateProductResponse {
@@ -123,6 +135,10 @@ message UpdateProductRequest {
   bool active = 9;
   string barcode = 10;
   bool public_visible = 11;
+  optional string ncm = 12;
+  optional string cfop = 13;
+  optional string tax_code = 14;
+  optional int32 tax_origin = 15;
 }
 
 message UpdateProductResponse {

@@ -36,6 +36,10 @@ type ProductForm = {
   salePrice: string;
   lowStockThreshold: string | number;
   publicVisible: boolean;
+  ncm: string;
+  cfop: string;
+  taxCode: string;
+  taxOrigin: string | number;
 };
 
 @Component({
@@ -217,6 +221,10 @@ export class ProductsPage {
       salePrice: this.moneyInput(product.salePrice),
       lowStockThreshold: product.lowStockThreshold?.toString() ?? '',
       publicVisible: product.publicVisible,
+      ncm: product.ncm,
+      cfop: product.cfop,
+      taxCode: product.taxCode,
+      taxOrigin: product.taxOrigin?.toString() ?? '',
     };
   }
 
@@ -267,6 +275,7 @@ export class ProductsPage {
           contentLocale: this.productForm.contentLocale || this.contentLocale(),
           categoryId: this.productForm.categoryId,
           ...this.stockThresholdField(),
+          ...this.fiscalFields(),
           imageUrl,
           active: this.editing.active,
           publicVisible: this.productForm.publicVisible,
@@ -283,6 +292,7 @@ export class ProductsPage {
           contentLocale: this.productForm.contentLocale || this.contentLocale(),
           categoryId: this.productForm.categoryId,
           ...this.stockThresholdField(),
+          ...this.fiscalFields(),
           imageUrl,
           salePrice,
           publicVisible: this.productForm.publicVisible,
@@ -353,6 +363,10 @@ export class ProductsPage {
         contentLocale: product.contentLocale,
         categoryId: product.categoryId,
         ...(product.lowStockThreshold === undefined ? {} : { lowStockThreshold: product.lowStockThreshold }),
+        ncm: product.ncm,
+        cfop: product.cfop,
+        taxCode: product.taxCode,
+        ...(product.taxOrigin === undefined ? {} : { taxOrigin: product.taxOrigin }),
         imageUrl: product.imageUrl,
         active: true,
       }));
@@ -380,6 +394,16 @@ export class ProductsPage {
   private stockThresholdField(): { lowStockThreshold?: bigint } {
     const value = String(this.productForm.lowStockThreshold ?? '').trim();
     return value === '' ? {} : { lowStockThreshold: BigInt(value) };
+  }
+
+  private fiscalFields(): { ncm: string; cfop: string; taxCode: string; taxOrigin?: number } {
+    const taxOrigin = String(this.productForm.taxOrigin ?? '').trim();
+    return {
+      ncm: String(this.productForm.ncm ?? '').trim(),
+      cfop: String(this.productForm.cfop ?? '').trim(),
+      taxCode: String(this.productForm.taxCode ?? '').trim(),
+      ...(taxOrigin === '' ? {} : { taxOrigin: Number(taxOrigin) }),
+    };
   }
 
   private async initialize(): Promise<void> {
@@ -440,7 +464,7 @@ export class ProductsPage {
   }
 
   private emptyForm(): ProductForm {
-    return { sku: '', barcode: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: '', publicVisible: false };
+    return { sku: '', barcode: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: '', publicVisible: false, ncm: '', cfop: '', taxCode: '', taxOrigin: '' };
   }
 
   private generalMessage(id: string): string {

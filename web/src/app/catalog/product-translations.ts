@@ -2,7 +2,19 @@ import { interfaceLocaleOptions } from '../locale-translations';
 
 const keys = ['title','search','new','sku','name','description','category','allCategories','salePrice','lowStock','image','chooseImage','save','none','loading','loadError','saveError','imageHint','updatePrice'] as const;
 const csvKeys = ['csvImport','csvHint','csvTemplate','csvChooseFile','csvPreview','csvConfirm','csvEmpty','csvSummary','csvNoPartial','csvSuccess','csvFailure','csvIssueFile','csvIssueHeader','csvIssueRow','csvIssueCategory','csvIssueDuplicate','csvIssueValue','csvContentLocale','csvInitialQuantity'] as const;
-type Key = (typeof keys)[number] | 'thresholdHint' | 'barcode' | 'publicVisible' | (typeof csvKeys)[number];
+type Key = (typeof keys)[number] | 'thresholdHint' | 'barcode' | 'publicVisible' | 'fiscalOrigin' | (typeof csvKeys)[number];
+
+const fiscalOriginLabels: Record<string, string> = {
+  'pt-BR': 'Origem tributária (0–8)', 'bg-BG': 'Данъчен произход (0–8)', 'hr-HR': 'Porezno podrijetlo (0–8)',
+  'cs-CZ': 'Daňový původ (0–8)', 'da-DK': 'Skattemæssig oprindelse (0–8)', 'nl-NL': 'Fiscale oorsprong (0–8)',
+  'en-GB': 'Tax origin (0–8)', 'et-EE': 'Maksualane päritolu (0–8)', 'fi-FI': 'Verotuksellinen alkuperä (0–8)',
+  'fr-FR': 'Origine fiscale (0–8)', 'de-DE': 'Steuerlicher Ursprung (0–8)', 'el-GR': 'Φορολογική προέλευση (0–8)',
+  'hu-HU': 'Adózási származás (0–8)', 'ga-IE': 'Bunús cánach (0–8)', 'it-IT': 'Origine fiscale (0–8)',
+  'lv-LV': 'Nodokļu izcelsme (0–8)', 'lt-LT': 'Mokestinė kilmė (0–8)', 'mt-MT': 'Oriġini fiskali (0–8)',
+  'pl-PL': 'Pochodzenie podatkowe (0–8)', 'pt-PT': 'Origem fiscal (0–8)', 'ro-RO': 'Origine fiscală (0–8)',
+  'sk-SK': 'Daňový pôvod (0–8)', 'sl-SI': 'Davčni izvor (0–8)', 'es-ES': 'Origen fiscal (0–8)',
+  'sv-SE': 'Skattemässigt ursprung (0–8)',
+};
 
 const csvTranslations: Record<string, readonly string[]> = {
   'pt-BR': ['Importar produtos por CSV','UTF-8, até 2 MB e 1.000 linhas. Use ponto decimal nos preços e categorias já cadastradas.','Baixar modelo CSV','Escolher arquivo CSV','Validar prévia','Confirmar importação','Nenhum arquivo selecionado.','Linhas válidas: {valid} de {total}.','Nada foi gravado. Corrija todos os erros antes de confirmar.','Importação concluída: {count} produtos.','Não foi possível validar ou importar o arquivo.','Arquivo CSV vazio, inválido ou acima do limite.','Cabeçalho ausente ou diferente do modelo.','Linha com número de colunas incorreto ou CSV malformado.','Categoria inexistente ou ambígua.','Valor duplicado ou já cadastrado.','Valor obrigatório ou inválido.','Locale do conteúdo','Saldo inicial'],
@@ -116,6 +128,7 @@ export function getProductMessage(locale: string, key: Key): string {
   if (key === 'publicVisible') return publicVisibleLabels[locale] ?? publicVisibleLabels['pt-BR'];
   if (key === 'thresholdHint') return thresholdHints[locale] ?? thresholdHints['pt-BR'];
   if (key === 'barcode') return barcodeLabels[locale] ?? barcodeLabels['en-GB'];
+  if (key === 'fiscalOrigin') return fiscalOriginLabels[locale] ?? fiscalOriginLabels['pt-BR'];
   const csvIndex = csvKeys.indexOf(key as (typeof csvKeys)[number]);
   if (csvIndex >= 0) return (csvTranslations[locale] ?? csvTranslations['pt-BR'])[csvIndex];
   const index = keys.indexOf(key as (typeof keys)[number]);
@@ -125,8 +138,8 @@ export function getProductMessage(locale: string, key: Key): string {
 }
 
 export function productTranslationLocales(): readonly string[] {
-  return interfaceLocaleOptions().map(locale => locale.code).filter(locale => locale === 'pt-BR' || translations[locale]?.length === keys.length);
+  return interfaceLocaleOptions().map(locale => locale.code).filter(locale => locale === 'pt-BR' || translations[locale]?.length === keys.length && fiscalOriginLabels[locale] !== undefined);
 }
 
-export const productTranslationKeys = [...keys, 'barcode', 'publicVisible', ...csvKeys] as const;
+export const productTranslationKeys = [...keys, 'barcode', 'publicVisible', 'fiscalOrigin', ...csvKeys] as const;
 export const productTranslationMessageCount = productTranslationKeys.length;

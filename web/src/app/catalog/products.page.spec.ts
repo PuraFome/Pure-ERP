@@ -8,8 +8,9 @@ describe('route /catalog/products', () => {
   const product = {
     id: 'product-1', sku: 'CAF-001', barcode: '7891234567890', name: 'Café', description: '', contentLocale: 'pt-BR',
     categoryId: 'cat-1', salePrice: { currencyCode: 'BRL', units: 18n, nanos: 900000000 }, unit: 'un',
-    lowStockThreshold: 2n, imageUrl: '', active: true, publicVisible: false,
+    lowStockThreshold: 2n, imageUrl: '', active: true, publicVisible: false, ncm: '09012100', cfop: '5102', taxCode: '102', taxOrigin: 0,
   };
+  type ProductFixture = typeof product;
   let catalogClient: {
     listProducts: ReturnType<typeof vi.fn>;
     listCategories: ReturnType<typeof vi.fn>;
@@ -115,6 +116,22 @@ describe('route /catalog/products', () => {
       sku: 'CHA-002',
       barcode: '  789222  ',
       salePrice: expect.objectContaining({ currencyCode: 'BRL', units: 12n, nanos: 500000000 }),
+    }));
+  });
+
+  it('stores optional fiscal classification exactly as supplied by the accountant', async () => {
+    const fixture = await render();
+    const page = fixture.componentInstance as unknown as {
+      editProduct(product: ProductFixture): void;
+      saveProduct(): Promise<void>;
+    };
+    page.editProduct(product);
+    await page.saveProduct();
+    expect(catalogClient.updateProduct).toHaveBeenCalledWith(expect.objectContaining({
+      ncm: '09012100',
+      cfop: '5102',
+      taxCode: '102',
+      taxOrigin: 0,
     }));
   });
 

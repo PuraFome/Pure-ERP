@@ -21,6 +21,10 @@ Este documento define o menor fluxo fiscal que pode ser validado para o piloto b
 
 O cadastro fiscal da empresa e de cada produto deve ser fornecido/validado pelo contador. A aplicação não pode assumir NCM, CFOP, CST/CSOSN, origem, alíquotas, série, regime tributário nem CSC. Se algum campo obrigatório estiver ausente ou inválido, bloquear a emissão com erro acionável e manter o documento pendente.
 
+### Classificação fiscal do produto
+
+O cadastro de produto oferece campos opcionais, sem defaults, para NCM, CFOP, origem e CST/CSOSN. NCM e CFOP são armazenados como texto para preservar zeros à esquerda; o formato nacional esperado é NCM com 8 dígitos e CFOP com 4. CST/CSOSN é texto, pois o código aplicável depende do CRT e das regras vigentes. A validação local verifica apenas formato e faixa, não a classificação tributária; os valores devem ser fornecidos/conferidos pelo contador e não liberam emissão. O CFOP pode variar por operação, portanto o valor no produto serve como sugestão para o cenário do piloto e deve ser conferido na emissão. Atualizações de clientes anteriores que não conhecem esses campos preservam a classificação existente.
+
 O mínimo de configuração da empresa inclui identificação/inscrição estadual, endereço fiscal, regime, série/ambiente e certificado digital aceito pelo fluxo. O mínimo por item inclui NCM, CFOP e tributação aplicável, além de origem quando exigida pelo leiaute. Não exigir CSC para QR Code v3 em emissão normal; só armazená-lo se o modo efetivamente homologado exigir. Confirmar os campos e regras finais com o contador e o XSD vigente antes de habilitar emissão.
 
 Certificado, chave privada e eventual CSC são segredos: cifrar em repouso com chave operacional própria, mascarar na interface, não registrar em logs, restringir acesso a admins autorizados e permitir rotação. A chave de criptografia não pode depender de credencial de teste.
@@ -62,3 +66,5 @@ O cadastro atual já mantém `sales.fiscal_status=pending` na mesma transação 
 - [NT 2026.004 — CNPJ alfanumérico](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BTZQzgsO9Ws%3D)
 - [SEFAZ-SP — atualização de cronograma e regras](https://portal.fazenda.sp.gov.br/servicos/nfce/Paginas/Sobre.aspx)
 - [Manual DANFE NFC-e e QR Code 6.1](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=Dw3K4SSf2zg%3D)
+- [MOC 7.0 — leiaute NF-e/NFC-e, grupo de produtos](https://www.nfe.fazenda.gov.br/PORTAl/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=J+I+v4eN00E%3D#page=17)
+- [Portal NF-e — perguntas sobre CST e CSOSN](https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx/perguntasFrequentes.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=3Ow1nfTBzIo%3D)
