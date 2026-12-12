@@ -25,10 +25,38 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type healthService struct{}
+type databasePinger interface {
+	Ping(context.Context) error
+}
 
-func (healthService) Check(context.Context, *connect.Request[stockv1.CheckRequest]) (*connect.Response[stockv1.CheckResponse], error) {
+type healthService struct {
+	db databasePinger
+}
+
+func (s healthService) Check(ctx context.Context, _ *connect.Request[stockv1.CheckRequest]) (*connect.Response[stockv1.CheckResponse], error) {
+	if !s.databaseReady(ctx) {
+		return nil, connect.NewError(connect.CodeUnavailable, errors.New("service unavailable"))
+	}
 	return connect.NewResponse(&stockv1.CheckResponse{Status: "healthy"}), nil
+}
+
+func (s healthService) databaseReady(ctx context.Context) bool {
+	if s.db == nil {
+		return false
+	}
+	pingCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	return s.db.Ping(pingCtx) == nil
+}
+
+func (s healthService) readyz(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	if !s.databaseReady(r.Context()) {
+		http.Error(w, "unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte("ready\n"))
 }
 
 func main() {
@@ -66,7 +94,8 @@ func main() {
 		logger.Fatalf("não foi possível inicializar autenticação: %v", err)
 	}
 	mux := http.NewServeMux()
-	mux.Handle(stockv1connect.NewHealthServiceHandler(healthService{}))
+	health := healthService{db: pool}
+	mux.Handle(stockv1connect.NewHealthServiceHandler(health))
 	mux.Handle(stockv1connect.NewIdentityServiceHandler(identity))
 	fiscalProfileService := fiscalprofile.NewService(identity, tenant.Wrap(pool))
 	mux.Handle(stockv1connect.NewFiscalProfileServiceHandler(fiscalProfileService))
@@ -94,6 +123,7 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok\n"))
 	})
+	mux.HandleFunc("GET /readyz", health.readyz)
 
 	handler, err := security.CSRFMiddleware(mux, publicOrigin)
 	if err != nil {

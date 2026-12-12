@@ -12,7 +12,9 @@ Este guia reúne o que precisa ser configurado e comprovado antes de atender uma
 
 O Compose de desenvolvimento usa CockroachDB v26.2.0 e expõe API e interface somente em `127.0.0.1`. O serviço `migrate` aplica as migrações com a role de migração; a API usa credenciais de runtime separadas. Produção deve preservar a separação de privilégios e usar TLS com certificados de cliente, mas receber certificados e URLs por configuração protegida do ambiente escolhido.
 
-Variáveis da API encontradas no código e no `.env.example`:
+`GET /healthz` é liveness do processo. `GET /readyz` e `HealthService.Check` fazem ping do banco com timeout de dois segundos, retornando indisponibilidade genérica sem expor detalhes da conexão. `cmd/api/health_test.go` cobre as respostas de sucesso e falha sem vazamento do erro do banco; a plataforma ainda precisa configurar as probes correspondentes.
+
+Variáveis lidas pela API (a Compose de desenvolvimento fornece várias delas; `.env.example` documenta a chave MFA e as credenciais SMTP):
 
 | Variável | Uso | Prontidão de produção |
 | --- | --- | --- |
@@ -22,7 +24,7 @@ Variáveis da API encontradas no código e no `.env.example`:
 | `SESSION_IDLE_TIMEOUT` | Limite de inatividade; padrão atual `12h` | Confirmar para o piloto e testar expiração |
 | `SESSION_ABSOLUTE_TIMEOUT` | Limite absoluto; padrão atual `168h` | Confirmar para o piloto e testar expiração |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` | SMTP STARTTLS para convites e recuperação | Configurar remetente autenticado e testar entrega, rejeição e indisponibilidade |
-| `PRODUCT_IMAGE_DIR` | Diretório persistente usado para imagens de produto | Montar volume durável, limitar espaço e incluir no plano de backup |
+| `PRODUCT_IMAGE_DIR` | Diretório de imagens; padrão `data/product-images` | Definir caminho explícito, montar volume durável, limitar espaço e incluir no plano de backup |
 
 `MIGRATOR_DATABASE_URL` e `INITIAL_ADMIN_PASSWORD` são usados pelas tarefas administrativas de migração e provisionamento; não devem ser disponibilizados à API nem mantidos em arquivos rastreados. Senhas, certificados, chaves privadas, tokens SMTP e URLs com credenciais nunca devem aparecer em logs, tickets ou capturas.
 
@@ -32,7 +34,7 @@ Variáveis da API encontradas no código e no `.env.example`:
 2. Provisionar banco TLS, armazenamento persistente de imagens, domínio HTTPS, SMTP e secrets no ambiente escolhido.
 3. Fazer backup e confirmar restauração antes de qualquer migração de produção.
 4. Executar `cmd/migrate` com a role de migração em uma tarefa separada, conferir o resultado e só então iniciar a API com a role de runtime.
-5. Conferir health check, origem pública, login, sessão, CSRF, TOTP do admin, envio de convite e recuperação de senha.
+5. Conferir `GET /healthz` como liveness do processo e `GET /readyz` como prontidão da API, incluindo conectividade TLS com o banco. A resposta de readiness deve ser genérica e não expor detalhes de conexão. Conferir também origem pública, login, sessão, CSRF, TOTP do admin, envio de convite e recuperação de senha.
 6. Criar tenant piloto com credenciais temporárias, trocar a senha inicial e confirmar que apenas admins possuem TOTP obrigatório.
 7. Liberar tráfego apenas depois de executar o roteiro funcional abaixo e verificar logs/alertas sem segredos.
 
@@ -50,11 +52,11 @@ O rollback da imagem não reverte automaticamente schema nem dados. Cada migraç
 - Reembolso pendente bloqueia fechamento; a reversão integral aprovada só é permitida após cancelamento fiscal confirmado, quando emissão estiver habilitada.
 - Fora de integração fiscal ativa, a venda não apresenta recibo fiscal nem ação de emissão. Para o piloto brasileiro, manter as vendas pendentes e o caixa bloqueado até a homologação fiscal descrita em [NFC-e de São Paulo](nfce-sp-mvp.md).
 - Exportações CSV são verificadas por perfil e período; dados de outra empresa nunca aparecem.
-- Reiniciar API e worker não pode perder vendas, movimentos ou pendências; backup é restaurado em ambiente isolado.
+- Reiniciar o processo da API (que inicia o worker fiscal em uma goroutine) não pode perder vendas, movimentos ou pendências; backup é restaurado em ambiente isolado.
 
 ## Recuperação de incidentes
 
-**API indisponível:** interromper novas operações, verificar health check e conectividade TLS com o banco, preservar logs com correlation ID, corrigir a causa e repetir uma venda de teste idempotente antes de liberar operadores.
+**API indisponível:** interromper novas operações; `GET /healthz` confirma apenas que o processo responde, enquanto `GET /readyz` confirma também a conectividade com o banco. Preservar logs com correlation ID, corrigir a causa e repetir uma venda de teste idempotente antes de liberar operadores.
 
 **Banco indisponível ou restauração necessária:** suspender operações, preservar evidência e comunicar o responsável do piloto; restaurar o backup no ambiente isolado conforme [backup e restauração](backup-restore.md), validar contagens e integridade, aprovar o alvo de recuperação e só então redirecionar a aplicação. Registrar horário, ponto recuperado, perdas e duração observadas.
 
@@ -67,6 +69,7 @@ O rollback da imagem não reverte automaticamente schema nem dados. Cada migraç
 - Escolher e provisionar infraestrutura, domínio, SMTP e armazenamento externo de backup/imagens.
 - Aprovar RPO/RTO, retenção, alertas, responsabilidade de plantão e teste de restauração no ambiente real.
 - Definir recuperação/rotação da chave MFA e gestão de segredos/certificados fiscais.
+- Configurar probes da plataforma para usar `GET /healthz` como liveness e `GET /readyz` como readiness, verificando timeout e comportamento durante indisponibilidade real do banco.
 - Obter aprovação do contador para perfil e classificação fiscal; escolher emissor e provar NFC-e em homologação sem duplicidade.
 - Registrar evidências dos testes do roteiro, revisão manual de teclado/leitor de tela e aceite do proprietário.
 
