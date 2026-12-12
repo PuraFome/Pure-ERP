@@ -3,6 +3,7 @@ import { AuthenticationStep } from '../src/app/gen/stock/v1/health_pb';
 import { cashSessionLocales, getCashSessionMessage } from '../src/app/cash/cash-session-translations';
 import { getCashApprovalMessage } from '../src/app/cash/cash-approval-translations';
 import { mockIdentityApi, testCredentials } from './identity-api';
+import { expectVisibleFocusIndicator, signInWithKeyboard, tabTo } from './keyboard';
 
 async function signIn(page: import('@playwright/test').Page, roles: string[] = ['admin']): Promise<void> {
   await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, roles);
@@ -48,6 +49,38 @@ test('route /cash opens, supplies, and closes a register session in every theme'
   const closingSummary = page.getByRole('status');
   await expect(closingSummary).toContainText('R$ 145,00');
   await expect(closingSummary).toContainText('-R$ 5,00');
+});
+
+test('keyboard cash opening and closing preserve focus and tab order', async ({ page }) => {
+  await signInWithKeyboard(page, ['sales']);
+  await page.goto('/cash');
+
+  const openingFloat = page.locator('input[name="openingFloat"]');
+  await tabTo(page, openingFloat);
+  await page.keyboard.type('100,00');
+  const openSession = page.getByRole('button', { name: 'Abrir sessão' });
+  await tabTo(page, openSession);
+  await page.keyboard.press('Enter');
+
+  const pageTitle = page.getByRole('heading', { name: 'Caixa', exact: true });
+  await expect(pageTitle).toBeFocused();
+  await expect(page.getByRole('status')).toContainText('Sessão aberta');
+  await expectVisibleFocusIndicator(pageTitle);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Voltar ao painel' })).toBeFocused();
+
+  const countedCash = page.locator('input[name="countedCash"]');
+  await tabTo(page, countedCash);
+  await page.keyboard.type('100,00');
+  const closeSession = page.getByTestId('close-session');
+  await tabTo(page, closeSession);
+  await page.keyboard.press('Enter');
+
+  await expect(pageTitle).toBeFocused();
+  await expect(page.getByRole('status')).toContainText('R$ 100,00');
+  await expectVisibleFocusIndicator(pageTitle);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Voltar ao painel' })).toBeFocused();
 });
 
 test('route /cash hides adjustments from sales and renders all supported locales', async ({ page }) => {

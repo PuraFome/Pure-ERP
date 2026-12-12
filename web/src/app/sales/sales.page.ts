@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { create } from '@bufbuild/protobuf';
 import { RouterLink } from '@angular/router';
@@ -38,6 +38,7 @@ type DateFilters = { after: string; before: string };
   styleUrl: './sales.page.scss',
 })
 export class SalesPage {
+  @ViewChild('pageTitle', { static: true }) private pageTitle!: ElementRef<HTMLHeadingElement>;
   private readonly identityClient = inject(IDENTITY_CLIENT);
   private readonly catalogClient = inject(CATALOG_CLIENT);
   private readonly inventoryClient = inject(INVENTORY_CLIENT);
@@ -333,6 +334,7 @@ export class SalesPage {
       this.receipt.set({ id: sale.id, status: sale.status, fiscalStatus: sale.fiscalStatus, totalMinor: sale.totalMinor, items: sale.items.map(item => ({ name: item.productName, quantity: item.quantity, lineTotalMinor: item.lineTotalMinor })), payments: sale.payments.map(payment => ({ method: payment.method, amountMinor: payment.amountMinor })) });
       this.fiscalRequired.set(sale.fiscalStatus === 'pending');
       this.priceNeedsConfirmation.set(false);
+      this.focusPageTitle();
       await this.loadSalesHistory();
       void this.searchProducts();
     } catch (error) {
@@ -361,6 +363,9 @@ export class SalesPage {
   }
 
   protected printReceipt(): void { window.print(); }
+  private focusPageTitle(): void {
+    requestAnimationFrame(() => this.pageTitle.nativeElement.focus());
+  }
   protected paymentLabel(method: string): string {
     switch (method) {
       case 'cash': return this.message('paymentCash');

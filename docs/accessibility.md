@@ -4,13 +4,19 @@ Este documento define a verificação automatizada da interface antes de impleme
 
 ## Estado
 
-Em 11 de dezembro de 2026, axe-core passou em 17 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, acesso, relatórios e catálogo público, nos temas claro/pt-BR, escuro/en-GB e preferência escura do sistema no estoque. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A suíte E2E completa passou com 66 testes e um teste de API real ignorado porque requer credenciais locais; os 71 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
+Em 12 de dezembro de 2026, axe-core passou em 17 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, acesso, relatórios e catálogo público, nos temas claro/pt-BR, escuro/en-GB e preferência escura do sistema no estoque. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A suíte E2E completa passou com 71 testes e um teste de API real ignorado porque requer credenciais locais; os 87 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
 
 A primeira execução de axe-core pelas rotas autenticadas e pelo catálogo público encontrou uma violação séria compartilhada: o link `.brand` definia `aria-label="Pure ERP"`, mas o nome não incluía o texto visível. O rótulo redundante foi removido.
 
 A primeira execução encontrou três problemas que foram corrigidos: contraste insuficiente do rosa primário no tema escuro, contraste de 4,17:1 no estado verde do estoque e divergência entre o texto visível “Editar” e o nome acessível localizado do botão. A execução final passou em todos os casos descritos acima. O link da marca também teve seu rótulo redundante removido após o primeiro scan.
 
 O teste automatizado deve cobrir as rotas principais de catálogo, estoque, caixa, vendas, relatórios, acesso e catálogo público; temas claro e escuro; e os locales pt-BR e en-GB. Deve aguardar o carregamento dos dados da tela antes de avaliar o DOM. Violações WCAG 2.2 A/AA encontradas devem falhar o teste, com exceções documentadas e justificadas junto ao seletor afetado.
+
+### Teclado e foco nos fluxos críticos
+
+Os componentes da família usam links, botões, inputs e controles Angular Material em ordem natural do DOM; `web/src/styles.scss` aplica os indicadores fortes de foco do Material. Não há ordem positiva de `tabindex` nos fluxos verificados. A leitura de código em 12 de dezembro encontrou uma lacuna nas transições: ao concluir uma venda, o botão focado é substituído pelo recibo; ao abrir ou fechar uma sessão, o formulário que continha o foco é substituído. O destino do foco precisa ser mantido em um título estável da página; recibo e fechamento são anunciados como status, e, ao abrir uma sessão, somente o rótulo “Sessão aberta” deve ser uma região de status, sem transformar o formulário inteiro em live region.
+
+A suíte Playwright agora autentica e executa por Tab/Enter os fluxos críticos de concluir venda e abrir/fechar sessão. Verifica que o foco retorna ao título estável da página, a ordem Tab alcança o próximo link e as ações do recibo, que o status da sessão é anunciado e que o indicador `:focus-visible` de 3 px tem contraste de 3:1 ou mais no Chromium. Assim, o indicador aparece no fluxo de teclado sem deixar capturas ou interações feitas com mouse no estado de foco visual. Esse teste verifica comportamento executável, mas não substitui navegação manual com teclado nem comprova o anúncio em leitor de tela.
 
 ## Limites
 
@@ -23,7 +29,8 @@ O tema automático do sistema deve ser testado como claro e escuro, além das es
 1. [x] Integrar axe-core à suíte Playwright executada em Docker.
 2. [x] Auditar as rotas, temas e locales definidos acima; aguardar a hidratação e os dados de cada tela.
 3. [x] Corrigir as violações A/AA encontradas e executar novamente os scans.
-4. [ ] Expandir outras combinações de idioma/tema/viewport e concluir a revisão manual com teclado, leitor de tela e conteúdo traduzido.
+4. [x] Verificar por Playwright os fluxos críticos de venda e caixa com Tab/Enter, foco após mudança de estado, ordem dos próximos controles e contraste do indicador; corrigir as perdas encontradas.
+5. [ ] Concluir a revisão manual com teclado, leitor de tela e conteúdo traduzido; expandir outras combinações de idioma/tema/viewport conforme necessidade do piloto.
 
 ## Capturas de tela
 

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { create } from '@bufbuild/protobuf';
 import { MatButtonModule } from '@angular/material/button';
@@ -38,6 +38,7 @@ import { formatMinorUnits, parseMinorUnits } from '../money';
   styleUrl: './cash-session.page.scss',
 })
 export class CashSessionPage {
+  @ViewChild('pageTitle', { static: true }) private pageTitle!: ElementRef<HTMLHeadingElement>;
   private readonly sessionClient = inject(CASH_SESSION_CLIENT);
   private readonly registerClient = inject(CASH_REGISTER_CLIENT);
   private readonly identityClient = inject(IDENTITY_CLIENT);
@@ -106,6 +107,7 @@ export class CashSessionPage {
       }));
       this.session.set(response.session ?? null);
       this.openingFloat = '';
+      this.focusPageTitle();
     } catch {
       this.errorMessage.set(this.message('error'));
     } finally {
@@ -191,6 +193,7 @@ export class CashSessionPage {
       }));
       this.session.set(response.session ?? null);
       this.countedCash = '';
+      this.focusPageTitle();
     } catch {
       this.errorMessage.set(this.message('error'));
     } finally {
@@ -200,6 +203,10 @@ export class CashSessionPage {
 
   protected formatMoney(minor: bigint): string {
     return formatMinorUnits(minor, this.currency, this.locale());
+  }
+
+  private focusPageTitle(): void {
+    requestAnimationFrame(() => this.pageTitle.nativeElement.focus());
   }
 
   private parseMinor(value: string): bigint | undefined {

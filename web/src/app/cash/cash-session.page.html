@@ -2,7 +2,7 @@
   <div class="page-heading">
     <div>
       <p class="eyebrow">{{ message('title') }}</p>
-      <h1 id="cash-session-title">{{ message('title') }}</h1>
+      <h1 #pageTitle id="cash-session-title" tabindex="-1">{{ message('title') }}</h1>
     </div>
     <a class="back-link" routerLink="/">{{ interfaceMessage('1515214639919547148') }}</a>
   </div>
@@ -31,7 +31,7 @@
       <article class="session-card" aria-labelledby="active-session-title">
         <div class="session-heading">
           <div>
-            <p class="eyebrow">{{ message('sessionOpen') }}</p>
+            <p class="eyebrow" role="status">{{ message('sessionOpen') }}</p>
             <h2 id="active-session-title">{{ session()?.registerName }} · {{ session()?.registerCode }}</h2>
           </div>
           <div class="expected-cash"><span>{{ message('expectedCash') }}</span><strong>{{ formatMoney(expectedCashValue()) }}</strong></div>

@@ -1,4 +1,5 @@
 .sales-page { display: grid; gap: 1rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--mat-sys-outline-variant); border-radius: 1.25rem; background: var(--mat-sys-surface-container-low); color: var(--mat-sys-on-surface); }
+.sales-page h1:focus-visible { outline: 3px solid var(--mat-sys-primary); outline-offset: .25rem; border-radius: .125rem; }
 .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .page-heading h1, .product-panel h2, .checkout-panel h2 { margin: .25rem 0; }
 .back-link, .session-link { color: var(--mat-sys-primary); font-weight: 600; white-space: nowrap; }
