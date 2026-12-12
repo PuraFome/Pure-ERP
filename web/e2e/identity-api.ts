@@ -93,7 +93,7 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
     addressComplement: '', addressDistrict: '', addressCity: '', municipalityCode: '', postalCode: '', state: '', nfceSeries: '',
   };
   let privacySettings: Record<string, unknown> = {
-    controllerName: '', privacyContact: '', noticeUrl: '', noticeVersion: '', requestRetentionDays: undefined,
+    controllerName: '', privacyContact: '', noticeUrl: '', noticeVersion: '', requestRetentionDays: 90,
   };
   const catalogRequests: Record<string, unknown>[] = [];
   const sales: ReturnType<typeof create<typeof SaleSchema>>[] = [];

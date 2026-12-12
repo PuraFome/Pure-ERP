@@ -1,0 +1,46 @@
+<section class="fiscal-demo-page" aria-labelledby="fiscal-demo-title">
+  <header class="page-header">
+    <p class="eyebrow">{{ message('exampleTitle') }}</p>
+    <h1 id="fiscal-demo-title">{{ message('title') }}</h1>
+    <p class="intro">{{ message('intro') }}</p>
+  </header>
+
+  <aside class="demo-warning" role="note" aria-labelledby="demo-warning-title">
+    <span class="warning-mark" aria-hidden="true">DEMO</span>
+    <div>
+      <h2 id="demo-warning-title">{{ message('warningTitle') }}</h2>
+      <p>{{ message('warningText') }}</p>
+    </div>
+  </aside>
+
+  <article class="document-preview" aria-labelledby="example-document-title">
+    <header class="document-header">
+      <div>
+        <p class="eyebrow">DEMO-NFCE-2026-0001</p>
+        <h2 id="example-document-title">{{ message('exampleTitle') }}</h2>
+      </div>
+      <span class="sample-status">{{ message('sampleStatus') }}</span>
+    </header>
+
+    <dl class="document-details">
+      <div>
+        <dt>{{ companyLabel() }}</dt>
+        <dd>LOJA-DEMO-001</dd>
+      </div>
+      <div>
+        <dt>{{ taxIdLabel() }}</dt>
+        <dd>00.000.000/0000-00</dd>
+      </div>
+      <div>
+        <dt>{{ totalLabel() }}</dt>
+        <dd>BRL 59.90 · DEMO</dd>
+      </div>
+      <div class="access-key">
+        <dt>{{ message('accessKey') }}</dt>
+        <dd>DEMO-KEY-NOT-VALID</dd>
+      </div>
+    </dl>
+
+    <p class="document-footnote">{{ message('warningText') }}</p>
+  </article>
+</section>

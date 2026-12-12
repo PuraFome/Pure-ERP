@@ -10,6 +10,7 @@ import { PublicCatalogPage } from './public-catalog/public-catalog.page';
 import { FiscalProfilePage } from './settings/fiscal-profile.page';
 import { PrivacyPage } from './settings/privacy.page';
 import { CatalogRequestsPage } from './catalog/catalog-requests.page';
+import { FiscalDemoPage } from './fiscal-demo/fiscal-demo.page';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', children: [] },
@@ -22,6 +23,7 @@ export const routes: Routes = [
   { path: 'settings/privacy', component: PrivacyPage },
   { path: 'cash', component: CashSessionPage },
   { path: 'sales', component: SalesPage },
+  { path: 'fiscal-demo', component: FiscalDemoPage },
   { path: 'reports', component: ReportsPage },
   { path: 'settings/access', loadComponent: () => import('./auth/access.page').then(m => m.AccessPage) },
   { path: 'invite/:tenantId', loadComponent: () => import('./auth/invite.page').then(m => m.InvitePage) },

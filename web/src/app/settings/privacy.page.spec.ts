@@ -35,10 +35,10 @@ describe('PrivacyPage', () => {
     identityClient = { getCurrentIdentity: vi.fn() };
   });
 
-  it('leaves retention unset and keeps an empty configuration unsaved', async () => {
-    const fixture = await createPage('admin'.split(','), {});
+  it('uses the 90-day retention default and keeps a missing privacy notice unsaved', async () => {
+    const fixture = await createPage('admin'.split(','), { requestRetentionDays: 90 });
     const input = fixture.nativeElement.querySelector('input[name="requestRetentionDays"]') as HTMLInputElement;
-    expect(input.value).toBe('');
+    expect(input.value).toBe('90');
     expect((fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement).disabled).toBe(true);
     expect(privacyClient.getPrivacySettings).toHaveBeenCalledWith(expect.objectContaining({ $typeName: GetPrivacySettingsRequestSchema.typeName }));
   });

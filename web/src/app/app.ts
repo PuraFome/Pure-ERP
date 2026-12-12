@@ -18,6 +18,7 @@ import { getSalesMessage } from './sales/sales-translations';
 import { getReportsMessage } from './reports/reports-translations';
 import { getAccountShellMessage } from './auth/account-shell-translations';
 import { getCatalogRequestAdminMessage } from './catalog/catalog-request-admin-translations';
+import { getFiscalDemoMessage } from './fiscal-demo/fiscal-demo-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
@@ -137,6 +138,10 @@ export class App {
     return getSalesMessage(this.selectedLocale(), 'title');
   }
 
+  protected fiscalDemoNavLabel(): string {
+    return getFiscalDemoMessage(this.selectedLocale(), 'title');
+  }
+
   protected reportsNavLabel(): string {
     return getReportsMessage(this.selectedLocale(), 'title');
   }
@@ -159,7 +164,7 @@ export class App {
 
   private isShellPath(url: string): boolean {
     const path = url.split('?')[0];
-    return ['/catalog/categories', '/catalog/products', '/catalog/requests', '/inventory', '/settings/cash-registers', '/settings/fiscal-profile', '/settings/privacy', '/settings/access', '/cash', '/sales', '/reports', '/reset-password'].includes(path)
+    return ['/catalog/categories', '/catalog/products', '/catalog/requests', '/inventory', '/settings/cash-registers', '/settings/fiscal-profile', '/settings/privacy', '/settings/access', '/cash', '/sales', '/fiscal-demo', '/reports', '/reset-password'].includes(path)
       || path.startsWith('/invite/');
   }
 

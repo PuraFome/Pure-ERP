@@ -5,6 +5,7 @@ import { AuthenticationStep } from '../src/app/gen/stock/v1/health_pb';
 import { getCashRegisterMessage } from '../src/app/cash/cash-register-translations';
 import { getCashSessionMessage } from '../src/app/cash/cash-session-translations';
 import { getSalesMessage } from '../src/app/sales/sales-translations';
+import { getFiscalDemoMessage } from '../src/app/fiscal-demo/fiscal-demo-translations';
 import { supportedInterfaceLocales } from '../src/app/locale-translations';
 import { getPublicCatalogCopy } from '../src/app/public-catalog/public-catalog-translations';
 import { capturePageScreenshot } from './capture-screenshot';
@@ -34,6 +35,7 @@ test('captures all documented screens after their data loads', async ({ page }) 
           ['/catalog/categories', 'categories'], ['/catalog/products', 'products'],
           ['/inventory', 'inventory'], ['/settings/cash-registers', 'cash-registers'],
           ['/cash', 'cash-session'], ['/sales', 'sales'],
+          ['/fiscal-demo', 'fiscal-demo'],
         ] as const) {
           await page.goto(`${route}?locale=${locale}`);
           await expect(page.locator('html')).toHaveClass(new RegExp(`theme-${theme}`));
@@ -52,6 +54,10 @@ test('captures all documented screens after their data loads', async ({ page }) 
             await expect(page.getByRole('heading', { name: getSalesMessage(locale, 'title'), exact: true })).toBeVisible();
             await expect(page.getByText('CAF-001')).toBeVisible();
           }
+          if (route === '/fiscal-demo') {
+            await expect(page.getByRole('heading', { name: getFiscalDemoMessage(locale, 'title'), exact: true })).toBeVisible();
+            await expect(page.getByRole('note')).toContainText(getFiscalDemoMessage(locale, 'warningTitle'));
+          }
           await capturePageScreenshot(page, resolve(process.cwd(), `../docs/screenshots/${locale}/${filename}-${theme}.png`));
         }
       }
@@ -66,6 +72,7 @@ test('captures all documented screens after their data loads', async ({ page }) 
     ['/settings/cash-registers', getCashRegisterMessage('pt-BR', 'title'), 'cash-registers.png'],
     ['/cash', getCashSessionMessage('pt-BR', 'title'), 'cash-session.png'],
     ['/sales', getSalesMessage('pt-BR', 'title'), 'sales.png'],
+    ['/fiscal-demo', getFiscalDemoMessage('pt-BR', 'title'), 'fiscal-demo.png'],
   ]) {
     await page.goto(route);
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
@@ -80,6 +87,7 @@ test('captures all documented screens after their data loads', async ({ page }) 
       await expect(page.getByRole('heading', { name: 'Caixa principal · CX-01' })).toBeVisible();
     }
     if (route === '/sales') await expect(page.getByText('CAF-001')).toBeVisible();
+    if (route === '/fiscal-demo') await expect(page.getByRole('note')).toContainText(getFiscalDemoMessage('pt-BR', 'warningTitle'));
     await capturePageScreenshot(page, resolve(process.cwd(), `../docs/screenshots/${filename}`));
   }
 

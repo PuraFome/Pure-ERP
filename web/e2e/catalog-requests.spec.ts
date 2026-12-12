@@ -20,12 +20,12 @@ async function signIn(page: import('@playwright/test').Page, roleCodes = ['admin
   await expect(page.getByRole('heading', { name: 'Bem-vindo ao Pure ERP' })).toBeVisible();
 }
 
-test('administrator configures privacy notice and retention without a default', async ({ page }) => {
+test('administrator sees the 90-day default while privacy notice remains required', async ({ page }) => {
   let saved: Record<string, unknown> | undefined;
   await signIn(page);
   await page.route('**/api/stock.v1.PrivacyService/GetPrivacySettings', route => route.fulfill({
     status: 200, contentType: 'application/json',
-    body: JSON.stringify({ settings: { controllerName: '', privacyContact: '', noticeUrl: '', noticeVersion: '' } }),
+    body: JSON.stringify({ settings: { controllerName: '', privacyContact: '', noticeUrl: '', noticeVersion: '', requestRetentionDays: 90 } }),
   }));
   await page.route('**/api/stock.v1.PrivacyService/UpdatePrivacySettings', route => {
     saved = route.request().postDataJSON() as Record<string, unknown>;
@@ -34,7 +34,7 @@ test('administrator configures privacy notice and retention without a default', 
   await page.getByRole('link', { name: getCatalogRequestAdminMessage('pt-BR', 'title') }).click();
   await expect(page).toHaveURL(/\/settings\/privacy$/);
   await expect(page.getByRole('heading', { name: getCatalogRequestAdminMessage('pt-BR', 'title') })).toBeVisible();
-  await expect(page.getByLabel(getCatalogRequestAdminMessage('pt-BR', 'retentionDays'))).toHaveValue('');
+  await expect(page.getByLabel(getCatalogRequestAdminMessage('pt-BR', 'retentionDays'))).toHaveValue('90');
   const save = page.getByRole('button', { name: getCatalogRequestAdminMessage('pt-BR', 'save') });
   await expect(save).toBeDisabled();
   await page.getByLabel(getCatalogRequestAdminMessage('pt-BR', 'controller')).fill('Loja Demo LTDA');

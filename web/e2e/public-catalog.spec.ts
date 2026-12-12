@@ -68,7 +68,7 @@ test('public catalogue messages are available in all 25 locales', async ({ page 
   }
 });
 
-test('catalog request form stays hidden until the public privacy configuration is ready', async ({ page }) => {
+test('catalog request form stays hidden until the privacy notice is ready, with default retention', async ({ page }) => {
   await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED);
   await page.route('**/api/stock.v1.IdentityService/GetCurrentIdentity', route => route.fulfill({
     status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'unauthenticated', message: 'unauthenticated' }),
@@ -84,7 +84,7 @@ test('catalog request form stays hidden until the public privacy configuration i
   await expect(page.getByRole('button', { name: 'Solicitar produto' })).toHaveCount(0);
 });
 
-test('public request uses the shown notice version and an idempotency key without promising replenishment', async ({ page }) => {
+test('public request uses the notice with default retention and does not promise replenishment', async ({ page }) => {
   let received: Record<string, unknown> | undefined;
   let idempotencyKey = '';
   await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED);
