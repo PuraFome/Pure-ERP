@@ -1,39 +1,49 @@
 # Pure ERP
 
-ERP de código aberto para pequenas lojas. Gerencie produtos, estoque, caixa e vendas em uma aplicação web multiempresa, com interface em 25 idiomas.
+ERP web de código aberto para pequenas lojas. Cadastre produtos, acompanhe o estoque, opere o caixa e registre vendas em um ambiente multiempresa.
 
 [![CI](https://github.com/PuraFome/Pure-ERP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PuraFome/Pure-ERP/actions/workflows/ci.yml)
-[![Licença AGPL-3.0-only](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0--only-blue.svg)](LICENSE)
+[![Licença: AGPL-3.0-only](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0--only-blue.svg)](LICENSE)
 
-> **Status:** MVP em desenvolvimento. O sistema ainda precisa de validação operacional e não está pronto para uso comercial nem emissão fiscal em produção. Acompanhe os [gates e o estado do MVP](docs/index.md#estado-da-implementação).
+> **Estado do projeto:** MVP em desenvolvimento. Ainda há validações operacionais e gates de produção pendentes. O sistema não está pronto para uso comercial nem para emissão fiscal em produção. Consulte o [estado e plano do MVP](docs/index.md#estado-da-implementação).
 
-[Documentação](docs/index.md) · [Instalação local](#instalação-local) · [Desenvolvimento](#desenvolvimento) · [Contribuição](#contribuição) · [Licença](#licença)
+[Documentação](docs/index.md) · [Instalação local](#início-rápido) · [Desenvolvimento](#desenvolvimento) · [Contribuição](#contribuição) · [Licença](#licença)
 
-## Funcionalidades
+## O que o Pure ERP oferece
 
-- **Produtos e estoque:** categorias, pesquisa por nome/SKU/código de barras, importação CSV com prévia, saldos e histórico auditável de movimentações.
+- **Produtos e estoque:** categorias, pesquisa por nome, SKU e código de barras, importação CSV com prévia, saldo e histórico auditável de movimentações.
 - **Caixa e vendas:** terminais, abertura e fechamento de sessões, pagamentos divididos, recibos não fiscais e devoluções com aprovação de reembolso.
-- **Relatórios:** resumo diário e exportação CSV de produtos, saldos, movimentações, vendas e devoluções, com filtros.
-- **Acesso e segurança:** autenticação, permissões por função, sessões protegidas, TOTP obrigatório para administradores, convites e recuperação de senha.
-- **Catálogo público:** publicação opcional de produtos e imagens; imagens só são entregues enquanto o tenant e o produto estiverem ativos e publicados.
-- **Interface:** temas claro e escuro, além do tema do sistema; traduções para 25 idiomas.
+- **Relatórios:** resumo diário e exportações CSV de produtos, estoque, movimentações, vendas e devoluções.
+- **Acesso por função:** autenticação, permissões verificadas no servidor, TOTP para administradores, convites e recuperação de senha.
+- **Catálogo público:** publicação opcional de produtos e imagens, acessível sem conta.
+- **Interface:** temas claro e escuro, preferência pelo tema do sistema e traduções para 25 idiomas.
 
-Convites e recuperação de senha dependem de SMTP configurado. Emissão de NFC-e/SEFAZ e solicitações de reposição pelo catálogo ainda não estão disponíveis. Consulte a [documentação do MVP](docs/index.md) para detalhes e limitações.
+Convites e recuperação de senha exigem SMTP configurado. Emissão de NFC-e/SEFAZ e solicitações de reposição pelo catálogo ainda não estão disponíveis.
 
-## Capturas de tela
+## Visão da aplicação
 
-Veja as telas atuais nos temas claro e escuro na [documentação visual](docs/index.md#telas-atuais). As imagens são geradas pelos fluxos Playwright do projeto.
+Captura da tela de vendas no tema claro:
 
-## Instalação local
+![Tela de vendas do Pure ERP](docs/screenshots/pt-BR/sales-light.png)
 
-O ambiente de desenvolvimento usa Docker Compose. Instale o Docker Desktop com Compose e o Git, clone o repositório e entre na pasta:
+Outras telas, temas e idiomas estão na [documentação visual](docs/index.md#telas-atuais).
+
+## Início rápido
+
+### Requisitos
+
+- Git
+- Docker Desktop com Docker Compose
+- PowerShell para os comandos abaixo
+
+Clone o repositório e entre na pasta:
 
 ```powershell
 git clone https://github.com/PuraFome/Pure-ERP.git
 Set-Location Pure-ERP
 ```
 
-Crie `.env` e gere uma chave local para criptografar os segredos TOTP. Preserve essa chave nas próximas inicializações:
+Crie `.env` e gere uma chave local para proteger os segredos TOTP. Mantenha a mesma chave nas próximas inicializações:
 
 ```powershell
 if (-not (Test-Path .env)) { New-Item -ItemType File .env | Out-Null }
@@ -43,9 +53,9 @@ if (-not (Select-String -Path .env -Pattern '^MFA_ENCRYPTION_KEY=' -Quiet)) {
 }
 ```
 
-Para habilitar convites e recuperação de senha, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` e, se necessário, `SMTP_USERNAME` e `SMTP_PASSWORD` no `.env`. O servidor SMTP deve oferecer STARTTLS.
+Para enviar convites e links de recuperação, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` e, quando necessário, `SMTP_USERNAME` e `SMTP_PASSWORD`. O servidor SMTP precisa oferecer STARTTLS.
 
-Inicie o banco, aplique as migrações e execute a API:
+Inicie o CockroachDB, aplique as migrações e rode a API:
 
 ```powershell
 docker compose up -d --build db workspace
@@ -59,13 +69,13 @@ Em outro terminal, inicie a interface:
 docker compose exec workspace npm --prefix web start -- --host 0.0.0.0
 ```
 
-A aplicação estará em [http://localhost:4200](http://localhost:4200), e a verificação de saúde da API em [http://localhost:8080/healthz](http://localhost:8080/healthz). O provisionamento da primeira empresa é manual. Consulte os [passos completos de configuração](docs/index.md).
+A interface estará em [http://localhost:4200](http://localhost:4200) e a verificação de saúde da API em [http://localhost:8080/healthz](http://localhost:8080/healthz). A primeira empresa requer provisionamento manual. Consulte os [passos completos de configuração](docs/index.md).
 
-> Este procedimento é para desenvolvimento e avaliação. Ele não configura uma implantação de produção.
+> Este fluxo configura um ambiente local de desenvolvimento. Ele não configura uma implantação de produção.
 
 ## Desenvolvimento
 
-Execute as verificações no container `workspace`:
+Rode as verificações no container `workspace`:
 
 ```powershell
 docker compose exec -T workspace go test ./...
@@ -73,9 +83,7 @@ docker compose exec -T workspace npm --prefix web test -- --watch=false
 docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-playwright workspace npm --prefix web run test:e2e
 ```
 
-Para executar os testes de integração com CockroachDB, aplique as migrações e configure `DATABASE_URL` e `MIGRATOR_DATABASE_URL`. O [plano do MVP](docs/index.md) registra a cobertura atual, limitações conhecidas e validações ainda necessárias. O CI também verifica formatação e análise Go, contratos Protocol Buffers, build da interface, traduções e documentação.
-
-Os testes de integração cobrem operações concorrentes de estoque, vendas e caixa, importação CSV, catálogo público e autenticação entre empresas. Ainda falta provar no serviço a permissão por perfil para ajuste físico negativo; os gates restantes estão no [plano do MVP](docs/index.md). O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local no banco; a [auditoria de acessibilidade](docs/accessibility.md) registra os scans automatizados e a revisão manual ainda pendente.
+Os testes de integração com CockroachDB precisam das migrações aplicadas e das variáveis `DATABASE_URL` e `MIGRATOR_DATABASE_URL`. Consulte o [plano do MVP](docs/index.md) para a cobertura atual e as validações pendentes. O CI também verifica formatação e análise Go, contratos Protocol Buffers, build da interface, traduções, documentação e fluxos Playwright.
 
 Para alterar contratos, edite os arquivos em `proto/` e regenere os clientes:
 
@@ -83,20 +91,25 @@ Para alterar contratos, edite os arquivos em `proto/` e regenere os clientes:
 docker compose exec -T workspace npm exec --prefix web -- buf generate
 ```
 
-## Arquitetura
+## Tecnologias
 
-O backend usa Go e Connect RPC; a interface usa Angular. Protocol Buffers gera os clientes Go e TypeScript. CockroachDB armazena os dados com transações serializáveis e Row-Level Security por empresa. Docker Compose define o ambiente local e separa credenciais de execução e migração.
+| Camada | Tecnologias |
+| --- | --- |
+| API | Go, Connect RPC e Protocol Buffers |
+| Interface | Angular e Angular Material |
+| Banco de dados | CockroachDB, transações serializáveis e Row-Level Security por empresa |
+| Ambiente local | Docker Compose |
 
-Veja a [visão geral da arquitetura e das rotas](docs/index.md#rotas-e-código) e a [documentação completa](docs/).
+Consulte a [arquitetura, rotas e referências de código](docs/index.md#rotas-e-código) e a [documentação completa](docs/).
 
 ## Contribuição
 
-Issues e pull requests são bem-vindos. Descreva o problema e o escopo antes de propor mudanças maiores. Pull requests devem resumir a alteração e informar as verificações executadas.
+Issues e pull requests são bem-vindos. Antes de propor uma mudança maior, descreva o problema e o escopo. Pull requests devem resumir as alterações e informar as verificações executadas.
 
-Mudanças visíveis na interface devem atualizar os 25 idiomas. Mudanças de comportamento devem atualizar a documentação em `docs/`. Consulte o [plano do MVP](docs/index.md) antes de trabalhar em áreas ainda não definidas.
+Mudanças visíveis na interface devem atualizar os 25 idiomas. Mudanças de comportamento devem atualizar a documentação em `docs/`. Para detalhes, consulte o [plano do MVP](docs/index.md).
 
 ## Licença
 
-O código original do Pure ERP está licenciado sob a **GNU Affero General Public License v3.0 somente** (AGPL-3.0-only). A seção 13 da licença trata da disponibilização do código-fonte correspondente a usuários que interajam pela rede com uma versão modificada.
+O código original do Pure ERP está disponível sob a **GNU Affero General Public License v3.0 somente** ([AGPL-3.0-only](LICENSE)). A seção 13 trata da oferta do código-fonte correspondente aos usuários que interagem pela rede com uma versão modificada.
 
-Leia o texto integral em [`LICENSE`](LICENSE). Dependências e componentes de terceiros podem ter licenças e avisos próprios.
+O arquivo [`LICENSE`](LICENSE) contém o texto integral. Dependências e componentes de terceiros podem ter licenças e avisos próprios.
