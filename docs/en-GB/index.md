@@ -10,13 +10,17 @@ lang: en-GB
 
 This page describes what the ERP can do today, where the code lives and what remains for the MVP. The screenshots show the interface with sample data; links point to the source files.
 
+> This English page is a draft pending native-language review. The maintained product status is on the [Brazilian Portuguese page]({{ '/' | relative_url }}).
+
 ## Current implementation
 
-- **Platform and access:** Go, Connect, Protocol Buffers, Angular Material and CockroachDB over TLS. Sign-in, shop selection after password verification, membership revalidation, mandatory TOTP for administrators and API-side permission checks. New passwords must be at least 12 characters. User invitations and password recovery are not implemented; SMTP will be configurable.
-- **Categories and products:** create and edit categories; search, edit, activate and deactivate products. A sale price is required, including zero. JPG, PNG and WebP uploads are limited to 5 MB. Changes are recorded in the audit trail.
-- **Stock:** opening balance, manual receipts, physical-count adjustments, an immutable movement ledger, history and reconciliation. Reductions require an administrator; negative stock is rejected. Idempotency keys protect writes.
-- **Till terminals and sessions:** an administrator registers physical tills in Settings. Administrators and sales staff can view active terminals and open or close a session. Each terminal can have only one open session. Staff can request a cash supply or withdrawal; an administrator approves or rejects it. An unresolved request blocks closing. Administrators can also post a movement directly.
-- **Sales:** `/sales` uses the active till session, supports whole-unit quantities and split manual payments, refreshes changed prices for a second confirmation and prints a non-fiscal receipt. Search covers product name, SKU and barcode.
+- **Platform and security:** Go, Connect, Protocol Buffers, Angular Material and CockroachDB over TLS. Tenant-scoped tables use forced Row-Level Security and serializable transactions. Sign-in, shop selection after password verification, membership revalidation, mandatory TOTP for administrators, session revocation for inactive tenants and API-side permission checks are implemented.
+- **Accounts:** invitations and password recovery use single-use tokens, attempt limits and session revocation. Delivery requires production SMTP credentials and a configured sender domain.
+- **Categories, products and stock:** category and product management, search by name/SKU/barcode, optional JPG/PNG/WebP images up to 5 MB, atomic CSV import with preview, opening balances, receipts and physical-count adjustments. Movements are immutable and idempotent; negative balances are rejected. The CockroachDB integration test verifies concurrent receipts, the ledger and projected balance, idempotent replay and reconciliation.
+- **Till terminals and sessions:** an administrator registers physical tills in Settings. Administrators and sales staff can view active terminals and open or close a session. Each terminal can have only one open session. Staff can request a cash supply or withdrawal; an administrator approves or rejects it. An unresolved request blocks closing.
+- **Sales and returns:** `/sales` uses the active till session, supports whole-unit quantities, split manual payments and a printable non-fiscal receipt. Partial and full returns record resale or discard quantities; only an administrator can approve refunds, capped at payments received.
+- **Public catalogue:** available at `/store/{slug}` without an account. Products are opt-in. Anonymous image delivery is limited to images belonging to an active tenant and an active published product; responses are not cached. Exact stock, SKU, barcode and customer data remain private.
+- **Reports:** daily summary and filtered CSV exports for products, balances, movements and sales/returns, with server-side role checks.
 - **Interface:** routes are `/catalog/categories`, `/catalog/products`, `/inventory`, `/settings/cash-registers`, `/cash` and `/sales`. The app supports 25 locales: the 24 official EU languages plus Brazilian Portuguese. The theme follows the system by default; users can also choose light or dark, and the preference is saved.
 
 **Code references:** [app.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/src/app/app.ts) · [catalog](https://github.com/PuraFome/Pure-ERP/tree/main/internal/catalog) · [inventory](https://github.com/PuraFome/Pure-ERP/tree/main/internal/inventory) · [cash](https://github.com/PuraFome/Pure-ERP/tree/main/internal/sales)
@@ -39,20 +43,20 @@ Returns can be partial or complete. Only items approved for resale return to sto
 
 ## Tests and limits
 
-CI runs Go tests, Angular unit tests and Playwright. Browser tests use a mocked API; they do not prove transactions against CockroachDB or real tax-authority approval. Concurrent-sale tests, adversarial tenant-isolation checks and a backup-restore exercise are still outstanding. Automated WCAG 2.2 AA contrast measurement is also pending.
+The local Docker checks passed for Go, Angular and Playwright. The browser suite passed 67 tests; one real-API product flow was skipped because credentials were not configured. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation. CockroachDB integration tests cover concurrent stock receipts and sales, tenant isolation, CSV reports and imports, public catalog images, cash requests and inactive-tenant sessions.
 
-The sale transaction updates cash received and increments the pending-fiscal counter when required. Returns/refunds and resolving fiscal states are not implemented. Brazilian NFC-e and the notice for other countries remain pending. The sales browser flow covers split payments, the non-fiscal receipt, themes, mobile overflow and all 25 locales; see [sales.spec.ts](https://github.com/PuraFome/Pure-ERP/blob/main/web/e2e/sales.spec.ts).
+The local backup/restore proof covers all 33 public tables. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore, SMTP delivery and Brazilian NFC-e homologation also remain pending.
 
 ## Current MVP plan
 
-1. Connect sales and fiscal states to till balances and closing. Staff requests, administrator decisions and the pending-request closing block are implemented.
-2. Build internal sales with a basket, server-side price calculation, split payments, idempotency and an atomic stock deduction.
-3. Returns are implemented in the API and on `/sales`: the reason and quantities for resale or discard are recorded; only an administrator approves refunds, capped at payments received.
-4. Deliver Brazil’s NFC-e model 65 flow: accountant-validated tax data, protected certificate and CSC, XML generation and signing, São Paulo sandbox testing, SEFAZ responses and rejections, XML/protocol storage, DANFE with QR code, cancellation and the contingency procedure allowed by the state.
-5. For other countries, show that fiscal issuance is in development and keep it disabled; assess those integrations after the MVP.
-6. Build a responsive public catalogue and an internal queue for out-of-stock requests.
-7. Add a dashboard, sales/till/stock reports, CSV import/export, invitations and password recovery through configurable SMTP.
-8. Before launch, test concurrency and isolation, review translations and accessibility, prove backup and restore, and validate privacy and Brazilian tax procedures.
+1. Fiscal state and till: sales update cash received and the pending fiscal counter atomically. Fiscal authorization, rejection, cancellation and counter resolution remain unimplemented.
+2. Internal sales: complete, including server-confirmed prices, split payments, idempotency, atomic stock deduction, history and non-fiscal receipt.
+3. Returns and refunds: complete in the API and `/sales`; refund approval is administrative and capped at collected payments.
+4. Brazilian NFC-e: implement protected tax settings, accountant-validated product data, certificate/CSC handling, XML generation and signing, São Paulo homologation, SEFAZ authorization/consultation/rejection, XML/protocol storage, DANFE with QR code, cancellation and the state's permitted contingency.
+5. Other countries: `/sales` displays a translated notice that integrated fiscal issuance is in development; no issuance action is available.
+6. Public catalogue and restock: the opt-in catalog and protected anonymous images are implemented. The no-account request form and internal queue require distributed rate limiting, approved privacy notice/retention and isolation review.
+7. Operations: reports, CSV import/export, invitations and password recovery are implemented; SMTP delivery requires production credentials and a sender domain.
+8. Launch gates: complete adversarial isolation coverage, manual accessibility and native translation reviews, production backup/restore, privacy/support/legal review and Brazilian fiscal homologation.
 
 [Official EU language list](https://european-union.europa.eu/principles-countries-history/languages_en) · [Source code](https://github.com/PuraFome/Pure-ERP) · [Main documentation in Brazilian Portuguese]({{ '/' | relative_url }})
 
