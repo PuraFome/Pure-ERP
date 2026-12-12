@@ -14,30 +14,47 @@ import (
 
 	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
-	isocurrency "github.com/gromey/currency"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var (
-	slugPattern     = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$`)
-	countryPattern  = regexp.MustCompile(`^[A-Z]{2}$`)
-	currencyPattern = regexp.MustCompile(`^[A-Z]{3}$`)
-	localePattern   = regexp.MustCompile(`^[a-z]{2}-[A-Z]{2}$`)
-	marketCountries = map[string]bool{
-		"AT": true, "BE": true, "BG": true, "BR": true, "CY": true, "CZ": true, "DE": true,
-		"DK": true, "EE": true, "ES": true, "FI": true, "FR": true, "GR": true, "HR": true,
-		"HU": true, "IE": true, "IT": true, "LT": true, "LU": true, "LV": true, "MT": true,
-		"NL": true, "PL": true, "PT": true, "RO": true, "SE": true, "SI": true, "SK": true,
-	}
-	marketLocales = map[string]bool{
-		"bg-BG": true, "hr-HR": true, "cs-CZ": true, "da-DK": true, "nl-NL": true,
-		"en-GB": true, "et-EE": true, "fi-FI": true, "fr-FR": true, "de-DE": true,
-		"el-GR": true, "hu-HU": true, "ga-IE": true, "it-IT": true, "lv-LV": true,
-		"lt-LT": true, "mt-MT": true, "pl-PL": true, "pt-PT": true, "pt-BR": true,
-		"ro-RO": true, "sk-SK": true, "sl-SI": true, "es-ES": true, "sv-SE": true,
-	}
-)
+var slugPattern = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$`)
+
+type marketTuple struct {
+	locale   string
+	currency string
+}
+
+var supportedMarkets = map[string]marketTuple{
+	"AT": {locale: "de-DE", currency: "EUR"},
+	"BE": {locale: "nl-NL", currency: "EUR"},
+	"BG": {locale: "bg-BG", currency: "EUR"},
+	"BR": {locale: "pt-BR", currency: "BRL"},
+	"CY": {locale: "el-GR", currency: "EUR"},
+	"CZ": {locale: "cs-CZ", currency: "CZK"},
+	"DE": {locale: "de-DE", currency: "EUR"},
+	"DK": {locale: "da-DK", currency: "DKK"},
+	"EE": {locale: "et-EE", currency: "EUR"},
+	"ES": {locale: "es-ES", currency: "EUR"},
+	"FI": {locale: "fi-FI", currency: "EUR"},
+	"FR": {locale: "fr-FR", currency: "EUR"},
+	"GR": {locale: "el-GR", currency: "EUR"},
+	"HR": {locale: "hr-HR", currency: "EUR"},
+	"HU": {locale: "hu-HU", currency: "HUF"},
+	"IE": {locale: "en-GB", currency: "EUR"},
+	"IT": {locale: "it-IT", currency: "EUR"},
+	"LT": {locale: "lt-LT", currency: "EUR"},
+	"LU": {locale: "fr-FR", currency: "EUR"},
+	"LV": {locale: "lv-LV", currency: "EUR"},
+	"MT": {locale: "mt-MT", currency: "EUR"},
+	"NL": {locale: "nl-NL", currency: "EUR"},
+	"PL": {locale: "pl-PL", currency: "PLN"},
+	"PT": {locale: "pt-PT", currency: "EUR"},
+	"RO": {locale: "ro-RO", currency: "RON"},
+	"SE": {locale: "sv-SE", currency: "SEK"},
+	"SI": {locale: "sl-SI", currency: "EUR"},
+	"SK": {locale: "sk-SK", currency: "EUR"},
+}
 
 func main() {
 	slug := flag.String("slug", "", "identificador público único da loja")
@@ -140,9 +157,8 @@ func validate(slug, adminName, adminEmail, companyName, country, region, locale,
 	if err != nil || parsed.Address != email || len(email) > 254 {
 		return fmt.Errorf("admin-email inválido")
 	}
-	currencyValue, currencyErr := isocurrency.Identify(currency)
-	if !countryPattern.MatchString(country) || !marketCountries[country] || strings.TrimSpace(region) == "" || !localePattern.MatchString(locale) || !marketLocales[locale] || !currencyPattern.MatchString(currency) || currencyErr != nil || currencyValue.MinorUnits().String() == isocurrency.NotApplicable {
-		return fmt.Errorf("country-code, region-code, locale e currency-code são obrigatórios e devem usar códigos válidos")
+	if !validateMarketTuple(country, locale, currency) || strings.TrimSpace(region) == "" {
+		return fmt.Errorf("country-code, region-code, locale e currency-code devem corresponder a um mercado suportado")
 	}
 	if _, err := time.LoadLocation(timezone); err != nil {
 		return fmt.Errorf("timezone precisa ser um identificador IANA válido")
@@ -154,4 +170,9 @@ func validate(slug, adminName, adminEmail, companyName, country, region, locale,
 		return fmt.Errorf("INITIAL_ADMIN_PASSWORD: %w", err)
 	}
 	return nil
+}
+
+func validateMarketTuple(country, locale, currency string) bool {
+	market, ok := supportedMarkets[country]
+	return ok && market.locale == locale && market.currency == currency
 }
