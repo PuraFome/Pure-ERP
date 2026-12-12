@@ -73,21 +73,9 @@ docker compose exec -T workspace npm --prefix web test -- --watch=false
 docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-playwright workspace npm --prefix web run test:e2e
 ```
 
-Para os testes de integração com CockroachDB, primeiro aplique as migrações e depois rode a suíte com a URL de conexão descrita em [Testes e limites](docs/index.md#testes-e-limites). O CI também valida formatação e análise Go, contratos Protocol Buffers, build da interface, traduções e documentação.
+Para executar os testes de integração com CockroachDB, aplique as migrações e configure `DATABASE_URL` e `MIGRATOR_DATABASE_URL`. O [plano do MVP](docs/index.md) registra a cobertura atual, limitações conhecidas e validações ainda necessárias. O CI também verifica formatação e análise Go, contratos Protocol Buffers, build da interface, traduções e documentação.
 
-A prova de isolamento dos CSVs no CockroachDB verifica produtos, saldos, movimentos e vendas/devoluções entre dois tenants, nas duas direções. Os detalhes e limites atuais estão em [Testes e limites](docs/index.md#testes-e-limites).
-
-A integração do catálogo público compara respostas HTTP de dois tenants e confirma que slug, moeda e produtos não se misturam; tenant suspenso recebe `404`. A matriz adversarial de outros handlers e a validação no cluster de produção ainda estão pendentes.
-
-A integração de movimentações de caixa usa pedidos reais em dois tenants e verifica que a listagem de cada empresa não mostra os pedidos da outra. Restam verificações adversariais em outros handlers e a validação no cluster de produção.
-
-A integração CSV confirma que duas lojas podem usar a mesma chave de idempotência sem colisão, que os replays retornam os resultados próprios e que os dados estrangeiros ficam invisíveis.
-
-A autenticação rejeita e revoga sessões de tenants suspensos, em encerramento ou em provisionamento; a integração também confirma que reativar um tenant não restaura sessões revogadas. A matriz adversarial de outros handlers e a validação no cluster de produção seguem pendentes nos [gates do MVP](docs/index.md#testes-e-limites).
-
-O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local nas 33 tabelas públicas. O destino de backup e os objetivos de recuperação de produção ainda dependem do ambiente escolhido.
-
-A [auditoria de acessibilidade](docs/accessibility.md) registra 17 scans axe-core aprovados nos fluxos principais, relatórios e catálogo público, nos temas claro, escuro e escuro do sistema, pt-BR/en-GB e viewports desktop/móvel. A revisão manual de teclado, leitor de tela e tradução ainda é necessária antes do lançamento.
+Os testes de integração cobrem operações de venda e caixa, importação CSV, catálogo público e autenticação entre empresas. O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local no banco; a [auditoria de acessibilidade](docs/accessibility.md) registra os scans automatizados e a revisão manual ainda pendente.
 
 Para alterar contratos, edite os arquivos em `proto/` e regenere os clientes:
 
