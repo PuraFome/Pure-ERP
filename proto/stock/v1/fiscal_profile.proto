@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package stock.v1;
+
+option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
+
+service FiscalProfileService {
+  rpc GetFiscalProfile(GetFiscalProfileRequest) returns (GetFiscalProfileResponse);
+  rpc UpdateFiscalProfile(UpdateFiscalProfileRequest) returns (UpdateFiscalProfileResponse);
+}
+
+message FiscalProfile {
+  string company_name = 1;
+  string tax_id = 2;
+  string state_registration = 3;
+  string tax_regime = 4;
+  string address_street = 5;
+  string address_number = 6;
+  string address_complement = 7;
+  string address_district = 8;
+  string address_city = 9;
+  string municipality_code = 10;
+  string postal_code = 11;
+  string state = 12;
+  string nfce_series = 13;
+  optional int32 nfce_environment = 14;
+}
+
+message GetFiscalProfileRequest {}
+message GetFiscalProfileResponse { FiscalProfile profile = 1; }
+message UpdateFiscalProfileRequest { FiscalProfile profile = 1; }
+message UpdateFiscalProfileResponse { FiscalProfile profile = 1; }

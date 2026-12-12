@@ -29,6 +29,7 @@
         @if (identity()?.roleCodes?.includes('admin')) {
           <a class="catalog-link" routerLink="/settings/access">{{ accessNavLabel() }}</a>
           <a class="catalog-link" routerLink="/settings/cash-registers">{{ cashRegisterNavLabel() }}</a>
+          <a class="catalog-link" routerLink="/settings/fiscal-profile">{{ fiscalProfileNavLabel() }}</a>
         }
       }
 

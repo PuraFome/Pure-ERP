@@ -7,6 +7,7 @@ import { CashSessionPage } from './cash/cash-session.page';
 import { SalesPage } from './sales/sales.page';
 import { ReportsPage } from './reports/reports.page';
 import { PublicCatalogPage } from './public-catalog/public-catalog.page';
+import { FiscalProfilePage } from './settings/fiscal-profile.page';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', children: [] },
@@ -14,6 +15,7 @@ export const routes: Routes = [
   { path: 'catalog/products', component: ProductsPage },
   { path: 'inventory', component: InventoryPage },
   { path: 'settings/cash-registers', component: CashRegistersPage },
+  { path: 'settings/fiscal-profile', component: FiscalProfilePage },
   { path: 'cash', component: CashSessionPage },
   { path: 'sales', component: SalesPage },
   { path: 'reports', component: ReportsPage },

@@ -57,6 +57,7 @@ import {
   SaleSchema,
 } from '../src/app/gen/stock/v1/sales_pb';
 import { MoneySchema } from '../src/app/gen/google/type/money_pb';
+import { GetFiscalProfileResponseSchema, UpdateFiscalProfileResponseSchema } from '../src/app/gen/stock/v1/fiscal_profile_pb';
 
 const identity = {
   userId: '11111111-1111-4111-8111-111111111111',
@@ -83,6 +84,10 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
   const cashRegisters = [{ id: 'register-1', code: 'CX-01', name: 'Caixa principal', active: true }];
   let cashSession: Record<string, unknown> | undefined;
   const cashRequests: Record<string, unknown>[] = [];
+  const fiscalProfile: Record<string, unknown> = {
+    companyName: 'Loja Demo', taxId: '', stateRegistration: '', taxRegime: '', addressStreet: '', addressNumber: '',
+    addressComplement: '', addressDistrict: '', addressCity: '', municipalityCode: '', postalCode: '', state: '', nfceSeries: '',
+  };
   const sales: ReturnType<typeof create<typeof SaleSchema>>[] = [];
   const saleReturns: ReturnType<typeof create<typeof SaleReturnSchema>>[] = [];
   if (seedOpenCashSession || seedPendingCashRequest) {
@@ -225,6 +230,13 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
         case 'ListCashRegisters': {
           const body = route.request().postDataJSON() as { includeInactive?: boolean };
           return [ListCashRegistersResponseSchema, { registers: cashRegisters.filter(register => body.includeInactive || register.active) }];
+        }
+        case 'GetFiscalProfile':
+          return [GetFiscalProfileResponseSchema, { profile: fiscalProfile }];
+        case 'UpdateFiscalProfile': {
+          const body = route.request().postDataJSON() as { profile: Record<string, unknown> };
+          Object.assign(fiscalProfile, body.profile);
+          return [UpdateFiscalProfileResponseSchema, { profile: fiscalProfile }];
         }
         case 'CreateCashRegister': {
           const body = route.request().postDataJSON() as { code: string; name: string };

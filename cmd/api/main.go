@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/Pure-ERP/gen/go/stock/v1/stockv1connect"
 	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/catalog"
+	"github.com/PuraFome/Pure-ERP/internal/fiscalprofile"
 	"github.com/PuraFome/Pure-ERP/internal/inventory"
 	"github.com/PuraFome/Pure-ERP/internal/reports"
 	"github.com/PuraFome/Pure-ERP/internal/sales"
@@ -67,6 +68,8 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle(stockv1connect.NewHealthServiceHandler(healthService{}))
 	mux.Handle(stockv1connect.NewIdentityServiceHandler(identity))
+	fiscalProfileService := fiscalprofile.NewService(identity, tenant.Wrap(pool))
+	mux.Handle(stockv1connect.NewFiscalProfileServiceHandler(fiscalProfileService))
 	catalogService := catalog.NewService(identity, tenant.Wrap(pool))
 	mux.Handle(stockv1connect.NewCatalogServiceHandler(catalogService))
 	publicCatalogService := catalog.NewPublicService(pool, tenant.Wrap(pool))

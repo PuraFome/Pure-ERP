@@ -1,0 +1,17 @@
+.fiscal-profile-page { max-width: 980px; margin: 0 auto; padding: 24px; }
+.page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; }
+.eyebrow { color: var(--mat-sys-primary); font-size: .8rem; font-weight: 700; margin: 0 0 6px; }
+h1 { margin: 0; }
+.intro { color: var(--mat-sys-on-surface-variant); max-width: 680px; }
+.back-link { color: var(--mat-sys-primary); }
+.notice { padding: 14px 16px; border-left: 4px solid var(--mat-sys-primary); background: var(--mat-sys-surface-container); border-radius: 4px; }
+.profile-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.profile-form h2 { grid-column: 1 / -1; margin: 12px 0 0; font-size: 1.1rem; }
+.profile-form label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+.profile-form input, .profile-form select { box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--mat-sys-outline); border-radius: 4px; background: var(--mat-sys-surface); color: var(--mat-sys-on-surface); font: inherit; }
+.profile-form input[readonly] { opacity: .75; }
+.profile-form button { justify-self: start; }
+.form-error { color: var(--mat-sys-error); }
+.form-success { color: var(--mat-sys-primary); }
+.empty-state { padding: 24px; text-align: center; color: var(--mat-sys-on-surface-variant); }
+@media (max-width: 640px) { .fiscal-profile-page { padding: 16px; } .page-heading { flex-direction: column; } .profile-form { grid-template-columns: 1fr; } }

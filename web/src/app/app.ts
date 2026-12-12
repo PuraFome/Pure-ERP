@@ -12,6 +12,7 @@ import { interfaceLocaleOptions, supportedInterfaceLocales } from './locale-tran
 import { getProductMessage } from './catalog/product-translations';
 import { getInventoryMessage } from './inventory/inventory-translations';
 import { getCashRegisterMessage } from './cash/cash-register-translations';
+import { getFiscalProfileMessage } from './settings/fiscal-profile-translations';
 import { getCashSessionMessage } from './cash/cash-session-translations';
 import { getSalesMessage } from './sales/sales-translations';
 import { getReportsMessage } from './reports/reports-translations';
@@ -123,6 +124,10 @@ export class App {
     return getCashRegisterMessage(this.selectedLocale(), 'title');
   }
 
+  protected fiscalProfileNavLabel(): string {
+    return getFiscalProfileMessage(this.selectedLocale(), 'title');
+  }
+
   protected cashSessionNavLabel(): string {
     return getCashSessionMessage(this.selectedLocale(), 'title');
   }
@@ -149,7 +154,7 @@ export class App {
 
   private isShellPath(url: string): boolean {
     const path = url.split('?')[0];
-    return ['/catalog/categories', '/catalog/products', '/inventory', '/settings/cash-registers', '/settings/access', '/cash', '/sales', '/reports', '/reset-password'].includes(path)
+    return ['/catalog/categories', '/catalog/products', '/inventory', '/settings/cash-registers', '/settings/fiscal-profile', '/settings/access', '/cash', '/sales', '/reports', '/reset-password'].includes(path)
       || path.startsWith('/invite/');
   }
 
