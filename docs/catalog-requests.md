@@ -37,7 +37,8 @@ Admin e estoque podem consultar e atualizar solicitações do próprio tenant; v
 
 - O limite de envio deve ser compartilhado entre instâncias e persistido no CockroachDB; limites em memória de processo não atendem ao requisito.
 - O rate limit deve agrupar por tenant e origem de rede sem armazenar endereço IP em claro. Respostas públicas não devem revelar cadastro, estado interno ou existência de outro tenant.
-- Contadores de janelas expiradas devem ser removidos periodicamente para limitar o crescimento da tabela. A origem de rede deve vir da conexão ou de proxy explicitamente confiável; cabeçalhos encaminhados arbitrários não podem ser aceitos.
+- O worker remove, no startup e a cada hora, contadores sem uso há 24 horas. Esse prazo excede as janelas atuais de 15 minutos; a migration 000030 indexa `updated_at` para a limpeza.
+- A implementação usa o endereço da conexão (`RemoteAddr`). Atrás de um proxy compartilhado, visitantes podem compartilhar a cota até a aplicação ter uma lista explícita de proxies confiáveis. Cabeçalhos encaminhados arbitrários não podem ser aceitos.
 - A fila usa RLS forçada e o tenant da sessão autenticada em todas as operações internas. O slug do catálogo é a única origem do tenant no envio público.
 - Cada solicitação conserva a referência à versão do aviso exibido, o prazo configurado e a data final de retenção. Ao fim do prazo, um processo remove nome, contato e qualquer hash derivado desses dados; métricas agregadas sem esses dados podem permanecer.
 - O prazo exato é configuração do tenant e precisa de aprovação do responsável de privacidade antes da habilitação. Não definir um prazo global por código sem essa aprovação.

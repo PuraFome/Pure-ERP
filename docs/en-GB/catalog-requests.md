@@ -28,4 +28,4 @@ The tenant administrator chooses the retention period; there is no default. Afte
 
 The implementation is covered by Docker unit, Playwright and CockroachDB tests for tenant isolation, CSRF, rate limiting, idempotency, role checks, transitions and retention. The local backup/restore drill covers all 35 public tables. The public catalogue and internal queue are localized in 25 interface locales. Production privacy/legal review, trusted proxy configuration and production backup proof remain separate launch gates.
 
-Expired rate-limit counters must be pruned periodically to bound table growth. Network origin uses the connection address unless the deployment explicitly configures trusted proxies; arbitrary forwarded headers are not trusted.
+The cleanup worker prunes counters unused for 24 hours at startup and hourly. This exceeds the current 15-minute windows; migration 000030 indexes `updated_at` for the cleanup query. The implementation uses the connection address (`RemoteAddr`). Behind a shared proxy, visitors may share a quota until the application has an explicit trusted-proxy list. Arbitrary forwarded headers must not be trusted.
