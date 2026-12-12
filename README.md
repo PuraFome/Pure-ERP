@@ -81,6 +81,8 @@ A integração do catálogo público compara respostas HTTP de dois tenants e co
 
 A integração de movimentações de caixa usa pedidos reais em dois tenants e verifica que a listagem de cada empresa não mostra os pedidos da outra. Restam verificações adversariais em outros handlers e a validação no cluster de produção.
 
+A importação CSV já testa idempotência dentro da mesma loja; a prova ainda vai cobrir duas empresas usando a mesma chave e a ausência de replay cruzado.
+
 A autenticação rejeita e revoga sessões de tenants suspensos, em encerramento ou em provisionamento; a integração também confirma que reativar um tenant não restaura sessões revogadas. A matriz adversarial de outros handlers e a validação no cluster de produção seguem pendentes nos [gates do MVP](docs/index.md#testes-e-limites).
 
 O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local nas 33 tabelas públicas. O destino de backup e os objetivos de recuperação de produção ainda dependem do ambiente escolhido.
