@@ -19,9 +19,10 @@ O sistema não redige Termos de Uso nem Política de Privacidade. O proprietári
 - Nova versão ou alteração do conteúdo exige novo aceite. Replays são idempotentes por tenant, usuário e documento.
 - Cada usuário da loja registra o próprio aceite, preservando quem aceitou. O aceite não representa consentimento genérico para tratamento de dados.
 - O backend bloqueia as APIs de negócio quando o aceite correspondente falta ou está desatualizado e mantém leitura/aceite acessíveis para completar o fluxo.
+- O locale do documento é o `default_locale` vigente do tenant. O idioma selecionado para a interface só traduz os controles; não altera silenciosamente o idioma legal apresentado. RPC de leitura/aceite em locale diferente do tenant é recusada, e mudar `default_locale` exige aceite no novo locale.
 - Documentos são carregados de `<TERMS_DOCUMENT_DIR>/<TERMS_VERSION>/<locale>.md`; sem versão configurada, o gate fica desativado. Locale sem documento não pode obter aceite por substituição silenciosa.
 
-O contrato backend e a tela web de leitura/aceite estão implementados. A tela exibe o documento integral, sua versão, idioma e hash, exige confirmação explícita e só libera o workspace após o backend registrar o aceite. A validação Playwright cobre esse gate; a publicação de `TERMS_VERSION` ainda exige documento aprovado no locale de cada usuário.
+O contrato backend e a tela web de leitura/aceite estão implementados, mas a auditoria encontrou uma divergência ainda em correção: a tela usa o locale da interface enquanto o status do backend usa o locale do tenant. A tela precisa passar a apresentar o documento em `default_locale`, e as RPCs precisam rejeitar locale diferente antes de dar o critério 24 como implementado. A publicação de `TERMS_VERSION` ainda exige documento aprovado no locale configurado do tenant.
 
 ## Gate jurídico
 
@@ -29,10 +30,10 @@ Antes do onboarding comercial, o proprietário fornece Termos de Uso/Contrato, P
 
 ## Critérios do software
 
-1. Login/seleção de tenant consulta a versão ativa e exige aceite antes das APIs de negócio quando existe documento publicado.
+1. Login/seleção de tenant consulta a versão ativa e exige aceite antes das APIs de negócio quando existe documento publicado no `default_locale` configurado.
 2. Identidade atual, leitura do documento e gravação do aceite permanecem disponíveis para concluir o fluxo.
 3. O backend compara versão e hash e protege as APIs; esconder a tela não é controle de acesso suficiente.
-4. Tenant, locale e versão selecionam o documento correspondente e não reaproveitam aceite incompatível.
-5. Testes cobrem hash, idempotência, aceite ausente/antigo, isolamento entre tenants, bloqueio de API e traduções.
+4. Tenant, locale padrão e versão selecionam o documento correspondente; API recusa leitura/aceite em locale que não seja o do tenant e não reaproveita aceite incompatível.
+5. Testes cobrem hash, idempotência, locale incompatível, aceite ausente/antigo, isolamento entre tenants, bloqueio de API e traduções.
 
 Backend, migrations, testes de integração e tela web estão prontos. O critério legal permanece aberto até textos/idiomas aprovados e publicados pelo responsável.
