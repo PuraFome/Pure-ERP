@@ -22,6 +22,967 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type PrivacyRightType int32
+
+const (
+	PrivacyRightType_PRIVACY_RIGHT_TYPE_UNSPECIFIED PrivacyRightType = 0
+	PrivacyRightType_PRIVACY_RIGHT_TYPE_ACCESS      PrivacyRightType = 1
+	PrivacyRightType_PRIVACY_RIGHT_TYPE_CORRECTION  PrivacyRightType = 2
+	PrivacyRightType_PRIVACY_RIGHT_TYPE_DELETION    PrivacyRightType = 3
+	PrivacyRightType_PRIVACY_RIGHT_TYPE_OBJECTION   PrivacyRightType = 4
+	PrivacyRightType_PRIVACY_RIGHT_TYPE_PORTABILITY PrivacyRightType = 5
+	PrivacyRightType_PRIVACY_RIGHT_TYPE_OTHER       PrivacyRightType = 6
+)
+
+// Enum value maps for PrivacyRightType.
+var (
+	PrivacyRightType_name = map[int32]string{
+		0: "PRIVACY_RIGHT_TYPE_UNSPECIFIED",
+		1: "PRIVACY_RIGHT_TYPE_ACCESS",
+		2: "PRIVACY_RIGHT_TYPE_CORRECTION",
+		3: "PRIVACY_RIGHT_TYPE_DELETION",
+		4: "PRIVACY_RIGHT_TYPE_OBJECTION",
+		5: "PRIVACY_RIGHT_TYPE_PORTABILITY",
+		6: "PRIVACY_RIGHT_TYPE_OTHER",
+	}
+	PrivacyRightType_value = map[string]int32{
+		"PRIVACY_RIGHT_TYPE_UNSPECIFIED": 0,
+		"PRIVACY_RIGHT_TYPE_ACCESS":      1,
+		"PRIVACY_RIGHT_TYPE_CORRECTION":  2,
+		"PRIVACY_RIGHT_TYPE_DELETION":    3,
+		"PRIVACY_RIGHT_TYPE_OBJECTION":   4,
+		"PRIVACY_RIGHT_TYPE_PORTABILITY": 5,
+		"PRIVACY_RIGHT_TYPE_OTHER":       6,
+	}
+)
+
+func (x PrivacyRightType) Enum() *PrivacyRightType {
+	p := new(PrivacyRightType)
+	*p = x
+	return p
+}
+
+func (x PrivacyRightType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PrivacyRightType) Descriptor() protoreflect.EnumDescriptor {
+	return file_stock_v1_privacy_proto_enumTypes[0].Descriptor()
+}
+
+func (PrivacyRightType) Type() protoreflect.EnumType {
+	return &file_stock_v1_privacy_proto_enumTypes[0]
+}
+
+func (x PrivacyRightType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PrivacyRightType.Descriptor instead.
+func (PrivacyRightType) EnumDescriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{0}
+}
+
+type PrivacyCaseStatus int32
+
+const (
+	PrivacyCaseStatus_PRIVACY_CASE_STATUS_UNSPECIFIED          PrivacyCaseStatus = 0
+	PrivacyCaseStatus_PRIVACY_CASE_STATUS_RECEIVED             PrivacyCaseStatus = 1
+	PrivacyCaseStatus_PRIVACY_CASE_STATUS_VERIFICATION_PENDING PrivacyCaseStatus = 2
+	PrivacyCaseStatus_PRIVACY_CASE_STATUS_VERIFIED             PrivacyCaseStatus = 3
+	PrivacyCaseStatus_PRIVACY_CASE_STATUS_FORWARDED            PrivacyCaseStatus = 4
+	PrivacyCaseStatus_PRIVACY_CASE_STATUS_IN_PROGRESS          PrivacyCaseStatus = 5
+	PrivacyCaseStatus_PRIVACY_CASE_STATUS_COMPLETED            PrivacyCaseStatus = 6
+	PrivacyCaseStatus_PRIVACY_CASE_STATUS_REJECTED             PrivacyCaseStatus = 7
+)
+
+// Enum value maps for PrivacyCaseStatus.
+var (
+	PrivacyCaseStatus_name = map[int32]string{
+		0: "PRIVACY_CASE_STATUS_UNSPECIFIED",
+		1: "PRIVACY_CASE_STATUS_RECEIVED",
+		2: "PRIVACY_CASE_STATUS_VERIFICATION_PENDING",
+		3: "PRIVACY_CASE_STATUS_VERIFIED",
+		4: "PRIVACY_CASE_STATUS_FORWARDED",
+		5: "PRIVACY_CASE_STATUS_IN_PROGRESS",
+		6: "PRIVACY_CASE_STATUS_COMPLETED",
+		7: "PRIVACY_CASE_STATUS_REJECTED",
+	}
+	PrivacyCaseStatus_value = map[string]int32{
+		"PRIVACY_CASE_STATUS_UNSPECIFIED":          0,
+		"PRIVACY_CASE_STATUS_RECEIVED":             1,
+		"PRIVACY_CASE_STATUS_VERIFICATION_PENDING": 2,
+		"PRIVACY_CASE_STATUS_VERIFIED":             3,
+		"PRIVACY_CASE_STATUS_FORWARDED":            4,
+		"PRIVACY_CASE_STATUS_IN_PROGRESS":          5,
+		"PRIVACY_CASE_STATUS_COMPLETED":            6,
+		"PRIVACY_CASE_STATUS_REJECTED":             7,
+	}
+)
+
+func (x PrivacyCaseStatus) Enum() *PrivacyCaseStatus {
+	p := new(PrivacyCaseStatus)
+	*p = x
+	return p
+}
+
+func (x PrivacyCaseStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PrivacyCaseStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_stock_v1_privacy_proto_enumTypes[1].Descriptor()
+}
+
+func (PrivacyCaseStatus) Type() protoreflect.EnumType {
+	return &file_stock_v1_privacy_proto_enumTypes[1]
+}
+
+func (x PrivacyCaseStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PrivacyCaseStatus.Descriptor instead.
+func (PrivacyCaseStatus) EnumDescriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{1}
+}
+
+type PrivacyCase struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	RightType          PrivacyRightType       `protobuf:"varint,2,opt,name=right_type,json=rightType,proto3,enum=stock.v1.PrivacyRightType" json:"right_type,omitempty"`
+	Status             PrivacyCaseStatus      `protobuf:"varint,3,opt,name=status,proto3,enum=stock.v1.PrivacyCaseStatus" json:"status,omitempty"`
+	ReceivedAt         *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=received_at,json=receivedAt,proto3" json:"received_at,omitempty"`
+	IdentityVerifiedAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=identity_verified_at,json=identityVerifiedAt,proto3" json:"identity_verified_at,omitempty"`
+	IdentityVerifiedBy string                 `protobuf:"bytes,6,opt,name=identity_verified_by,json=identityVerifiedBy,proto3" json:"identity_verified_by,omitempty"`
+	ForwardedAt        *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=forwarded_at,json=forwardedAt,proto3" json:"forwarded_at,omitempty"`
+	CompletedAt        *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=completed_at,json=completedAt,proto3" json:"completed_at,omitempty"`
+	ControllerDueAt    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=controller_due_at,json=controllerDueAt,proto3" json:"controller_due_at,omitempty"`
+	CreatedBy          string                 `protobuf:"bytes,10,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *PrivacyCase) Reset() {
+	*x = PrivacyCase{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrivacyCase) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrivacyCase) ProtoMessage() {}
+
+func (x *PrivacyCase) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrivacyCase.ProtoReflect.Descriptor instead.
+func (*PrivacyCase) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *PrivacyCase) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PrivacyCase) GetRightType() PrivacyRightType {
+	if x != nil {
+		return x.RightType
+	}
+	return PrivacyRightType_PRIVACY_RIGHT_TYPE_UNSPECIFIED
+}
+
+func (x *PrivacyCase) GetStatus() PrivacyCaseStatus {
+	if x != nil {
+		return x.Status
+	}
+	return PrivacyCaseStatus_PRIVACY_CASE_STATUS_UNSPECIFIED
+}
+
+func (x *PrivacyCase) GetReceivedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ReceivedAt
+	}
+	return nil
+}
+
+func (x *PrivacyCase) GetIdentityVerifiedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.IdentityVerifiedAt
+	}
+	return nil
+}
+
+func (x *PrivacyCase) GetIdentityVerifiedBy() string {
+	if x != nil {
+		return x.IdentityVerifiedBy
+	}
+	return ""
+}
+
+func (x *PrivacyCase) GetForwardedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ForwardedAt
+	}
+	return nil
+}
+
+func (x *PrivacyCase) GetCompletedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompletedAt
+	}
+	return nil
+}
+
+func (x *PrivacyCase) GetControllerDueAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ControllerDueAt
+	}
+	return nil
+}
+
+func (x *PrivacyCase) GetCreatedBy() string {
+	if x != nil {
+		return x.CreatedBy
+	}
+	return ""
+}
+
+func (x *PrivacyCase) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type CreatePrivacyCaseRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RightType     PrivacyRightType       `protobuf:"varint,1,opt,name=right_type,json=rightType,proto3,enum=stock.v1.PrivacyRightType" json:"right_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePrivacyCaseRequest) Reset() {
+	*x = CreatePrivacyCaseRequest{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePrivacyCaseRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePrivacyCaseRequest) ProtoMessage() {}
+
+func (x *CreatePrivacyCaseRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePrivacyCaseRequest.ProtoReflect.Descriptor instead.
+func (*CreatePrivacyCaseRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CreatePrivacyCaseRequest) GetRightType() PrivacyRightType {
+	if x != nil {
+		return x.RightType
+	}
+	return PrivacyRightType_PRIVACY_RIGHT_TYPE_UNSPECIFIED
+}
+
+type CreatePrivacyCaseResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PrivacyCase   *PrivacyCase           `protobuf:"bytes,1,opt,name=privacy_case,json=privacyCase,proto3" json:"privacy_case,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreatePrivacyCaseResponse) Reset() {
+	*x = CreatePrivacyCaseResponse{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreatePrivacyCaseResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreatePrivacyCaseResponse) ProtoMessage() {}
+
+func (x *CreatePrivacyCaseResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreatePrivacyCaseResponse.ProtoReflect.Descriptor instead.
+func (*CreatePrivacyCaseResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CreatePrivacyCaseResponse) GetPrivacyCase() *PrivacyCase {
+	if x != nil {
+		return x.PrivacyCase
+	}
+	return nil
+}
+
+type ListPrivacyCasesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32                  `protobuf:"varint,2,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPrivacyCasesRequest) Reset() {
+	*x = ListPrivacyCasesRequest{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPrivacyCasesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPrivacyCasesRequest) ProtoMessage() {}
+
+func (x *ListPrivacyCasesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPrivacyCasesRequest.ProtoReflect.Descriptor instead.
+func (*ListPrivacyCasesRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ListPrivacyCasesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *ListPrivacyCasesRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type ListPrivacyCasesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PrivacyCases  []*PrivacyCase         `protobuf:"bytes,1,rep,name=privacy_cases,json=privacyCases,proto3" json:"privacy_cases,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPrivacyCasesResponse) Reset() {
+	*x = ListPrivacyCasesResponse{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPrivacyCasesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPrivacyCasesResponse) ProtoMessage() {}
+
+func (x *ListPrivacyCasesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPrivacyCasesResponse.ProtoReflect.Descriptor instead.
+func (*ListPrivacyCasesResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ListPrivacyCasesResponse) GetPrivacyCases() []*PrivacyCase {
+	if x != nil {
+		return x.PrivacyCases
+	}
+	return nil
+}
+
+type UpdatePrivacyCaseRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Status           PrivacyCaseStatus      `protobuf:"varint,2,opt,name=status,proto3,enum=stock.v1.PrivacyCaseStatus" json:"status,omitempty"`
+	IdentityVerified *bool                  `protobuf:"varint,3,opt,name=identity_verified,json=identityVerified,proto3,oneof" json:"identity_verified,omitempty"`
+	ControllerDueAt  *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=controller_due_at,json=controllerDueAt,proto3" json:"controller_due_at,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *UpdatePrivacyCaseRequest) Reset() {
+	*x = UpdatePrivacyCaseRequest{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePrivacyCaseRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePrivacyCaseRequest) ProtoMessage() {}
+
+func (x *UpdatePrivacyCaseRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePrivacyCaseRequest.ProtoReflect.Descriptor instead.
+func (*UpdatePrivacyCaseRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *UpdatePrivacyCaseRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UpdatePrivacyCaseRequest) GetStatus() PrivacyCaseStatus {
+	if x != nil {
+		return x.Status
+	}
+	return PrivacyCaseStatus_PRIVACY_CASE_STATUS_UNSPECIFIED
+}
+
+func (x *UpdatePrivacyCaseRequest) GetIdentityVerified() bool {
+	if x != nil && x.IdentityVerified != nil {
+		return *x.IdentityVerified
+	}
+	return false
+}
+
+func (x *UpdatePrivacyCaseRequest) GetControllerDueAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ControllerDueAt
+	}
+	return nil
+}
+
+type UpdatePrivacyCaseResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PrivacyCase   *PrivacyCase           `protobuf:"bytes,1,opt,name=privacy_case,json=privacyCase,proto3" json:"privacy_case,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePrivacyCaseResponse) Reset() {
+	*x = UpdatePrivacyCaseResponse{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePrivacyCaseResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePrivacyCaseResponse) ProtoMessage() {}
+
+func (x *UpdatePrivacyCaseResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePrivacyCaseResponse.ProtoReflect.Descriptor instead.
+func (*UpdatePrivacyCaseResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *UpdatePrivacyCaseResponse) GetPrivacyCase() *PrivacyCase {
+	if x != nil {
+		return x.PrivacyCase
+	}
+	return nil
+}
+
+type SearchCatalogRequestsForPrivacyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CaseId        string                 `protobuf:"bytes,1,opt,name=case_id,json=caseId,proto3" json:"case_id,omitempty"`
+	Contact       string                 `protobuf:"bytes,2,opt,name=contact,proto3" json:"contact,omitempty"`
+	Limit         int32                  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchCatalogRequestsForPrivacyRequest) Reset() {
+	*x = SearchCatalogRequestsForPrivacyRequest{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchCatalogRequestsForPrivacyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchCatalogRequestsForPrivacyRequest) ProtoMessage() {}
+
+func (x *SearchCatalogRequestsForPrivacyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchCatalogRequestsForPrivacyRequest.ProtoReflect.Descriptor instead.
+func (*SearchCatalogRequestsForPrivacyRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SearchCatalogRequestsForPrivacyRequest) GetCaseId() string {
+	if x != nil {
+		return x.CaseId
+	}
+	return ""
+}
+
+func (x *SearchCatalogRequestsForPrivacyRequest) GetContact() string {
+	if x != nil {
+		return x.Contact
+	}
+	return ""
+}
+
+func (x *SearchCatalogRequestsForPrivacyRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type SearchCatalogRequestsForPrivacyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Requests      []*CatalogRequest      `protobuf:"bytes,1,rep,name=requests,proto3" json:"requests,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchCatalogRequestsForPrivacyResponse) Reset() {
+	*x = SearchCatalogRequestsForPrivacyResponse{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchCatalogRequestsForPrivacyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchCatalogRequestsForPrivacyResponse) ProtoMessage() {}
+
+func (x *SearchCatalogRequestsForPrivacyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchCatalogRequestsForPrivacyResponse.ProtoReflect.Descriptor instead.
+func (*SearchCatalogRequestsForPrivacyResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SearchCatalogRequestsForPrivacyResponse) GetRequests() []*CatalogRequest {
+	if x != nil {
+		return x.Requests
+	}
+	return nil
+}
+
+type ExportCatalogRequestsForPrivacyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CaseId        string                 `protobuf:"bytes,1,opt,name=case_id,json=caseId,proto3" json:"case_id,omitempty"`
+	RequestIds    []string               `protobuf:"bytes,2,rep,name=request_ids,json=requestIds,proto3" json:"request_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportCatalogRequestsForPrivacyRequest) Reset() {
+	*x = ExportCatalogRequestsForPrivacyRequest{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportCatalogRequestsForPrivacyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportCatalogRequestsForPrivacyRequest) ProtoMessage() {}
+
+func (x *ExportCatalogRequestsForPrivacyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportCatalogRequestsForPrivacyRequest.ProtoReflect.Descriptor instead.
+func (*ExportCatalogRequestsForPrivacyRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ExportCatalogRequestsForPrivacyRequest) GetCaseId() string {
+	if x != nil {
+		return x.CaseId
+	}
+	return ""
+}
+
+func (x *ExportCatalogRequestsForPrivacyRequest) GetRequestIds() []string {
+	if x != nil {
+		return x.RequestIds
+	}
+	return nil
+}
+
+type ExportCatalogRequestsForPrivacyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	JsonContent   []byte                 `protobuf:"bytes,1,opt,name=json_content,json=jsonContent,proto3" json:"json_content,omitempty"`
+	Filename      string                 `protobuf:"bytes,2,opt,name=filename,proto3" json:"filename,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExportCatalogRequestsForPrivacyResponse) Reset() {
+	*x = ExportCatalogRequestsForPrivacyResponse{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExportCatalogRequestsForPrivacyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExportCatalogRequestsForPrivacyResponse) ProtoMessage() {}
+
+func (x *ExportCatalogRequestsForPrivacyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExportCatalogRequestsForPrivacyResponse.ProtoReflect.Descriptor instead.
+func (*ExportCatalogRequestsForPrivacyResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ExportCatalogRequestsForPrivacyResponse) GetJsonContent() []byte {
+	if x != nil {
+		return x.JsonContent
+	}
+	return nil
+}
+
+func (x *ExportCatalogRequestsForPrivacyResponse) GetFilename() string {
+	if x != nil {
+		return x.Filename
+	}
+	return ""
+}
+
+type CorrectCatalogRequestPersonalDataRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CaseId        string                 `protobuf:"bytes,1,opt,name=case_id,json=caseId,proto3" json:"case_id,omitempty"`
+	RequestId     string                 `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	CustomerName  string                 `protobuf:"bytes,3,opt,name=customer_name,json=customerName,proto3" json:"customer_name,omitempty"`
+	Contact       string                 `protobuf:"bytes,4,opt,name=contact,proto3" json:"contact,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CorrectCatalogRequestPersonalDataRequest) Reset() {
+	*x = CorrectCatalogRequestPersonalDataRequest{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CorrectCatalogRequestPersonalDataRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CorrectCatalogRequestPersonalDataRequest) ProtoMessage() {}
+
+func (x *CorrectCatalogRequestPersonalDataRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CorrectCatalogRequestPersonalDataRequest.ProtoReflect.Descriptor instead.
+func (*CorrectCatalogRequestPersonalDataRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *CorrectCatalogRequestPersonalDataRequest) GetCaseId() string {
+	if x != nil {
+		return x.CaseId
+	}
+	return ""
+}
+
+func (x *CorrectCatalogRequestPersonalDataRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *CorrectCatalogRequestPersonalDataRequest) GetCustomerName() string {
+	if x != nil {
+		return x.CustomerName
+	}
+	return ""
+}
+
+func (x *CorrectCatalogRequestPersonalDataRequest) GetContact() string {
+	if x != nil {
+		return x.Contact
+	}
+	return ""
+}
+
+type CorrectCatalogRequestPersonalDataResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Request       *CatalogRequest        `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CorrectCatalogRequestPersonalDataResponse) Reset() {
+	*x = CorrectCatalogRequestPersonalDataResponse{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CorrectCatalogRequestPersonalDataResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CorrectCatalogRequestPersonalDataResponse) ProtoMessage() {}
+
+func (x *CorrectCatalogRequestPersonalDataResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CorrectCatalogRequestPersonalDataResponse.ProtoReflect.Descriptor instead.
+func (*CorrectCatalogRequestPersonalDataResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *CorrectCatalogRequestPersonalDataResponse) GetRequest() *CatalogRequest {
+	if x != nil {
+		return x.Request
+	}
+	return nil
+}
+
+type AnonymizeCatalogRequestPersonalDataRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CaseId        string                 `protobuf:"bytes,1,opt,name=case_id,json=caseId,proto3" json:"case_id,omitempty"`
+	RequestId     string                 `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnonymizeCatalogRequestPersonalDataRequest) Reset() {
+	*x = AnonymizeCatalogRequestPersonalDataRequest{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnonymizeCatalogRequestPersonalDataRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnonymizeCatalogRequestPersonalDataRequest) ProtoMessage() {}
+
+func (x *AnonymizeCatalogRequestPersonalDataRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnonymizeCatalogRequestPersonalDataRequest.ProtoReflect.Descriptor instead.
+func (*AnonymizeCatalogRequestPersonalDataRequest) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *AnonymizeCatalogRequestPersonalDataRequest) GetCaseId() string {
+	if x != nil {
+		return x.CaseId
+	}
+	return ""
+}
+
+func (x *AnonymizeCatalogRequestPersonalDataRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type AnonymizeCatalogRequestPersonalDataResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Request       *CatalogRequest        `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnonymizeCatalogRequestPersonalDataResponse) Reset() {
+	*x = AnonymizeCatalogRequestPersonalDataResponse{}
+	mi := &file_stock_v1_privacy_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnonymizeCatalogRequestPersonalDataResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnonymizeCatalogRequestPersonalDataResponse) ProtoMessage() {}
+
+func (x *AnonymizeCatalogRequestPersonalDataResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_stock_v1_privacy_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnonymizeCatalogRequestPersonalDataResponse.ProtoReflect.Descriptor instead.
+func (*AnonymizeCatalogRequestPersonalDataResponse) Descriptor() ([]byte, []int) {
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *AnonymizeCatalogRequestPersonalDataResponse) GetRequest() *CatalogRequest {
+	if x != nil {
+		return x.Request
+	}
+	return nil
+}
+
 type PrivacySettings struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	ControllerName       string                 `protobuf:"bytes,1,opt,name=controller_name,json=controllerName,proto3" json:"controller_name,omitempty"`
@@ -36,7 +997,7 @@ type PrivacySettings struct {
 
 func (x *PrivacySettings) Reset() {
 	*x = PrivacySettings{}
-	mi := &file_stock_v1_privacy_proto_msgTypes[0]
+	mi := &file_stock_v1_privacy_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -48,7 +1009,7 @@ func (x *PrivacySettings) String() string {
 func (*PrivacySettings) ProtoMessage() {}
 
 func (x *PrivacySettings) ProtoReflect() protoreflect.Message {
-	mi := &file_stock_v1_privacy_proto_msgTypes[0]
+	mi := &file_stock_v1_privacy_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61,7 +1022,7 @@ func (x *PrivacySettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrivacySettings.ProtoReflect.Descriptor instead.
 func (*PrivacySettings) Descriptor() ([]byte, []int) {
-	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{0}
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *PrivacySettings) GetControllerName() string {
@@ -114,7 +1075,7 @@ type GetPrivacySettingsRequest struct {
 
 func (x *GetPrivacySettingsRequest) Reset() {
 	*x = GetPrivacySettingsRequest{}
-	mi := &file_stock_v1_privacy_proto_msgTypes[1]
+	mi := &file_stock_v1_privacy_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -126,7 +1087,7 @@ func (x *GetPrivacySettingsRequest) String() string {
 func (*GetPrivacySettingsRequest) ProtoMessage() {}
 
 func (x *GetPrivacySettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_stock_v1_privacy_proto_msgTypes[1]
+	mi := &file_stock_v1_privacy_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -139,7 +1100,7 @@ func (x *GetPrivacySettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPrivacySettingsRequest.ProtoReflect.Descriptor instead.
 func (*GetPrivacySettingsRequest) Descriptor() ([]byte, []int) {
-	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{1}
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{16}
 }
 
 type GetPrivacySettingsResponse struct {
@@ -151,7 +1112,7 @@ type GetPrivacySettingsResponse struct {
 
 func (x *GetPrivacySettingsResponse) Reset() {
 	*x = GetPrivacySettingsResponse{}
-	mi := &file_stock_v1_privacy_proto_msgTypes[2]
+	mi := &file_stock_v1_privacy_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -163,7 +1124,7 @@ func (x *GetPrivacySettingsResponse) String() string {
 func (*GetPrivacySettingsResponse) ProtoMessage() {}
 
 func (x *GetPrivacySettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_stock_v1_privacy_proto_msgTypes[2]
+	mi := &file_stock_v1_privacy_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -176,7 +1137,7 @@ func (x *GetPrivacySettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPrivacySettingsResponse.ProtoReflect.Descriptor instead.
 func (*GetPrivacySettingsResponse) Descriptor() ([]byte, []int) {
-	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{2}
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetPrivacySettingsResponse) GetSettings() *PrivacySettings {
@@ -195,7 +1156,7 @@ type UpdatePrivacySettingsRequest struct {
 
 func (x *UpdatePrivacySettingsRequest) Reset() {
 	*x = UpdatePrivacySettingsRequest{}
-	mi := &file_stock_v1_privacy_proto_msgTypes[3]
+	mi := &file_stock_v1_privacy_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -207,7 +1168,7 @@ func (x *UpdatePrivacySettingsRequest) String() string {
 func (*UpdatePrivacySettingsRequest) ProtoMessage() {}
 
 func (x *UpdatePrivacySettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_stock_v1_privacy_proto_msgTypes[3]
+	mi := &file_stock_v1_privacy_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -220,7 +1181,7 @@ func (x *UpdatePrivacySettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePrivacySettingsRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePrivacySettingsRequest) Descriptor() ([]byte, []int) {
-	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{3}
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *UpdatePrivacySettingsRequest) GetSettings() *PrivacySettings {
@@ -239,7 +1200,7 @@ type UpdatePrivacySettingsResponse struct {
 
 func (x *UpdatePrivacySettingsResponse) Reset() {
 	*x = UpdatePrivacySettingsResponse{}
-	mi := &file_stock_v1_privacy_proto_msgTypes[4]
+	mi := &file_stock_v1_privacy_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -251,7 +1212,7 @@ func (x *UpdatePrivacySettingsResponse) String() string {
 func (*UpdatePrivacySettingsResponse) ProtoMessage() {}
 
 func (x *UpdatePrivacySettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_stock_v1_privacy_proto_msgTypes[4]
+	mi := &file_stock_v1_privacy_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -264,7 +1225,7 @@ func (x *UpdatePrivacySettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePrivacySettingsResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePrivacySettingsResponse) Descriptor() ([]byte, []int) {
-	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{4}
+	return file_stock_v1_privacy_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *UpdatePrivacySettingsResponse) GetSettings() *PrivacySettings {
@@ -278,7 +1239,69 @@ var File_stock_v1_privacy_proto protoreflect.FileDescriptor
 
 const file_stock_v1_privacy_proto_rawDesc = "" +
 	"\n" +
-	"\x16stock/v1/privacy.proto\x12\bstock.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbe\x02\n" +
+	"\x16stock/v1/privacy.proto\x12\bstock.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16stock/v1/catalog.proto\"\xea\x04\n" +
+	"\vPrivacyCase\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x129\n" +
+	"\n" +
+	"right_type\x18\x02 \x01(\x0e2\x1a.stock.v1.PrivacyRightTypeR\trightType\x123\n" +
+	"\x06status\x18\x03 \x01(\x0e2\x1b.stock.v1.PrivacyCaseStatusR\x06status\x12;\n" +
+	"\vreceived_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"receivedAt\x12L\n" +
+	"\x14identity_verified_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x12identityVerifiedAt\x120\n" +
+	"\x14identity_verified_by\x18\x06 \x01(\tR\x12identityVerifiedBy\x12=\n" +
+	"\fforwarded_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vforwardedAt\x12=\n" +
+	"\fcompleted_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vcompletedAt\x12F\n" +
+	"\x11controller_due_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\x0fcontrollerDueAt\x12\x1d\n" +
+	"\n" +
+	"created_by\x18\n" +
+	" \x01(\tR\tcreatedBy\x129\n" +
+	"\n" +
+	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"U\n" +
+	"\x18CreatePrivacyCaseRequest\x129\n" +
+	"\n" +
+	"right_type\x18\x01 \x01(\x0e2\x1a.stock.v1.PrivacyRightTypeR\trightType\"U\n" +
+	"\x19CreatePrivacyCaseResponse\x128\n" +
+	"\fprivacy_case\x18\x01 \x01(\v2\x15.stock.v1.PrivacyCaseR\vprivacyCase\"G\n" +
+	"\x17ListPrivacyCasesRequest\x12\x14\n" +
+	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x02 \x01(\x05R\x06offset\"V\n" +
+	"\x18ListPrivacyCasesResponse\x12:\n" +
+	"\rprivacy_cases\x18\x01 \x03(\v2\x15.stock.v1.PrivacyCaseR\fprivacyCases\"\xef\x01\n" +
+	"\x18UpdatePrivacyCaseRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x123\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x1b.stock.v1.PrivacyCaseStatusR\x06status\x120\n" +
+	"\x11identity_verified\x18\x03 \x01(\bH\x00R\x10identityVerified\x88\x01\x01\x12F\n" +
+	"\x11controller_due_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x0fcontrollerDueAtB\x14\n" +
+	"\x12_identity_verified\"U\n" +
+	"\x19UpdatePrivacyCaseResponse\x128\n" +
+	"\fprivacy_case\x18\x01 \x01(\v2\x15.stock.v1.PrivacyCaseR\vprivacyCase\"q\n" +
+	"&SearchCatalogRequestsForPrivacyRequest\x12\x17\n" +
+	"\acase_id\x18\x01 \x01(\tR\x06caseId\x12\x18\n" +
+	"\acontact\x18\x02 \x01(\tR\acontact\x12\x14\n" +
+	"\x05limit\x18\x03 \x01(\x05R\x05limit\"_\n" +
+	"'SearchCatalogRequestsForPrivacyResponse\x124\n" +
+	"\brequests\x18\x01 \x03(\v2\x18.stock.v1.CatalogRequestR\brequests\"b\n" +
+	"&ExportCatalogRequestsForPrivacyRequest\x12\x17\n" +
+	"\acase_id\x18\x01 \x01(\tR\x06caseId\x12\x1f\n" +
+	"\vrequest_ids\x18\x02 \x03(\tR\n" +
+	"requestIds\"h\n" +
+	"'ExportCatalogRequestsForPrivacyResponse\x12!\n" +
+	"\fjson_content\x18\x01 \x01(\fR\vjsonContent\x12\x1a\n" +
+	"\bfilename\x18\x02 \x01(\tR\bfilename\"\xa1\x01\n" +
+	"(CorrectCatalogRequestPersonalDataRequest\x12\x17\n" +
+	"\acase_id\x18\x01 \x01(\tR\x06caseId\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tR\trequestId\x12#\n" +
+	"\rcustomer_name\x18\x03 \x01(\tR\fcustomerName\x12\x18\n" +
+	"\acontact\x18\x04 \x01(\tR\acontact\"_\n" +
+	")CorrectCatalogRequestPersonalDataResponse\x122\n" +
+	"\arequest\x18\x01 \x01(\v2\x18.stock.v1.CatalogRequestR\arequest\"d\n" +
+	"*AnonymizeCatalogRequestPersonalDataRequest\x12\x17\n" +
+	"\acase_id\x18\x01 \x01(\tR\x06caseId\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tR\trequestId\"a\n" +
+	"+AnonymizeCatalogRequestPersonalDataResponse\x122\n" +
+	"\arequest\x18\x01 \x01(\v2\x18.stock.v1.CatalogRequestR\arequest\"\xbe\x02\n" +
 	"\x0fPrivacySettings\x12'\n" +
 	"\x0fcontroller_name\x18\x01 \x01(\tR\x0econtrollerName\x12'\n" +
 	"\x0fprivacy_contact\x18\x02 \x01(\tR\x0eprivacyContact\x12\x1d\n" +
@@ -294,10 +1317,34 @@ const file_stock_v1_privacy_proto_rawDesc = "" +
 	"\x1cUpdatePrivacySettingsRequest\x125\n" +
 	"\bsettings\x18\x01 \x01(\v2\x19.stock.v1.PrivacySettingsR\bsettings\"V\n" +
 	"\x1dUpdatePrivacySettingsResponse\x125\n" +
-	"\bsettings\x18\x01 \x01(\v2\x19.stock.v1.PrivacySettingsR\bsettings2\xdb\x01\n" +
+	"\bsettings\x18\x01 \x01(\v2\x19.stock.v1.PrivacySettingsR\bsettings*\xfd\x01\n" +
+	"\x10PrivacyRightType\x12\"\n" +
+	"\x1ePRIVACY_RIGHT_TYPE_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19PRIVACY_RIGHT_TYPE_ACCESS\x10\x01\x12!\n" +
+	"\x1dPRIVACY_RIGHT_TYPE_CORRECTION\x10\x02\x12\x1f\n" +
+	"\x1bPRIVACY_RIGHT_TYPE_DELETION\x10\x03\x12 \n" +
+	"\x1cPRIVACY_RIGHT_TYPE_OBJECTION\x10\x04\x12\"\n" +
+	"\x1ePRIVACY_RIGHT_TYPE_PORTABILITY\x10\x05\x12\x1c\n" +
+	"\x18PRIVACY_RIGHT_TYPE_OTHER\x10\x06*\xb7\x02\n" +
+	"\x11PrivacyCaseStatus\x12#\n" +
+	"\x1fPRIVACY_CASE_STATUS_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cPRIVACY_CASE_STATUS_RECEIVED\x10\x01\x12,\n" +
+	"(PRIVACY_CASE_STATUS_VERIFICATION_PENDING\x10\x02\x12 \n" +
+	"\x1cPRIVACY_CASE_STATUS_VERIFIED\x10\x03\x12!\n" +
+	"\x1dPRIVACY_CASE_STATUS_FORWARDED\x10\x04\x12#\n" +
+	"\x1fPRIVACY_CASE_STATUS_IN_PROGRESS\x10\x05\x12!\n" +
+	"\x1dPRIVACY_CASE_STATUS_COMPLETED\x10\x06\x12 \n" +
+	"\x1cPRIVACY_CASE_STATUS_REJECTED\x10\a2\xa8\b\n" +
 	"\x0ePrivacyService\x12_\n" +
 	"\x12GetPrivacySettings\x12#.stock.v1.GetPrivacySettingsRequest\x1a$.stock.v1.GetPrivacySettingsResponse\x12h\n" +
-	"\x15UpdatePrivacySettings\x12&.stock.v1.UpdatePrivacySettingsRequest\x1a'.stock.v1.UpdatePrivacySettingsResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
+	"\x15UpdatePrivacySettings\x12&.stock.v1.UpdatePrivacySettingsRequest\x1a'.stock.v1.UpdatePrivacySettingsResponse\x12\\\n" +
+	"\x11CreatePrivacyCase\x12\".stock.v1.CreatePrivacyCaseRequest\x1a#.stock.v1.CreatePrivacyCaseResponse\x12Y\n" +
+	"\x10ListPrivacyCases\x12!.stock.v1.ListPrivacyCasesRequest\x1a\".stock.v1.ListPrivacyCasesResponse\x12\\\n" +
+	"\x11UpdatePrivacyCase\x12\".stock.v1.UpdatePrivacyCaseRequest\x1a#.stock.v1.UpdatePrivacyCaseResponse\x12\x86\x01\n" +
+	"\x1fSearchCatalogRequestsForPrivacy\x120.stock.v1.SearchCatalogRequestsForPrivacyRequest\x1a1.stock.v1.SearchCatalogRequestsForPrivacyResponse\x12\x86\x01\n" +
+	"\x1fExportCatalogRequestsForPrivacy\x120.stock.v1.ExportCatalogRequestsForPrivacyRequest\x1a1.stock.v1.ExportCatalogRequestsForPrivacyResponse\x12\x8c\x01\n" +
+	"!CorrectCatalogRequestPersonalData\x122.stock.v1.CorrectCatalogRequestPersonalDataRequest\x1a3.stock.v1.CorrectCatalogRequestPersonalDataResponse\x12\x92\x01\n" +
+	"#AnonymizeCatalogRequestPersonalData\x124.stock.v1.AnonymizeCatalogRequestPersonalDataRequest\x1a5.stock.v1.AnonymizeCatalogRequestPersonalDataResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
 
 var (
 	file_stock_v1_privacy_proto_rawDescOnce sync.Once
@@ -311,29 +1358,79 @@ func file_stock_v1_privacy_proto_rawDescGZIP() []byte {
 	return file_stock_v1_privacy_proto_rawDescData
 }
 
-var file_stock_v1_privacy_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_stock_v1_privacy_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_stock_v1_privacy_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_stock_v1_privacy_proto_goTypes = []any{
-	(*PrivacySettings)(nil),               // 0: stock.v1.PrivacySettings
-	(*GetPrivacySettingsRequest)(nil),     // 1: stock.v1.GetPrivacySettingsRequest
-	(*GetPrivacySettingsResponse)(nil),    // 2: stock.v1.GetPrivacySettingsResponse
-	(*UpdatePrivacySettingsRequest)(nil),  // 3: stock.v1.UpdatePrivacySettingsRequest
-	(*UpdatePrivacySettingsResponse)(nil), // 4: stock.v1.UpdatePrivacySettingsResponse
-	(*timestamppb.Timestamp)(nil),         // 5: google.protobuf.Timestamp
+	(PrivacyRightType)(0),                               // 0: stock.v1.PrivacyRightType
+	(PrivacyCaseStatus)(0),                              // 1: stock.v1.PrivacyCaseStatus
+	(*PrivacyCase)(nil),                                 // 2: stock.v1.PrivacyCase
+	(*CreatePrivacyCaseRequest)(nil),                    // 3: stock.v1.CreatePrivacyCaseRequest
+	(*CreatePrivacyCaseResponse)(nil),                   // 4: stock.v1.CreatePrivacyCaseResponse
+	(*ListPrivacyCasesRequest)(nil),                     // 5: stock.v1.ListPrivacyCasesRequest
+	(*ListPrivacyCasesResponse)(nil),                    // 6: stock.v1.ListPrivacyCasesResponse
+	(*UpdatePrivacyCaseRequest)(nil),                    // 7: stock.v1.UpdatePrivacyCaseRequest
+	(*UpdatePrivacyCaseResponse)(nil),                   // 8: stock.v1.UpdatePrivacyCaseResponse
+	(*SearchCatalogRequestsForPrivacyRequest)(nil),      // 9: stock.v1.SearchCatalogRequestsForPrivacyRequest
+	(*SearchCatalogRequestsForPrivacyResponse)(nil),     // 10: stock.v1.SearchCatalogRequestsForPrivacyResponse
+	(*ExportCatalogRequestsForPrivacyRequest)(nil),      // 11: stock.v1.ExportCatalogRequestsForPrivacyRequest
+	(*ExportCatalogRequestsForPrivacyResponse)(nil),     // 12: stock.v1.ExportCatalogRequestsForPrivacyResponse
+	(*CorrectCatalogRequestPersonalDataRequest)(nil),    // 13: stock.v1.CorrectCatalogRequestPersonalDataRequest
+	(*CorrectCatalogRequestPersonalDataResponse)(nil),   // 14: stock.v1.CorrectCatalogRequestPersonalDataResponse
+	(*AnonymizeCatalogRequestPersonalDataRequest)(nil),  // 15: stock.v1.AnonymizeCatalogRequestPersonalDataRequest
+	(*AnonymizeCatalogRequestPersonalDataResponse)(nil), // 16: stock.v1.AnonymizeCatalogRequestPersonalDataResponse
+	(*PrivacySettings)(nil),                             // 17: stock.v1.PrivacySettings
+	(*GetPrivacySettingsRequest)(nil),                   // 18: stock.v1.GetPrivacySettingsRequest
+	(*GetPrivacySettingsResponse)(nil),                  // 19: stock.v1.GetPrivacySettingsResponse
+	(*UpdatePrivacySettingsRequest)(nil),                // 20: stock.v1.UpdatePrivacySettingsRequest
+	(*UpdatePrivacySettingsResponse)(nil),               // 21: stock.v1.UpdatePrivacySettingsResponse
+	(*timestamppb.Timestamp)(nil),                       // 22: google.protobuf.Timestamp
+	(*CatalogRequest)(nil),                              // 23: stock.v1.CatalogRequest
 }
 var file_stock_v1_privacy_proto_depIdxs = []int32{
-	5, // 0: stock.v1.PrivacySettings.effective_at:type_name -> google.protobuf.Timestamp
-	0, // 1: stock.v1.GetPrivacySettingsResponse.settings:type_name -> stock.v1.PrivacySettings
-	0, // 2: stock.v1.UpdatePrivacySettingsRequest.settings:type_name -> stock.v1.PrivacySettings
-	0, // 3: stock.v1.UpdatePrivacySettingsResponse.settings:type_name -> stock.v1.PrivacySettings
-	1, // 4: stock.v1.PrivacyService.GetPrivacySettings:input_type -> stock.v1.GetPrivacySettingsRequest
-	3, // 5: stock.v1.PrivacyService.UpdatePrivacySettings:input_type -> stock.v1.UpdatePrivacySettingsRequest
-	2, // 6: stock.v1.PrivacyService.GetPrivacySettings:output_type -> stock.v1.GetPrivacySettingsResponse
-	4, // 7: stock.v1.PrivacyService.UpdatePrivacySettings:output_type -> stock.v1.UpdatePrivacySettingsResponse
-	6, // [6:8] is the sub-list for method output_type
-	4, // [4:6] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	0,  // 0: stock.v1.PrivacyCase.right_type:type_name -> stock.v1.PrivacyRightType
+	1,  // 1: stock.v1.PrivacyCase.status:type_name -> stock.v1.PrivacyCaseStatus
+	22, // 2: stock.v1.PrivacyCase.received_at:type_name -> google.protobuf.Timestamp
+	22, // 3: stock.v1.PrivacyCase.identity_verified_at:type_name -> google.protobuf.Timestamp
+	22, // 4: stock.v1.PrivacyCase.forwarded_at:type_name -> google.protobuf.Timestamp
+	22, // 5: stock.v1.PrivacyCase.completed_at:type_name -> google.protobuf.Timestamp
+	22, // 6: stock.v1.PrivacyCase.controller_due_at:type_name -> google.protobuf.Timestamp
+	22, // 7: stock.v1.PrivacyCase.updated_at:type_name -> google.protobuf.Timestamp
+	0,  // 8: stock.v1.CreatePrivacyCaseRequest.right_type:type_name -> stock.v1.PrivacyRightType
+	2,  // 9: stock.v1.CreatePrivacyCaseResponse.privacy_case:type_name -> stock.v1.PrivacyCase
+	2,  // 10: stock.v1.ListPrivacyCasesResponse.privacy_cases:type_name -> stock.v1.PrivacyCase
+	1,  // 11: stock.v1.UpdatePrivacyCaseRequest.status:type_name -> stock.v1.PrivacyCaseStatus
+	22, // 12: stock.v1.UpdatePrivacyCaseRequest.controller_due_at:type_name -> google.protobuf.Timestamp
+	2,  // 13: stock.v1.UpdatePrivacyCaseResponse.privacy_case:type_name -> stock.v1.PrivacyCase
+	23, // 14: stock.v1.SearchCatalogRequestsForPrivacyResponse.requests:type_name -> stock.v1.CatalogRequest
+	23, // 15: stock.v1.CorrectCatalogRequestPersonalDataResponse.request:type_name -> stock.v1.CatalogRequest
+	23, // 16: stock.v1.AnonymizeCatalogRequestPersonalDataResponse.request:type_name -> stock.v1.CatalogRequest
+	22, // 17: stock.v1.PrivacySettings.effective_at:type_name -> google.protobuf.Timestamp
+	17, // 18: stock.v1.GetPrivacySettingsResponse.settings:type_name -> stock.v1.PrivacySettings
+	17, // 19: stock.v1.UpdatePrivacySettingsRequest.settings:type_name -> stock.v1.PrivacySettings
+	17, // 20: stock.v1.UpdatePrivacySettingsResponse.settings:type_name -> stock.v1.PrivacySettings
+	18, // 21: stock.v1.PrivacyService.GetPrivacySettings:input_type -> stock.v1.GetPrivacySettingsRequest
+	20, // 22: stock.v1.PrivacyService.UpdatePrivacySettings:input_type -> stock.v1.UpdatePrivacySettingsRequest
+	3,  // 23: stock.v1.PrivacyService.CreatePrivacyCase:input_type -> stock.v1.CreatePrivacyCaseRequest
+	5,  // 24: stock.v1.PrivacyService.ListPrivacyCases:input_type -> stock.v1.ListPrivacyCasesRequest
+	7,  // 25: stock.v1.PrivacyService.UpdatePrivacyCase:input_type -> stock.v1.UpdatePrivacyCaseRequest
+	9,  // 26: stock.v1.PrivacyService.SearchCatalogRequestsForPrivacy:input_type -> stock.v1.SearchCatalogRequestsForPrivacyRequest
+	11, // 27: stock.v1.PrivacyService.ExportCatalogRequestsForPrivacy:input_type -> stock.v1.ExportCatalogRequestsForPrivacyRequest
+	13, // 28: stock.v1.PrivacyService.CorrectCatalogRequestPersonalData:input_type -> stock.v1.CorrectCatalogRequestPersonalDataRequest
+	15, // 29: stock.v1.PrivacyService.AnonymizeCatalogRequestPersonalData:input_type -> stock.v1.AnonymizeCatalogRequestPersonalDataRequest
+	19, // 30: stock.v1.PrivacyService.GetPrivacySettings:output_type -> stock.v1.GetPrivacySettingsResponse
+	21, // 31: stock.v1.PrivacyService.UpdatePrivacySettings:output_type -> stock.v1.UpdatePrivacySettingsResponse
+	4,  // 32: stock.v1.PrivacyService.CreatePrivacyCase:output_type -> stock.v1.CreatePrivacyCaseResponse
+	6,  // 33: stock.v1.PrivacyService.ListPrivacyCases:output_type -> stock.v1.ListPrivacyCasesResponse
+	8,  // 34: stock.v1.PrivacyService.UpdatePrivacyCase:output_type -> stock.v1.UpdatePrivacyCaseResponse
+	10, // 35: stock.v1.PrivacyService.SearchCatalogRequestsForPrivacy:output_type -> stock.v1.SearchCatalogRequestsForPrivacyResponse
+	12, // 36: stock.v1.PrivacyService.ExportCatalogRequestsForPrivacy:output_type -> stock.v1.ExportCatalogRequestsForPrivacyResponse
+	14, // 37: stock.v1.PrivacyService.CorrectCatalogRequestPersonalData:output_type -> stock.v1.CorrectCatalogRequestPersonalDataResponse
+	16, // 38: stock.v1.PrivacyService.AnonymizeCatalogRequestPersonalData:output_type -> stock.v1.AnonymizeCatalogRequestPersonalDataResponse
+	30, // [30:39] is the sub-list for method output_type
+	21, // [21:30] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_stock_v1_privacy_proto_init() }
@@ -341,19 +1438,22 @@ func file_stock_v1_privacy_proto_init() {
 	if File_stock_v1_privacy_proto != nil {
 		return
 	}
-	file_stock_v1_privacy_proto_msgTypes[0].OneofWrappers = []any{}
+	file_stock_v1_catalog_proto_init()
+	file_stock_v1_privacy_proto_msgTypes[5].OneofWrappers = []any{}
+	file_stock_v1_privacy_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_stock_v1_privacy_proto_rawDesc), len(file_stock_v1_privacy_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   5,
+			NumEnums:      2,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_stock_v1_privacy_proto_goTypes,
 		DependencyIndexes: file_stock_v1_privacy_proto_depIdxs,
+		EnumInfos:         file_stock_v1_privacy_proto_enumTypes,
 		MessageInfos:      file_stock_v1_privacy_proto_msgTypes,
 	}.Build()
 	File_stock_v1_privacy_proto = out.File

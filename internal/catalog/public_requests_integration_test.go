@@ -3,6 +3,7 @@ package catalog
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -319,6 +320,138 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	}); err != nil || eventCount != 2 {
 		t.Fatalf("audit transition count=%d err=%v", eventCount, err)
 	}
+	testPrivacyRightsFlow(t, ctx, runtimeDB, privacy, tenantID, productID, foreignRequestID, tokens)
+}
+
+func testPrivacyRightsFlow(t *testing.T, ctx context.Context, db *tenant.DB, service *PrivacyService, tenantID, productID, foreignRequestID string, tokens map[string]string) {
+	t.Helper()
+	var requestID string
+	if err := db.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `INSERT INTO catalog_requests (tenant_id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash,request_fingerprint) VALUES ($1,$2,1,'Titular original','direitos@example.test','v1',90,now()+INTERVAL '90 days',$3,$4) RETURNING id::STRING`, tenantID, productID, []byte("rights-test-key"), []byte("rights-test-fingerprint")).Scan(&requestID)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var expiredID string
+	if err := db.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `INSERT INTO catalog_requests (tenant_id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash,request_fingerprint) VALUES ($1,$2,1,'Expired person','expired-rights@example.test','v1',1,now()-INTERVAL '1 second',$3,$4) RETURNING id::STRING`, tenantID, productID, []byte("rights-expired-key"), []byte("rights-expired-fingerprint")).Scan(&expiredID)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	adminCreate := connect.NewRequest(&stockv1.CreatePrivacyCaseRequest{RightType: stockv1.PrivacyRightType_PRIVACY_RIGHT_TYPE_ACCESS})
+	adminCreate.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
+	created, err := service.CreatePrivacyCase(ctx, adminCreate)
+	if err != nil || created.Msg.PrivacyCase == nil {
+		t.Fatalf("create privacy case=%v err=%v", created, err)
+	}
+	caseID := created.Msg.PrivacyCase.Id
+	if created.Msg.PrivacyCase.Status != stockv1.PrivacyCaseStatus_PRIVACY_CASE_STATUS_RECEIVED {
+		t.Fatalf("initial case status=%s", created.Msg.PrivacyCase.Status)
+	}
+	stockList := connect.NewRequest(&stockv1.ListPrivacyCasesRequest{})
+	stockList.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["stock"])
+	if _, err := service.ListPrivacyCases(ctx, stockList); connect.CodeOf(err) != connect.CodePermissionDenied {
+		t.Fatalf("stock list privacy cases error=%v", err)
+	}
+	page := connect.NewRequest(&stockv1.ListPrivacyCasesRequest{Limit: 1})
+	page.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
+	listed, err := service.ListPrivacyCases(ctx, page)
+	if err != nil || len(listed.Msg.PrivacyCases) != 1 || listed.Msg.PrivacyCases[0].Id != caseID {
+		t.Fatalf("admin case history=%v err=%v", listed, err)
+	}
+	search := connect.NewRequest(&stockv1.SearchCatalogRequestsForPrivacyRequest{CaseId: caseID, Contact: "direitos@example.test"})
+	search.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
+	if _, err := service.SearchCatalogRequestsForPrivacy(ctx, search); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("search before verification error=%v", err)
+	}
+	updateCase := func(status stockv1.PrivacyCaseStatus, verify *bool) (*stockv1.PrivacyCase, error) {
+		req := connect.NewRequest(&stockv1.UpdatePrivacyCaseRequest{Id: caseID, Status: status, IdentityVerified: verify})
+		req.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
+		result, err := service.UpdatePrivacyCase(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return result.Msg.PrivacyCase, nil
+	}
+	if _, err := updateCase(stockv1.PrivacyCaseStatus_PRIVACY_CASE_STATUS_VERIFICATION_PENDING, nil); err != nil {
+		t.Fatalf("mark verification pending: %v", err)
+	}
+	verified := true
+	verifiedCase, err := updateCase(stockv1.PrivacyCaseStatus_PRIVACY_CASE_STATUS_VERIFIED, &verified)
+	if err != nil || verifiedCase.IdentityVerifiedAt == nil || verifiedCase.IdentityVerifiedBy == "" {
+		t.Fatalf("verify case=%v err=%v", verifiedCase, err)
+	}
+	results, err := service.SearchCatalogRequestsForPrivacy(ctx, search)
+	if err != nil || len(results.Msg.Requests) != 1 || results.Msg.Requests[0].Id != requestID {
+		t.Fatalf("exact contact search=%v err=%v", results, err)
+	}
+	search.Msg.Contact = "direitos@example.test "
+	spacedResults, err := service.SearchCatalogRequestsForPrivacy(ctx, search)
+	if err != nil || len(spacedResults.Msg.Requests) != 0 {
+		t.Fatalf("contact search must be exact: results=%v err=%v", spacedResults, err)
+	}
+	search.Msg.Contact = "expired-rights@example.test"
+	expiredResults, err := service.SearchCatalogRequestsForPrivacy(ctx, search)
+	if err != nil || len(expiredResults.Msg.Requests) != 0 {
+		t.Fatalf("expired contact search=%v err=%v", expiredResults, err)
+	}
+	var expiredName, expiredContact *string
+	var expiredFingerprint []byte
+	if err := db.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT customer_name,contact,request_fingerprint FROM catalog_requests WHERE tenant_id=$1 AND id=$2`, tenantID, expiredID).Scan(&expiredName, &expiredContact, &expiredFingerprint)
+	}); err != nil || expiredName != nil || expiredContact != nil || expiredFingerprint != nil {
+		t.Fatalf("expired contact data not removed: name=%v contact=%v fingerprint=%v err=%v", expiredName, expiredContact, expiredFingerprint, err)
+	}
+	foreignExport := connect.NewRequest(&stockv1.ExportCatalogRequestsForPrivacyRequest{CaseId: caseID, RequestIds: []string{foreignRequestID}})
+	foreignExport.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
+	if _, err := service.ExportCatalogRequestsForPrivacy(ctx, foreignExport); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("foreign export error=%v", err)
+	}
+	correction := connect.NewRequest(&stockv1.CorrectCatalogRequestPersonalDataRequest{CaseId: caseID, RequestId: requestID, CustomerName: "Titular corrigido", Contact: "corrigido@example.test"})
+	correction.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
+	corrected, err := service.CorrectCatalogRequestPersonalData(ctx, correction)
+	if err != nil || corrected.Msg.Request.CustomerName != "Titular corrigido" || corrected.Msg.Request.Contact != "corrigido@example.test" {
+		t.Fatalf("correction=%v err=%v", corrected, err)
+	}
+	var fingerprint []byte
+	if err := db.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT request_fingerprint FROM catalog_requests WHERE tenant_id=$1 AND id=$2`, tenantID, requestID).Scan(&fingerprint)
+	}); err != nil || fingerprint != nil {
+		t.Fatalf("correction retained derived fingerprint=%x err=%v", fingerprint, err)
+	}
+	exportReq := connect.NewRequest(&stockv1.ExportCatalogRequestsForPrivacyRequest{CaseId: caseID, RequestIds: []string{requestID}})
+	exportReq.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
+	exported, err := service.ExportCatalogRequestsForPrivacy(ctx, exportReq)
+	if err != nil || len(exported.Msg.JsonContent) == 0 || !strings.Contains(string(exported.Msg.JsonContent), "corrigido@example.test") {
+		t.Fatalf("export=%v err=%v", exported, err)
+	}
+	anonymize := connect.NewRequest(&stockv1.AnonymizeCatalogRequestPersonalDataRequest{CaseId: caseID, RequestId: requestID})
+	anonymize.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
+	redacted, err := service.AnonymizeCatalogRequestPersonalData(ctx, anonymize)
+	if err != nil || redacted.Msg.Request.CustomerName != "" || redacted.Msg.Request.Contact != "" || !redacted.Msg.Request.PersonalDataExpired {
+		t.Fatalf("anonymize=%v err=%v", redacted, err)
+	}
+	if _, err := service.AnonymizeCatalogRequestPersonalData(ctx, anonymize); err != nil {
+		t.Fatalf("idempotent anonymize: %v", err)
+	}
+	if err := db.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		var audit string
+		if err := tx.QueryRow(ctx, `SELECT string_agg(action||' '||metadata_minimal::STRING,' ') FROM audit_events WHERE tenant_id=$1 AND entity_type='privacy_case' AND entity_id=$2`, tenantID, caseID).Scan(&audit); err != nil {
+			return err
+		}
+		if strings.Contains(audit, "direitos@example.test") || strings.Contains(audit, "corrigido@example.test") || strings.Contains(audit, "Titular corrigido") {
+			return errors.New("privacy audit contains subject personal data")
+		}
+		var stillThere bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM catalog_requests WHERE tenant_id=$1 AND id=$2 AND customer_name IS NULL AND contact IS NULL AND request_fingerprint IS NULL AND personal_data_expired_at IS NOT NULL)`, tenantID, requestID).Scan(&stillThere); err != nil {
+			return err
+		}
+		if !stillThere {
+			return errors.New("anonymization did not remove personal fields")
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func fixtureProductPtr(id, primary string, a, b *string) *string {
@@ -355,7 +488,7 @@ func cleanupCatalogRequestFixtures(t *testing.T, pool *pgxpool.Pool, ctx context
 			if _, err := tx.Exec(cleanupCtx, `DELETE FROM auth_sessions WHERE tenant_id=$1`, id); err != nil {
 				return err
 			}
-			for _, table := range []string{"catalog_requests", "audit_events", "stock_balances", "products", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
+			for _, table := range []string{"privacy_case_catalog_requests", "privacy_cases", "catalog_requests", "audit_events", "stock_balances", "products", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
 				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", id); err != nil {
 					return err
 				}

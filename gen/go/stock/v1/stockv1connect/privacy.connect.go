@@ -39,12 +39,40 @@ const (
 	// PrivacyServiceUpdatePrivacySettingsProcedure is the fully-qualified name of the PrivacyService's
 	// UpdatePrivacySettings RPC.
 	PrivacyServiceUpdatePrivacySettingsProcedure = "/stock.v1.PrivacyService/UpdatePrivacySettings"
+	// PrivacyServiceCreatePrivacyCaseProcedure is the fully-qualified name of the PrivacyService's
+	// CreatePrivacyCase RPC.
+	PrivacyServiceCreatePrivacyCaseProcedure = "/stock.v1.PrivacyService/CreatePrivacyCase"
+	// PrivacyServiceListPrivacyCasesProcedure is the fully-qualified name of the PrivacyService's
+	// ListPrivacyCases RPC.
+	PrivacyServiceListPrivacyCasesProcedure = "/stock.v1.PrivacyService/ListPrivacyCases"
+	// PrivacyServiceUpdatePrivacyCaseProcedure is the fully-qualified name of the PrivacyService's
+	// UpdatePrivacyCase RPC.
+	PrivacyServiceUpdatePrivacyCaseProcedure = "/stock.v1.PrivacyService/UpdatePrivacyCase"
+	// PrivacyServiceSearchCatalogRequestsForPrivacyProcedure is the fully-qualified name of the
+	// PrivacyService's SearchCatalogRequestsForPrivacy RPC.
+	PrivacyServiceSearchCatalogRequestsForPrivacyProcedure = "/stock.v1.PrivacyService/SearchCatalogRequestsForPrivacy"
+	// PrivacyServiceExportCatalogRequestsForPrivacyProcedure is the fully-qualified name of the
+	// PrivacyService's ExportCatalogRequestsForPrivacy RPC.
+	PrivacyServiceExportCatalogRequestsForPrivacyProcedure = "/stock.v1.PrivacyService/ExportCatalogRequestsForPrivacy"
+	// PrivacyServiceCorrectCatalogRequestPersonalDataProcedure is the fully-qualified name of the
+	// PrivacyService's CorrectCatalogRequestPersonalData RPC.
+	PrivacyServiceCorrectCatalogRequestPersonalDataProcedure = "/stock.v1.PrivacyService/CorrectCatalogRequestPersonalData"
+	// PrivacyServiceAnonymizeCatalogRequestPersonalDataProcedure is the fully-qualified name of the
+	// PrivacyService's AnonymizeCatalogRequestPersonalData RPC.
+	PrivacyServiceAnonymizeCatalogRequestPersonalDataProcedure = "/stock.v1.PrivacyService/AnonymizeCatalogRequestPersonalData"
 )
 
 // PrivacyServiceClient is a client for the stock.v1.PrivacyService service.
 type PrivacyServiceClient interface {
 	GetPrivacySettings(context.Context, *connect.Request[v1.GetPrivacySettingsRequest]) (*connect.Response[v1.GetPrivacySettingsResponse], error)
 	UpdatePrivacySettings(context.Context, *connect.Request[v1.UpdatePrivacySettingsRequest]) (*connect.Response[v1.UpdatePrivacySettingsResponse], error)
+	CreatePrivacyCase(context.Context, *connect.Request[v1.CreatePrivacyCaseRequest]) (*connect.Response[v1.CreatePrivacyCaseResponse], error)
+	ListPrivacyCases(context.Context, *connect.Request[v1.ListPrivacyCasesRequest]) (*connect.Response[v1.ListPrivacyCasesResponse], error)
+	UpdatePrivacyCase(context.Context, *connect.Request[v1.UpdatePrivacyCaseRequest]) (*connect.Response[v1.UpdatePrivacyCaseResponse], error)
+	SearchCatalogRequestsForPrivacy(context.Context, *connect.Request[v1.SearchCatalogRequestsForPrivacyRequest]) (*connect.Response[v1.SearchCatalogRequestsForPrivacyResponse], error)
+	ExportCatalogRequestsForPrivacy(context.Context, *connect.Request[v1.ExportCatalogRequestsForPrivacyRequest]) (*connect.Response[v1.ExportCatalogRequestsForPrivacyResponse], error)
+	CorrectCatalogRequestPersonalData(context.Context, *connect.Request[v1.CorrectCatalogRequestPersonalDataRequest]) (*connect.Response[v1.CorrectCatalogRequestPersonalDataResponse], error)
+	AnonymizeCatalogRequestPersonalData(context.Context, *connect.Request[v1.AnonymizeCatalogRequestPersonalDataRequest]) (*connect.Response[v1.AnonymizeCatalogRequestPersonalDataResponse], error)
 }
 
 // NewPrivacyServiceClient constructs a client for the stock.v1.PrivacyService service. By default,
@@ -70,13 +98,62 @@ func NewPrivacyServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(privacyServiceMethods.ByName("UpdatePrivacySettings")),
 			connect.WithClientOptions(opts...),
 		),
+		createPrivacyCase: connect.NewClient[v1.CreatePrivacyCaseRequest, v1.CreatePrivacyCaseResponse](
+			httpClient,
+			baseURL+PrivacyServiceCreatePrivacyCaseProcedure,
+			connect.WithSchema(privacyServiceMethods.ByName("CreatePrivacyCase")),
+			connect.WithClientOptions(opts...),
+		),
+		listPrivacyCases: connect.NewClient[v1.ListPrivacyCasesRequest, v1.ListPrivacyCasesResponse](
+			httpClient,
+			baseURL+PrivacyServiceListPrivacyCasesProcedure,
+			connect.WithSchema(privacyServiceMethods.ByName("ListPrivacyCases")),
+			connect.WithClientOptions(opts...),
+		),
+		updatePrivacyCase: connect.NewClient[v1.UpdatePrivacyCaseRequest, v1.UpdatePrivacyCaseResponse](
+			httpClient,
+			baseURL+PrivacyServiceUpdatePrivacyCaseProcedure,
+			connect.WithSchema(privacyServiceMethods.ByName("UpdatePrivacyCase")),
+			connect.WithClientOptions(opts...),
+		),
+		searchCatalogRequestsForPrivacy: connect.NewClient[v1.SearchCatalogRequestsForPrivacyRequest, v1.SearchCatalogRequestsForPrivacyResponse](
+			httpClient,
+			baseURL+PrivacyServiceSearchCatalogRequestsForPrivacyProcedure,
+			connect.WithSchema(privacyServiceMethods.ByName("SearchCatalogRequestsForPrivacy")),
+			connect.WithClientOptions(opts...),
+		),
+		exportCatalogRequestsForPrivacy: connect.NewClient[v1.ExportCatalogRequestsForPrivacyRequest, v1.ExportCatalogRequestsForPrivacyResponse](
+			httpClient,
+			baseURL+PrivacyServiceExportCatalogRequestsForPrivacyProcedure,
+			connect.WithSchema(privacyServiceMethods.ByName("ExportCatalogRequestsForPrivacy")),
+			connect.WithClientOptions(opts...),
+		),
+		correctCatalogRequestPersonalData: connect.NewClient[v1.CorrectCatalogRequestPersonalDataRequest, v1.CorrectCatalogRequestPersonalDataResponse](
+			httpClient,
+			baseURL+PrivacyServiceCorrectCatalogRequestPersonalDataProcedure,
+			connect.WithSchema(privacyServiceMethods.ByName("CorrectCatalogRequestPersonalData")),
+			connect.WithClientOptions(opts...),
+		),
+		anonymizeCatalogRequestPersonalData: connect.NewClient[v1.AnonymizeCatalogRequestPersonalDataRequest, v1.AnonymizeCatalogRequestPersonalDataResponse](
+			httpClient,
+			baseURL+PrivacyServiceAnonymizeCatalogRequestPersonalDataProcedure,
+			connect.WithSchema(privacyServiceMethods.ByName("AnonymizeCatalogRequestPersonalData")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // privacyServiceClient implements PrivacyServiceClient.
 type privacyServiceClient struct {
-	getPrivacySettings    *connect.Client[v1.GetPrivacySettingsRequest, v1.GetPrivacySettingsResponse]
-	updatePrivacySettings *connect.Client[v1.UpdatePrivacySettingsRequest, v1.UpdatePrivacySettingsResponse]
+	getPrivacySettings                  *connect.Client[v1.GetPrivacySettingsRequest, v1.GetPrivacySettingsResponse]
+	updatePrivacySettings               *connect.Client[v1.UpdatePrivacySettingsRequest, v1.UpdatePrivacySettingsResponse]
+	createPrivacyCase                   *connect.Client[v1.CreatePrivacyCaseRequest, v1.CreatePrivacyCaseResponse]
+	listPrivacyCases                    *connect.Client[v1.ListPrivacyCasesRequest, v1.ListPrivacyCasesResponse]
+	updatePrivacyCase                   *connect.Client[v1.UpdatePrivacyCaseRequest, v1.UpdatePrivacyCaseResponse]
+	searchCatalogRequestsForPrivacy     *connect.Client[v1.SearchCatalogRequestsForPrivacyRequest, v1.SearchCatalogRequestsForPrivacyResponse]
+	exportCatalogRequestsForPrivacy     *connect.Client[v1.ExportCatalogRequestsForPrivacyRequest, v1.ExportCatalogRequestsForPrivacyResponse]
+	correctCatalogRequestPersonalData   *connect.Client[v1.CorrectCatalogRequestPersonalDataRequest, v1.CorrectCatalogRequestPersonalDataResponse]
+	anonymizeCatalogRequestPersonalData *connect.Client[v1.AnonymizeCatalogRequestPersonalDataRequest, v1.AnonymizeCatalogRequestPersonalDataResponse]
 }
 
 // GetPrivacySettings calls stock.v1.PrivacyService.GetPrivacySettings.
@@ -89,10 +166,54 @@ func (c *privacyServiceClient) UpdatePrivacySettings(ctx context.Context, req *c
 	return c.updatePrivacySettings.CallUnary(ctx, req)
 }
 
+// CreatePrivacyCase calls stock.v1.PrivacyService.CreatePrivacyCase.
+func (c *privacyServiceClient) CreatePrivacyCase(ctx context.Context, req *connect.Request[v1.CreatePrivacyCaseRequest]) (*connect.Response[v1.CreatePrivacyCaseResponse], error) {
+	return c.createPrivacyCase.CallUnary(ctx, req)
+}
+
+// ListPrivacyCases calls stock.v1.PrivacyService.ListPrivacyCases.
+func (c *privacyServiceClient) ListPrivacyCases(ctx context.Context, req *connect.Request[v1.ListPrivacyCasesRequest]) (*connect.Response[v1.ListPrivacyCasesResponse], error) {
+	return c.listPrivacyCases.CallUnary(ctx, req)
+}
+
+// UpdatePrivacyCase calls stock.v1.PrivacyService.UpdatePrivacyCase.
+func (c *privacyServiceClient) UpdatePrivacyCase(ctx context.Context, req *connect.Request[v1.UpdatePrivacyCaseRequest]) (*connect.Response[v1.UpdatePrivacyCaseResponse], error) {
+	return c.updatePrivacyCase.CallUnary(ctx, req)
+}
+
+// SearchCatalogRequestsForPrivacy calls stock.v1.PrivacyService.SearchCatalogRequestsForPrivacy.
+func (c *privacyServiceClient) SearchCatalogRequestsForPrivacy(ctx context.Context, req *connect.Request[v1.SearchCatalogRequestsForPrivacyRequest]) (*connect.Response[v1.SearchCatalogRequestsForPrivacyResponse], error) {
+	return c.searchCatalogRequestsForPrivacy.CallUnary(ctx, req)
+}
+
+// ExportCatalogRequestsForPrivacy calls stock.v1.PrivacyService.ExportCatalogRequestsForPrivacy.
+func (c *privacyServiceClient) ExportCatalogRequestsForPrivacy(ctx context.Context, req *connect.Request[v1.ExportCatalogRequestsForPrivacyRequest]) (*connect.Response[v1.ExportCatalogRequestsForPrivacyResponse], error) {
+	return c.exportCatalogRequestsForPrivacy.CallUnary(ctx, req)
+}
+
+// CorrectCatalogRequestPersonalData calls
+// stock.v1.PrivacyService.CorrectCatalogRequestPersonalData.
+func (c *privacyServiceClient) CorrectCatalogRequestPersonalData(ctx context.Context, req *connect.Request[v1.CorrectCatalogRequestPersonalDataRequest]) (*connect.Response[v1.CorrectCatalogRequestPersonalDataResponse], error) {
+	return c.correctCatalogRequestPersonalData.CallUnary(ctx, req)
+}
+
+// AnonymizeCatalogRequestPersonalData calls
+// stock.v1.PrivacyService.AnonymizeCatalogRequestPersonalData.
+func (c *privacyServiceClient) AnonymizeCatalogRequestPersonalData(ctx context.Context, req *connect.Request[v1.AnonymizeCatalogRequestPersonalDataRequest]) (*connect.Response[v1.AnonymizeCatalogRequestPersonalDataResponse], error) {
+	return c.anonymizeCatalogRequestPersonalData.CallUnary(ctx, req)
+}
+
 // PrivacyServiceHandler is an implementation of the stock.v1.PrivacyService service.
 type PrivacyServiceHandler interface {
 	GetPrivacySettings(context.Context, *connect.Request[v1.GetPrivacySettingsRequest]) (*connect.Response[v1.GetPrivacySettingsResponse], error)
 	UpdatePrivacySettings(context.Context, *connect.Request[v1.UpdatePrivacySettingsRequest]) (*connect.Response[v1.UpdatePrivacySettingsResponse], error)
+	CreatePrivacyCase(context.Context, *connect.Request[v1.CreatePrivacyCaseRequest]) (*connect.Response[v1.CreatePrivacyCaseResponse], error)
+	ListPrivacyCases(context.Context, *connect.Request[v1.ListPrivacyCasesRequest]) (*connect.Response[v1.ListPrivacyCasesResponse], error)
+	UpdatePrivacyCase(context.Context, *connect.Request[v1.UpdatePrivacyCaseRequest]) (*connect.Response[v1.UpdatePrivacyCaseResponse], error)
+	SearchCatalogRequestsForPrivacy(context.Context, *connect.Request[v1.SearchCatalogRequestsForPrivacyRequest]) (*connect.Response[v1.SearchCatalogRequestsForPrivacyResponse], error)
+	ExportCatalogRequestsForPrivacy(context.Context, *connect.Request[v1.ExportCatalogRequestsForPrivacyRequest]) (*connect.Response[v1.ExportCatalogRequestsForPrivacyResponse], error)
+	CorrectCatalogRequestPersonalData(context.Context, *connect.Request[v1.CorrectCatalogRequestPersonalDataRequest]) (*connect.Response[v1.CorrectCatalogRequestPersonalDataResponse], error)
+	AnonymizeCatalogRequestPersonalData(context.Context, *connect.Request[v1.AnonymizeCatalogRequestPersonalDataRequest]) (*connect.Response[v1.AnonymizeCatalogRequestPersonalDataResponse], error)
 }
 
 // NewPrivacyServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -114,12 +235,68 @@ func NewPrivacyServiceHandler(svc PrivacyServiceHandler, opts ...connect.Handler
 		connect.WithSchema(privacyServiceMethods.ByName("UpdatePrivacySettings")),
 		connect.WithHandlerOptions(opts...),
 	)
+	privacyServiceCreatePrivacyCaseHandler := connect.NewUnaryHandler(
+		PrivacyServiceCreatePrivacyCaseProcedure,
+		svc.CreatePrivacyCase,
+		connect.WithSchema(privacyServiceMethods.ByName("CreatePrivacyCase")),
+		connect.WithHandlerOptions(opts...),
+	)
+	privacyServiceListPrivacyCasesHandler := connect.NewUnaryHandler(
+		PrivacyServiceListPrivacyCasesProcedure,
+		svc.ListPrivacyCases,
+		connect.WithSchema(privacyServiceMethods.ByName("ListPrivacyCases")),
+		connect.WithHandlerOptions(opts...),
+	)
+	privacyServiceUpdatePrivacyCaseHandler := connect.NewUnaryHandler(
+		PrivacyServiceUpdatePrivacyCaseProcedure,
+		svc.UpdatePrivacyCase,
+		connect.WithSchema(privacyServiceMethods.ByName("UpdatePrivacyCase")),
+		connect.WithHandlerOptions(opts...),
+	)
+	privacyServiceSearchCatalogRequestsForPrivacyHandler := connect.NewUnaryHandler(
+		PrivacyServiceSearchCatalogRequestsForPrivacyProcedure,
+		svc.SearchCatalogRequestsForPrivacy,
+		connect.WithSchema(privacyServiceMethods.ByName("SearchCatalogRequestsForPrivacy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	privacyServiceExportCatalogRequestsForPrivacyHandler := connect.NewUnaryHandler(
+		PrivacyServiceExportCatalogRequestsForPrivacyProcedure,
+		svc.ExportCatalogRequestsForPrivacy,
+		connect.WithSchema(privacyServiceMethods.ByName("ExportCatalogRequestsForPrivacy")),
+		connect.WithHandlerOptions(opts...),
+	)
+	privacyServiceCorrectCatalogRequestPersonalDataHandler := connect.NewUnaryHandler(
+		PrivacyServiceCorrectCatalogRequestPersonalDataProcedure,
+		svc.CorrectCatalogRequestPersonalData,
+		connect.WithSchema(privacyServiceMethods.ByName("CorrectCatalogRequestPersonalData")),
+		connect.WithHandlerOptions(opts...),
+	)
+	privacyServiceAnonymizeCatalogRequestPersonalDataHandler := connect.NewUnaryHandler(
+		PrivacyServiceAnonymizeCatalogRequestPersonalDataProcedure,
+		svc.AnonymizeCatalogRequestPersonalData,
+		connect.WithSchema(privacyServiceMethods.ByName("AnonymizeCatalogRequestPersonalData")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/stock.v1.PrivacyService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case PrivacyServiceGetPrivacySettingsProcedure:
 			privacyServiceGetPrivacySettingsHandler.ServeHTTP(w, r)
 		case PrivacyServiceUpdatePrivacySettingsProcedure:
 			privacyServiceUpdatePrivacySettingsHandler.ServeHTTP(w, r)
+		case PrivacyServiceCreatePrivacyCaseProcedure:
+			privacyServiceCreatePrivacyCaseHandler.ServeHTTP(w, r)
+		case PrivacyServiceListPrivacyCasesProcedure:
+			privacyServiceListPrivacyCasesHandler.ServeHTTP(w, r)
+		case PrivacyServiceUpdatePrivacyCaseProcedure:
+			privacyServiceUpdatePrivacyCaseHandler.ServeHTTP(w, r)
+		case PrivacyServiceSearchCatalogRequestsForPrivacyProcedure:
+			privacyServiceSearchCatalogRequestsForPrivacyHandler.ServeHTTP(w, r)
+		case PrivacyServiceExportCatalogRequestsForPrivacyProcedure:
+			privacyServiceExportCatalogRequestsForPrivacyHandler.ServeHTTP(w, r)
+		case PrivacyServiceCorrectCatalogRequestPersonalDataProcedure:
+			privacyServiceCorrectCatalogRequestPersonalDataHandler.ServeHTTP(w, r)
+		case PrivacyServiceAnonymizeCatalogRequestPersonalDataProcedure:
+			privacyServiceAnonymizeCatalogRequestPersonalDataHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -135,4 +312,32 @@ func (UnimplementedPrivacyServiceHandler) GetPrivacySettings(context.Context, *c
 
 func (UnimplementedPrivacyServiceHandler) UpdatePrivacySettings(context.Context, *connect.Request[v1.UpdatePrivacySettingsRequest]) (*connect.Response[v1.UpdatePrivacySettingsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.PrivacyService.UpdatePrivacySettings is not implemented"))
+}
+
+func (UnimplementedPrivacyServiceHandler) CreatePrivacyCase(context.Context, *connect.Request[v1.CreatePrivacyCaseRequest]) (*connect.Response[v1.CreatePrivacyCaseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.PrivacyService.CreatePrivacyCase is not implemented"))
+}
+
+func (UnimplementedPrivacyServiceHandler) ListPrivacyCases(context.Context, *connect.Request[v1.ListPrivacyCasesRequest]) (*connect.Response[v1.ListPrivacyCasesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.PrivacyService.ListPrivacyCases is not implemented"))
+}
+
+func (UnimplementedPrivacyServiceHandler) UpdatePrivacyCase(context.Context, *connect.Request[v1.UpdatePrivacyCaseRequest]) (*connect.Response[v1.UpdatePrivacyCaseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.PrivacyService.UpdatePrivacyCase is not implemented"))
+}
+
+func (UnimplementedPrivacyServiceHandler) SearchCatalogRequestsForPrivacy(context.Context, *connect.Request[v1.SearchCatalogRequestsForPrivacyRequest]) (*connect.Response[v1.SearchCatalogRequestsForPrivacyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.PrivacyService.SearchCatalogRequestsForPrivacy is not implemented"))
+}
+
+func (UnimplementedPrivacyServiceHandler) ExportCatalogRequestsForPrivacy(context.Context, *connect.Request[v1.ExportCatalogRequestsForPrivacyRequest]) (*connect.Response[v1.ExportCatalogRequestsForPrivacyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.PrivacyService.ExportCatalogRequestsForPrivacy is not implemented"))
+}
+
+func (UnimplementedPrivacyServiceHandler) CorrectCatalogRequestPersonalData(context.Context, *connect.Request[v1.CorrectCatalogRequestPersonalDataRequest]) (*connect.Response[v1.CorrectCatalogRequestPersonalDataResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.PrivacyService.CorrectCatalogRequestPersonalData is not implemented"))
+}
+
+func (UnimplementedPrivacyServiceHandler) AnonymizeCatalogRequestPersonalData(context.Context, *connect.Request[v1.AnonymizeCatalogRequestPersonalDataRequest]) (*connect.Response[v1.AnonymizeCatalogRequestPersonalDataResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.PrivacyService.AnonymizeCatalogRequestPersonalData is not implemented"))
 }

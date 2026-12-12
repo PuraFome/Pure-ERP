@@ -3,13 +3,94 @@ syntax = "proto3";
 package stock.v1;
 
 import "google/protobuf/timestamp.proto";
+import "stock/v1/catalog.proto";
 
 option go_package = "github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1";
 
 service PrivacyService {
   rpc GetPrivacySettings(GetPrivacySettingsRequest) returns (GetPrivacySettingsResponse);
   rpc UpdatePrivacySettings(UpdatePrivacySettingsRequest) returns (UpdatePrivacySettingsResponse);
+  rpc CreatePrivacyCase(CreatePrivacyCaseRequest) returns (CreatePrivacyCaseResponse);
+  rpc ListPrivacyCases(ListPrivacyCasesRequest) returns (ListPrivacyCasesResponse);
+  rpc UpdatePrivacyCase(UpdatePrivacyCaseRequest) returns (UpdatePrivacyCaseResponse);
+  rpc SearchCatalogRequestsForPrivacy(SearchCatalogRequestsForPrivacyRequest) returns (SearchCatalogRequestsForPrivacyResponse);
+  rpc ExportCatalogRequestsForPrivacy(ExportCatalogRequestsForPrivacyRequest) returns (ExportCatalogRequestsForPrivacyResponse);
+  rpc CorrectCatalogRequestPersonalData(CorrectCatalogRequestPersonalDataRequest) returns (CorrectCatalogRequestPersonalDataResponse);
+  rpc AnonymizeCatalogRequestPersonalData(AnonymizeCatalogRequestPersonalDataRequest) returns (AnonymizeCatalogRequestPersonalDataResponse);
 }
+
+enum PrivacyRightType {
+  PRIVACY_RIGHT_TYPE_UNSPECIFIED = 0;
+  PRIVACY_RIGHT_TYPE_ACCESS = 1;
+  PRIVACY_RIGHT_TYPE_CORRECTION = 2;
+  PRIVACY_RIGHT_TYPE_DELETION = 3;
+  PRIVACY_RIGHT_TYPE_OBJECTION = 4;
+  PRIVACY_RIGHT_TYPE_PORTABILITY = 5;
+  PRIVACY_RIGHT_TYPE_OTHER = 6;
+}
+
+enum PrivacyCaseStatus {
+  PRIVACY_CASE_STATUS_UNSPECIFIED = 0;
+  PRIVACY_CASE_STATUS_RECEIVED = 1;
+  PRIVACY_CASE_STATUS_VERIFICATION_PENDING = 2;
+  PRIVACY_CASE_STATUS_VERIFIED = 3;
+  PRIVACY_CASE_STATUS_FORWARDED = 4;
+  PRIVACY_CASE_STATUS_IN_PROGRESS = 5;
+  PRIVACY_CASE_STATUS_COMPLETED = 6;
+  PRIVACY_CASE_STATUS_REJECTED = 7;
+}
+
+message PrivacyCase {
+  string id = 1;
+  PrivacyRightType right_type = 2;
+  PrivacyCaseStatus status = 3;
+  google.protobuf.Timestamp received_at = 4;
+  google.protobuf.Timestamp identity_verified_at = 5;
+  string identity_verified_by = 6;
+  google.protobuf.Timestamp forwarded_at = 7;
+  google.protobuf.Timestamp completed_at = 8;
+  google.protobuf.Timestamp controller_due_at = 9;
+  string created_by = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message CreatePrivacyCaseRequest { PrivacyRightType right_type = 1; }
+message CreatePrivacyCaseResponse { PrivacyCase privacy_case = 1; }
+message ListPrivacyCasesRequest { int32 limit = 1; int32 offset = 2; }
+message ListPrivacyCasesResponse { repeated PrivacyCase privacy_cases = 1; }
+message UpdatePrivacyCaseRequest {
+  string id = 1;
+  PrivacyCaseStatus status = 2;
+  optional bool identity_verified = 3;
+  google.protobuf.Timestamp controller_due_at = 4;
+}
+message UpdatePrivacyCaseResponse { PrivacyCase privacy_case = 1; }
+message SearchCatalogRequestsForPrivacyRequest {
+  string case_id = 1;
+  string contact = 2;
+  int32 limit = 3;
+}
+message SearchCatalogRequestsForPrivacyResponse { repeated CatalogRequest requests = 1; }
+message ExportCatalogRequestsForPrivacyRequest {
+  string case_id = 1;
+  repeated string request_ids = 2;
+}
+message ExportCatalogRequestsForPrivacyResponse {
+  bytes json_content = 1;
+  string filename = 2;
+}
+message CorrectCatalogRequestPersonalDataRequest {
+  string case_id = 1;
+  string request_id = 2;
+  string customer_name = 3;
+  string contact = 4;
+}
+message CorrectCatalogRequestPersonalDataResponse { CatalogRequest request = 1; }
+message AnonymizeCatalogRequestPersonalDataRequest {
+  string case_id = 1;
+  string request_id = 2;
+}
+message AnonymizeCatalogRequestPersonalDataResponse { CatalogRequest request = 1; }
 
 message PrivacySettings {
   string controller_name = 1;
