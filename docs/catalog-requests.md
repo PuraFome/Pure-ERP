@@ -10,6 +10,10 @@ lang: pt-BR
 
 Este documento fixa o escopo mínimo da Fase 5 do MVP. O catálogo público pode ser consultado sem conta; o formulário de solicitação só deve ser habilitado quando o tenant tiver aviso de privacidade e prazo de retenção configurados. Até a implementação e a revisão operacional desses valores, o catálogo permanece somente para consulta.
 
+## Estado da implementação
+
+O pacote `internal/ratelimit` fornece contadores atômicos no CockroachDB compartilhados entre pools e namespaces. O fluxo de autenticação já usa esse pacote, e `TestAllowIsSharedAcrossPoolsDB` verifica o limite com dois pools independentes. O formulário público ainda não está ligado ao limitador e permanece desabilitado; não interpretar a base compartilhada como aceite de solicitações já disponível.
+
 ## Fluxo do cliente
 
 - A solicitação é permitida apenas para produto ativo, publicado e sem disponibilidade, pertencente ao tenant ativo resolvido pelo slug público.
