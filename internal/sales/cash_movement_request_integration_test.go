@@ -9,7 +9,10 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
+	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -150,6 +153,32 @@ func TestCashMovementRequestDB(t *testing.T) {
 	own, err := store.ListRequests(ctx, otherTenant, sessionID, adminID, true)
 	if err != nil || len(own) != 0 {
 		t.Fatalf("foreign tenant listed own request=%#v err=%v", own, err)
+	}
+	foreignDecisionService := newCashSessionService(cashRegisterTestAuth{principal: auth.Principal{
+		UserID: adminID, TenantID: scope, Roles: []string{"admin"},
+	}}, store)
+	foreignDecision, err := foreignDecisionService.DecideCashMovementRequest(ctx, connect.NewRequest(&stockv1.DecideCashMovementRequestRequest{
+		RequestId: foreignRequest.ID, Approve: true,
+		IdempotencyKey: "99999999-9999-4999-8999-999999999999",
+	}))
+	if connect.CodeOf(err) != connect.CodeNotFound || foreignDecision != nil {
+		t.Fatalf("cross-tenant decision response=%#v err=%v, want not found", foreignDecision, err)
+	}
+	foreignAfterAttack, err := store.ListRequests(ctx, otherTenant, foreignSessionID, adminID, true)
+	if err != nil || len(foreignAfterAttack) != 1 || foreignAfterAttack[0].ID != foreignRequest.ID || foreignAfterAttack[0].Status != "pending" {
+		t.Fatalf("foreign request after cross-tenant decision=%#v err=%v", foreignAfterAttack, err)
+	}
+	if err := db.WithTenant(ctx, otherTenant, func(tx pgx.Tx) error {
+		var movementCount int
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM cash_movements WHERE tenant_id = $1 AND session_id = $2`, foreignTenantID, foreignSessionID).Scan(&movementCount); err != nil {
+			return err
+		}
+		if movementCount != 0 {
+			return fmt.Errorf("cross-tenant decision created %d cash movements", movementCount)
+		}
+		return nil
+	}); err != nil {
+		t.Fatalf("verify foreign cash ledger after cross-tenant decision: %v", err)
 	}
 	if _, err := store.Close(ctx, scope, sellerID, sessionID, 10000); connect.CodeOf(err) != connect.CodeFailedPrecondition {
 		t.Fatalf("close while pending=%v", err)
