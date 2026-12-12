@@ -113,7 +113,14 @@ func (s *IdentityService) GetCurrentTermsDocument(ctx context.Context, req *conn
 	if err != nil {
 		return nil, err
 	}
-	document, err := s.terms.document(req.Msg.GetLocale())
+	locale, err := s.tenantDefaultLocale(ctx, principal)
+	if err != nil {
+		return nil, internalError()
+	}
+	if req.Msg.GetLocale() != locale {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("o idioma solicitado não corresponde ao idioma padrão da loja"))
+	}
+	document, err := s.terms.document(locale)
 	if errors.Is(err, errTermsUnavailable) {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("termos atuais não foram publicados"))
 	}
@@ -135,7 +142,14 @@ func (s *IdentityService) AcceptTermsDocument(ctx context.Context, req *connect.
 	if err != nil {
 		return nil, err
 	}
-	document, err := s.terms.document(req.Msg.GetLocale())
+	locale, err := s.tenantDefaultLocale(ctx, principal)
+	if err != nil {
+		return nil, internalError()
+	}
+	if req.Msg.GetLocale() != locale {
+		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("o idioma solicitado não corresponde ao idioma padrão da loja"))
+	}
+	document, err := s.terms.document(locale)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("documento de termos indisponível"))
 	}
@@ -196,37 +210,32 @@ func (s *IdentityService) requireTermsAcceptance(ctx context.Context, principal 
 	if !s.terms.enabled() {
 		return nil
 	}
-	var accepted []struct {
-		locale string
-		hash   []byte
+	locale, err := s.tenantDefaultLocale(ctx, principal)
+	if err != nil {
+		return internalError()
 	}
+	document, err := s.terms.document(locale)
+	if err != nil {
+		return connect.NewError(connect.CodeFailedPrecondition, errors.New("aceite da versão atual dos termos obrigatório"))
+	}
+	var accepted bool
 	if err := s.tenantDB.WithTenant(ctx, principal.TenantID, func(tx pgx.Tx) error {
-		rows, err := tx.Query(ctx, `SELECT locale,document_sha256 FROM terms_acceptances WHERE tenant_id=$1 AND user_id=$2 AND terms_version=$3`, string(principal.TenantID), principal.UserID, s.terms.Version)
-		if err != nil {
-			return err
-		}
-		defer rows.Close()
-		for rows.Next() {
-			var record struct {
-				locale string
-				hash   []byte
-			}
-			if err := rows.Scan(&record.locale, &record.hash); err != nil {
-				return err
-			}
-			accepted = append(accepted, record)
-		}
-		return rows.Err()
+		return tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM terms_acceptances WHERE tenant_id=$1 AND user_id=$2 AND terms_version=$3 AND locale=$4 AND document_sha256=$5)`, string(principal.TenantID), principal.UserID, document.version, locale, document.hash[:]).Scan(&accepted)
 	}); err != nil {
 		return internalError()
 	}
-	for _, record := range accepted {
-		document, err := s.terms.document(record.locale)
-		if err == nil && len(record.hash) == len(document.hash) && string(record.hash) == string(document.hash[:]) {
-			return nil
-		}
+	if accepted {
+		return nil
 	}
 	return connect.NewError(connect.CodeFailedPrecondition, errors.New("aceite da versão atual dos termos obrigatório"))
+}
+
+func (s *IdentityService) tenantDefaultLocale(ctx context.Context, principal Principal) (string, error) {
+	var locale string
+	err := s.tenantDB.WithTenant(ctx, principal.TenantID, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT default_locale FROM company_settings WHERE tenant_id=$1`, string(principal.TenantID)).Scan(&locale)
+	})
+	return locale, err
 }
 
 func (s *IdentityService) hasAcceptedTerms(ctx context.Context, principal Principal, document termsDocument) (bool, error) {

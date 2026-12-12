@@ -181,6 +181,9 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(termsPath), 0o700); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(filepath.Dir(termsPath), "en-GB.md"), []byte("Alternate locale terms fixture."), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	termsContent := "Approved terms supplied by integration fixture."
 	if err := os.WriteFile(termsPath, []byte(termsContent), 0o600); err != nil {
 		t.Fatal(err)
@@ -195,6 +198,19 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	}
 	if _, err := termsService.Authenticate(ctx, identityRequest.Header()); connect.CodeOf(err) != connect.CodeFailedPrecondition {
 		t.Fatalf("business authentication before terms acceptance = %v, want failed precondition", err)
+	}
+	wrongLocaleRequest := connect.NewRequest(&stockv1.GetCurrentTermsDocumentRequest{Locale: "en-GB"})
+	wrongLocaleRequest.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
+	if _, err := termsService.GetCurrentTermsDocument(ctx, wrongLocaleRequest); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("get terms in non-default locale = %v, want failed precondition", err)
+	}
+	wrongLocaleAcceptance := connect.NewRequest(&stockv1.AcceptTermsDocumentRequest{Version: "v1", Locale: "en-GB", Sha256: ""})
+	wrongLocaleAcceptance.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
+	if _, err := termsService.AcceptTermsDocument(ctx, wrongLocaleAcceptance); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("accept terms in non-default locale = %v, want failed precondition", err)
+	}
+	if _, err := termsService.Authenticate(ctx, identityRequest.Header()); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("non-default locale acceptance must not unblock business authentication = %v, want failed precondition", err)
 	}
 	documentRequest := connect.NewRequest(&stockv1.GetCurrentTermsDocumentRequest{Locale: "pt-PT"})
 	documentRequest.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
