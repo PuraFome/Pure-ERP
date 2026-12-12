@@ -8,7 +8,7 @@ lang: en-GB
 
 # Public catalogue request contract
 
-This page describes the minimum request flow in MVP phase 5. The public catalogue is available without an account. Its request form is shown only after the tenant has configured a privacy notice and a retention period.
+This page records the implementation of MVP phase 5. The public catalogue is available without an account. Its request form is shown only after the tenant has configured a privacy notice and a retention period.
 
 ## Customer flow
 
@@ -26,4 +26,6 @@ The PostgreSQL-compatible rate limiter applies five requests per tenant and netw
 
 The tenant administrator chooses the retention period; there is no default. After a request is closed or canceled and its retention deadline passes, the service removes the name, contact details and payload fingerprint derived from them. A hash of the random idempotency key remains so a retry cannot create a duplicate without retaining customer details.
 
-The implementation is covered by CockroachDB tests for tenant isolation, CSRF, rate limiting, idempotency, role checks, transitions and retention. The public catalog and internal queue are localized in 25 interface locales. Production privacy/legal review and production backup proof remain separate launch gates.
+The implementation is covered by Docker unit, Playwright and CockroachDB tests for tenant isolation, CSRF, rate limiting, idempotency, role checks, transitions and retention. The local backup/restore drill covers all 35 public tables. The public catalogue and internal queue are localized in 25 interface locales. Production privacy/legal review, trusted proxy configuration and production backup proof remain separate launch gates.
+
+Expired rate-limit counters must be pruned periodically to bound table growth. Network origin uses the connection address unless the deployment explicitly configures trusted proxies; arbitrary forwarded headers are not trusted.

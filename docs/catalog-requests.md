@@ -8,13 +8,13 @@ lang: pt-BR
 
 # Contrato do fluxo de solicitações
 
-Este documento fixa o escopo mínimo da Fase 5 do MVP. O catálogo público pode ser consultado sem conta; o formulário de solicitação só deve ser habilitado quando o tenant tiver aviso de privacidade e prazo de retenção configurados. Até a implementação e a revisão operacional desses valores, o catálogo permanece somente para consulta.
+Este documento registra a implementação da Fase 5 do MVP. O catálogo público pode ser consultado sem conta; o formulário de solicitação só é habilitado quando o tenant tiver aviso de privacidade e prazo de retenção configurados. Sem essas configurações, permanece somente para consulta.
 
 ## Estado da implementação
 
 O fluxo de privacidade, envio e fila foi implementado nas rotas `/settings/privacy`, `/store/{slug}` e `/catalog/requests`. `PrivacyService` é exclusivo de Admin; a fila permite Admin e Estoque. O pacote `internal/ratelimit` fornece contadores atômicos no CockroachDB compartilhados entre pools e namespaces; o envio público aplica cinco pedidos por tenant e origem de rede a cada 15 minutos. Replays idempotentes não consomem cota. O limite falha fechado se o banco estiver indisponível.
 
-O formulário só é exposto quando o aviso e a retenção estão configurados. O prazo não tem valor padrão; Admin pode limpar a configuração para desligar os pedidos. Finalizar testes E2E, repetição do backup/restauração após a migration 000029 e CI é necessário antes de considerar coberta a etapa.
+O formulário só é exposto quando o aviso e a retenção estão configurados. O prazo não tem valor padrão; Admin pode limpar a configuração para desligar os pedidos. Suíte Playwright, testes unitários e de integração no Docker e backup/restauração após a migration 000029 passaram; cada push executa os gates do CI. A revisão operacional do aviso e do prazo continua sendo responsabilidade de cada tenant.
 
 ## Fluxo do cliente
 
@@ -25,7 +25,7 @@ O formulário só é exposto quando o aviso e a retenção estão configurados. 
 - Se o tenant não tiver controlador, URL/versão do aviso e prazo de retenção válidos, a API não aceita pedidos e a tela não oferece o formulário.
 - A configuração de privacidade pertence ao tenant e não tem prazo padrão. Admin define o prazo de retenção; sem um valor salvo, a submissão segue bloqueada.
 
-## Integração prevista
+## Integração
 
 O envio público será `POST /public/catalog/{slug}/requests`, ao lado da consulta REST atual. Ele usará CSRF de mesma origem e o limitador compartilhado em `internal/ratelimit`. A fila e as transições serão métodos do serviço Connect autenticado de catálogo, com autorização Admin/Estoque e isolamento pelo tenant da sessão. As configurações de aviso e retenção serão administradas em rota interna própria.
 
@@ -37,6 +37,7 @@ Admin e estoque podem consultar e atualizar solicitações do próprio tenant; v
 
 - O limite de envio deve ser compartilhado entre instâncias e persistido no CockroachDB; limites em memória de processo não atendem ao requisito.
 - O rate limit deve agrupar por tenant e origem de rede sem armazenar endereço IP em claro. Respostas públicas não devem revelar cadastro, estado interno ou existência de outro tenant.
+- Contadores de janelas expiradas devem ser removidos periodicamente para limitar o crescimento da tabela. A origem de rede deve vir da conexão ou de proxy explicitamente confiável; cabeçalhos encaminhados arbitrários não podem ser aceitos.
 - A fila usa RLS forçada e o tenant da sessão autenticada em todas as operações internas. O slug do catálogo é a única origem do tenant no envio público.
 - Cada solicitação conserva a referência à versão do aviso exibido, o prazo configurado e a data final de retenção. Ao fim do prazo, um processo remove nome, contato e qualquer hash derivado desses dados; métricas agregadas sem esses dados podem permanecer.
 - O prazo exato é configuração do tenant e precisa de aprovação do responsável de privacidade antes da habilitação. Não definir um prazo global por código sem essa aprovação.
@@ -53,4 +54,4 @@ Admin e estoque podem consultar e atualizar solicitações do próprio tenant; v
 8. Expiração remove os dados pessoais conforme o prazo aprovado e deixa a fila operacional coerente.
 9. O fluxo público e a fila são acessíveis e têm mensagens nos 25 locales suportados.
 
-O teste local demonstra comportamento e isolamento no CockroachDB de desenvolvimento; habilitar o formulário para clientes ainda exige aprovação do aviso e retenção, configuração de operação antiabuso e revisão do responsável pelo piloto.
+O teste local demonstra comportamento e isolamento no CockroachDB de desenvolvimento; habilitar o formulário para clientes exige configurar e aprovar o aviso e a retenção, além de revisar a operação antiabuso para o proxy e o ambiente do piloto.

@@ -54,7 +54,7 @@ The local backup/restore proof covers all 35 public tables, including migration 
 3. Returns and refunds: complete in the API and `/sales`; refund approval is administrative and capped at collected payments.
 4. Brazilian NFC-e: implement protected tax settings, accountant-validated product data, certificate/CSC handling, XML generation and signing, São Paulo homologation, SEFAZ authorization/consultation/rejection, XML/protocol storage, DANFE with QR code, cancellation and the state's permitted contingency.
 5. Other countries: `/sales` displays a translated notice that integrated fiscal issuance is in development; no issuance action is available.
-6. Public catalogue and restock: the no-account request form, shared database rate limit, privacy settings and internal tenant-isolated queue are implemented. Configure a notice and retention period per tenant before accepting requests.
+6. Public catalogue and restock: the no-account request form, shared database rate limit, privacy settings and internal tenant-isolated queue are implemented. Configure an approved notice and retention period per tenant before accepting requests; review proxy-aware rate-limit operation for the pilot deployment.
 7. Operations: reports, CSV import/export, invitations and password recovery are implemented; SMTP delivery requires production credentials and a sender domain.
 8. Launch gates: complete adversarial isolation coverage, manual accessibility and native translation reviews, production backup/restore, privacy/support/legal review and Brazilian fiscal homologation.
 
