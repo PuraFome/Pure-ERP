@@ -45,7 +45,7 @@ Returns can be partial or complete. Only items approved for resale return to sto
 
 The local Docker checks passed for Go, Angular and Playwright. The browser suite passed 67 tests; one real-API product flow was skipped because credentials were not configured. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation. CockroachDB integration tests cover concurrent stock receipts and sales, tenant isolation, CSV reports and imports, public catalog images, cash requests and inactive-tenant sessions.
 
-The local backup/restore proof covers all 33 public tables. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore, SMTP delivery and Brazilian NFC-e homologation also remain pending.
+The local backup/restore proof covers all 34 public tables. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore, SMTP delivery and Brazilian NFC-e homologation also remain pending.
 
 ## Current MVP plan
 
