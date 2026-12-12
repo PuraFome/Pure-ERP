@@ -5,6 +5,7 @@ import (
 	"log"
 	"time"
 
+	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
 	"github.com/PuraFome/Pure-ERP/internal/fiscal"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5"
@@ -64,22 +65,47 @@ type fiscalWorkerStore interface {
 	ListActiveFiscalTenants(context.Context) ([]tenant.ID, error)
 	ClaimNextFiscalSale(context.Context, tenant.ID, time.Duration) (*fiscalWorkItem, error)
 	FiscalReadinessError(context.Context, tenant.ID, string) (string, error)
+	MarkFiscalIssueStarted(context.Context, tenant.ID, string, string) error
 	RescheduleFiscalSale(context.Context, tenant.ID, string, string, string, time.Duration) error
+}
+
+type fiscalProvider interface {
+	Issue(context.Context, fiscalIssueRequest) (fiscalProviderOutcome, error)
+	Lookup(context.Context, string) (fiscalProviderOutcome, error)
+}
+
+type fiscalIssueRequest struct {
+	IdempotencyKey string
+	TotalMinor     int64
+}
+
+type fiscalProviderOutcome struct {
+	Kind         string
+	Reference    string
+	Protocol     string
+	TotalMinor   int64
+	ResponseCode string
+}
+
+type fiscalResultApplier interface {
+	Apply(context.Context, tenant.ID, string, fiscalResponse) (*stockv1.Sale, bool, error)
 }
 
 // FiscalWorker makes the durable pending-sale queue recoverable on process
 // restart. Until a verified issuer is configured, it validates readiness and
 // safely reschedules work rather than reporting a sale as issued.
 type FiscalWorker struct {
-	store  fiscalWorkerStore
-	logger *log.Logger
+	store    fiscalWorkerStore
+	provider fiscalProvider
+	results  fiscalResultApplier
+	logger   *log.Logger
 }
 
 func NewFiscalWorker(pool *pgxpool.Pool, db *tenant.DB, logger *log.Logger) *FiscalWorker {
 	if logger == nil {
 		logger = log.Default()
 	}
-	return &FiscalWorker{store: fiscalWorkerDB{pool: pool, sales: saleDB{db: db}}, logger: logger}
+	return &FiscalWorker{store: fiscalWorkerDB{pool: pool, sales: saleDB{db: db}}, results: fiscalResultDB{db: db}, logger: logger}
 }
 
 func (w *FiscalWorker) Run(ctx context.Context) {
@@ -118,18 +144,98 @@ func (w *FiscalWorker) ProcessOnce(ctx context.Context) error {
 			if item == nil {
 				break
 			}
-			errorCode, err := w.store.FiscalReadinessError(ctx, tenantID, item.SaleID)
-			if err != nil {
-				errorCode = "fiscal_state_unavailable"
-				w.logger.Printf("event=fiscal_worker_validation_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
+			errorCode := ""
+			if !item.IssueStarted {
+				errorCode, err = w.store.FiscalReadinessError(ctx, tenantID, item.SaleID)
+				if err != nil {
+					errorCode = "fiscal_state_unavailable"
+					w.logger.Printf("event=fiscal_worker_validation_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
+				}
 			}
-			if err := w.store.RescheduleFiscalSale(ctx, tenantID, item.SaleID, item.LeaseToken, errorCode, fiscalRetryDelay(item.Attempt)); err != nil {
-				w.logger.Printf("event=fiscal_worker_reschedule_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
-				break
+			if errorCode != "" && !(errorCode == "fiscal_emitter_unconfigured" && w.provider != nil) {
+				if err := w.reschedule(ctx, tenantID, item, errorCode); err != nil {
+					w.logger.Printf("event=fiscal_worker_reschedule_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
+					break
+				}
+				continue
+			}
+			if w.provider == nil || w.results == nil {
+				if err := w.reschedule(ctx, tenantID, item, "fiscal_emitter_unconfigured"); err != nil {
+					w.logger.Printf("event=fiscal_worker_reschedule_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
+					break
+				}
+				continue
+			}
+			outcome, callErr := w.callProvider(ctx, tenantID, item)
+			if callErr != nil {
+				if err := w.reschedule(ctx, tenantID, item, "fiscal_provider_ambiguous"); err != nil {
+					w.logger.Printf("event=fiscal_worker_reschedule_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
+					break
+				}
+				continue
+			}
+			if outcome.Kind == "processing" || outcome.Kind == "unknown" || outcome.Kind == "not_found" {
+				if err := w.reschedule(ctx, tenantID, item, "fiscal_provider_ambiguous"); err != nil {
+					w.logger.Printf("event=fiscal_worker_reschedule_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
+					break
+				}
+				continue
+			}
+			response, ok := fiscalResponseFromProvider(item, outcome)
+			if !ok {
+				if err := w.reschedule(ctx, tenantID, item, "fiscal_provider_invalid_result"); err != nil {
+					w.logger.Printf("event=fiscal_worker_reschedule_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
+					break
+				}
+				continue
+			}
+			if _, _, err := w.results.Apply(ctx, tenantID, item.SaleID, response); err != nil {
+				w.logger.Printf("event=fiscal_worker_apply_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
+				if err := w.reschedule(ctx, tenantID, item, "fiscal_result_persistence_failed"); err != nil {
+					w.logger.Printf("event=fiscal_worker_reschedule_failed tenant_id=%s sale_id=%s error=%q", tenantID, item.SaleID, err.Error())
+					break
+				}
 			}
 		}
 	}
 	return nil
+}
+
+func (w *FiscalWorker) callProvider(ctx context.Context, tenantID tenant.ID, item *fiscalWorkItem) (fiscalProviderOutcome, error) {
+	if !item.IssueStarted {
+		if err := w.store.MarkFiscalIssueStarted(ctx, tenantID, item.SaleID, item.LeaseToken); err != nil {
+			return fiscalProviderOutcome{}, err
+		}
+		return w.provider.Issue(ctx, fiscalIssueRequest{IdempotencyKey: item.IdempotencyKey, TotalMinor: item.TotalMinor})
+	}
+	return w.provider.Lookup(ctx, item.IdempotencyKey)
+}
+
+func (w *FiscalWorker) reschedule(ctx context.Context, tenantID tenant.ID, item *fiscalWorkItem, errorCode string) error {
+	if err := w.store.RescheduleFiscalSale(ctx, tenantID, item.SaleID, item.LeaseToken, errorCode, fiscalRetryDelay(item.Attempt)); err != nil {
+		return err
+	}
+	return nil
+}
+
+func fiscalResponseFromProvider(item *fiscalWorkItem, outcome fiscalProviderOutcome) (fiscalResponse, bool) {
+	response := fiscalResponse{IdempotencyKey: item.IdempotencyKey, LeaseToken: item.LeaseToken}
+	switch outcome.Kind {
+	case "authorized":
+		response.Status = "issued"
+		response.Reference = outcome.Reference
+		response.Protocol = outcome.Protocol
+		total := outcome.TotalMinor
+		response.TotalMinor = &total
+	case "rejected":
+		response.Status = "rejected"
+		response.Reference = outcome.Reference
+		response.Protocol = outcome.Protocol
+		response.ResponseCode = outcome.ResponseCode
+	default:
+		return fiscalResponse{}, false
+	}
+	return response, true
 }
 
 type fiscalWorkerDB struct {
@@ -156,6 +262,10 @@ func (s fiscalWorkerDB) ListActiveFiscalTenants(ctx context.Context) ([]tenant.I
 
 func (s fiscalWorkerDB) ClaimNextFiscalSale(ctx context.Context, tenantID tenant.ID, lease time.Duration) (*fiscalWorkItem, error) {
 	return s.sales.ClaimNextFiscalSale(ctx, tenantID, lease)
+}
+
+func (s fiscalWorkerDB) MarkFiscalIssueStarted(ctx context.Context, tenantID tenant.ID, saleID, leaseToken string) error {
+	return s.sales.MarkFiscalIssueStarted(ctx, tenantID, saleID, leaseToken)
 }
 
 func (s fiscalWorkerDB) FiscalReadinessError(ctx context.Context, tenantID tenant.ID, saleID string) (string, error) {

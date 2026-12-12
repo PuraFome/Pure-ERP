@@ -200,6 +200,15 @@ func TestSaleCompleteDB(t *testing.T) {
 	if work.Attempt != 2 {
 		t.Fatalf("claim after lease expiry=%#v", work)
 	}
+	if err := store.MarkFiscalIssueStarted(ctx, tenant.ID(foreignTenantID), sale.Id, work.LeaseToken); !errors.Is(err, ErrFiscalWorkNotLeased) {
+		t.Fatalf("foreign tenant issue marker=%v", err)
+	}
+	if err := store.MarkFiscalIssueStarted(ctx, principal.TenantID, sale.Id, work.LeaseToken); err != nil {
+		t.Fatalf("mark fiscal issue started: %v", err)
+	}
+	if err := store.MarkFiscalIssueStarted(ctx, principal.TenantID, sale.Id, work.LeaseToken); !errors.Is(err, ErrFiscalWorkNotLeased) {
+		t.Fatalf("duplicate issue marker=%v, want ErrFiscalWorkNotLeased", err)
+	}
 	if err := store.RescheduleFiscalSale(ctx, principal.TenantID, sale.Id, staleLeaseToken, "stale_worker", time.Minute); !errors.Is(err, ErrFiscalWorkNotLeased) {
 		t.Fatalf("expired worker reschedule=%v", err)
 	}
@@ -216,7 +225,7 @@ func TestSaleCompleteDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	work = claimFiscalSaleEventually(t, store, ctx, principal.TenantID)
-	if work.Attempt != 3 {
+	if work.Attempt != 3 || !work.IssueStarted {
 		t.Fatalf("reclaimed fiscal work=%#v", work)
 	}
 	fiscalStore := fiscalResultDB{db: db}

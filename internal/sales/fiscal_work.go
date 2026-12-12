@@ -19,6 +19,7 @@ type fiscalWorkItem struct {
 	LeaseToken     string
 	TotalMinor     int64
 	Attempt        int64
+	IssueStarted   bool
 }
 
 // ClaimNextFiscalSale leases the oldest due sale for one tenant. The globally
@@ -39,8 +40,8 @@ func (s saleDB) ClaimNextFiscalSale(ctx context.Context, tenantID tenant.ID, lea
 			return err
 		}
 		var candidate fiscalWorkItem
-		err = tx.QueryRow(ctx, `UPDATE sales SET fiscal_lease_until=statement_timestamp()+$3::INTERVAL,fiscal_lease_token=gen_random_uuid(),fiscal_attempt_count=fiscal_attempt_count+1,fiscal_last_error_code=NULL WHERE tenant_id=$1 AND id=$2 AND fiscal_status='pending' RETURNING id::STRING,id::STRING,fiscal_lease_token::STRING,total_minor,fiscal_attempt_count`, string(tenantID), saleID, lease.String()).Scan(
-			&candidate.SaleID, &candidate.IdempotencyKey, &candidate.LeaseToken, &candidate.TotalMinor, &candidate.Attempt,
+		err = tx.QueryRow(ctx, `UPDATE sales SET fiscal_lease_until=statement_timestamp()+$3::INTERVAL,fiscal_lease_token=gen_random_uuid(),fiscal_attempt_count=fiscal_attempt_count+1,fiscal_last_error_code=NULL WHERE tenant_id=$1 AND id=$2 AND fiscal_status='pending' RETURNING id::STRING,id::STRING,fiscal_lease_token::STRING,total_minor,fiscal_attempt_count,fiscal_issue_started_at IS NOT NULL`, string(tenantID), saleID, lease.String()).Scan(
+			&candidate.SaleID, &candidate.IdempotencyKey, &candidate.LeaseToken, &candidate.TotalMinor, &candidate.Attempt, &candidate.IssueStarted,
 		)
 		if err != nil {
 			return err
@@ -49,6 +50,27 @@ func (s saleDB) ClaimNextFiscalSale(ctx context.Context, tenantID tenant.ID, lea
 		return nil
 	})
 	return item, err
+}
+
+// MarkFiscalIssueStarted durably fences a first issue attempt before any
+// external call. Once set, recovery must use Lookup and never Issue again.
+func (s saleDB) MarkFiscalIssueStarted(ctx context.Context, tenantID tenant.ID, saleID, leaseToken string) error {
+	if _, err := tenant.ParseID(saleID); err != nil {
+		return ErrInvalidFiscalRetry
+	}
+	if _, err := tenant.ParseID(leaseToken); err != nil {
+		return ErrInvalidFiscalRetry
+	}
+	return s.db.WithTenant(ctx, tenantID, func(tx pgx.Tx) error {
+		ct, err := tx.Exec(ctx, `UPDATE sales SET fiscal_issue_started_at=statement_timestamp() WHERE tenant_id=$1 AND id=$2 AND fiscal_status='pending' AND fiscal_lease_token=$3 AND fiscal_lease_until>statement_timestamp() AND fiscal_issue_started_at IS NULL`, string(tenantID), saleID, leaseToken)
+		if err != nil {
+			return err
+		}
+		if ct.RowsAffected() != 1 {
+			return ErrFiscalWorkNotLeased
+		}
+		return nil
+	})
 }
 
 // RescheduleFiscalSale releases a lease and schedules a retry after a transient
