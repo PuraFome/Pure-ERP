@@ -20,7 +20,7 @@ This page records the implementation of MVP phase 5. The public catalogue is ava
 
 ## Internal queue and data handling
 
-Administrators and stock staff can view and update requests for their own tenant; sales staff cannot access the queue. A request moves from `new` to `in_progress`, then to `closed` or `canceled`. Each transition records the actor, time and prior/new state in the tenant-scoped audit log. Requests do not change stock, sales or till totals.
+Administrators and stock staff can view and update requests for their own tenant; sales staff cannot access the queue. The queue can filter by status, product and received-date range (inclusive start, exclusive end), with pagination. A request moves from `new` to `in_progress`, then to `closed`, `no_forecast` or `canceled`. Staff can save an internal handling note; it is visible only in the authorized queue and is never exposed in the public catalogue or the data-subject export. Each transition records the actor, time and prior/new state in the tenant-scoped audit log. Requests do not change stock, sales or till totals.
 
 The PostgreSQL-compatible rate limiter applies five requests per tenant and network origin in a 15-minute window, shared between API instances. A database failure rejects a new request. Idempotent replays do not consume quota; reuse of a key with a different payload is rejected while the request data is retained.
 

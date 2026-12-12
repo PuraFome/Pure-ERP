@@ -31,7 +31,7 @@ O envio público será `POST /public/catalog/{slug}/requests`, ao lado da consul
 
 ## Fila interna
 
-Admin e estoque podem consultar e atualizar solicitações do próprio tenant; vendas não recebe acesso por esse fluxo. Cada pedido começa como `new`, pode passar para `in_progress` e termina como `closed` ou `canceled`. As mudanças registram ator, horário e estado anterior/novo em auditoria tenant-scoped. Nenhuma transição altera saldo, catálogo, caixa ou venda.
+Admin e estoque podem consultar e atualizar solicitações do próprio tenant; vendas não recebe acesso por esse fluxo. A fila permite filtrar por estado, produto e intervalo de datas de recebimento (início inclusivo, fim exclusivo), além de paginação. Cada pedido começa como `new`, pode passar para `in_progress` e termina como `closed`, `no_forecast` (“sem previsão”) ou `canceled`. A equipe pode guardar uma nota interna de atendimento; ela só é visível na fila autorizada e nunca aparece no catálogo público nem na exportação de dados do titular. As mudanças registram ator, horário e estado anterior/novo em auditoria tenant-scoped. Nenhuma transição altera saldo, catálogo, caixa ou venda.
 
 ## Abuso, isolamento e retenção
 
@@ -50,9 +50,10 @@ Admin e estoque podem consultar e atualizar solicitações do próprio tenant; v
 3. Requisição válida é persistida uma vez no tenant correto; reenvio idempotente não duplica o pedido.
 4. Um tenant não consegue listar, consultar, atualizar ou inferir solicitações de outro tenant.
 5. O limite continua aplicado através de reinício e entre duas instâncias da API.
-6. Apenas Admin/Estoque altera estado; a trilha de auditoria registra cada transição.
+6. Apenas Admin/Estoque altera estado ou nota interna; a trilha de auditoria registra cada transição.
 7. A conclusão não reserva saldo, altera estoque, cria venda nem envia mensagem externa.
 8. Expiração remove os dados pessoais conforme o prazo aprovado e deixa a fila operacional coerente.
 9. O fluxo público e a fila são acessíveis e têm mensagens nos 25 locales suportados.
+10. A fila filtra por estado, produto e datas de recebimento, e distingue “sem previsão” de concluído.
 
 O teste local demonstra comportamento e isolamento no CockroachDB de desenvolvimento; habilitar o formulário para clientes exige configurar e aprovar o aviso e a retenção, além de revisar a operação antiabuso para o proxy e o ambiente do piloto.
