@@ -20,6 +20,7 @@ Variáveis lidas pela API (a Compose de desenvolvimento fornece várias delas; `
 | --- | --- | --- |
 | `DATABASE_URL` | Conexão TLS da API com o banco usando role de runtime | Configurar com certificado/CA do ambiente e validar rotação |
 | `PUBLIC_ORIGIN` | Origem HTTPS usada para CSRF e links de conta | Deve apontar para o domínio final, sem curingas |
+| `TRUSTED_PROXY_CIDRS` | CIDRs das redes de proxy que podem fornecer `X-Forwarded-For` | Configurar somente os proxies de borda que sobrescrevem/acrescentam o endereço do cliente; vazio por padrão |
 | `MFA_ENCRYPTION_KEY` | Chave base64 de 32 bytes para proteger segredos MFA | Gerar fora do repositório, guardar em secret manager e planejar rotação/recuperação |
 | `SESSION_IDLE_TIMEOUT` | Limite de inatividade; padrão atual `12h` | Confirmar para o piloto e testar expiração |
 | `SESSION_ABSOLUTE_TIMEOUT` | Limite absoluto; padrão atual `168h` | Confirmar para o piloto e testar expiração |
