@@ -37,36 +37,48 @@ func TestPublicCatalogDB(t *testing.T) {
 	t.Cleanup(runtime.Close)
 
 	slug := fmt.Sprintf("public-test-%d", time.Now().UnixNano())
-	var tenantID string
+	foreignSlug := slug + "-foreign"
+	var tenantID, foreignTenantID string
 	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
 		t.Fatal(err)
 	}
-	var publicProductID, privateProductID, categoryID, locationID string
+	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, foreignSlug).Scan(&foreignTenantID); err != nil {
+		t.Fatal(err)
+	}
+	var publicProductID, privateProductID, foreignProductID, categoryID, locationID string
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cleanupCancel()
-		tx, err := migrator.Begin(cleanupCtx)
-		if err != nil {
-			t.Errorf("begin cleanup: %v", err)
-			return
-		}
-		defer tx.Rollback(cleanupCtx)
-		if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+tenantID+"'"); err != nil {
-			t.Errorf("set cleanup tenant: %v", err)
-			return
-		}
-		for _, table := range []string{"stock_balances", "products", "categories", "stock_locations", "company_settings"} {
-			if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", tenantID); err != nil {
-				t.Errorf("cleanup %s: %v", table, err)
+		for _, fixtureTenantID := range []string{tenantID, foreignTenantID} {
+			if fixtureTenantID == "" {
+				continue
+			}
+			tx, err := migrator.Begin(cleanupCtx)
+			if err != nil {
+				t.Errorf("begin cleanup: %v", err)
 				return
 			}
-		}
-		if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
-			t.Errorf("cleanup tenant: %v", err)
-			return
-		}
-		if err := tx.Commit(cleanupCtx); err != nil {
-			t.Errorf("commit cleanup: %v", err)
+			if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+fixtureTenantID+"'"); err != nil {
+				_ = tx.Rollback(cleanupCtx)
+				t.Errorf("set cleanup tenant: %v", err)
+				return
+			}
+			for _, table := range []string{"stock_balances", "products", "categories", "stock_locations", "company_settings"} {
+				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", fixtureTenantID); err != nil {
+					_ = tx.Rollback(cleanupCtx)
+					t.Errorf("cleanup %s: %v", table, err)
+					return
+				}
+			}
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, fixtureTenantID); err != nil {
+				_ = tx.Rollback(cleanupCtx)
+				t.Errorf("cleanup tenant: %v", err)
+				return
+			}
+			if err := tx.Commit(cleanupCtx); err != nil {
+				t.Errorf("commit cleanup: %v", err)
+				return
+			}
 		}
 	})
 
@@ -100,6 +112,24 @@ func TestPublicCatalogDB(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	foreignTx, err := migrator.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer foreignTx.Rollback(ctx)
+	if _, err := foreignTx.Exec(ctx, "SET LOCAL application_name = 'estoque."+foreignTenantID+"'"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := foreignTx.Exec(ctx, `INSERT INTO company_settings (tenant_id,company_name,country_code,region_code,default_locale,currency_code,timezone,fiscal_document_required) VALUES ($1,'Foreign public test','PT','11','pt-PT','EUR','Europe/Lisbon',false)`, foreignTenantID); err != nil {
+		t.Fatal(err)
+	}
+	if err := foreignTx.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,description,content_locale,sale_price,public_visible) VALUES ($1,gen_random_uuid(),'FOREIGN-ONLY','Produto de outra loja','Não deve vazar','pt-PT',42.00,true) RETURNING id::STRING`, foreignTenantID).Scan(&foreignProductID); err != nil {
+		t.Fatal(err)
+	}
+	if err := foreignTx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+
 	service := NewPublicService(migrator, runtime)
 	request := httptest.NewRequest("GET", "/public/catalog/"+slug, nil)
 	request.SetPathValue("slug", slug)
@@ -118,5 +148,33 @@ func TestPublicCatalogDB(t *testing.T) {
 	product := catalog.Products[0]
 	if product.ID != publicProductID || product.Name != "Café" || product.Category != "Bebidas" || product.Price != "18.90" || !product.Available {
 		t.Fatalf("public product = %#v", product)
+	}
+	if catalog.Products[0].ID == foreignProductID || catalog.Products[0].Name == "Produto de outra loja" {
+		t.Fatalf("foreign tenant product leaked into catalog: %#v", catalog.Products)
+	}
+
+	foreignRequest := httptest.NewRequest("GET", "/public/catalog/"+foreignSlug, nil)
+	foreignRequest.SetPathValue("slug", foreignSlug)
+	foreignResponse := httptest.NewRecorder()
+	service.ServeCatalog(foreignResponse, foreignRequest)
+	if foreignResponse.Code != 200 {
+		t.Fatalf("foreign catalog status = %d, body = %s", foreignResponse.Code, foreignResponse.Body.String())
+	}
+	var foreignCatalog PublicCatalog
+	if err := json.Unmarshal(foreignResponse.Body.Bytes(), &foreignCatalog); err != nil {
+		t.Fatal(err)
+	}
+	if foreignCatalog.Slug != foreignSlug || foreignCatalog.Currency != "EUR" || len(foreignCatalog.Products) != 1 || foreignCatalog.Products[0].ID != foreignProductID || foreignCatalog.Products[0].Name != "Produto de outra loja" || foreignCatalog.Products[0].Price != "42.00" {
+		t.Fatalf("foreign catalog = %#v", foreignCatalog)
+	}
+	if _, err := migrator.Exec(ctx, `UPDATE tenants SET status='suspended' WHERE id=$1`, foreignTenantID); err != nil {
+		t.Fatal(err)
+	}
+	suspendedRequest := httptest.NewRequest("GET", "/public/catalog/"+foreignSlug, nil)
+	suspendedRequest.SetPathValue("slug", foreignSlug)
+	suspendedResponse := httptest.NewRecorder()
+	service.ServeCatalog(suspendedResponse, suspendedRequest)
+	if suspendedResponse.Code != 404 {
+		t.Fatalf("suspended tenant catalog status = %d, body = %s; want 404", suspendedResponse.Code, suspendedResponse.Body.String())
 	}
 }
