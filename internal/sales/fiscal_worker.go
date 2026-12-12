@@ -165,7 +165,7 @@ func (s fiscalWorkerDB) FiscalReadinessError(ctx context.Context, tenantID tenan
 			return err
 		}
 		var productsClassified bool
-		if err := tx.QueryRow(ctx, `SELECT NOT EXISTS (SELECT 1 FROM sale_items si JOIN products p ON p.tenant_id=si.tenant_id AND p.id=si.product_id WHERE si.tenant_id=$1 AND si.sale_id=$2 AND (p.ncm_code IS NULL OR p.cfop_code IS NULL OR p.tax_situation_code IS NULL OR p.pis_tax_situation_code IS NULL OR p.cofins_tax_situation_code IS NULL))`, string(tenantID), saleID).Scan(&productsClassified); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT NOT EXISTS (SELECT 1 FROM sale_items si WHERE si.tenant_id=$1 AND si.sale_id=$2 AND (si.ncm_code IS NULL OR si.cfop_code IS NULL OR si.tax_situation_code IS NULL OR si.pis_tax_situation_code IS NULL OR si.cofins_tax_situation_code IS NULL))`, string(tenantID), saleID).Scan(&productsClassified); err != nil {
 			return err
 		}
 		errorCode = fiscalReadinessErrorCode(profile, productsClassified)

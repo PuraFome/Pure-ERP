@@ -97,7 +97,7 @@ func TestSaleCompleteDB(t *testing.T) {
 	if err := migrator.QueryRow(ctx, `INSERT INTO cash_sessions (tenant_id,register_id,opened_by,opening_float) VALUES ($1,$2,$3,1000) RETURNING id::STRING`, tenantID, registerID, sellerID).Scan(&sessionID); err != nil {
 		t.Fatal(err)
 	}
-	if err := migrator.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,content_locale,sale_price) VALUES ($1,gen_random_uuid(),'TEST-1','Test product','pt-BR',10.50) RETURNING id::STRING`, tenantID).Scan(&productID); err != nil {
+	if err := migrator.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,content_locale,sale_price,ncm_code,cfop_code,tax_situation_code,tax_origin,pis_tax_situation_code,cofins_tax_situation_code) VALUES ($1,gen_random_uuid(),'TEST-1','Test product','pt-BR',10.50,'12345678','5102','102',0,'01','49') RETURNING id::STRING`, tenantID).Scan(&productID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := migrator.Exec(ctx, `INSERT INTO stock_balances (tenant_id,location_id,product_id,quantity) VALUES ($1,$2,$3,5)`, tenantID, locationID, productID); err != nil {
@@ -123,15 +123,23 @@ func TestSaleCompleteDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	readinessCode, err = workerStore.FiscalReadinessError(ctx, principal.TenantID, sale.Id)
-	if err != nil || readinessCode != "fiscal_item_classification_incomplete" {
-		t.Fatalf("missing product classification readiness code=%q err=%v", readinessCode, err)
+	if err != nil || readinessCode != "fiscal_emitter_unconfigured" {
+		t.Fatalf("complete sale snapshot readiness code=%q err=%v", readinessCode, err)
 	}
-	if _, err := migrator.Exec(ctx, `UPDATE products SET ncm_code='12345678',cfop_code='5102',tax_situation_code='102',pis_tax_situation_code='01',cofins_tax_situation_code='49' WHERE tenant_id=$1 AND id=$2`, tenantID, productID); err != nil {
+	if _, err := migrator.Exec(ctx, `UPDATE products SET ncm_code='87654321',cfop_code='6102',tax_situation_code='500',tax_origin=1,pis_tax_situation_code='02',cofins_tax_situation_code='50' WHERE tenant_id=$1 AND id=$2`, tenantID, productID); err != nil {
 		t.Fatal(err)
 	}
 	readinessCode, err = workerStore.FiscalReadinessError(ctx, principal.TenantID, sale.Id)
 	if err != nil || readinessCode != "fiscal_emitter_unconfigured" {
-		t.Fatalf("ready data without issuer readiness code=%q err=%v", readinessCode, err)
+		t.Fatalf("editing product changed sale readiness code=%q err=%v", readinessCode, err)
+	}
+	var ncmSnapshot, cfopSnapshot, taxSnapshot, pisSnapshot, cofinsSnapshot string
+	var originSnapshot int32
+	if err := migrator.QueryRow(ctx, `SELECT ncm_code,cfop_code,tax_situation_code,tax_origin,pis_tax_situation_code,cofins_tax_situation_code FROM sale_items WHERE tenant_id=$1 AND sale_id=$2 AND product_id=$3`, tenantID, sale.Id, productID).Scan(&ncmSnapshot, &cfopSnapshot, &taxSnapshot, &originSnapshot, &pisSnapshot, &cofinsSnapshot); err != nil {
+		t.Fatal(err)
+	}
+	if ncmSnapshot != "12345678" || cfopSnapshot != "5102" || taxSnapshot != "102" || originSnapshot != 0 || pisSnapshot != "01" || cofinsSnapshot != "49" {
+		t.Fatalf("sale fiscal snapshot changed with product: ncm=%q cfop=%q tax=%q origin=%d pis=%q cofins=%q", ncmSnapshot, cfopSnapshot, taxSnapshot, originSnapshot, pisSnapshot, cofinsSnapshot)
 	}
 	replayedSale, replayed, err := store.Complete(ctx, principal, sessionID, key, items, prices, "BRL", payments)
 	if err != nil || !replayed || replayedSale.Id != sale.Id {

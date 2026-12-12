@@ -192,6 +192,9 @@ type saleDB struct{ db *tenant.DB }
 
 type saleProduct struct {
 	ID, SKU, Name, UnitPrice string
+	NCM, CFOP, TaxCode       string
+	PISCode, COFINSCode      string
+	TaxOrigin                *int32
 	Unit                     string
 	Active                   bool
 	Available                int64
@@ -252,7 +255,7 @@ func (s saleDB) Complete(ctx context.Context, principal auth.Principal, sessionI
 		priced := make([]PricedSaleItem, 0, len(items))
 		for _, item := range items {
 			var product saleProduct
-			if err := tx.QueryRow(ctx, `SELECT id::STRING, sku, name, sale_price::STRING, unit, active FROM products WHERE tenant_id = $1 AND id = $2 FOR UPDATE`, string(principal.TenantID), item.ProductID).Scan(&product.ID, &product.SKU, &product.Name, &product.UnitPrice, &product.Unit, &product.Active); err != nil {
+			if err := tx.QueryRow(ctx, `SELECT id::STRING, sku, name, sale_price::STRING, unit, active, COALESCE(ncm_code,''),COALESCE(cfop_code,''),COALESCE(tax_situation_code,''),tax_origin,COALESCE(pis_tax_situation_code,''),COALESCE(cofins_tax_situation_code,'') FROM products WHERE tenant_id = $1 AND id = $2 FOR UPDATE`, string(principal.TenantID), item.ProductID).Scan(&product.ID, &product.SKU, &product.Name, &product.UnitPrice, &product.Unit, &product.Active, &product.NCM, &product.CFOP, &product.TaxCode, &product.TaxOrigin, &product.PISCode, &product.COFINSCode); err != nil {
 				return err
 			}
 			if err := tx.QueryRow(ctx, `SELECT quantity FROM stock_balances WHERE tenant_id = $1 AND product_id = $2 FOR UPDATE`, string(principal.TenantID), item.ProductID).Scan(&product.Available); errors.Is(err, pgx.ErrNoRows) {
@@ -305,7 +308,7 @@ func (s saleDB) Complete(ctx context.Context, principal auth.Principal, sessionI
 			if !lineTotal.IsInt64() {
 				return ErrInvalidPrice
 			}
-			if _, err := tx.Exec(ctx, `INSERT INTO sale_items (tenant_id,sale_id,product_id,sku,product_name,quantity,unit_price,line_total_minor) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, string(principal.TenantID), saleID, product.ID, product.SKU, product.Name, items[i].Quantity, product.UnitPrice, lineTotal.Int64()); err != nil {
+			if _, err := tx.Exec(ctx, `INSERT INTO sale_items (tenant_id,sale_id,product_id,sku,product_name,quantity,unit_price,line_total_minor,ncm_code,cfop_code,tax_situation_code,tax_origin,pis_tax_situation_code,cofins_tax_situation_code) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NULLIF($9,''),NULLIF($10,''),NULLIF($11,''),$12,NULLIF($13,''),NULLIF($14,''))`, string(principal.TenantID), saleID, product.ID, product.SKU, product.Name, items[i].Quantity, product.UnitPrice, lineTotal.Int64(), product.NCM, product.CFOP, product.TaxCode, product.TaxOrigin, product.PISCode, product.COFINSCode); err != nil {
 				return err
 			}
 			ct, err := tx.Exec(ctx, `UPDATE stock_balances SET quantity = quantity - $3, updated_at = now() WHERE tenant_id = $1 AND product_id = $2 AND quantity >= $3`, string(principal.TenantID), product.ID, items[i].Quantity)

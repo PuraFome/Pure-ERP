@@ -27,6 +27,10 @@ O cadastro de produto oferece campos opcionais, sem defaults, para NCM, CFOP, or
 
 A página administrativa `/settings/fiscal-profile` registra CNPJ (como texto alfanumérico), inscrição estadual, CRT, endereço fiscal, série e ambiente NFC-e por tenant. Os campos permanecem opcionais, sem valores presumidos, e não contêm certificado, chave privada ou CSC. Salvar o perfil não habilita emissão; a validação final e a homologação seguem obrigatórias.
 
+Cada venda fiscal precisa guardar, junto aos itens e na mesma transação, uma cópia da classificação fiscal do produto vigente na confirmação da venda: NCM, CFOP, CST/CSOSN, origem, CST de PIS e CST de COFINS. A fila de emissão e o futuro payload usam esse snapshot, nunca os campos atuais do cadastro do produto. Se algum campo não tiver sido informado, o snapshot permanece incompleto e a emissão fica bloqueada; editar o produto depois não altera a venda já registrada.
+
+A migração não preenche snapshots de vendas existentes usando o cadastro atual, pois isso inventaria dados históricos. Vendas pendentes anteriores à migração continuam bloqueadas até que seus dados fiscais sejam revisados e regularizados por um fluxo administrativo explícito.
+
 O mínimo de configuração da empresa inclui identificação/inscrição estadual, endereço fiscal, regime, série/ambiente e certificado digital aceito pelo fluxo. O mínimo por item inclui NCM, CFOP e tributação aplicável, além de origem quando exigida pelo leiaute. Não exigir CSC para QR Code v3 em emissão normal; só armazená-lo se o modo efetivamente homologado exigir. Confirmar os campos e regras finais com o contador e o XSD vigente antes de habilitar emissão.
 
 Certificado, chave privada e eventual CSC são segredos: cifrar em repouso com chave operacional própria, mascarar na interface, não registrar em logs, restringir acesso a admins autorizados e permitir rotação. A chave de criptografia não pode depender de credencial de teste.
@@ -58,7 +62,7 @@ Antes de homologar e publicar, verificar as versões efetivas das Notas Técnica
 
 ## Estado implementado
 
-O cadastro atual já mantém `sales.fiscal_status=pending` na mesma transação que conclui a venda, atualiza estoque e caixa. O worker percorre tenants ativos, reclama as vendas com lease, verifica o perfil e a classificação dos itens e agenda retries com códigos de erro seguros. Enquanto não houver emissor homologado configurado, não faz chamada externa e não marca a venda como emitida. O token de lease impede que uma resposta atrasada sobrescreva o resultado atual. Respostas fiscais idempotentes atualizam o estado e o contador do caixa; após cancelamento, a devolução integral dos itens e o reembolso total aprovado registram a reversão comercial uma única vez e só então liberam o fechamento. Certificado, integração com emissor e homologação continuam pendentes.
+O cadastro atual já mantém `sales.fiscal_status=pending` na mesma transação que conclui a venda, atualiza estoque e caixa. A venda captura NCM, CFOP, CST/CSOSN, origem e CST de PIS/COFINS em `sale_items`; readiness consulta somente esse snapshot, sem depender de alterações posteriores no cadastro do produto. O worker percorre tenants ativos, reclama as vendas com lease, verifica o perfil e o snapshot fiscal e agenda retries com códigos de erro seguros. Enquanto não houver emissor homologado configurado, não faz chamada externa e não marca a venda como emitida. O token de lease impede que uma resposta atrasada sobrescreva o resultado atual. Respostas fiscais idempotentes atualizam o estado e o contador do caixa; após cancelamento, a devolução integral dos itens e o reembolso total aprovado registram a reversão comercial uma única vez e só então liberam o fechamento. Certificado, integração com emissor e homologação continuam pendentes.
 
 ## Gates de aceite
 
