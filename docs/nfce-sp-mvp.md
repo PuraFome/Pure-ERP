@@ -41,6 +41,15 @@ Certificado, chave privada e eventual CSC são segredos: cifrar em repouso com c
 
 O adaptador deve ser uma fronteira substituível (`emitir`, `consultar`, `cancelar`); regras fiscais e SOAP/XML não devem ser embutidos nos handlers de vendas. Não implementar XMLDSig nem composição visual de QR Code manualmente. Antes de selecionar dependência, verificar suporte ao leiaute atual, assinatura, XSD, licença compatível e atividade de manutenção. A biblioteca GoNFE avaliada declara NFC-e/QR Code versão 2; não adotá-la sem suporte validado ao QR Code v3 exigido no piloto.
 
+### Avaliação de provedor
+
+A API Openi/TWDocs é a candidata mais próxima verificada: a documentação descreve configuração por ambiente com QR Code v3, emissão síncrona, consulta pelo ID da nota e cancelamento. A própria documentação lista certificado A1, IE ativa e credenciamento na SEFAZ como pré-requisitos. Isso ainda não é aceite do provedor para o piloto: embora `cnpj_emitente` seja documentado como texto, não há declaração explícita de que a emissão NFC-e gere e transmita corretamente chave com CNPJ alfanumérico; a documentação pública consultada também não descreve uma chave idempotente para repetição da emissão. Antes de ativar chamadas, obter confirmação escrita dos dois pontos e provar em homologação a recuperação de timeout sem duplicidade.
+
+- [Configurar NFC-e e QR Code v3](https://developer.openi.com.br/docs/docs/endpoints/nfce/settings-nfce)
+- [Emitir NFC-e](https://developer.openi.com.br/docs/docs/endpoints/nfce/create-nfce)
+- [Consultar NFC-e](https://developer.openi.com.br/docs/docs/endpoints/nfce/get-nfce)
+- [Cancelar NFC-e](https://developer.openi.com.br/docs/docs/endpoints/nfce/cancel-nfce)
+
 No fluxo online do QR Code v3, a NT 2025.001 documenta a URL da UF com parâmetro `p` formado por chave de acesso, versão `3` e ambiente (`tpAmb`), sem parâmetro de assinatura. URL e host devem vir da configuração oficial de SP, nunca de entrada pública. A emissão offline e sua assinatura de QR Code ficam fora do piloto inicial.
 
 Validar a chave como estrutura de 44 caracteres segundo a NT 2026.004: o CNPJ embutido pode conter letras maiúsculas, e os demais segmentos seguem as regras próprias de cada campo. Não tratar a chave como 44 dígitos nem converter caracteres alfanuméricos em zeros. A validação usada pelo QR Code e pelo armazenamento de resultados fiscais deve ser a mesma; divergência entre esses pontos pode aceitar a URL e depois rejeitar a resposta SEFAZ. O cálculo e a validação do dígito verificador devem ser feitos pela biblioteca fiscal escolhida e comprovados com vetores oficiais.
