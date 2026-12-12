@@ -96,3 +96,49 @@ test('public catalogue passes WCAG 2.2 A/AA scans in both locales and themes', a
     await scan(page, '/store/loja-demo', locale, theme);
   }
 });
+
+test('critical inventory, sales, and public catalogue flows reflow at the supported viewport matrix', async ({ page }) => {
+  await signIn(page);
+  const publicPage = await page.context().newPage();
+  await mockIdentityApi(publicPage, AuthenticationStep.AUTHENTICATED);
+  await publicPage.route('**/api/stock.v1.IdentityService/GetCurrentIdentity', route => route.fulfill({
+    status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'unauthenticated', message: 'unauthenticated' }),
+  }));
+  await publicPage.route('**/api/public/catalog/loja-demo', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ slug: 'loja-demo', currency: 'BRL', products: [
+      { id: 'published-1', name: 'Café', description: 'Torra média', category: 'Bebidas', price: '18.90', available: true },
+    ] }),
+  }));
+
+  const viewports = [
+    { width: 390, height: 844 },
+    { width: 768, height: 1024 },
+    { width: 1440, height: 900 },
+    // 640 CSS px approximates a 1280 px viewport at 200% zoom and WCAG reflow.
+    { width: 640, height: 450 },
+  ];
+
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await publicPage.setViewportSize(viewport);
+
+    await page.goto('/inventory');
+    await expect(page.getByRole('heading', { name: 'Estoque' })).toBeVisible();
+    await expect(page.getByTestId('select-product-1')).toBeVisible();
+    await expect(page.getByTestId('record-movement')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `inventory at ${viewport.width}px`).toBe(true);
+
+    await page.goto('/sales');
+    await expect(page.getByRole('heading', { name: 'Vendas', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Adicionar', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `sales at ${viewport.width}px`).toBe(true);
+
+    await publicPage.goto('/store/loja-demo');
+    await expect(publicPage.getByRole('heading', { name: 'Catálogo' })).toBeVisible();
+    await expect(publicPage.getByRole('heading', { name: 'Café' })).toBeVisible();
+    expect(await publicPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `public catalogue at ${viewport.width}px`).toBe(true);
+  }
+  await publicPage.close();
+});

@@ -47,6 +47,8 @@
 .topbar-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.75rem;
 }
 
@@ -231,7 +233,7 @@ h2 {
   font-size: clamp(2rem, 5vw, 4rem);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .topbar {
     align-items: flex-start;
     flex-direction: column;
