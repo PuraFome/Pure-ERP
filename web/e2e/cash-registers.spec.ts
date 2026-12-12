@@ -36,7 +36,11 @@ test('route /settings/cash-registers creates, edits, deactivates and reactivates
   await page.getByTestId('new-cash-register').click();
   await expect(page.getByText('Caixa lateral', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Editar Caixa lateral' }).click();
-  await page.getByLabel(getCashRegisterMessage('pt-BR', 'name')).fill('Caixa do fundo');
+  const registerName = page.getByLabel(getCashRegisterMessage('pt-BR', 'name'));
+  await expect(registerName).toHaveValue('Caixa lateral');
+  await registerName.fill('Caixa do fundo');
+  await registerName.press('Tab');
+  await expect(registerName).toHaveValue('Caixa do fundo');
   await page.getByRole('button', { name: 'Salvar alterações' }).click();
   await expect(page.getByText('Caixa do fundo', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Inativar Caixa do fundo' }).click();
