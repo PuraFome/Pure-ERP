@@ -51,7 +51,7 @@ O rollback da imagem não reverte automaticamente schema nem dados. Cada migraç
 - Abrir sessões em terminais diferentes deve funcionar; uma segunda sessão no mesmo terminal deve ser recusada.
 - Solicitação de suprimento/retirada pendente bloqueia fechamento até decisão do admin.
 - Reembolso pendente bloqueia fechamento; a reversão integral aprovada só é permitida após cancelamento fiscal confirmado, quando emissão estiver habilitada.
-- Fora de integração fiscal ativa, a venda não apresenta recibo fiscal nem ação de emissão. Para o piloto brasileiro, manter as vendas pendentes e o caixa bloqueado até a homologação fiscal descrita em [NFC-e de São Paulo](nfce-sp-mvp.md).
+- A demonstração `/fiscal-demo` contém apenas dados fictícios e não transmite documentos. Como NFC-e real está fora do MVP atual, não usar este sistema para vendas produtivas no Brasil nem tratar recibos como documentos fiscais; operação fiscal exige uma fase separada de homologação descrita em [NFC-e de São Paulo](nfce-sp-mvp.md). Com o worker fiscal sem emissor, vendas podem continuar pendentes e bloquear o fechamento do caixa.
 - Exportações CSV são verificadas por perfil e período; dados de outra empresa nunca aparecem.
 - Reiniciar o processo da API (que inicia o worker fiscal em uma goroutine) não pode perder vendas, movimentos ou pendências; backup é restaurado em ambiente isolado.
 
@@ -71,7 +71,7 @@ O rollback da imagem não reverte automaticamente schema nem dados. Cada migraç
 - Aprovar RPO/RTO, retenção, alertas, responsabilidade de plantão e teste de restauração no ambiente real.
 - Definir recuperação/rotação da chave MFA e gestão de segredos/certificados fiscais.
 - Configurar probes da plataforma para usar `GET /healthz` como liveness e `GET /readyz` como readiness, verificando timeout e comportamento durante indisponibilidade real do banco.
-- Obter aprovação do contador para perfil e classificação fiscal; escolher emissor e provar NFC-e em homologação sem duplicidade.
+- Para uma operação brasileira que exija documento fiscal, obter aprovação do contador para perfil e classificação fiscal; escolher emissor e provar NFC-e em homologação sem duplicidade. Esse item é externo ao escopo do MVP de software aprovado.
 - Registrar evidências dos testes do roteiro, revisão manual de teclado/leitor de tela e aceite do proprietário.
 
-Até que esses itens tenham evidência, a aplicação permanece em estado de pré-piloto e o MVP não deve ser declarado concluído.
+Até que os itens operacionais tenham evidência, não liberar a aplicação para um piloto produtivo. Isso distingue a conclusão da implementação de software da prontidão para operar lojas. Homologação fiscal permanece um bloqueio específico para vendas que exijam emissão e está fora do MVP atual.

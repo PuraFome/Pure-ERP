@@ -4,13 +4,13 @@ Este documento registra a verificação automatizada e os gates manuais de acess
 
 ## Estado
 
-Em 12 de dezembro de 2026, axe-core passou em 17 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, acesso, relatórios e catálogo público, nos temas claro/pt-BR, escuro/en-GB e preferência escura do sistema no estoque. Ao incluir `/fiscal-demo`, o scan em tema escuro identificou contraste de 1,54:1 no selo “DEMO”; o estilo precisa ser corrigido e revalidado. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A execução E2E completa mais recente teve 79 aprovações e um teste de API real ignorado porque requer credenciais locais; os 100 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
+Em 12 de dezembro de 2026, axe-core passou em 19 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, demonstração fiscal, acesso, relatórios e catálogo público. A varredura da demo encontrou contraste insuficiente no selo “DEMO” em tema escuro; a cor foi ajustada para o token de superfície e a suíte de acessibilidade passou novamente. As rotas foram verificadas em claro/pt-BR e escuro/en-GB; o estoque também foi verificado com preferência escura do sistema. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A execução E2E completa mais recente teve 79 aprovações e um teste de API real ignorado porque requer credenciais locais; os 100 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
 
 A primeira execução de axe-core pelas rotas autenticadas e pelo catálogo público encontrou uma violação séria compartilhada: o link `.brand` definia `aria-label="Pure ERP"`, mas o nome não incluía o texto visível. O rótulo redundante foi removido.
 
 A primeira execução encontrou três problemas que foram corrigidos: contraste insuficiente do rosa primário no tema escuro, contraste de 4,17:1 no estado verde do estoque e divergência entre o texto visível “Editar” e o nome acessível localizado do botão. A execução final passou em todos os casos descritos acima. O link da marca também teve seu rótulo redundante removido após o primeiro scan.
 
-O teste automatizado deve cobrir as rotas principais de catálogo, estoque, caixa, vendas, demonstração fiscal, relatórios, acesso e catálogo público; temas claro e escuro; e os locales pt-BR e en-GB. Deve aguardar o carregamento dos dados da tela antes de avaliar o DOM. Violações WCAG 2.2 A/AA encontradas devem falhar o teste, com exceções documentadas e justificadas junto ao seletor afetado.
+O teste automatizado cobre as rotas principais de catálogo, estoque, caixa, vendas, demonstração fiscal, relatórios, acesso e catálogo público; temas claro e escuro; e os locales pt-BR e en-GB. Aguarda o carregamento dos dados da tela antes de avaliar o DOM. Violações WCAG 2.2 A/AA encontradas fazem o teste falhar, sem exceções silenciosas.
 
 ### Teclado e foco nos fluxos críticos
 
