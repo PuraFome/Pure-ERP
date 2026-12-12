@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/PuraFome/Pure-ERP/internal/ratelimit"
+	"github.com/PuraFome/Pure-ERP/internal/security"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -58,7 +59,7 @@ func (s *PublicService) SubmitCatalogRequest(w http.ResponseWriter, r *http.Requ
 		http.Error(w, "request unavailable", http.StatusServiceUnavailable)
 		return
 	}
-	remote := requestNetworkOrigin(r.RemoteAddr)
+	remote := security.ClientIP(r, s.trustedProxyCIDRs)
 	applyLimit := func() bool {
 		allowed, limitErr := ratelimit.Allow(r.Context(), s.pool, "public-catalog-request:v1", tenantID+":"+remote, publicRequestLimit, publicRequestWindow)
 		if limitErr != nil {

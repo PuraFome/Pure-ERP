@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -19,9 +20,16 @@ import (
 var publicSlugPattern = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$`)
 
 type PublicService struct {
-	pool     *pgxpool.Pool
-	tenantDB *tenant.DB
-	imageDir string
+	pool              *pgxpool.Pool
+	tenantDB          *tenant.DB
+	imageDir          string
+	trustedProxyCIDRs []netip.Prefix
+}
+
+// SetTrustedProxyCIDRs enables client address resolution for explicitly
+// trusted edge proxies. Configure it before the service starts serving.
+func (s *PublicService) SetTrustedProxyCIDRs(prefixes []netip.Prefix) {
+	s.trustedProxyCIDRs = append([]netip.Prefix(nil), prefixes...)
 }
 
 func NewPublicService(pool *pgxpool.Pool, tenantDB *tenant.DB) *PublicService {

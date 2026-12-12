@@ -66,6 +66,10 @@ func main() {
 	if publicOrigin == "" {
 		logger.Fatal("PUBLIC_ORIGIN é obrigatório para validar origens CSRF")
 	}
+	trustedProxyCIDRs, err := security.ParseTrustedProxyCIDRs(os.Getenv("TRUSTED_PROXY_CIDRS"))
+	if err != nil {
+		logger.Fatal("TRUSTED_PROXY_CIDRS inválida")
+	}
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
 		logger.Fatal("DATABASE_URL é obrigatório")
@@ -105,6 +109,7 @@ func main() {
 	catalogService := catalog.NewService(identity, tenant.Wrap(pool))
 	mux.Handle(stockv1connect.NewCatalogServiceHandler(catalogService))
 	publicCatalogService := catalog.NewPublicService(pool, tenant.Wrap(pool))
+	publicCatalogService.SetTrustedProxyCIDRs(trustedProxyCIDRs)
 	mux.HandleFunc("GET /public/catalog/{slug}", publicCatalogService.ServeCatalog)
 	mux.HandleFunc("POST /public/catalog/{slug}/requests", publicCatalogService.SubmitCatalogRequest)
 	mux.HandleFunc("GET /public/catalog/{slug}/images/{filename}", publicCatalogService.ServeCatalogImage)
