@@ -29,6 +29,43 @@ Variáveis lidas pela API (a Compose de desenvolvimento fornece várias delas; `
 
 `MIGRATOR_DATABASE_URL` e `INITIAL_ADMIN_PASSWORD` são usados pelas tarefas administrativas de migração e provisionamento; não devem ser disponibilizados à API nem mantidos em arquivos rastreados. Senhas, certificados, chaves privadas, tokens SMTP e URLs com credenciais nunca devem aparecer em logs, tickets ou capturas.
 
+### Configuração de mercado do tenant
+
+O provisionamento só aceita a combinação de país, locale padrão e moeda listada abaixo. Os valores formam uma matriz indivisível; códigos válidos individualmente não bastam. Esta versão usa um locale padrão por país. A interface pode ser usada nos 25 locales suportados, mas isso não muda o locale padrão da empresa nem a moeda dos dados financeiros.
+
+| País | Locale padrão | Moeda |
+| --- | --- | --- |
+| Áustria (AT) | `de-DE` | `EUR` |
+| Bélgica (BE) | `nl-NL` | `EUR` |
+| Bulgária (BG) | `bg-BG` | `EUR` |
+| Brasil (BR) | `pt-BR` | `BRL` |
+| Chipre (CY) | `el-GR` | `EUR` |
+| Chéquia (CZ) | `cs-CZ` | `CZK` |
+| Alemanha (DE) | `de-DE` | `EUR` |
+| Dinamarca (DK) | `da-DK` | `DKK` |
+| Estônia (EE) | `et-EE` | `EUR` |
+| Espanha (ES) | `es-ES` | `EUR` |
+| Finlândia (FI) | `fi-FI` | `EUR` |
+| França (FR) | `fr-FR` | `EUR` |
+| Grécia (GR) | `el-GR` | `EUR` |
+| Croácia (HR) | `hr-HR` | `EUR` |
+| Hungria (HU) | `hu-HU` | `HUF` |
+| Irlanda (IE) | `en-GB` | `EUR` |
+| Itália (IT) | `it-IT` | `EUR` |
+| Lituânia (LT) | `lt-LT` | `EUR` |
+| Luxemburgo (LU) | `fr-FR` | `EUR` |
+| Letônia (LV) | `lv-LV` | `EUR` |
+| Malta (MT) | `mt-MT` | `EUR` |
+| Países Baixos (NL) | `nl-NL` | `EUR` |
+| Polônia (PL) | `pl-PL` | `PLN` |
+| Portugal (PT) | `pt-PT` | `EUR` |
+| Romênia (RO) | `ro-RO` | `RON` |
+| Suécia (SE) | `sv-SE` | `SEK` |
+| Eslovênia (SI) | `sl-SI` | `EUR` |
+| Eslováquia (SK) | `sk-SK` | `EUR` |
+
+Os códigos seguem a matriz de mercados aprovada para o MVP. A Bulgária usa EUR desde 1º de janeiro de 2026 ([Comissão Europeia](https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro/bulgaria-and-euro_en)). Antes de habilitar outro mercado ou alterar estes pares, o responsável deve revisar a matriz fiscal, moeda, idioma operacional e suporte; não contorne a validação editando `company_settings` diretamente.
+
 ## Implantação e migrações
 
 1. Fixar uma versão/tag imutável da imagem e registrar o commit correspondente.
