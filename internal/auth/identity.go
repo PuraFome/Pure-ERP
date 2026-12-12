@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"log"
@@ -16,6 +15,7 @@ import (
 	"connectrpc.com/connect"
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
 	"github.com/PuraFome/Pure-ERP/gen/go/stock/v1/stockv1connect"
+	"github.com/PuraFome/Pure-ERP/internal/ratelimit"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -500,16 +500,11 @@ func requestCookie(header http.Header, name string) string {
 }
 
 func (s *IdentityService) allowAttempt(ctx context.Context, key string, limit int64) (bool, error) {
-	keyHash := sha256.Sum256([]byte("pure-erp:auth-rate:v1:" + key))
-	var count int64
-	err := s.pool.QueryRow(ctx, `INSERT INTO auth_rate_limits (key_hash, window_started_at, attempt_count, updated_at) VALUES ($1, now(), 1, now()) ON CONFLICT (key_hash) DO UPDATE SET window_started_at = CASE WHEN auth_rate_limits.window_started_at < now() - INTERVAL '15 minutes' THEN now() ELSE auth_rate_limits.window_started_at END, attempt_count = CASE WHEN auth_rate_limits.window_started_at < now() - INTERVAL '15 minutes' THEN 1 ELSE auth_rate_limits.attempt_count + 1 END, updated_at = now() RETURNING attempt_count`, keyHash[:]).Scan(&count)
-	return count <= limit, err
+	return ratelimit.Allow(ctx, s.pool, "auth-rate:v1", key, limit, 15*time.Minute)
 }
 
 func (s *IdentityService) clearRateLimit(ctx context.Context, key string) error {
-	keyHash := sha256.Sum256([]byte("pure-erp:auth-rate:v1:" + key))
-	_, err := s.pool.Exec(ctx, `DELETE FROM auth_rate_limits WHERE key_hash = $1`, keyHash[:])
-	return err
+	return ratelimit.Clear(ctx, s.pool, "auth-rate:v1", key)
 }
 
 func (s *IdentityService) verifyPassword(ctx context.Context, encoded, password string) (bool, error) {
