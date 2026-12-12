@@ -22,7 +22,7 @@ O sistema não redige Termos de Uso nem Política de Privacidade. O proprietári
 - O locale do documento é o `default_locale` vigente do tenant. O idioma selecionado para a interface só traduz os controles; não altera silenciosamente o idioma legal apresentado. RPC de leitura/aceite em locale diferente do tenant é recusada, e mudar `default_locale` exige aceite no novo locale.
 - Documentos são carregados de `<TERMS_DOCUMENT_DIR>/<TERMS_VERSION>/<locale>.md`; sem versão configurada, o gate fica desativado. Locale sem documento não pode obter aceite por substituição silenciosa.
 
-O contrato backend e a tela web de leitura/aceite estão implementados, mas a auditoria encontrou uma divergência ainda em correção: a tela usa o locale da interface enquanto o status do backend usa o locale do tenant. A tela precisa passar a apresentar o documento em `default_locale`, e as RPCs precisam rejeitar locale diferente antes de dar o critério 24 como implementado. A publicação de `TERMS_VERSION` ainda exige documento aprovado no locale configurado do tenant.
+O contrato backend e a tela web de leitura/aceite implementam essa regra. A tela busca o documento em `default_locale` mesmo quando a interface está em outro idioma; leitura e aceite com locale incompatível são recusados, e o gate exige a versão/hash/locale exatos. Testes Go de integração, unitários e Playwright verificam essa combinação. A publicação de `TERMS_VERSION` ainda exige documento aprovado no locale configurado do tenant.
 
 ## Gate jurídico
 
@@ -36,4 +36,4 @@ Antes do onboarding comercial, o proprietário fornece Termos de Uso/Contrato, P
 4. Tenant, locale padrão e versão selecionam o documento correspondente; API recusa leitura/aceite em locale que não seja o do tenant e não reaproveita aceite incompatível.
 5. Testes cobrem hash, idempotência, locale incompatível, aceite ausente/antigo, isolamento entre tenants, bloqueio de API e traduções.
 
-Backend, migrations, testes de integração e tela web estão prontos. O critério legal permanece aberto até textos/idiomas aprovados e publicados pelo responsável.
+Backend, migrations, testes de integração e tela web estão prontos. O critério legal permanece aberto até textos/idiomas aprovados e publicados pelo responsável. Em 12/12/2026, a unidade Angular passou com 105 testes, os dois fluxos Playwright de aceite passaram (documento pt-BR com interface en-GB e cobertura dos 25 locales), e `docs/verify-locales.mjs` passou.
