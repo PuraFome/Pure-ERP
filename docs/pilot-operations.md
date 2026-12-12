@@ -73,7 +73,7 @@ O rollback da imagem não reverte automaticamente schema nem dados. Cada migraç
 - Configurar probes da plataforma para usar `GET /healthz` como liveness e `GET /readyz` como readiness, verificando timeout e comportamento durante indisponibilidade real do banco.
 - Para uma operação brasileira que exija documento fiscal, obter aprovação do contador para perfil e classificação fiscal; escolher emissor e provar NFC-e em homologação sem duplicidade. Esse item é externo ao escopo do MVP de software aprovado.
 - Aprovar o procedimento do controlador para direitos de titulares: verificação proporcional, prazos internos, atendimento fora do catálogo, retenção de outras classes e tratamento de incidentes. A interface `/settings/privacy/rights` já dá suporte aos registros e ações sobre solicitações do catálogo.
-- Fornecer/aprovar Termos de Uso e Política de Privacidade e seus idiomas; conectar a tela web de aceite antes de configurar `TERMS_VERSION`, depois publicar os documentos aprovados e confirmar o bloqueio server-side em um ambiente de staging.
+- Fornecer/aprovar Termos de Uso e Política de Privacidade e seus idiomas; publicar os arquivos imutáveis por versão/locale, configurar `TERMS_VERSION` e `TERMS_DOCUMENT_DIR` em staging, e confirmar o gate usando documentos aprovados.
 - Registrar evidências dos testes do roteiro, revisão manual de teclado/leitor de tela e aceite do proprietário.
 
 Até que os itens operacionais tenham evidência, não liberar a aplicação para um piloto produtivo. Isso distingue a conclusão da implementação de software da prontidão para operar lojas. Homologação fiscal permanece um bloqueio específico para vendas que exijam emissão e está fora do MVP atual.

@@ -21,7 +21,7 @@ O sistema não redige Termos de Uso nem Política de Privacidade. O proprietári
 - O backend bloqueia as APIs de negócio quando o aceite correspondente falta ou está desatualizado e mantém leitura/aceite acessíveis para completar o fluxo.
 - Documentos são carregados de `<TERMS_DOCUMENT_DIR>/<TERMS_VERSION>/<locale>.md`; sem versão configurada, o gate fica desativado. Locale sem documento não pode obter aceite por substituição silenciosa.
 
-O contrato backend está implementado. A tela web para leitura e aceite ainda precisa ser conectada antes de configurar `TERMS_VERSION` em ambiente usado por pessoas: o gate ativo sem interface impediria o acesso normal às APIs.
+O contrato backend e a tela web de leitura/aceite estão implementados. A tela exibe o documento integral, sua versão, idioma e hash, exige confirmação explícita e só libera o workspace após o backend registrar o aceite. A validação Playwright cobre esse gate; a publicação de `TERMS_VERSION` ainda exige documento aprovado no locale de cada usuário.
 
 ## Gate jurídico
 
@@ -35,4 +35,4 @@ Antes do onboarding comercial, o proprietário fornece Termos de Uso/Contrato, P
 4. Tenant, locale e versão selecionam o documento correspondente e não reaproveitam aceite incompatível.
 5. Testes cobrem hash, idempotência, aceite ausente/antigo, isolamento entre tenants, bloqueio de API e traduções.
 
-Backend, migrations e testes de integração do gate estão prontos. O critério de software permanece parcialmente aberto até a interface web e os testes de ponta a ponta serem concluídos.
+Backend, migrations, testes de integração e tela web estão prontos. O critério legal permanece aberto até textos/idiomas aprovados e publicados pelo responsável.
