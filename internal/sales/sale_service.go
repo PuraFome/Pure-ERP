@@ -342,7 +342,7 @@ func (s saleDB) Complete(ctx context.Context, principal auth.Principal, sessionI
 func loadSale(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, id string) (*stockv1.Sale, error) {
 	response := new(stockv1.Sale)
 	var created time.Time
-	if err := tx.QueryRow(ctx, `SELECT id::STRING,session_id::STRING,status,fiscal_status,currency_code,currency_scale,total_minor,idempotency_key::STRING,actor_user_id::STRING,created_at FROM sales WHERE tenant_id=$1 AND id=$2`, string(tenantID), id).Scan(&response.Id, &response.SessionId, &response.Status, &response.FiscalStatus, &response.CurrencyCode, &response.CurrencyScale, &response.TotalMinor, &response.IdempotencyKey, &response.ActorUserId, &created); err != nil {
+	if err := tx.QueryRow(ctx, `SELECT id::STRING,session_id::STRING,status,fiscal_status,currency_code,currency_scale,total_minor,idempotency_key::STRING,actor_user_id::STRING,created_at,COALESCE(fiscal_last_error_code,'') FROM sales WHERE tenant_id=$1 AND id=$2`, string(tenantID), id).Scan(&response.Id, &response.SessionId, &response.Status, &response.FiscalStatus, &response.CurrencyCode, &response.CurrencyScale, &response.TotalMinor, &response.IdempotencyKey, &response.ActorUserId, &created, &response.FiscalErrorCode); err != nil {
 		return nil, err
 	}
 	response.CreatedAt = timestamppb.New(created.UTC())

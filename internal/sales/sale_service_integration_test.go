@@ -114,6 +114,25 @@ func TestSaleCompleteDB(t *testing.T) {
 	if err != nil || replayed || sale == nil || sale.TotalMinor != 2100 || sale.FiscalStatus != "pending" || len(sale.Items) != 1 || len(sale.Payments) != 1 {
 		t.Fatalf("sale=%#v replayed=%v err=%v", sale, replayed, err)
 	}
+	workerStore := fiscalWorkerDB{sales: store}
+	readinessCode, err := workerStore.FiscalReadinessError(ctx, principal.TenantID, sale.Id)
+	if err != nil || readinessCode != "fiscal_profile_incomplete" {
+		t.Fatalf("incomplete profile readiness code=%q err=%v", readinessCode, err)
+	}
+	if _, err := migrator.Exec(ctx, `UPDATE company_settings SET tax_id='AB123456789012',state_registration='123',tax_regime='1',address_street='Rua A',address_number='1',address_district='Centro',address_city='São Paulo',municipality_code='3550308',postal_code='01001000',fiscal_state='SP',nfce_series='1',nfce_environment=2 WHERE tenant_id=$1`, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	readinessCode, err = workerStore.FiscalReadinessError(ctx, principal.TenantID, sale.Id)
+	if err != nil || readinessCode != "fiscal_item_classification_incomplete" {
+		t.Fatalf("missing product classification readiness code=%q err=%v", readinessCode, err)
+	}
+	if _, err := migrator.Exec(ctx, `UPDATE products SET ncm_code='12345678',cfop_code='5102',tax_situation_code='102' WHERE tenant_id=$1 AND id=$2`, tenantID, productID); err != nil {
+		t.Fatal(err)
+	}
+	readinessCode, err = workerStore.FiscalReadinessError(ctx, principal.TenantID, sale.Id)
+	if err != nil || readinessCode != "fiscal_emitter_unconfigured" {
+		t.Fatalf("ready data without issuer readiness code=%q err=%v", readinessCode, err)
+	}
 	replayedSale, replayed, err := store.Complete(ctx, principal, sessionID, key, items, prices, "BRL", payments)
 	if err != nil || !replayed || replayedSale.Id != sale.Id {
 		t.Fatalf("replay=%#v replayed=%v err=%v", replayedSale, replayed, err)

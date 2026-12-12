@@ -49,7 +49,7 @@ Antes de homologar e publicar, verificar as versões efetivas das Notas Técnica
 
 ## Estado implementado
 
-O cadastro atual já mantém `sales.fiscal_status=pending` na mesma transação que conclui a venda, atualiza estoque e caixa. O schema inclui tentativa, agendamento do retry e lease por venda; claims e releases são tenant-scoped, e o token de lease impede que resposta atrasada de emissão sobrescreva o resultado atual. Ainda falta executar um processador, configurar os dados fiscais e conectar um emissor homologado; portanto essa pendência ainda não dispara emissão e não deve ser apresentada como NFC-e emitida.
+O cadastro atual já mantém `sales.fiscal_status=pending` na mesma transação que conclui a venda, atualiza estoque e caixa. O worker percorre tenants ativos, reclama as vendas com lease, verifica o perfil e a classificação dos itens e agenda retries com códigos de erro seguros. Enquanto não houver emissor homologado configurado, não faz chamada externa e não marca a venda como emitida. O token de lease impede que uma resposta atrasada sobrescreva o resultado atual. Certificado e ambiente homologado continuam pendentes.
 
 ## Gates de aceite
 

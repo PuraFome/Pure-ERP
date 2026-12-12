@@ -107,6 +107,8 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	fiscalWorker := sales.NewFiscalWorker(pool, tenant.Wrap(pool), logger)
+	go fiscalWorker.Run(ctx)
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

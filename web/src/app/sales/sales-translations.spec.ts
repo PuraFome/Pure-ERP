@@ -11,6 +11,7 @@ describe('sales translations', () => {
       expect(getSalesMessage(locale, 'confirmPrice').length).toBeGreaterThan(0);
       expect(getSalesMessage(locale, 'searchHint').length).toBeGreaterThan(0);
       expect(getSalesMessage(locale, 'fiscalMarketNotice').length).toBeGreaterThan(0);
+      expect(getSalesMessage(locale, 'fiscalError').length).toBeGreaterThan(0);
     }
     expect(getSalesMessage('pt-BR', 'searchHint')).toBe('Nome, SKU ou código de barras');
     expect(getSalesMessage('en-GB', 'searchHint')).toBe('Name, SKU or barcode');

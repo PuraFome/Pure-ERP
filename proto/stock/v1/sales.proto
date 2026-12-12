@@ -62,6 +62,7 @@ message Sale {
   google.protobuf.Timestamp created_at = 12;
   int64 total_refunded_minor = 13;
   repeated SaleReturn returns = 14;
+  string fiscal_error_code = 15;
 }
 
 message ListSalesRequest {

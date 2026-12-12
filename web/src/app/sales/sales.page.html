@@ -188,6 +188,7 @@
             <strong>{{ formatMoney(sale.totalMinor) }}</strong>
           </header>
           <p>{{ sale.actorUserId }} · {{ sale.fiscalStatus }}</p>
+          @if (sale.fiscalErrorCode) { <p class="fiscal-error">{{ message('fiscalError') }} · {{ sale.fiscalErrorCode }}</p> }
           @if (hasRefund(sale)) { <p>{{ message('refund') }}: {{ formatMoney(sale.totalRefundedMinor) }}</p> }
           <div class="history-lines">
             @for (item of sale.items; track item.productId) {

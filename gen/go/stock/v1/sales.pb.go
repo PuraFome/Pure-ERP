@@ -363,6 +363,7 @@ type Sale struct {
 	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	TotalRefundedMinor int64                  `protobuf:"varint,13,opt,name=total_refunded_minor,json=totalRefundedMinor,proto3" json:"total_refunded_minor,omitempty"`
 	Returns            []*SaleReturn          `protobuf:"bytes,14,rep,name=returns,proto3" json:"returns,omitempty"`
+	FiscalErrorCode    string                 `protobuf:"bytes,15,opt,name=fiscal_error_code,json=fiscalErrorCode,proto3" json:"fiscal_error_code,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -493,6 +494,13 @@ func (x *Sale) GetReturns() []*SaleReturn {
 		return x.Returns
 	}
 	return nil
+}
+
+func (x *Sale) GetFiscalErrorCode() string {
+	if x != nil {
+		return x.FiscalErrorCode
+	}
+	return ""
 }
 
 type ListSalesRequest struct {
@@ -1230,7 +1238,7 @@ const file_stock_v1_sales_proto_rawDesc = "" +
 	"\x11quantity_returned\x18\a \x01(\x03R\x10quantityReturned\"H\n" +
 	"\vSalePayment\x12\x16\n" +
 	"\x06method\x18\x01 \x01(\tR\x06method\x12!\n" +
-	"\famount_minor\x18\x02 \x01(\x03R\vamountMinor\"\xa6\x04\n" +
+	"\famount_minor\x18\x02 \x01(\x03R\vamountMinor\"\xd2\x04\n" +
 	"\x04Sale\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -1249,7 +1257,8 @@ const file_stock_v1_sales_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x120\n" +
 	"\x14total_refunded_minor\x18\r \x01(\x03R\x12totalRefundedMinor\x12.\n" +
-	"\areturns\x18\x0e \x03(\v2\x14.stock.v1.SaleReturnR\areturns\"\xe7\x01\n" +
+	"\areturns\x18\x0e \x03(\v2\x14.stock.v1.SaleReturnR\areturns\x12*\n" +
+	"\x11fiscal_error_code\x18\x0f \x01(\tR\x0ffiscalErrorCode\"\xe7\x01\n" +
 	"\x10ListSalesRequest\x12!\n" +
 	"\fsearch_query\x18\x01 \x01(\tR\vsearchQuery\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x03R\x05limit\x12\x16\n" +

@@ -4,7 +4,11 @@ const keys = ['title','search','searchHint','loading','noAccess','noRegisters','
 type Key = (typeof keys)[number];
 const returnKeys = ['history','noSales','startReturn','reason','returned','restockable','refund','submitReturn','pendingRefund','approveRefund','returnDone','returnError'] as const;
 type ReturnKey = (typeof returnKeys)[number];
-type SalesKey = Key | 'confirmPrice' | 'fiscalMarketNotice' | ReturnKey | 'after' | 'before' | 'cancel';
+type SalesKey = Key | 'confirmPrice' | 'fiscalMarketNotice' | 'fiscalError' | ReturnKey | 'after' | 'before' | 'cancel';
+
+const fiscalErrorLabels: Record<string, string> = {
+  'pt-BR':'Falha na emissão fiscal', 'bg-BG':'Грешка при фискалното издаване', 'hr-HR':'Pogreška pri fiskalnom izdavanju', 'cs-CZ':'Chyba při vystavení daňového dokladu', 'da-DK':'Fejl ved skattemæssig udstedelse', 'nl-NL':'Fout bij fiscale uitgifte', 'en-GB':'Fiscal issuing failed', 'et-EE':'Maksudokumendi väljastamine nurjus', 'fi-FI':'Verotositteen laatiminen epäonnistui', 'fr-FR':'Échec de l’émission fiscale', 'de-DE':'Steuerbeleg konnte nicht ausgestellt werden', 'el-GR':'Αποτυχία έκδοσης φορολογικού παραστατικού', 'hu-HU':'Az adóügyi bizonylat kiállítása nem sikerült', 'ga-IE':'Theip ar eisiúint an doiciméid fhioscaigh', 'it-IT':'Emissione fiscale non riuscita', 'lv-LV':'Fiskālā dokumenta izsniegšana neizdevās', 'lt-LT':'Nepavyko išrašyti fiskalinio dokumento', 'mt-MT':'Il-ħruġ fiskali falla', 'pl-PL':'Nie udało się wystawić dokumentu fiskalnego', 'pt-PT':'Falha na emissão fiscal', 'ro-RO':'Emiterea fiscală a eșuat', 'sk-SK':'Vystavenie fiškálneho dokladu zlyhalo', 'sl-SI':'Izdaja davčnega dokumenta ni uspela', 'es-ES':'Error al emitir el documento fiscal', 'sv-SE':'Det gick inte att utfärda skattedokumentet',
+};
 
 const rows: Record<string, readonly string[]> = {
   'pt-BR': ['Vendas','Buscar produto','Nome, SKU ou código de barras','Carregando vendas…','Seu perfil não pode registrar vendas.','Nenhum terminal ativo disponível.','Terminal de caixa','Abra uma sessão de caixa para iniciar uma venda.','Abrir caixa','Produtos','Nenhum produto encontrado.','Disponível','Adicionar','Carrinho','Adicione produtos para iniciar a venda.','Quantidade (un)','Remover','Total','Pagamentos','Forma de pagamento','Valor','Adicionar pagamento','Remover pagamento','Concluir venda','O preço de um ou mais produtos mudou. O carrinho foi atualizado; confira os valores e confirme novamente.','Atualizar preço','Venda concluída','Documento fiscal pendente de emissão.','Imprimir comprovante','Comprovante não fiscal','Comprovante de venda','Dinheiro','Cartão','Pix','Outro','Não foi possível concluir a venda. Confira os dados e tente novamente.','Informe quantidades inteiras disponíveis e pagamentos que somem o total.'],
@@ -124,6 +128,7 @@ const fiscalMarketNotices: Record<string, string> = {
 
 export function getSalesMessage(locale: string, key: SalesKey): string {
   if (key === 'fiscalMarketNotice') return fiscalMarketNotices[locale] ?? fiscalMarketNotices['en-GB'];
+  if (key === 'fiscalError') return fiscalErrorLabels[locale] ?? fiscalErrorLabels['en-GB'];
   const filterIndex = (['after','before','cancel'] as const).indexOf(key as 'after'|'before'|'cancel');
   if (filterIndex >= 0) return (returnFilterLabels[locale] ?? returnFilterLabels['en-GB'])[filterIndex];
   const returnIndex = returnKeys.indexOf(key as ReturnKey);
@@ -137,7 +142,7 @@ export function salesLocales(): string[] { return interfaceLocaleOptions().map(l
 export function hasSalesLocale(locale: string): boolean {
   const values = rows[locale];
   const returns = returnRows[locale];
-  return values !== undefined && values.length === keys.length && values.every(value => value.length > 0) && !!confirmPriceLabels[locale] && !!fiscalMarketNotices[locale] && returns?.length === returnKeys.length && returns.every(value => value.length > 0);
+  return values !== undefined && values.length === keys.length && values.every(value => value.length > 0) && !!confirmPriceLabels[locale] && !!fiscalMarketNotices[locale] && !!fiscalErrorLabels[locale] && returns?.length === returnKeys.length && returns.every(value => value.length > 0);
 }
 
 export const salesReturnTranslationKeys = returnKeys;
