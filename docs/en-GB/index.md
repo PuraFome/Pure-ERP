@@ -44,7 +44,7 @@ Returns can be partial or complete. Only items approved for resale return to sto
 
 ## Tests and limits
 
-The local Docker Go checks and vet passed, and Angular passed 100 unit tests. The latest Playwright run had 78 passes, one failure in the till-terminal edit flow, and one real-API product flow skipped because credentials were not configured. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation. CockroachDB integration tests cover concurrent stock receipts and sales, tenant isolation, CSV reports and imports, public catalog images and requests, cash requests and inactive-tenant sessions.
+The local Docker Go checks and vet passed, and Angular passed 100 unit tests. The final Playwright run had 79 passes and one real-API product flow skipped because credentials were not configured. An intermittent till-terminal locator failure did not recur across 20 focused runs or the final full suite. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation. CockroachDB integration tests cover concurrent stock receipts and sales, tenant isolation, CSV reports and imports, public catalog images and requests, cash requests and inactive-tenant sessions.
 
 The local backup/restore proof covers all 35 public tables through migration 000031. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore and SMTP delivery remain pending. Real Brazilian NFC-e is outside this MVP.
 
