@@ -12,7 +12,9 @@ Este documento fixa o escopo mínimo da Fase 5 do MVP. O catálogo público pode
 
 ## Estado da implementação
 
-O pacote `internal/ratelimit` fornece contadores atômicos no CockroachDB compartilhados entre pools e namespaces. O fluxo de autenticação já usa esse pacote, e `TestAllowIsSharedAcrossPoolsDB` verifica o limite com dois pools independentes. O formulário público ainda não está ligado ao limitador e permanece desabilitado; não interpretar a base compartilhada como aceite de solicitações já disponível.
+O fluxo de privacidade, envio e fila foi implementado nas rotas `/settings/privacy`, `/store/{slug}` e `/catalog/requests`. `PrivacyService` é exclusivo de Admin; a fila permite Admin e Estoque. O pacote `internal/ratelimit` fornece contadores atômicos no CockroachDB compartilhados entre pools e namespaces; o envio público aplica cinco pedidos por tenant e origem de rede a cada 15 minutos. Replays idempotentes não consomem cota. O limite falha fechado se o banco estiver indisponível.
+
+O formulário só é exposto quando o aviso e a retenção estão configurados. O prazo não tem valor padrão; Admin pode limpar a configuração para desligar os pedidos. Finalizar testes E2E, repetição do backup/restauração após a migration 000029 e CI é necessário antes de considerar coberta a etapa.
 
 ## Fluxo do cliente
 
