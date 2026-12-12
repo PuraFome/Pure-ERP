@@ -12,6 +12,8 @@ lang: pt-BR
 
 Este fluxo dá suporte operacional ao controlador para pedidos relacionados aos dados de contato das solicitações do catálogo público. Não determina base legal, não verifica identidade por conta própria, não calcula prazos previstos em lei e não substitui processo, avisos ou contratos aprovados pelo controlador.
 
+A interface administrativa fica em `/settings/privacy/rights`; somente Admin pode usá-la. A API e o banco aplicam o mesmo limite por tenant. A validação Playwright cobre o percurso administrativo, as traduções e a recusa para perfil de vendas.
+
 ## Protocolo e verificação
 
 - Admin registra protocolo interno, tipo de pedido, data de recebimento e estado. O protocolo não copia nome, contato, documento nem texto livre do solicitante.
@@ -41,4 +43,4 @@ O caso armazena protocolo, categoria do direito, estado, IDs de ator, timestamps
 
 ## Limites de lançamento
 
-O controlador ainda precisa aprovar procedimento externo, verificação proporcional, encaminhamento, prazos internos, atendimento fora do catálogo, retenção de outras classes e tratamento de incidentes. Este software não fornece aconselhamento jurídico.
+O controlador ainda precisa aprovar procedimento externo, verificação proporcional, encaminhamento, prazos internos, atendimento fora do catálogo, retenção de outras classes e tratamento de incidentes. Este software não fornece aconselhamento jurídico. O critério de software está implementado; o gate operacional permanece aberto até a aprovação e o aceite do controlador.

@@ -18,7 +18,10 @@ O sistema não redige Termos de Uso nem Política de Privacidade. O proprietári
 - O aceite autenticado registra tenant, usuário, versão, locale efetivamente apresentado, timestamp UTC, canal e hash do conteúdo apresentado.
 - Nova versão ou alteração do conteúdo exige novo aceite. Replays são idempotentes por tenant, usuário e documento.
 - Cada usuário da loja registra o próprio aceite, preservando quem aceitou. O aceite não representa consentimento genérico para tratamento de dados.
-- A tela não conclui aceite quando falta documento publicado para o locale; não usa outro idioma silenciosamente.
+- O backend bloqueia as APIs de negócio quando o aceite correspondente falta ou está desatualizado e mantém leitura/aceite acessíveis para completar o fluxo.
+- Documentos são carregados de `<TERMS_DOCUMENT_DIR>/<TERMS_VERSION>/<locale>.md`; sem versão configurada, o gate fica desativado. Locale sem documento não pode obter aceite por substituição silenciosa.
+
+O contrato backend está implementado. A tela web para leitura e aceite ainda precisa ser conectada antes de configurar `TERMS_VERSION` em ambiente usado por pessoas: o gate ativo sem interface impediria o acesso normal às APIs.
 
 ## Gate jurídico
 
@@ -31,3 +34,5 @@ Antes do onboarding comercial, o proprietário fornece Termos de Uso/Contrato, P
 3. O backend compara versão e hash e protege as APIs; esconder a tela não é controle de acesso suficiente.
 4. Tenant, locale e versão selecionam o documento correspondente e não reaproveitam aceite incompatível.
 5. Testes cobrem hash, idempotência, aceite ausente/antigo, isolamento entre tenants, bloqueio de API e traduções.
+
+Backend, migrations e testes de integração do gate estão prontos. O critério de software permanece parcialmente aberto até a interface web e os testes de ponta a ponta serem concluídos.
