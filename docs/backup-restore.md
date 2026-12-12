@@ -32,7 +32,7 @@ Cada execução cria um identificador aleatório `pure-erp-restore-drill-<32 hex
 
 ## Resultado local
 
-Em 12 de dezembro de 2026, a prova passou no container `cockroachdb/cockroach:v26.2.0`: backup de `pure_erp`, restauração sob nome temporário e comparação de contagem nas 35 tabelas públicas, após as migrations até 000030. O banco restaurado e os arquivos de backup temporários foram removidos ao final. Isso confirma o fluxo no nó único local, não a recuperação do ambiente de produção.
+Em 12 de dezembro de 2026, a prova passou no container `cockroachdb/cockroach:v26.2.0`: backup de `pure_erp`, restauração sob nome temporário e comparação de contagem nas 35 tabelas públicas, após as migrations até 000031. O banco restaurado e os arquivos de backup temporários foram removidos ao final. Isso confirma o fluxo no nó único local, não a recuperação do ambiente de produção.
 
 ## Gate de produção
 

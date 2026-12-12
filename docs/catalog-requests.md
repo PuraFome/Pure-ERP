@@ -14,7 +14,7 @@ Este documento registra a implementação da Fase 5 do MVP. O catálogo público
 
 O fluxo de privacidade, envio e fila foi implementado nas rotas `/settings/privacy`, `/store/{slug}` e `/catalog/requests`. `PrivacyService` é exclusivo de Admin; a fila permite Admin e Estoque. O pacote `internal/ratelimit` fornece contadores atômicos no CockroachDB compartilhados entre pools e namespaces; o envio público aplica cinco pedidos por tenant e origem de rede a cada 15 minutos. Replays idempotentes não consomem cota. O limite falha fechado se o banco estiver indisponível.
 
-O formulário só é exposto quando o aviso de privacidade está configurado. O prazo padrão aprovado é 90 dias; Admin pode ajustar esse prazo ou limpar a configuração para desligar os pedidos. Suíte Playwright, testes unitários e de integração no Docker e backup/restauração após as migrations 000029 e 000030 passaram; cada push executa os gates do CI. A revisão operacional do aviso continua sendo responsabilidade de cada tenant.
+O formulário só é exposto quando o aviso de privacidade está configurado. O prazo padrão aprovado é 90 dias; Admin pode ajustar esse prazo ou limpar a configuração para desligar os pedidos. O prazo de pedidos ainda abertos conta do envio; quando um pedido é fechado ou cancelado antes do prazo, a contagem passa a partir do fechamento. A migration 000031 aplica o padrão nos tenants existentes e preenche os prazos pendentes. Testes unitários e de integração no Docker passaram; o backup/restauração passou após essa migration. Na rodada Playwright de 12/12/2026, os cenários do catálogo passaram, enquanto outra tela da suíte falhou em edição de terminal de caixa e permanece sob investigação.
 
 ## Fluxo do cliente
 
