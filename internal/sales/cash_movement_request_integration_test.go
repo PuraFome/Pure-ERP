@@ -35,9 +35,12 @@ func TestCashMovementRequestDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	var tenantID, adminID, sellerID, registerID, sessionID string
+	var tenantID, foreignTenantID, adminID, sellerID, registerID, sessionID, foreignRegisterID, foreignSessionID string
 	slug := fmt.Sprintf("cash-request-test-%d", time.Now().UnixNano())
 	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug+"-foreign").Scan(&foreignTenantID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := migrator.Exec(ctx, "SET application_name = 'estoque."+tenantID+"'"); err != nil {
@@ -46,9 +49,22 @@ func TestCashMovementRequestDB(t *testing.T) {
 	defer func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cleanupCancel()
-		for _, table := range []string{"cash_movement_requests", "cash_movements", "cash_sessions", "cash_registers", "tenant_membership_roles", "tenant_memberships"} {
-			if _, err := migrator.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id = $1", tenantID); err != nil {
-				t.Errorf("cleanup %s: %v", table, err)
+		for _, fixtureTenantID := range []string{tenantID, foreignTenantID} {
+			if fixtureTenantID == "" {
+				continue
+			}
+			if _, err := migrator.Exec(cleanupCtx, "SET application_name = 'estoque."+fixtureTenantID+"'"); err != nil {
+				t.Errorf("set cleanup tenant: %v", err)
+				return
+			}
+			for _, table := range []string{"cash_movement_requests", "cash_movements", "cash_sessions", "cash_registers", "tenant_membership_roles", "tenant_memberships"} {
+				if _, err := migrator.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id = $1", fixtureTenantID); err != nil {
+					t.Errorf("cleanup %s: %v", table, err)
+					return
+				}
+			}
+			if _, err := migrator.Exec(cleanupCtx, `DELETE FROM tenants WHERE id = $1`, fixtureTenantID); err != nil {
+				t.Errorf("cleanup tenant: %v", err)
 			}
 		}
 		for _, id := range []string{adminID, sellerID} {
@@ -57,9 +73,6 @@ func TestCashMovementRequestDB(t *testing.T) {
 					t.Errorf("cleanup user: %v", err)
 				}
 			}
-		}
-		if _, err := migrator.Exec(cleanupCtx, `DELETE FROM tenants WHERE id = $1`, tenantID); err != nil {
-			t.Errorf("cleanup tenant: %v", err)
 		}
 	}()
 	for _, actor := range []struct {
@@ -86,6 +99,29 @@ func TestCashMovementRequestDB(t *testing.T) {
 	if err := migrator.QueryRow(ctx, `INSERT INTO cash_sessions (tenant_id,register_id,opened_by,opening_float) VALUES ($1,$2,$3,10000) RETURNING id::STRING`, tenantID, registerID, sellerID).Scan(&sessionID); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := migrator.Exec(ctx, "SET application_name = 'estoque."+foreignTenantID+"'"); err != nil {
+		t.Fatal(err)
+	}
+	for _, actor := range []struct {
+		id   string
+		role string
+	}{{adminID, "admin"}, {sellerID, "sales"}} {
+		if _, err := migrator.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id,user_id) VALUES ($1,$2)`, foreignTenantID, actor.id); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := migrator.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,$3)`, foreignTenantID, actor.id, actor.role); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO cash_registers (tenant_id,code,name,created_by,updated_by) VALUES ($1,'CX-OTHER','Other test register',$2,$2) RETURNING id::STRING`, foreignTenantID, adminID).Scan(&foreignRegisterID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO cash_sessions (tenant_id,register_id,opened_by,opening_float) VALUES ($1,$2,$3,20000) RETURNING id::STRING`, foreignTenantID, foreignRegisterID, sellerID).Scan(&foreignSessionID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := migrator.Exec(ctx, "SET application_name = 'estoque."+tenantID+"'"); err != nil {
+		t.Fatal(err)
+	}
 
 	store := cashSessionDB{db: db}
 	scope := tenant.ID(tenantID)
@@ -102,10 +138,18 @@ func TestCashMovementRequestDB(t *testing.T) {
 	if err != nil || len(visible) != 1 || visible[0].ID != request.ID {
 		t.Fatalf("seller list=%#v err=%v", visible, err)
 	}
-	otherTenant := tenant.ID("66666666-6666-4666-8666-666666666666")
-	foreign, err := store.ListRequests(ctx, otherTenant, sessionID, adminID, true)
+	otherTenant := tenant.ID(foreignTenantID)
+	foreignRequest, replayed, err := store.Request(ctx, otherTenant, sellerID, foreignSessionID, CashSupply, 700, "Pedido da outra loja", "66666666-6666-4666-8666-666666666666")
+	if err != nil || replayed || foreignRequest.Status != "pending" {
+		t.Fatalf("foreign request=%#v replay=%v err=%v", foreignRequest, replayed, err)
+	}
+	foreign, err := store.ListRequests(ctx, scope, foreignSessionID, adminID, true)
 	if err != nil || len(foreign) != 0 {
-		t.Fatalf("cross-tenant list=%#v err=%v", foreign, err)
+		t.Fatalf("own tenant listed foreign request=%#v err=%v", foreign, err)
+	}
+	own, err := store.ListRequests(ctx, otherTenant, sessionID, adminID, true)
+	if err != nil || len(own) != 0 {
+		t.Fatalf("foreign tenant listed own request=%#v err=%v", own, err)
 	}
 	if _, err := store.Close(ctx, scope, sellerID, sessionID, 10000); connect.CodeOf(err) != connect.CodeFailedPrecondition {
 		t.Fatalf("close while pending=%v", err)
