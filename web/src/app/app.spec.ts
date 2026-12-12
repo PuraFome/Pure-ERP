@@ -4,6 +4,7 @@ import type { Client } from '@connectrpc/connect';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { App, HEALTH_CLIENT, IDENTITY_CLIENT } from './app';
+import { getUnsavedChangesMessage } from './unsaved-changes-translations';
 
 describe('App route / authentication screens', () => {
   let identityClient: {
@@ -166,5 +167,23 @@ describe('App route / authentication screens', () => {
     (fixture.componentInstance as unknown as { setThemeMode(mode: 'system' | 'light' | 'dark'): void }).setThemeMode('dark');
     expect(document.documentElement.classList.contains('theme-dark')).toBe(true);
     expect(window.localStorage.getItem('pure-erp.theme')).toBe('dark');
+  });
+
+  it('keeps the current locale and form values when an unsaved change is not confirmed', async () => {
+    window.localStorage.removeItem('pure-erp.locale');
+    const fixture = await createPage();
+    const root = fixture.nativeElement as HTMLElement;
+    const email = root.querySelector('input[name="email"]') as HTMLInputElement;
+    email.value = 'draft@example.com';
+    email.dispatchEvent(new Event('input', { bubbles: true }));
+    root.querySelector('form')?.classList.add('ng-dirty');
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    (fixture.componentInstance as unknown as { setLocale(locale: string): void }).setLocale('fr-FR');
+
+    expect(confirm).toHaveBeenCalledWith(getUnsavedChangesMessage('pt-BR'));
+    expect(window.localStorage.getItem('pure-erp.locale')).toBeNull();
+    expect(email.value).toBe('draft@example.com');
+    confirm.mockRestore();
   });
 });

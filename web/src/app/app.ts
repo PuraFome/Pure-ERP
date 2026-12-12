@@ -20,6 +20,7 @@ import { getAccountShellMessage } from './auth/account-shell-translations';
 import { getCatalogRequestAdminMessage } from './catalog/catalog-request-admin-translations';
 import { getFiscalDemoMessage } from './fiscal-demo/fiscal-demo-translations';
 import { getTermsAcceptanceMessage } from './auth/terms-acceptance-translations';
+import { getUnsavedChangesMessage } from './unsaved-changes-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
@@ -115,6 +116,9 @@ export class App {
 
   protected setLocale(value: string): void {
     if (!(supportedInterfaceLocales as readonly string[]).includes(value)) return;
+    if (value === this.selectedLocale()) return;
+    const hasUnsavedForm = document.querySelector('form.ng-dirty') !== null;
+    if (hasUnsavedForm && !window.confirm(getUnsavedChangesMessage(this.selectedLocale()))) return;
     window.localStorage.setItem('pure-erp.locale', value);
     const url = new URL(window.location.href);
     if (value === 'pt-BR') url.searchParams.delete('locale');

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { AuthenticationStep } from '../src/app/gen/stock/v1/health_pb';
+import { getUnsavedChangesMessage } from '../src/app/unsaved-changes-translations';
 import { mockIdentityApi, testCredentials } from './identity-api';
 
 test('route / renders the login screen without browser errors', async ({ page }) => {
@@ -66,4 +67,36 @@ test('route / persists theme and changes to a translated interface locale', asyn
   await page.reload();
   await expect(page.locator('html')).toHaveClass(/theme-dark/);
   await expect(page.getByRole('heading', { name: 'Bienvenue dans Pure ERP' })).toBeVisible();
+});
+
+test('route / confirms before discarding an unsaved form when changing locale', async ({ page }) => {
+  await mockIdentityApi(page, AuthenticationStep.TOTP_REQUIRED);
+  await page.goto('/');
+  await page.getByLabel('E-mail').fill('draft@example.com');
+
+  await page.getByRole('combobox', { name: 'Idioma' }).click();
+  let canceledMessage = '';
+  page.once('dialog', async dialog => {
+    canceledMessage = dialog.message();
+    await dialog.dismiss();
+  });
+  await page.getByRole('option', { name: 'Français' }).click();
+  expect(canceledMessage).toBe(getUnsavedChangesMessage('pt-BR'));
+  await expect(page).not.toHaveURL(/locale=fr-FR/);
+  await expect(page.getByLabel('E-mail')).toHaveValue('draft@example.com');
+
+  const confirmPage = await page.context().newPage();
+  await mockIdentityApi(confirmPage, AuthenticationStep.TOTP_REQUIRED);
+  await confirmPage.goto('/');
+  await confirmPage.getByLabel('E-mail').fill('another-draft@example.com');
+  await confirmPage.getByRole('combobox', { name: 'Idioma' }).click();
+  let acceptedMessage = '';
+  confirmPage.once('dialog', async dialog => {
+    acceptedMessage = dialog.message();
+    await dialog.accept();
+  });
+  await confirmPage.getByRole('option', { name: 'Français' }).click();
+  expect(acceptedMessage).toBe(getUnsavedChangesMessage('pt-BR'));
+  await expect(confirmPage).toHaveURL(/locale=fr-FR/);
+  await expect(confirmPage.getByRole('heading', { name: 'Bienvenue dans Pure ERP' })).toBeVisible();
 });
