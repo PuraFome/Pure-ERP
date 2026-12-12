@@ -15,6 +15,7 @@ Este documento define o menor fluxo fiscal que pode ser validado para o piloto b
 - Caixa permanece bloqueado enquanto houver documento fiscal sem resolução. Rejeição não libera o caixa; cancelamento fiscal exige reversão comercial integral antes do fechamento.
 - XML assinado e protocolo persistidos com acesso tenant-scoped; DANFE/QR Code conforme os manuais nacionais vigentes.
 - Reenvio e consulta idempotentes, com recuperação de timeout sem duplicar venda, documento ou movimento de estoque.
+- Compatibilidade com CNPJ alfanumérico na composição e validação da chave de acesso.
 
 ## Não inventar dados tributários
 
@@ -36,6 +37,10 @@ O adaptador deve ser uma fronteira substituível (`emitir`, `consultar`, `cancel
 
 No fluxo online do QR Code v3, a NT 2025.001 documenta a URL da UF com parâmetro `p` formado por chave de acesso, versão `3` e ambiente (`tpAmb`), sem parâmetro de assinatura. URL e host devem vir da configuração oficial de SP, nunca de entrada pública. A emissão offline e sua assinatura de QR Code ficam fora do piloto inicial.
 
+Validar a chave como estrutura de 44 caracteres segundo a NT 2026.004: o CNPJ embutido pode conter letras maiúsculas, e os demais segmentos seguem as regras próprias de cada campo. Não tratar a chave como 44 dígitos nem converter caracteres alfanuméricos em zeros. O cálculo e a validação do dígito verificador devem ser feitos pela biblioteca fiscal escolhida e comprovados com vetores oficiais.
+
+Antes de homologar e publicar, verificar as versões efetivas das Notas Técnicas e schemas no Portal NF-e e no ambiente SEFAZ-SP. A documentação consultada informa implantação de alterações em produção em 14/12/2026; o piloto deve usar a versão então vigente, inclusive a NT 2026.005 v1.01 quando o CRT for Simples Nacional. Não declarar conformidade até conferir os campos e regras da tributação real da empresa com o contador.
+
 ## Gates de aceite
 
 - XML de emissão e cancelamento valida contra XSD vigente e passa a homologação de SP.
@@ -50,4 +55,6 @@ No fluxo online do QR Code v3, a NT 2025.001 documenta a URL da UF com parâmetr
 - [SEFAZ-SP — Sistema de Autorização Eletrônica](https://portal.fazenda.sp.gov.br/servicos/nfce/Paginas/sae-nfce.aspx)
 - [Portal NF-e — MOC e notas técnicas](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=ndIjl%2BiEFdE%3D)
 - [NT 2025.001 v1.03 — leiaute QR Code v3](https://www.nfe.fazenda.gov.br/Portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=NvuzQGYd6E8%3D)
+- [NT 2026.004 — CNPJ alfanumérico](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BTZQzgsO9Ws%3D)
+- [SEFAZ-SP — atualização de cronograma e regras](https://portal.fazenda.sp.gov.br/servicos/nfce/Paginas/Sobre.aspx)
 - [Manual DANFE NFC-e e QR Code 6.1](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=Dw3K4SSf2zg%3D)
