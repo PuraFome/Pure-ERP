@@ -440,6 +440,12 @@ type productFields struct {
 	categoryID        string
 	lowStockThreshold *int64
 	imageURL          string
+	ncm               string
+	cfop              string
+	taxCode           string
+	taxOrigin         *int32
+	pisTaxCode        string
+	cofinsTaxCode     string
 }
 
 func productInput(sku, name, barcode, description, locale, categoryID string, lowStockThreshold *int64, imageURL string) (productFields, error) {

@@ -108,7 +108,7 @@ export class ProductsPage {
   }
 
   protected downloadCsvTemplate(): void {
-    const blob = new Blob(['sku,name,description,category,price,initial_quantity,low_stock_threshold,barcode,content_locale\r\n'], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['sku,name,description,category,price,initial_quantity,low_stock_threshold,barcode,content_locale,ncm,cfop,tax_code,tax_origin,pis_tax_situation_code,cofins_tax_situation_code\r\n'], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
@@ -195,7 +195,11 @@ export class ProductsPage {
     const keys: Record<string, Parameters<typeof getProductMessage>[1]> = {
       sku: 'sku', name: 'name', description: 'description', category: 'category', price: 'salePrice',
       initial_quantity: 'csvInitialQuantity', low_stock_threshold: 'lowStock', barcode: 'barcode', content_locale: 'csvContentLocale',
+      tax_origin: 'fiscalOrigin',
+      pis_tax_situation_code: 'pisCst', cofins_tax_situation_code: 'cofinsCst',
     };
+    const standardFiscalLabels: Record<string, string> = { ncm: 'NCM', cfop: 'CFOP', tax_code: 'CST/CSOSN' };
+    if (standardFiscalLabels[column]) return standardFiscalLabels[column];
     return keys[column] ? this.message(keys[column]) : '';
   }
 

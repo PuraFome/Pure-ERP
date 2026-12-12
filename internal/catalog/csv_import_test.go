@@ -6,6 +6,7 @@ import (
 )
 
 const csvImportHeader = "sku,name,description,category,price,initial_quantity,low_stock_threshold,barcode,content_locale"
+const csvImportFiscalHeader = "sku,name,description,category,price,initial_quantity,low_stock_threshold,barcode,content_locale,ncm,cfop,tax_code,tax_origin,pis_tax_situation_code,cofins_tax_situation_code"
 
 func TestParseCatalogCSVValidRows(t *testing.T) {
 	content := "\uFEFF" + csvImportHeader + "\r\nSKU-1, Café ,Torra média,Bebidas,18.9,7,2,001234,pt-BR\r\nSKU-2,Chá,,,0,0,,,\r\n"
@@ -37,6 +38,33 @@ func TestParseCatalogCSVRejectsWholeBatchForInvalidValuesAndDuplicates(t *testin
 	for _, code := range []string{"existing_sku", "duplicate_sku", "category", "price", "quantity", "threshold", "locale"} {
 		if !codes[code] {
 			t.Errorf("missing issue %q in %#v", code, plan.issues)
+		}
+	}
+}
+
+func TestParseCatalogCSVAcceptsOptionalFiscalColumnsAndValidatesThem(t *testing.T) {
+	content := csvImportFiscalHeader + "\nSKU-FISCAL,Café,,,18.90,1,,,,01234567,0102,060,0,01,49\n"
+	plan := parseCatalogCSV(content, "BRL", "pt-BR", nil, nil, nil)
+	if len(plan.issues) != 0 || len(plan.products) != 1 {
+		t.Fatalf("valid fiscal import plan = %#v", plan)
+	}
+	product := plan.products[0]
+	if product.fields.ncm != "01234567" || product.fields.cfop != "0102" || product.fields.taxCode != "060" || product.fields.taxOrigin == nil || *product.fields.taxOrigin != 0 || product.fields.pisTaxCode != "01" || product.fields.cofinsTaxCode != "49" {
+		t.Fatalf("imported classification = %#v", product.fields)
+	}
+
+	invalid := csvImportFiscalHeader + "\nSKU-BAD,Produto,,,1,1,,,,1234,10A2,6A,9,1,ABC\n"
+	invalidPlan := parseCatalogCSV(invalid, "BRL", "pt-BR", nil, nil, nil)
+	if len(invalidPlan.products) != 0 {
+		t.Fatalf("invalid classifications must not be importable: %#v", invalidPlan)
+	}
+	columns := make(map[string]bool)
+	for _, issue := range invalidPlan.issues {
+		columns[issue.column] = true
+	}
+	for _, column := range []string{"ncm", "cfop", "tax_code", "tax_origin", "pis_tax_situation_code", "cofins_tax_situation_code"} {
+		if !columns[column] {
+			t.Errorf("missing classification issue for column %q: %#v", column, invalidPlan.issues)
 		}
 	}
 }

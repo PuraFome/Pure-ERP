@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"io"
 	"math"
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -17,6 +18,7 @@ const (
 )
 
 var catalogCSVHeader = []string{"sku", "name", "description", "category", "price", "initial_quantity", "low_stock_threshold", "barcode", "content_locale"}
+var catalogCSVFiscalHeader = append(append([]string(nil), catalogCSVHeader...), "ncm", "cfop", "tax_code", "tax_origin", "pis_tax_situation_code", "cofins_tax_situation_code")
 
 type csvImportIssue struct {
 	line   int32
@@ -56,7 +58,8 @@ func parseCatalogCSV(content, currency, defaultLocale string, categories map[str
 	if len(header) > 0 {
 		header[0] = strings.TrimPrefix(header[0], "\uFEFF")
 	}
-	if !equalCSVHeader(header) {
+	withFiscalColumns := equalCSVHeader(header, catalogCSVFiscalHeader)
+	if !withFiscalColumns && !equalCSVHeader(header, catalogCSVHeader) {
 		plan.issues = append(plan.issues, csvImportIssue{line: 1, code: "header"})
 		return plan
 	}
@@ -91,7 +94,11 @@ func parseCatalogCSV(content, currency, defaultLocale string, categories map[str
 			plan.issues = append(plan.issues, csvImportIssue{line: line, code: "file"})
 			break
 		}
-		if len(record) != len(catalogCSVHeader) {
+		expectedColumns := len(catalogCSVHeader)
+		if withFiscalColumns {
+			expectedColumns = len(catalogCSVFiscalHeader)
+		}
+		if len(record) != expectedColumns {
 			plan.issues = append(plan.issues, csvImportIssue{line: line, code: "row"})
 			continue
 		}
@@ -102,6 +109,20 @@ func parseCatalogCSV(content, currency, defaultLocale string, categories map[str
 		categoryName, priceText := value(3), value(4)
 		quantityText, thresholdText := value(5), value(6)
 		barcode, locale := value(7), value(8)
+		var ncm, cfop, taxCode, taxOriginText, pisTaxCode, cofinsTaxCode string
+		var taxOrigin *int32
+		if withFiscalColumns {
+			ncm, cfop, taxCode, taxOriginText, pisTaxCode, cofinsTaxCode = value(9), value(10), value(11), value(12), value(13), value(14)
+			if taxOriginText != "" {
+				parsed, parseErr := strconv.ParseInt(taxOriginText, 10, 32)
+				if parseErr != nil || parsed < 0 || parsed > 8 {
+					rowIssues = append(rowIssues, csvImportIssue{line: line, column: "tax_origin", code: "tax_classification"})
+				} else {
+					origin := int32(parsed)
+					taxOrigin = &origin
+				}
+			}
+		}
 		if locale == "" {
 			locale = defaultLocale
 		}
@@ -126,6 +147,20 @@ func parseCatalogCSV(content, currency, defaultLocale string, categories map[str
 			}
 			if !validContentLocale(locale) {
 				rowIssues = append(rowIssues, csvImportIssue{line: line, column: "content_locale", code: "locale"})
+			}
+		}
+		classification, classificationErr := validateFiscalProductClassification(ncm, cfop, taxCode, pisTaxCode, cofinsTaxCode, taxOrigin)
+		if classificationErr != nil {
+			for _, field := range []struct {
+				column, value string
+				pattern       *regexp.Regexp
+			}{
+				{"ncm", ncm, ncmCodePattern}, {"cfop", cfop, cfopCodePattern}, {"tax_code", taxCode, taxSituationCodePattern},
+				{"pis_tax_situation_code", pisTaxCode, taxCodePattern}, {"cofins_tax_situation_code", cofinsTaxCode, taxCodePattern},
+			} {
+				if field.value != "" && !field.pattern.MatchString(field.value) {
+					rowIssues = append(rowIssues, csvImportIssue{line: line, column: field.column, code: "tax_classification"})
+				}
 			}
 		}
 		if !validContentLocale(locale) {
@@ -167,6 +202,14 @@ func parseCatalogCSV(content, currency, defaultLocale string, categories map[str
 				seenBarcodes[fields.barcode] = true
 			}
 			fields.lowStockThreshold = threshold
+			if classificationErr == nil {
+				fields.ncm = classification.ncm
+				fields.cfop = classification.cfop
+				fields.taxCode = classification.taxCode
+				fields.taxOrigin = classification.taxOrigin
+				fields.pisTaxCode = classification.pisTaxCode
+				fields.cofinsTaxCode = classification.cofinsTaxCode
+			}
 		}
 		if len(rowIssues) > 0 {
 			plan.issues = append(plan.issues, rowIssues...)
@@ -180,11 +223,11 @@ func parseCatalogCSV(content, currency, defaultLocale string, categories map[str
 	return plan
 }
 
-func equalCSVHeader(header []string) bool {
-	if len(header) != len(catalogCSVHeader) {
+func equalCSVHeader(header, expected []string) bool {
+	if len(header) != len(expected) {
 		return false
 	}
-	for index, name := range catalogCSVHeader {
+	for index, name := range expected {
 		if strings.TrimSpace(header[index]) != name {
 			return false
 		}

@@ -133,7 +133,7 @@ func TestCatalogCSVImportDB(t *testing.T) {
 
 	principal := auth.Principal{UserID: userID, TenantID: tenant.ID(tenantID), Roles: []string{"admin"}}
 	key := tenant.ID("88888888-8888-4888-8888-888888888888")
-	content := csvImportHeader + "\nSKU-1,Café,Torra média,Bebidas,18.90,3,2,001234,pt-BR\nSKU-2,Chá,,,0,0,,,\n"
+	content := csvImportFiscalHeader + "\nSKU-1,Café,Torra média,Bebidas,18.90,3,2,001234,pt-BR,09012100,5102,102,0,01,49\nSKU-2,Chá,,,0,0,,,,,,,,,\n"
 	result, err := commitCatalogCSVImport(ctx, db, principal, key, content)
 	if err != nil {
 		t.Fatal(err)
@@ -223,6 +223,14 @@ func TestCatalogCSVImportDB(t *testing.T) {
 	var importedCategoryID, importedLocationID string
 	if err := verifyTx.QueryRow(ctx, `SELECT category_id::STRING FROM products WHERE tenant_id=$1 AND sku='SKU-1'`, tenantID).Scan(&importedCategoryID); err != nil {
 		t.Fatal(err)
+	}
+	var ncm, cfop, taxCode, pisTaxCode, cofinsTaxCode string
+	var taxOrigin *int32
+	if err := verifyTx.QueryRow(ctx, `SELECT ncm_code,cfop_code,tax_situation_code,tax_origin,pis_tax_situation_code,cofins_tax_situation_code FROM products WHERE tenant_id=$1 AND sku='SKU-1'`, tenantID).Scan(&ncm, &cfop, &taxCode, &taxOrigin, &pisTaxCode, &cofinsTaxCode); err != nil {
+		t.Fatal(err)
+	}
+	if ncm != "09012100" || cfop != "5102" || taxCode != "102" || taxOrigin == nil || *taxOrigin != 0 || pisTaxCode != "01" || cofinsTaxCode != "49" {
+		t.Fatalf("imported fiscal classification ncm=%q cfop=%q tax=%q origin=%v PIS=%q COFINS=%q", ncm, cfop, taxCode, taxOrigin, pisTaxCode, cofinsTaxCode)
 	}
 	if err := verifyTx.QueryRow(ctx, `SELECT location_id::STRING FROM stock_balances WHERE tenant_id=$1 AND product_id=(SELECT id FROM products WHERE tenant_id=$1 AND sku='SKU-1')`, tenantID).Scan(&importedLocationID); err != nil {
 		t.Fatal(err)
