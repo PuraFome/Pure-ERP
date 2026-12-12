@@ -72,6 +72,8 @@ O rollback da imagem não reverte automaticamente schema nem dados. Cada migraç
 - Definir recuperação/rotação da chave MFA e gestão de segredos/certificados fiscais.
 - Configurar probes da plataforma para usar `GET /healthz` como liveness e `GET /readyz` como readiness, verificando timeout e comportamento durante indisponibilidade real do banco.
 - Para uma operação brasileira que exija documento fiscal, obter aprovação do contador para perfil e classificação fiscal; escolher emissor e provar NFC-e em homologação sem duplicidade. Esse item é externo ao escopo do MVP de software aprovado.
+- Implementar e aprovar o processo para pedidos de acesso, correção e exclusão dos dados de clientes, incluindo verificação proporcional, protocolo e resposta pelo controlador. O fluxo atual do catálogo só aplica retenção/anonimização automática; não substitui esse atendimento.
+- Fornecer e aprovar juridicamente os Termos de Uso e Política de Privacidade, definir versão/idiomas e implementar o registro de aceite requerido antes de comercializar o serviço.
 - Registrar evidências dos testes do roteiro, revisão manual de teclado/leitor de tela e aceite do proprietário.
 
 Até que os itens operacionais tenham evidência, não liberar a aplicação para um piloto produtivo. Isso distingue a conclusão da implementação de software da prontidão para operar lojas. Homologação fiscal permanece um bloqueio específico para vendas que exijam emissão e está fora do MVP atual.

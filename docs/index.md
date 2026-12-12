@@ -150,12 +150,14 @@ O backup/restauração local passou nas 35 tabelas públicas até a migration 00
 
 ## Plano atual do MVP
 
-O escopo mínimo aprovado inclui uma demonstração fiscal sem emissão real. Nenhuma página, registro ou ação da demonstração pode sugerir que uma nota foi transmitida ou autorizada pela SEFAZ.
+O código aprovado para o MVP — estoque, vendas e caixa, catálogo público com solicitações e retenção de 90 dias, e demonstração fiscal totalmente fictícia — está implementado. A validação local passou com Docker/CockroachDB, Angular 100/100, Playwright 79 aprovados e 1 cenário real ignorado por credenciais ausentes, 19 avaliações axe-core, backup/restauração das 35 tabelas e verificador de documentação nos 25 locales. O CI #78 passou. Isso ainda não comprova todos os critérios históricos do documento de requisitos nem libera um piloto produtivo.
 
-1. **Monitorar o fluxo de terminais de caixa:** a falha intermitente não se reproduziu em 20 execuções focadas nem na suíte completa final.
-2. **Fechar os gates locais do MVP:** confirmar CI, testes CockroachDB, unitários, Playwright funcional/de traduções e backup/restauração local após a tela demo e a política de retenção de 90 dias.
-3. **Executar um piloto operacional controlado dentro deste escopo:** provisionar tenant, SMTP e conta; testar login, catálogo, estoque, abertura/fechamento de caixa, vendas, devolução, demonstração fiscal, privacidade e restauração local. Não apresentar a demonstração como documento fiscal.
-4. **Fechar gates de segurança e usabilidade do piloto:** fazer verificações adversariais de isolamento nos handlers alterados; revisar manualmente teclado e leitor de tela nas tarefas críticas em português e conferir as traduções usadas pelo piloto.
-5. **Publicar critérios e instruções de operação:** [lista de prontidão e operação do piloto](pilot-operations.md) documenta implantação, configuração, segredos, backup/restore, roteiro de aceite e resposta a incidentes. Emissão real NFC-e, homologação SEFAZ, gestão de certificado e obrigações fiscais ficam fora deste MVP e exigem uma fase aprovada separadamente.
+1. **Direitos de titulares — pendente:** o formulário de solicitações do catálogo e sua anonimização existem, mas ainda não há protocolo interno para pedidos de acesso/correção/exclusão, busca controlada por contato, exportação/correção e encaminhamento. O critério 21 de `requisitos_mvp_estoque_vendas.md` segue aberto e requer processo aprovado pelo controlador/privacidade.
+2. **Aceite de termos — pendente:** não há fluxo versionado de aceite nem registro de versão/idioma/conteúdo; o critério 24 segue aberto até existirem textos aprovados e decisão sobre quem deve aceitá-los.
+3. **Operação de produção — pendente:** provisionar infraestrutura, domínio, SMTP, armazenamento persistente, backup externo, RPO/RTO, probes, alertas e recuperação de segredos; evidenciar o teste de restauração no destino selecionado.
+4. **Revisão humana e aceite — pendente:** executar teclado e leitor de tela manualmente, revisar as traduções nativamente para o locale do piloto, registrar aprovação do proprietário e evidências do roteiro de aceite.
+5. **Operação fiscal — fora do MVP aprovado:** `/fiscal-demo` não transmite nem autoriza documento. Sem emissor fiscal, a venda pode permanecer pendente e bloquear o fechamento; não usar o sistema para vendas produtivas no Brasil. Homologação/emissão real exige uma fase aprovada separadamente.
+
+O [runbook do piloto](pilot-operations.md) documenta as etapas operacionais e os bloqueios que dependem de infraestrutura, controlador, revisor ou proprietário. Nenhum gate acima deve ser marcado como concluído sem a evidência indicada.
 
 **Fora do MVP:** emissão e homologação fiscal real em qualquer país; expansão fiscal para outros países/UFs; revisão nativa dos 25 idiomas e expansão completa da auditoria WCAG. A demonstração fiscal nunca produz documento válido. O formulário de solicitação do catálogo usa aviso configurado e retenção de 90 dias; cada tenant precisa aprovar seu aviso antes de habilitá-lo.
