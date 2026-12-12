@@ -1,16 +1,16 @@
 # Acessibilidade
 
-Este documento define a verificação automatizada da interface antes de implementar o gate WCAG 2.2 AA do MVP.
+Este documento registra a verificação automatizada e os gates manuais de acessibilidade do MVP.
 
 ## Estado
 
-Em 12 de dezembro de 2026, axe-core passou em 17 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, acesso, relatórios e catálogo público, nos temas claro/pt-BR, escuro/en-GB e preferência escura do sistema no estoque. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A suíte E2E completa passou com 71 testes e um teste de API real ignorado porque requer credenciais locais; os 87 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
+Em 12 de dezembro de 2026, axe-core passou em 17 avaliações Playwright: categorias, produtos, estoque, caixa, vendas, acesso, relatórios e catálogo público, nos temas claro/pt-BR, escuro/en-GB e preferência escura do sistema no estoque. A rota `/fiscal-demo` foi incluída funcionalmente e nas traduções; ainda precisa entrar na matriz axe desta rodada. Relatórios passaram em 390×844 e 1280×800; no celular, também não houve overflow horizontal. A execução E2E completa mais recente teve 79 aprovações e um teste de API real ignorado porque requer credenciais locais; os 100 testes unitários Angular passaram. Isso cobre os principais fluxos, mas não todas as permutações de rota, tema, viewport e idioma.
 
 A primeira execução de axe-core pelas rotas autenticadas e pelo catálogo público encontrou uma violação séria compartilhada: o link `.brand` definia `aria-label="Pure ERP"`, mas o nome não incluía o texto visível. O rótulo redundante foi removido.
 
 A primeira execução encontrou três problemas que foram corrigidos: contraste insuficiente do rosa primário no tema escuro, contraste de 4,17:1 no estado verde do estoque e divergência entre o texto visível “Editar” e o nome acessível localizado do botão. A execução final passou em todos os casos descritos acima. O link da marca também teve seu rótulo redundante removido após o primeiro scan.
 
-O teste automatizado deve cobrir as rotas principais de catálogo, estoque, caixa, vendas, relatórios, acesso e catálogo público; temas claro e escuro; e os locales pt-BR e en-GB. Deve aguardar o carregamento dos dados da tela antes de avaliar o DOM. Violações WCAG 2.2 A/AA encontradas devem falhar o teste, com exceções documentadas e justificadas junto ao seletor afetado.
+O teste automatizado deve cobrir as rotas principais de catálogo, estoque, caixa, vendas, demonstração fiscal, relatórios, acesso e catálogo público; temas claro e escuro; e os locales pt-BR e en-GB. Deve aguardar o carregamento dos dados da tela antes de avaliar o DOM. Violações WCAG 2.2 A/AA encontradas devem falhar o teste, com exceções documentadas e justificadas junto ao seletor afetado.
 
 ### Teclado e foco nos fluxos críticos
 
