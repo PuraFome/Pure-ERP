@@ -77,7 +77,7 @@ Para os testes de integração com CockroachDB, primeiro aplique as migrações 
 
 A prova de isolamento dos CSVs no CockroachDB verifica produtos, saldos, movimentos e vendas/devoluções entre dois tenants, nas duas direções. Os detalhes e limites atuais estão em [Testes e limites](docs/index.md#testes-e-limites).
 
-A revisão dos handlers continua cobrindo endpoints públicos e operações de conta. O catálogo verifica campos privados em uma loja; a prova HTTP comparando dois tenants e tenant suspenso ainda está pendente.
+A integração do catálogo público compara respostas HTTP de dois tenants e confirma que slug, moeda e produtos não se misturam; tenant suspenso recebe `404`. A matriz adversarial de outros handlers e a validação no cluster de produção ainda estão pendentes.
 
 A autenticação rejeita e revoga sessões de tenants suspensos, em encerramento ou em provisionamento; a integração também confirma que reativar um tenant não restaura sessões revogadas. A matriz adversarial de outros handlers e a validação no cluster de produção seguem pendentes nos [gates do MVP](docs/index.md#testes-e-limites).
 
