@@ -18,6 +18,7 @@ import (
 	"github.com/PuraFome/Pure-ERP/internal/catalog"
 	"github.com/PuraFome/Pure-ERP/internal/fiscalprofile"
 	"github.com/PuraFome/Pure-ERP/internal/inventory"
+	"github.com/PuraFome/Pure-ERP/internal/ratelimit"
 	"github.com/PuraFome/Pure-ERP/internal/reports"
 	"github.com/PuraFome/Pure-ERP/internal/sales"
 	"github.com/PuraFome/Pure-ERP/internal/security"
@@ -143,6 +144,7 @@ func main() {
 	fiscalWorker := sales.NewFiscalWorker(pool, tenant.Wrap(pool), logger)
 	go fiscalWorker.Run(ctx)
 	go publicCatalogService.RunRetentionWorker(ctx)
+	go ratelimit.RunPruneWorker(ctx, pool, logger)
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

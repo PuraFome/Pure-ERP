@@ -54,6 +54,67 @@ func TestClearRejectsInvalidPolicy(t *testing.T) {
 	}
 }
 
+func TestPruneExpiredRejectsNilDatabase(t *testing.T) {
+	if _, err := PruneExpired(t.Context(), nil); !errors.Is(err, ErrInvalidPolicy) {
+		t.Fatalf("PruneExpired() error = %v, want ErrInvalidPolicy", err)
+	}
+}
+
+func TestPruneExpiredDB(t *testing.T) {
+	databaseURL := os.Getenv("DATABASE_URL")
+	if databaseURL == "" {
+		t.Skip("DATABASE_URL required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	pool, err := pgxpool.New(ctx, databaseURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+
+	namespace := "rate-limit-prune-test"
+	oldKey := fmt.Sprintf("old-%d", time.Now().UnixNano())
+	newKey := fmt.Sprintf("new-%d", time.Now().UnixNano())
+	for _, key := range []string{oldKey, newKey} {
+		if _, err := Allow(ctx, pool, namespace, key, 3, time.Minute); err != nil {
+			t.Fatalf("create rate-limit counter: %v", err)
+		}
+	}
+	t.Cleanup(func() {
+		for _, key := range []string{oldKey, newKey} {
+			if err := Clear(context.Background(), pool, namespace, key); err != nil {
+				t.Errorf("clear test rate limit: %v", err)
+			}
+		}
+	})
+
+	oldHash := digest(namespace, oldKey)
+	if _, err := pool.Exec(ctx, `UPDATE auth_rate_limits SET updated_at=now()-($2::INT8 * INTERVAL '1 millisecond') WHERE key_hash=$1`, oldHash[:], (CounterRetention + time.Minute).Milliseconds()); err != nil {
+		t.Fatalf("age expired test counter: %v", err)
+	}
+
+	removed, err := PruneExpired(ctx, pool)
+	if err != nil {
+		t.Fatalf("PruneExpired() error = %v", err)
+	}
+	if removed < 1 {
+		t.Fatalf("PruneExpired() removed %d rows, want at least 1", removed)
+	}
+
+	newHash := digest(namespace, newKey)
+	var oldCount, newCount int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM auth_rate_limits WHERE key_hash=$1`, oldHash[:]).Scan(&oldCount); err != nil {
+		t.Fatal(err)
+	}
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM auth_rate_limits WHERE key_hash=$1`, newHash[:]).Scan(&newCount); err != nil {
+		t.Fatal(err)
+	}
+	if oldCount != 0 || newCount != 1 {
+		t.Fatalf("counter rows after prune = old:%d recent:%d, want old:0 recent:1", oldCount, newCount)
+	}
+}
+
 func TestAllowIsSharedAcrossPoolsDB(t *testing.T) {
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {

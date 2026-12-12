@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"log"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -12,6 +13,10 @@ import (
 )
 
 var ErrInvalidPolicy = errors.New("invalid rate limit policy")
+
+// CounterRetention bounds storage while remaining longer than every configured
+// rate-limit window. Increase this if a policy ever uses a longer window.
+const CounterRetention = 24 * time.Hour
 
 // Querier is implemented by pgxpool.Pool and keeps the limiter usable from
 // services without coupling the package to a specific pool type.
@@ -51,6 +56,48 @@ func Clear(ctx context.Context, db Querier, namespace, key string) error {
 		return fmt.Errorf("clear rate limit: %w", err)
 	}
 	return nil
+}
+
+// PruneExpired removes counters that have not been used within CounterRetention.
+// Every current policy has a shorter window, so deleting these rows cannot
+// reset a still-active limit. The updated_at index keeps the periodic delete
+// bounded as the table grows.
+func PruneExpired(ctx context.Context, db Querier) (int64, error) {
+	if db == nil {
+		return 0, ErrInvalidPolicy
+	}
+	tag, err := db.Exec(ctx, `DELETE FROM auth_rate_limits WHERE updated_at < now() - ($1::INT8 * INTERVAL '1 millisecond')`, CounterRetention.Milliseconds())
+	if err != nil {
+		return 0, fmt.Errorf("prune expired rate limit counters: %w", err)
+	}
+	return tag.RowsAffected(), nil
+}
+
+// RunPruneWorker performs a cleanup at startup and every hour. Database errors
+// are logged and retried on the next cycle without affecting request handling.
+func RunPruneWorker(ctx context.Context, db Querier, logger *log.Logger) {
+	if db == nil {
+		return
+	}
+	if logger == nil {
+		logger = log.Default()
+	}
+	prune := func() {
+		if _, err := PruneExpired(ctx, db); err != nil && ctx.Err() == nil {
+			logger.Printf("event=rate_limit_prune_failed error=%q", err.Error())
+		}
+	}
+	prune()
+	ticker := time.NewTicker(time.Hour)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			prune()
+		}
+	}
 }
 
 func digest(namespace, key string) [32]byte {
