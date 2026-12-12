@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AuthenticationStep, IdentityService, type GetCurrentIdentityResponse } from './gen/stock/v1/health_pb';
+import { AuthenticationStep, IdentityService, type GetCurrentIdentityResponse, type GetCurrentTermsDocumentResponse } from './gen/stock/v1/health_pb';
 import type { Client } from '@connectrpc/connect';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
@@ -12,6 +12,8 @@ describe('App route / authentication screens', () => {
     completeTOTP: ReturnType<typeof vi.fn>;
     logout: ReturnType<typeof vi.fn>;
     getCurrentIdentity: ReturnType<typeof vi.fn>;
+    getCurrentTermsDocument: ReturnType<typeof vi.fn>;
+    acceptTermsDocument: ReturnType<typeof vi.fn>;
   };
   let healthClient: { check: ReturnType<typeof vi.fn> };
   const identity: GetCurrentIdentityResponse = {
@@ -22,6 +24,8 @@ describe('App route / authentication screens', () => {
     currencyCode: 'BRL',
     defaultLocale: 'pt-BR',
     countryCode: 'BR',
+    activeTermsVersion: '',
+    acceptedTermsVersion: '',
   };
 
   beforeEach(async () => {
@@ -31,6 +35,8 @@ describe('App route / authentication screens', () => {
       completeTOTP: vi.fn().mockResolvedValue({}),
       logout: vi.fn().mockResolvedValue({}),
       getCurrentIdentity: vi.fn().mockRejectedValue(new Error('unauthenticated')),
+      getCurrentTermsDocument: vi.fn(),
+      acceptTermsDocument: vi.fn(),
     };
     healthClient = { check: vi.fn().mockResolvedValue({ status: 'healthy' }) };
 
@@ -124,6 +130,31 @@ describe('App route / authentication screens', () => {
     await (fixture.componentInstance as unknown as { logout(): Promise<void> }).logout();
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('h2')?.textContent).toContain('Entrar');
+  });
+
+  it('requires an active terms document to be accepted before showing the workspace', async () => {
+    const requiredIdentity = { ...identity, activeTermsVersion: 'v1', acceptedTermsVersion: '' };
+    identityClient.getCurrentIdentity.mockReset()
+      .mockResolvedValueOnce(requiredIdentity)
+      .mockResolvedValueOnce({ ...requiredIdentity, acceptedTermsVersion: 'v1' });
+    identityClient.getCurrentTermsDocument.mockResolvedValue({
+      $typeName: 'stock.v1.GetCurrentTermsDocumentResponse', version: 'v1', locale: 'pt-BR',
+      content: 'Termos aprovados de teste.', sha256: 'abc123', accepted: false,
+    } satisfies GetCurrentTermsDocumentResponse);
+    identityClient.acceptTermsDocument.mockResolvedValue({ accepted: true });
+    const fixture = await createPage();
+    const root = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => expect(root.querySelector('.terms-document')).not.toBeNull());
+    expect(root.querySelector('.terms-document')?.textContent).toContain('Termos aprovados de teste.');
+    expect(root.querySelector('#dashboard-title')).toBeNull();
+
+    (root.querySelector('.terms-confirmation input') as HTMLInputElement).click();
+    fixture.detectChanges();
+    await (fixture.componentInstance as unknown as { acceptTerms(): Promise<void> }).acceptTerms();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(identityClient.acceptTermsDocument).toHaveBeenCalled();
+    expect(root.querySelector('#dashboard-title')?.textContent).toContain('Bem-vindo ao Pure ERP');
   });
 
   it('applies and persists the chosen light/dark theme', async () => {

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file stock/v1/health.proto.
  */
 export const file_stock_v1_health: GenFile = /*@__PURE__*/
-  fileDesc("ChVzdG9jay92MS9oZWFsdGgucHJvdG8SCHN0b2NrLnYxIg4KDENoZWNrUmVxdWVzdCIfCg1DaGVja1Jlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCSIvCgxMb2dpblJlcXVlc3QSDQoFZW1haWwYASABKAkSEAoIcGFzc3dvcmQYAiABKAkiLwoMVGVuYW50Q2hvaWNlEhEKCXRlbmFudF9pZBgBIAEoCRIMCgRzbHVnGAIgASgJIj8KDUxvZ2luUmVzcG9uc2USLgoOdGVuYW50X2Nob2ljZXMYASADKAsyFi5zdG9jay52MS5UZW5hbnRDaG9pY2UiKAoTU2VsZWN0VGVuYW50UmVxdWVzdBIRCgl0ZW5hbnRfaWQYASABKAkiewoUU2VsZWN0VGVuYW50UmVzcG9uc2USLwoJbmV4dF9zdGVwGAEgASgOMhwuc3RvY2sudjEuQXV0aGVudGljYXRpb25TdGVwEh0KFXRvdHBfcHJvdmlzaW9uaW5nX3VyaRgCIAEoCRITCgt0b3RwX3NlY3JldBgDIAEoCSIjChNDb21wbGV0ZVRPVFBSZXF1ZXN0EgwKBGNvZGUYASABKAkiFgoUQ29tcGxldGVUT1RQUmVzcG9uc2UiDwoNTG9nb3V0UmVxdWVzdCIQCg5Mb2dvdXRSZXNwb25zZSIbChlHZXRDdXJyZW50SWRlbnRpdHlSZXF1ZXN0IpkBChpHZXRDdXJyZW50SWRlbnRpdHlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhEKCXRlbmFudF9pZBgCIAEoCRISCgpyb2xlX2NvZGVzGAMgAygJEhUKDWN1cnJlbmN5X2NvZGUYBCABKAkSFgoOZGVmYXVsdF9sb2NhbGUYBSABKAkSFAoMY291bnRyeV9jb2RlGAYgASgJIjsKF0NyZWF0ZUludml0YXRpb25SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhEKCXJvbGVfY29kZRgCIAEoCSIaChhDcmVhdGVJbnZpdGF0aW9uUmVzcG9uc2UiWwoXQWNjZXB0SW52aXRhdGlvblJlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEg0KBXRva2VuGAIgASgJEgwKBG5hbWUYAyABKAkSEAoIcGFzc3dvcmQYBCABKAkiMgoYQWNjZXB0SW52aXRhdGlvblJlc3BvbnNlEhYKDmFjY291bnRfZXhpc3RzGAEgASgIIiwKG1JlcXVlc3RQYXNzd29yZFJlc2V0UmVxdWVzdBINCgVlbWFpbBgBIAEoCSIeChxSZXF1ZXN0UGFzc3dvcmRSZXNldFJlc3BvbnNlIjcKFFJlc2V0UGFzc3dvcmRSZXF1ZXN0Eg0KBXRva2VuGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIhcKFVJlc2V0UGFzc3dvcmRSZXNwb25zZSq0AQoSQXV0aGVudGljYXRpb25TdGVwEiMKH0FVVEhFTlRJQ0FUSU9OX1NURVBfVU5TUEVDSUZJRUQQABIlCiFBVVRIRU5USUNBVElPTl9TVEVQX0FVVEhFTlRJQ0FURUQQARIlCiFBVVRIRU5USUNBVElPTl9TVEVQX1RPVFBfUkVRVUlSRUQQAhIrCidBVVRIRU5USUNBVElPTl9TVEVQX1RPVFBfU0VUVVBfUkVRVUlSRUQQAzJJCg1IZWFsdGhTZXJ2aWNlEjgKBUNoZWNrEhYuc3RvY2sudjEuQ2hlY2tSZXF1ZXN0Ghcuc3RvY2sudjEuQ2hlY2tSZXNwb25zZTL2BQoPSWRlbnRpdHlTZXJ2aWNlEjgKBUxvZ2luEhYuc3RvY2sudjEuTG9naW5SZXF1ZXN0Ghcuc3RvY2sudjEuTG9naW5SZXNwb25zZRJNCgxTZWxlY3RUZW5hbnQSHS5zdG9jay52MS5TZWxlY3RUZW5hbnRSZXF1ZXN0Gh4uc3RvY2sudjEuU2VsZWN0VGVuYW50UmVzcG9uc2USTQoMQ29tcGxldGVUT1RQEh0uc3RvY2sudjEuQ29tcGxldGVUT1RQUmVxdWVzdBoeLnN0b2NrLnYxLkNvbXBsZXRlVE9UUFJlc3BvbnNlEl8KEkdldEN1cnJlbnRJZGVudGl0eRIjLnN0b2NrLnYxLkdldEN1cnJlbnRJZGVudGl0eVJlcXVlc3QaJC5zdG9jay52MS5HZXRDdXJyZW50SWRlbnRpdHlSZXNwb25zZRI7CgZMb2dvdXQSFy5zdG9jay52MS5Mb2dvdXRSZXF1ZXN0Ghguc3RvY2sudjEuTG9nb3V0UmVzcG9uc2USWQoQQ3JlYXRlSW52aXRhdGlvbhIhLnN0b2NrLnYxLkNyZWF0ZUludml0YXRpb25SZXF1ZXN0GiIuc3RvY2sudjEuQ3JlYXRlSW52aXRhdGlvblJlc3BvbnNlElkKEEFjY2VwdEludml0YXRpb24SIS5zdG9jay52MS5BY2NlcHRJbnZpdGF0aW9uUmVxdWVzdBoiLnN0b2NrLnYxLkFjY2VwdEludml0YXRpb25SZXNwb25zZRJlChRSZXF1ZXN0UGFzc3dvcmRSZXNldBIlLnN0b2NrLnYxLlJlcXVlc3RQYXNzd29yZFJlc2V0UmVxdWVzdBomLnN0b2NrLnYxLlJlcXVlc3RQYXNzd29yZFJlc2V0UmVzcG9uc2USUAoNUmVzZXRQYXNzd29yZBIeLnN0b2NrLnYxLlJlc2V0UGFzc3dvcmRSZXF1ZXN0Gh8uc3RvY2sudjEuUmVzZXRQYXNzd29yZFJlc3BvbnNlQjZaNGdpdGh1Yi5jb20vUHVyYUZvbWUvUHVyZS1FUlAvZ2VuL2dvL3N0b2NrL3YxO3N0b2NrdjFiBnByb3RvMw");
+  fileDesc("ChVzdG9jay92MS9oZWFsdGgucHJvdG8SCHN0b2NrLnYxIg4KDENoZWNrUmVxdWVzdCIfCg1DaGVja1Jlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCSIvCgxMb2dpblJlcXVlc3QSDQoFZW1haWwYASABKAkSEAoIcGFzc3dvcmQYAiABKAkiLwoMVGVuYW50Q2hvaWNlEhEKCXRlbmFudF9pZBgBIAEoCRIMCgRzbHVnGAIgASgJIj8KDUxvZ2luUmVzcG9uc2USLgoOdGVuYW50X2Nob2ljZXMYASADKAsyFi5zdG9jay52MS5UZW5hbnRDaG9pY2UiKAoTU2VsZWN0VGVuYW50UmVxdWVzdBIRCgl0ZW5hbnRfaWQYASABKAkiewoUU2VsZWN0VGVuYW50UmVzcG9uc2USLwoJbmV4dF9zdGVwGAEgASgOMhwuc3RvY2sudjEuQXV0aGVudGljYXRpb25TdGVwEh0KFXRvdHBfcHJvdmlzaW9uaW5nX3VyaRgCIAEoCRITCgt0b3RwX3NlY3JldBgDIAEoCSIjChNDb21wbGV0ZVRPVFBSZXF1ZXN0EgwKBGNvZGUYASABKAkiFgoUQ29tcGxldGVUT1RQUmVzcG9uc2UiDwoNTG9nb3V0UmVxdWVzdCIQCg5Mb2dvdXRSZXNwb25zZSIbChlHZXRDdXJyZW50SWRlbnRpdHlSZXF1ZXN0ItcBChpHZXRDdXJyZW50SWRlbnRpdHlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhEKCXRlbmFudF9pZBgCIAEoCRISCgpyb2xlX2NvZGVzGAMgAygJEhUKDWN1cnJlbmN5X2NvZGUYBCABKAkSFgoOZGVmYXVsdF9sb2NhbGUYBSABKAkSFAoMY291bnRyeV9jb2RlGAYgASgJEhwKFGFjdGl2ZV90ZXJtc192ZXJzaW9uGAcgASgJEh4KFmFjY2VwdGVkX3Rlcm1zX3ZlcnNpb24YCCABKAkiMAoeR2V0Q3VycmVudFRlcm1zRG9jdW1lbnRSZXF1ZXN0Eg4KBmxvY2FsZRgBIAEoCSJ1Ch9HZXRDdXJyZW50VGVybXNEb2N1bWVudFJlc3BvbnNlEg8KB3ZlcnNpb24YASABKAkSDgoGbG9jYWxlGAIgASgJEg8KB2NvbnRlbnQYAyABKAkSDgoGc2hhMjU2GAQgASgJEhAKCGFjY2VwdGVkGAUgASgIIk0KGkFjY2VwdFRlcm1zRG9jdW1lbnRSZXF1ZXN0Eg8KB3ZlcnNpb24YASABKAkSDgoGbG9jYWxlGAIgASgJEg4KBnNoYTI1NhgDIAEoCSJgChtBY2NlcHRUZXJtc0RvY3VtZW50UmVzcG9uc2USEAoIYWNjZXB0ZWQYASABKAgSDwoHdmVyc2lvbhgCIAEoCRIOCgZsb2NhbGUYAyABKAkSDgoGc2hhMjU2GAQgASgJIjsKF0NyZWF0ZUludml0YXRpb25SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhEKCXJvbGVfY29kZRgCIAEoCSIaChhDcmVhdGVJbnZpdGF0aW9uUmVzcG9uc2UiWwoXQWNjZXB0SW52aXRhdGlvblJlcXVlc3QSEQoJdGVuYW50X2lkGAEgASgJEg0KBXRva2VuGAIgASgJEgwKBG5hbWUYAyABKAkSEAoIcGFzc3dvcmQYBCABKAkiMgoYQWNjZXB0SW52aXRhdGlvblJlc3BvbnNlEhYKDmFjY291bnRfZXhpc3RzGAEgASgIIiwKG1JlcXVlc3RQYXNzd29yZFJlc2V0UmVxdWVzdBINCgVlbWFpbBgBIAEoCSIeChxSZXF1ZXN0UGFzc3dvcmRSZXNldFJlc3BvbnNlIjcKFFJlc2V0UGFzc3dvcmRSZXF1ZXN0Eg0KBXRva2VuGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIhcKFVJlc2V0UGFzc3dvcmRSZXNwb25zZSq0AQoSQXV0aGVudGljYXRpb25TdGVwEiMKH0FVVEhFTlRJQ0FUSU9OX1NURVBfVU5TUEVDSUZJRUQQABIlCiFBVVRIRU5USUNBVElPTl9TVEVQX0FVVEhFTlRJQ0FURUQQARIlCiFBVVRIRU5USUNBVElPTl9TVEVQX1RPVFBfUkVRVUlSRUQQAhIrCidBVVRIRU5USUNBVElPTl9TVEVQX1RPVFBfU0VUVVBfUkVRVUlSRUQQAzJJCg1IZWFsdGhTZXJ2aWNlEjgKBUNoZWNrEhYuc3RvY2sudjEuQ2hlY2tSZXF1ZXN0Ghcuc3RvY2sudjEuQ2hlY2tSZXNwb25zZTLKBwoPSWRlbnRpdHlTZXJ2aWNlEjgKBUxvZ2luEhYuc3RvY2sudjEuTG9naW5SZXF1ZXN0Ghcuc3RvY2sudjEuTG9naW5SZXNwb25zZRJNCgxTZWxlY3RUZW5hbnQSHS5zdG9jay52MS5TZWxlY3RUZW5hbnRSZXF1ZXN0Gh4uc3RvY2sudjEuU2VsZWN0VGVuYW50UmVzcG9uc2USTQoMQ29tcGxldGVUT1RQEh0uc3RvY2sudjEuQ29tcGxldGVUT1RQUmVxdWVzdBoeLnN0b2NrLnYxLkNvbXBsZXRlVE9UUFJlc3BvbnNlEl8KEkdldEN1cnJlbnRJZGVudGl0eRIjLnN0b2NrLnYxLkdldEN1cnJlbnRJZGVudGl0eVJlcXVlc3QaJC5zdG9jay52MS5HZXRDdXJyZW50SWRlbnRpdHlSZXNwb25zZRJuChdHZXRDdXJyZW50VGVybXNEb2N1bWVudBIoLnN0b2NrLnYxLkdldEN1cnJlbnRUZXJtc0RvY3VtZW50UmVxdWVzdBopLnN0b2NrLnYxLkdldEN1cnJlbnRUZXJtc0RvY3VtZW50UmVzcG9uc2USYgoTQWNjZXB0VGVybXNEb2N1bWVudBIkLnN0b2NrLnYxLkFjY2VwdFRlcm1zRG9jdW1lbnRSZXF1ZXN0GiUuc3RvY2sudjEuQWNjZXB0VGVybXNEb2N1bWVudFJlc3BvbnNlEjsKBkxvZ291dBIXLnN0b2NrLnYxLkxvZ291dFJlcXVlc3QaGC5zdG9jay52MS5Mb2dvdXRSZXNwb25zZRJZChBDcmVhdGVJbnZpdGF0aW9uEiEuc3RvY2sudjEuQ3JlYXRlSW52aXRhdGlvblJlcXVlc3QaIi5zdG9jay52MS5DcmVhdGVJbnZpdGF0aW9uUmVzcG9uc2USWQoQQWNjZXB0SW52aXRhdGlvbhIhLnN0b2NrLnYxLkFjY2VwdEludml0YXRpb25SZXF1ZXN0GiIuc3RvY2sudjEuQWNjZXB0SW52aXRhdGlvblJlc3BvbnNlEmUKFFJlcXVlc3RQYXNzd29yZFJlc2V0EiUuc3RvY2sudjEuUmVxdWVzdFBhc3N3b3JkUmVzZXRSZXF1ZXN0GiYuc3RvY2sudjEuUmVxdWVzdFBhc3N3b3JkUmVzZXRSZXNwb25zZRJQCg1SZXNldFBhc3N3b3JkEh4uc3RvY2sudjEuUmVzZXRQYXNzd29yZFJlcXVlc3QaHy5zdG9jay52MS5SZXNldFBhc3N3b3JkUmVzcG9uc2VCNlo0Z2l0aHViLmNvbS9QdXJhRm9tZS9QdXJlLUVSUC9nZW4vZ28vc3RvY2svdjE7c3RvY2t2MWIGcHJvdG8z");
 
 /**
  * @generated from message stock.v1.CheckRequest
@@ -249,6 +249,16 @@ export type GetCurrentIdentityResponse = Message<"stock.v1.GetCurrentIdentityRes
    * @generated from field: string country_code = 6;
    */
   countryCode: string;
+
+  /**
+   * @generated from field: string active_terms_version = 7;
+   */
+  activeTermsVersion: string;
+
+  /**
+   * @generated from field: string accepted_terms_version = 8;
+   */
+  acceptedTermsVersion: string;
 };
 
 /**
@@ -257,6 +267,119 @@ export type GetCurrentIdentityResponse = Message<"stock.v1.GetCurrentIdentityRes
  */
 export const GetCurrentIdentityResponseSchema: GenMessage<GetCurrentIdentityResponse> = /*@__PURE__*/
   messageDesc(file_stock_v1_health, 12);
+
+/**
+ * @generated from message stock.v1.GetCurrentTermsDocumentRequest
+ */
+export type GetCurrentTermsDocumentRequest = Message<"stock.v1.GetCurrentTermsDocumentRequest"> & {
+  /**
+   * @generated from field: string locale = 1;
+   */
+  locale: string;
+};
+
+/**
+ * Describes the message stock.v1.GetCurrentTermsDocumentRequest.
+ * Use `create(GetCurrentTermsDocumentRequestSchema)` to create a new message.
+ */
+export const GetCurrentTermsDocumentRequestSchema: GenMessage<GetCurrentTermsDocumentRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 13);
+
+/**
+ * @generated from message stock.v1.GetCurrentTermsDocumentResponse
+ */
+export type GetCurrentTermsDocumentResponse = Message<"stock.v1.GetCurrentTermsDocumentResponse"> & {
+  /**
+   * @generated from field: string version = 1;
+   */
+  version: string;
+
+  /**
+   * @generated from field: string locale = 2;
+   */
+  locale: string;
+
+  /**
+   * @generated from field: string content = 3;
+   */
+  content: string;
+
+  /**
+   * @generated from field: string sha256 = 4;
+   */
+  sha256: string;
+
+  /**
+   * @generated from field: bool accepted = 5;
+   */
+  accepted: boolean;
+};
+
+/**
+ * Describes the message stock.v1.GetCurrentTermsDocumentResponse.
+ * Use `create(GetCurrentTermsDocumentResponseSchema)` to create a new message.
+ */
+export const GetCurrentTermsDocumentResponseSchema: GenMessage<GetCurrentTermsDocumentResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 14);
+
+/**
+ * @generated from message stock.v1.AcceptTermsDocumentRequest
+ */
+export type AcceptTermsDocumentRequest = Message<"stock.v1.AcceptTermsDocumentRequest"> & {
+  /**
+   * @generated from field: string version = 1;
+   */
+  version: string;
+
+  /**
+   * @generated from field: string locale = 2;
+   */
+  locale: string;
+
+  /**
+   * @generated from field: string sha256 = 3;
+   */
+  sha256: string;
+};
+
+/**
+ * Describes the message stock.v1.AcceptTermsDocumentRequest.
+ * Use `create(AcceptTermsDocumentRequestSchema)` to create a new message.
+ */
+export const AcceptTermsDocumentRequestSchema: GenMessage<AcceptTermsDocumentRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 15);
+
+/**
+ * @generated from message stock.v1.AcceptTermsDocumentResponse
+ */
+export type AcceptTermsDocumentResponse = Message<"stock.v1.AcceptTermsDocumentResponse"> & {
+  /**
+   * @generated from field: bool accepted = 1;
+   */
+  accepted: boolean;
+
+  /**
+   * @generated from field: string version = 2;
+   */
+  version: string;
+
+  /**
+   * @generated from field: string locale = 3;
+   */
+  locale: string;
+
+  /**
+   * @generated from field: string sha256 = 4;
+   */
+  sha256: string;
+};
+
+/**
+ * Describes the message stock.v1.AcceptTermsDocumentResponse.
+ * Use `create(AcceptTermsDocumentResponseSchema)` to create a new message.
+ */
+export const AcceptTermsDocumentResponseSchema: GenMessage<AcceptTermsDocumentResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_health, 16);
 
 /**
  * @generated from message stock.v1.CreateInvitationRequest
@@ -278,7 +401,7 @@ export type CreateInvitationRequest = Message<"stock.v1.CreateInvitationRequest"
  * Use `create(CreateInvitationRequestSchema)` to create a new message.
  */
 export const CreateInvitationRequestSchema: GenMessage<CreateInvitationRequest> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 13);
+  messageDesc(file_stock_v1_health, 17);
 
 /**
  * @generated from message stock.v1.CreateInvitationResponse
@@ -291,7 +414,7 @@ export type CreateInvitationResponse = Message<"stock.v1.CreateInvitationRespons
  * Use `create(CreateInvitationResponseSchema)` to create a new message.
  */
 export const CreateInvitationResponseSchema: GenMessage<CreateInvitationResponse> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 14);
+  messageDesc(file_stock_v1_health, 18);
 
 /**
  * @generated from message stock.v1.AcceptInvitationRequest
@@ -323,7 +446,7 @@ export type AcceptInvitationRequest = Message<"stock.v1.AcceptInvitationRequest"
  * Use `create(AcceptInvitationRequestSchema)` to create a new message.
  */
 export const AcceptInvitationRequestSchema: GenMessage<AcceptInvitationRequest> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 15);
+  messageDesc(file_stock_v1_health, 19);
 
 /**
  * @generated from message stock.v1.AcceptInvitationResponse
@@ -340,7 +463,7 @@ export type AcceptInvitationResponse = Message<"stock.v1.AcceptInvitationRespons
  * Use `create(AcceptInvitationResponseSchema)` to create a new message.
  */
 export const AcceptInvitationResponseSchema: GenMessage<AcceptInvitationResponse> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 16);
+  messageDesc(file_stock_v1_health, 20);
 
 /**
  * @generated from message stock.v1.RequestPasswordResetRequest
@@ -357,7 +480,7 @@ export type RequestPasswordResetRequest = Message<"stock.v1.RequestPasswordReset
  * Use `create(RequestPasswordResetRequestSchema)` to create a new message.
  */
 export const RequestPasswordResetRequestSchema: GenMessage<RequestPasswordResetRequest> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 17);
+  messageDesc(file_stock_v1_health, 21);
 
 /**
  * @generated from message stock.v1.RequestPasswordResetResponse
@@ -370,7 +493,7 @@ export type RequestPasswordResetResponse = Message<"stock.v1.RequestPasswordRese
  * Use `create(RequestPasswordResetResponseSchema)` to create a new message.
  */
 export const RequestPasswordResetResponseSchema: GenMessage<RequestPasswordResetResponse> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 18);
+  messageDesc(file_stock_v1_health, 22);
 
 /**
  * @generated from message stock.v1.ResetPasswordRequest
@@ -392,7 +515,7 @@ export type ResetPasswordRequest = Message<"stock.v1.ResetPasswordRequest"> & {
  * Use `create(ResetPasswordRequestSchema)` to create a new message.
  */
 export const ResetPasswordRequestSchema: GenMessage<ResetPasswordRequest> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 19);
+  messageDesc(file_stock_v1_health, 23);
 
 /**
  * @generated from message stock.v1.ResetPasswordResponse
@@ -405,7 +528,7 @@ export type ResetPasswordResponse = Message<"stock.v1.ResetPasswordResponse"> & 
  * Use `create(ResetPasswordResponseSchema)` to create a new message.
  */
 export const ResetPasswordResponseSchema: GenMessage<ResetPasswordResponse> = /*@__PURE__*/
-  messageDesc(file_stock_v1_health, 20);
+  messageDesc(file_stock_v1_health, 24);
 
 /**
  * @generated from enum stock.v1.AuthenticationStep
@@ -488,6 +611,22 @@ export const IdentityService: GenService<{
     methodKind: "unary";
     input: typeof GetCurrentIdentityRequestSchema;
     output: typeof GetCurrentIdentityResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.IdentityService.GetCurrentTermsDocument
+   */
+  getCurrentTermsDocument: {
+    methodKind: "unary";
+    input: typeof GetCurrentTermsDocumentRequestSchema;
+    output: typeof GetCurrentTermsDocumentResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.IdentityService.AcceptTermsDocument
+   */
+  acceptTermsDocument: {
+    methodKind: "unary";
+    input: typeof AcceptTermsDocumentRequestSchema;
+    output: typeof AcceptTermsDocumentResponseSchema;
   },
   /**
    * @generated from rpc stock.v1.IdentityService.Logout

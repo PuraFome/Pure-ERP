@@ -19,23 +19,27 @@ import { getReportsMessage } from './reports/reports-translations';
 import { getAccountShellMessage } from './auth/account-shell-translations';
 import { getCatalogRequestAdminMessage } from './catalog/catalog-request-admin-translations';
 import { getFiscalDemoMessage } from './fiscal-demo/fiscal-demo-translations';
+import { getTermsAcceptanceMessage } from './auth/terms-acceptance-translations';
 import {
   AuthenticationStep,
   CheckRequestSchema,
   CompleteTOTPRequestSchema,
   GetCurrentIdentityRequestSchema,
+  GetCurrentTermsDocumentRequestSchema,
+  AcceptTermsDocumentRequestSchema,
   HealthService,
   IdentityService,
   LoginRequestSchema,
   LogoutRequestSchema,
   SelectTenantRequestSchema,
   type GetCurrentIdentityResponse,
+  type GetCurrentTermsDocumentResponse,
   type TenantChoice,
 } from './gen/stock/v1/health_pb';
 
 type ThemeMode = 'system' | 'light' | 'dark';
 type ApiStatus = 'checking' | 'connected' | 'offline';
-type AuthView = 'loading' | 'login' | 'tenants' | 'totp' | 'totpSetup' | 'authenticated' | 'public';
+type AuthView = 'loading' | 'login' | 'tenants' | 'totp' | 'totpSetup' | 'terms' | 'authenticated' | 'public';
 
 export const API_TRANSPORT = createConnectTransport({ baseUrl: '/api', fetch: csrfFetch });
 
@@ -80,6 +84,10 @@ export class App {
   protected readonly apiStatus = signal<ApiStatus>('checking');
   protected readonly authView = signal<AuthView>('loading');
   protected readonly identity = signal<GetCurrentIdentityResponse | null>(null);
+  protected readonly termsDocument = signal<GetCurrentTermsDocumentResponse | null>(null);
+  protected readonly termsConfirmed = signal(false);
+  protected readonly termsLoadError = signal(false);
+  protected readonly termsLoading = signal(false);
   protected readonly tenantChoices = signal<TenantChoice[]>([]);
   protected readonly totpSecret = signal('');
   protected readonly errorMessage = signal('');
@@ -151,6 +159,10 @@ export class App {
   }
 
   protected privacyNavLabel(): string { return getCatalogRequestAdminMessage(this.selectedLocale(), 'title'); }
+
+  protected termsMessage(key: Parameters<typeof getTermsAcceptanceMessage>[1]): string {
+    return getTermsAcceptanceMessage(this.selectedLocale(), key);
+  }
 
   protected catalogRequestsNavLabel(): string { return getCatalogRequestAdminMessage(this.selectedLocale(), 'queueTitle'); }
 
@@ -233,6 +245,42 @@ export class App {
     }
   }
 
+  protected async acceptTerms(): Promise<void> {
+    const document = this.termsDocument();
+    if (!document || !this.termsConfirmed() || this.busy()) return;
+    this.busy.set(true);
+    this.errorMessage.set('');
+    try {
+      const response = await this.identityClient.acceptTermsDocument(create(AcceptTermsDocumentRequestSchema, {
+        version: document.version,
+        locale: document.locale,
+        sha256: document.sha256,
+      }));
+      if (!response.accepted) throw new Error('terms acceptance not recorded');
+      this.termsDocument.set(null);
+      this.termsConfirmed.set(false);
+      await this.restoreIdentity();
+    } catch {
+      this.errorMessage.set('Não foi possível registrar o aceite. Tente novamente.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async retryTermsLoad(): Promise<void> {
+    const locale = this.selectedLocale() || this.identity()?.defaultLocale || 'pt-BR';
+    this.termsLoadError.set(false);
+    this.termsLoading.set(true);
+    try {
+      const document = await this.identityClient.getCurrentTermsDocument(create(GetCurrentTermsDocumentRequestSchema, { locale }));
+      this.termsDocument.set(document);
+    } catch {
+      this.termsLoadError.set(true);
+    } finally {
+      this.termsLoading.set(false);
+    }
+  }
+
   protected async backToLogin(): Promise<void> {
     this.errorMessage.set('');
     this.tenantChoices.set([]);
@@ -244,10 +292,24 @@ export class App {
     try {
       const response = await this.identityClient.getCurrentIdentity(create(GetCurrentIdentityRequestSchema));
       this.identity.set(response);
+      this.termsDocument.set(null);
+      this.termsConfirmed.set(false);
+      this.termsLoadError.set(false);
+      this.termsLoading.set(false);
+      if (response.activeTermsVersion && response.acceptedTermsVersion !== response.activeTermsVersion) {
+        this.authView.set('terms');
+        await this.retryTermsLoad();
+        return;
+      }
       this.authView.set('authenticated');
     } catch {
-      this.identity.set(null);
-      this.authView.set(/^\/store\/[a-z0-9-]+$/.test(window.location.pathname) || /^\/invite\/[0-9a-f-]+$/i.test(window.location.pathname) || window.location.pathname === '/reset-password' ? 'public' : 'login');
+      if (this.identity()?.activeTermsVersion) {
+        this.authView.set('terms');
+        this.termsLoadError.set(true);
+      } else {
+        this.identity.set(null);
+        this.authView.set(/^\/store\/[a-z0-9-]+$/.test(window.location.pathname) || /^\/invite\/[0-9a-f-]+$/i.test(window.location.pathname) || window.location.pathname === '/reset-password' ? 'public' : 'login');
+      }
     }
   }
 

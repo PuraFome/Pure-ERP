@@ -163,6 +163,42 @@ h2 {
   box-shadow: 0 1rem 3rem color-mix(in srgb, var(--mat-sys-shadow) 8%, transparent);
 }
 
+.terms-card {
+  width: min(52rem, 100%);
+  gap: 1rem;
+}
+
+.terms-metadata {
+  display: grid;
+  gap: .5rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+
+  div { display: grid; grid-template-columns: 9rem 1fr; gap: .75rem; }
+  dt { color: var(--mat-sys-on-surface-variant); }
+  dd { margin: 0; font-family: ui-monospace, Consolas, monospace; }
+}
+
+.terms-document {
+  max-height: min(48vh, 28rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: .75rem;
+  background: var(--mat-sys-surface-container-low);
+
+  pre { margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.terms-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  cursor: pointer;
+
+  input { margin-top: .25rem; }
+}
+
 .auth-card mat-form-field {
   width: 100%;
 }

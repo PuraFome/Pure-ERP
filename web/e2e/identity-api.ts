@@ -2,6 +2,8 @@ import { create, toJson } from '@bufbuild/protobuf';
 import type { Page, Route } from '@playwright/test';
 import {
   AuthenticationStep,
+  AcceptTermsDocumentResponseSchema,
+  GetCurrentTermsDocumentResponseSchema,
   CheckResponseSchema,
   CompleteTOTPResponseSchema,
   AcceptInvitationResponseSchema,
@@ -72,9 +74,11 @@ const identity = {
   countryCode: 'BR',
 };
 
-export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep, roleCodes: string[] = ['admin'], seedPendingCashRequest = false, seedOpenCashSession = false, countryCode = 'BR'): Promise<void> {
+export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep, roleCodes: string[] = ['admin'], seedPendingCashRequest = false, seedOpenCashSession = false, countryCode = 'BR', termsVersion = ''): Promise<void> {
   identity.roleCodes = roleCodes;
   identity.countryCode = countryCode;
+  identity.activeTermsVersion = termsVersion;
+  let acceptedTermsVersion = '';
   let currentIdentityCalls = 0;
   const categories = [{ id: 'cat-1', name: 'Bebidas', active: true }];
   const products = [{
@@ -146,7 +150,20 @@ export async function mockIdentityApi(page: Page, selectStep: AuthenticationStep
         case 'CompleteTOTP':
           return [CompleteTOTPResponseSchema, {}];
         case 'GetCurrentIdentity':
-          return [GetCurrentIdentityResponseSchema, identity];
+          return [GetCurrentIdentityResponseSchema, { ...identity, acceptedTermsVersion }];
+        case 'GetCurrentTermsDocument':
+          {
+            const request = route.request().postDataJSON() as { locale?: string };
+          return [GetCurrentTermsDocumentResponseSchema, {
+            version: termsVersion, locale: request.locale ?? identity.defaultLocale, content: '# Termos de demonstração\n\nTexto fictício para teste.',
+            sha256: 'a'.repeat(64), accepted: acceptedTermsVersion === termsVersion,
+          }];
+          }
+        case 'AcceptTermsDocument':
+          acceptedTermsVersion = termsVersion;
+          return [AcceptTermsDocumentResponseSchema, {
+            accepted: true, version: termsVersion, locale: identity.defaultLocale, sha256: 'a'.repeat(64),
+          }];
         case 'Logout':
           return [LogoutResponseSchema, {}];
         case 'CreateInvitation':
