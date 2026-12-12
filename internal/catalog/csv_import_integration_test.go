@@ -10,6 +10,7 @@ import (
 	"connectrpc.com/connect"
 	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -37,41 +38,51 @@ func TestCatalogCSVImportDB(t *testing.T) {
 	defer db.Close()
 
 	slug := fmt.Sprintf("csv-import-test-%d", time.Now().UnixNano())
-	var tenantID, userID, categoryID, locationID string
+	var tenantID, foreignTenantID, userID, categoryID, locationID, foreignCategoryID, foreignLocationID string
 	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug+"-foreign").Scan(&foreignTenantID); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cleanupCancel()
-		tx, err := migrator.Begin(cleanupCtx)
-		if err != nil {
-			t.Errorf("begin cleanup: %v", err)
-			return
-		}
-		defer tx.Rollback(cleanupCtx)
-		if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+tenantID+"'"); err != nil {
-			t.Errorf("bind cleanup tenant: %v", err)
-			return
-		}
-		for _, table := range []string{"catalog_csv_imports", "audit_events", "stock_movements", "stock_balances", "products", "categories", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
-			if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", tenantID); err != nil {
-				t.Errorf("cleanup %s: %v", table, err)
+		for _, fixtureTenantID := range []string{tenantID, foreignTenantID} {
+			if fixtureTenantID == "" {
+				continue
+			}
+			tx, err := migrator.Begin(cleanupCtx)
+			if err != nil {
+				t.Errorf("begin cleanup: %v", err)
+				return
+			}
+			if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+fixtureTenantID+"'"); err != nil {
+				_ = tx.Rollback(cleanupCtx)
+				t.Errorf("bind cleanup tenant: %v", err)
+				return
+			}
+			for _, table := range []string{"catalog_csv_imports", "audit_events", "stock_movements", "stock_balances", "products", "categories", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
+				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", fixtureTenantID); err != nil {
+					_ = tx.Rollback(cleanupCtx)
+					t.Errorf("cleanup %s: %v", table, err)
+					return
+				}
+			}
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, fixtureTenantID); err != nil {
+				_ = tx.Rollback(cleanupCtx)
+				t.Errorf("cleanup tenant: %v", err)
+				return
+			}
+			if err := tx.Commit(cleanupCtx); err != nil {
+				t.Errorf("commit cleanup: %v", err)
 				return
 			}
 		}
 		if userID != "" {
-			if _, err := tx.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, userID); err != nil {
+			if _, err := migrator.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, userID); err != nil {
 				t.Errorf("cleanup user: %v", err)
-				return
 			}
-		}
-		if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
-			t.Errorf("cleanup tenant: %v", err)
-			return
-		}
-		if err := tx.Commit(cleanupCtx); err != nil {
-			t.Errorf("commit cleanup: %v", err)
 		}
 	})
 
@@ -105,6 +116,33 @@ func TestCatalogCSVImportDB(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	foreignTx, err := migrator.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer foreignTx.Rollback(ctx)
+	if _, err := foreignTx.Exec(ctx, "SET LOCAL application_name = 'estoque."+foreignTenantID+"'"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := foreignTx.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id,user_id) VALUES ($1,$2)`, foreignTenantID, userID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := foreignTx.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,'admin')`, foreignTenantID, userID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := foreignTx.Exec(ctx, `INSERT INTO company_settings (tenant_id,company_name,country_code,region_code,default_locale,currency_code,timezone,fiscal_document_required) VALUES ($1,'Foreign CSV test','PT','11','pt-PT','EUR','Europe/Lisbon',false)`, foreignTenantID); err != nil {
+		t.Fatal(err)
+	}
+	if err := foreignTx.QueryRow(ctx, `INSERT INTO categories (tenant_id,id,name) VALUES ($1,gen_random_uuid(),'Chá') RETURNING id::STRING`, foreignTenantID).Scan(&foreignCategoryID); err != nil {
+		t.Fatal(err)
+	}
+	if err := foreignTx.QueryRow(ctx, `INSERT INTO stock_locations (tenant_id,code,name) VALUES ($1,'MAIN','Foreign location') RETURNING id::STRING`, foreignTenantID).Scan(&foreignLocationID); err != nil {
+		t.Fatal(err)
+	}
+	if err := foreignTx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+
 	principal := auth.Principal{UserID: userID, TenantID: tenant.ID(tenantID), Roles: []string{"admin"}}
 	key := tenant.ID("88888888-8888-4888-8888-888888888888")
 	content := csvImportHeader + "\nSKU-1,Café,Torra média,Bebidas,18.90,3,2,001234,pt-BR\nSKU-2,Chá,,,0,0,,,\n"
@@ -121,6 +159,38 @@ func TestCatalogCSVImportDB(t *testing.T) {
 	}
 	if _, err := commitCatalogCSVImport(ctx, db, principal, key, content+"\n"); connect.CodeOf(err) != connect.CodeAlreadyExists {
 		t.Fatalf("idempotency content mismatch error = %v", err)
+	}
+	foreignPrincipal := auth.Principal{UserID: userID, TenantID: tenant.ID(foreignTenantID), Roles: []string{"admin"}}
+	foreignContent := csvImportHeader + "\nFOREIGN-1,Outro produto,,Chá,9.99,2,1,,pt-PT\n"
+	foreignResult, err := commitCatalogCSVImport(ctx, db, foreignPrincipal, key, foreignContent)
+	if err != nil {
+		t.Fatalf("same key in foreign tenant: %v", err)
+	}
+	if foreignResult.Msg.ProductCount != 1 || foreignResult.Msg.OpeningMovementCount != 1 || foreignResult.Msg.ImportId == result.Msg.ImportId || foreignResult.Msg.Replayed {
+		t.Fatalf("foreign import result = %#v; must be independent from the first tenant", foreignResult.Msg)
+	}
+	foreignReplay, err := commitCatalogCSVImport(ctx, db, foreignPrincipal, key, foreignContent)
+	if err != nil || !foreignReplay.Msg.Replayed || foreignReplay.Msg.ImportId != foreignResult.Msg.ImportId {
+		t.Fatalf("foreign replay=%#v err=%v", foreignReplay, err)
+	}
+	if _, err := commitCatalogCSVImport(ctx, db, foreignPrincipal, key, foreignContent+"\n"); connect.CodeOf(err) != connect.CodeAlreadyExists {
+		t.Fatalf("foreign idempotency content mismatch error = %v", err)
+	}
+	ownReplay, err := commitCatalogCSVImport(ctx, db, principal, key, content)
+	if err != nil || !ownReplay.Msg.Replayed || ownReplay.Msg.ImportId != result.Msg.ImportId {
+		t.Fatalf("own replay after foreign import=%#v err=%v", ownReplay, err)
+	}
+	var foreignProducts, foreignImports int64
+	if err := db.WithTenant(ctx, principal.TenantID, func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM products WHERE sku='FOREIGN-1'`).Scan(&foreignProducts); err != nil {
+			return err
+		}
+		return tx.QueryRow(ctx, `SELECT count(*) FROM catalog_csv_imports WHERE id=$1`, foreignResult.Msg.GetImportId()).Scan(&foreignImports)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if foreignProducts != 0 || foreignImports != 0 {
+		t.Fatalf("own tenant can read foreign import data: products=%d imports=%d", foreignProducts, foreignImports)
 	}
 
 	invalidContent := csvImportHeader + "\nPARTIAL,Produto parcial,,,2.00,4,,,pt-BR\nSKU-1,Duplicado,,,1.00,1,,,pt-BR\n"
