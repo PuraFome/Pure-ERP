@@ -11,6 +11,7 @@ const authenticatedRoutes = [
   '/inventory',
   '/cash',
   '/sales',
+  '/fiscal-demo',
   '/settings/access',
 ];
 
