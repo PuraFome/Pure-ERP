@@ -1,0 +1,51 @@
+---
+title: NFC-e de São Paulo — escopo do piloto
+layout: default
+lang: pt-BR
+---
+
+# NFC-e de São Paulo — escopo do piloto
+
+Este documento define o menor fluxo fiscal que pode ser validado para o piloto brasileiro. Não substitui orientação do contador nem homologação com credenciais reais.
+
+## Incluído no piloto
+
+- Uma empresa/tenant configurada para São Paulo e ambiente de homologação.
+- Venda padrão de NFC-e: emitir, receber autorização ou rejeição, consultar situação e cancelar nota autorizada.
+- Caixa permanece bloqueado enquanto houver documento fiscal sem resolução. Rejeição não libera o caixa; cancelamento fiscal exige reversão comercial integral antes do fechamento.
+- XML assinado e protocolo persistidos com acesso tenant-scoped; DANFE/QR Code conforme os manuais nacionais vigentes.
+- Reenvio e consulta idempotentes, com recuperação de timeout sem duplicar venda, documento ou movimento de estoque.
+
+## Não inventar dados tributários
+
+O cadastro fiscal da empresa e de cada produto deve ser fornecido/validado pelo contador. A aplicação não pode assumir NCM, CFOP, CST/CSOSN, origem, alíquotas, série, regime tributário nem CSC. Se algum campo obrigatório estiver ausente ou inválido, bloquear a emissão com erro acionável e manter o documento pendente.
+
+O mínimo de configuração da empresa inclui identificação/inscrição estadual, endereço fiscal, regime, série/ambiente e certificado digital aceito pelo fluxo. O mínimo por item inclui NCM, CFOP e tributação aplicável, além de origem quando exigida pelo leiaute. Não exigir CSC para QR Code v3 em emissão normal; só armazená-lo se o modo efetivamente homologado exigir. Confirmar os campos e regras finais com o contador e o XSD vigente antes de habilitar emissão.
+
+Certificado, chave privada e eventual CSC são segredos: cifrar em repouso com chave operacional própria, mascarar na interface, não registrar em logs, restringir acesso a admins autorizados e permitir rotação. A chave de criptografia não pode depender de credencial de teste.
+
+## Fluxo técnico
+
+1. A venda é gravada junto com estoque/caixa e estado `pending`, sem chamada externa dentro da transação serializável.
+2. Um processador pega vendas fiscais pendentes, valida configuração e dados fiscais, reserva série/número de forma atômica e chama o emissor usando a chave idempotente da venda.
+3. O adaptador monta e assina XML segundo o XSD vigente, envia à SEFAZ-SP e normaliza autorização/rejeição. Timeouts ficam consultáveis/reprocessáveis, sem mudar o estado para autorização presumida.
+4. A resposta e o XML/protocolo são persistidos; somente autorização com total conciliado resolve o contador fiscal do caixa.
+5. Cancelamento fiscal exige nota previamente autorizada. Depois da confirmação SEFAZ, a reversão integral da venda, estoque, recebimentos e auditoria é transacional e idempotente. Falha na reversão deixa o caixa bloqueado para reconciliação.
+
+O adaptador deve ser uma fronteira substituível (`emitir`, `consultar`, `cancelar`); regras fiscais e SOAP/XML não devem ser embutidos nos handlers de vendas. Não implementar XMLDSig nem composição visual de QR Code manualmente. Antes de selecionar dependência, verificar suporte ao leiaute atual, assinatura, XSD, licença compatível e atividade de manutenção. A biblioteca GoNFE avaliada declara NFC-e/QR Code versão 2; não adotá-la sem suporte validado ao QR Code v3 exigido no piloto.
+
+## Gates de aceite
+
+- XML de emissão e cancelamento valida contra XSD vigente e passa a homologação de SP.
+- Fixtures sem segredos cobrem autorização, rejeição, timeout/retry, consulta, mismatch de total e replay de cancelamento.
+- Testes CockroachDB provam isolamento RLS, reserva não duplicada de número, venda/estoque/caixa atômicos e bloqueio até reversão.
+- DANFE/QR Code é conferido com o manual nacional atual.
+- Contador valida a configuração e casos fiscais; proprietário fornece certificado e credenciais de homologação.
+
+## Referências oficiais
+
+- [SEFAZ-SP — NFC-e](https://portal.fazenda.sp.gov.br/servicos/nfce/)
+- [SEFAZ-SP — Sistema de Autorização Eletrônica](https://portal.fazenda.sp.gov.br/servicos/nfce/Paginas/sae-nfce.aspx)
+- [Portal NF-e — MOC e notas técnicas](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=ndIjl%2BiEFdE%3D)
+- [NT 2025.001 v1.03 — leiaute QR Code v3](https://www.nfe.fazenda.gov.br/Portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=NvuzQGYd6E8%3D)
+- [Manual DANFE NFC-e e QR Code 6.1](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=Dw3K4SSf2zg%3D)

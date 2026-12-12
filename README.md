@@ -18,7 +18,7 @@ ERP web de código aberto para pequenas lojas. Cadastre produtos, acompanhe o es
 - **Catálogo público:** publicação opcional de produtos e imagens, acessível sem conta.
 - **Interface:** temas claro e escuro, preferência pelo tema do sistema e traduções para 25 idiomas.
 
-Convites e recuperação de senha exigem SMTP configurado. A emissão integrada de NFC-e/SEFAZ e as solicitações de reposição pelo catálogo ainda não estão disponíveis.
+Convites e recuperação de senha exigem SMTP configurado. A emissão integrada de NFC-e/SEFAZ e as solicitações de reposição pelo catálogo ainda não estão disponíveis. O escopo mínimo do piloto fiscal está em [NFC-e de São Paulo](docs/nfce-sp-mvp.md).
 
 ## Telas
 
