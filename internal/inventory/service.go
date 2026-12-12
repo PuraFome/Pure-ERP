@@ -238,7 +238,7 @@ func (s *Service) RecordMovement(ctx context.Context, req *connect.Request[stock
 		movement.IdempotencyKey = string(key)
 		movement.ActorUserId = principal.UserID
 		movement.CreatedAt = timestamppb.New(createdAt.UTC())
-		if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id, id, actor_type, actor_user_id, entity_type, entity_id, action, correlation_id, metadata_minimal) VALUES ($1, gen_random_uuid(), 'user', $2, 'stock_movement', $3, 'stock.movement.record', gen_random_uuid()::STRING, jsonb_build_object('type', $4, 'quantity_delta', $5))`, string(principal.TenantID), principal.UserID, movement.Id, string(kind), delta); err != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id, id, actor_type, actor_user_id, entity_type, entity_id, action, correlation_id, metadata_minimal) VALUES ($1, gen_random_uuid(), 'user', $2, 'stock_movement', $3, 'stock.movement.record', gen_random_uuid()::STRING, jsonb_build_object('type', $4::TEXT, 'quantity_delta', $5::BIGINT))`, string(principal.TenantID), principal.UserID, movement.Id, string(kind), delta); err != nil {
 			return err
 		}
 		response = &stockv1.RecordMovementResponse{Movement: &movement, NewBalance: newBalance}
