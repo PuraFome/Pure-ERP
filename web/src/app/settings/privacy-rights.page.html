@@ -87,6 +87,12 @@
             <button mat-flat-button type="submit" [disabled]="busy() || !contactSearch.trim()">{{ message('search') }}</button>
           </form>
 
+          @if (hasSearched()) {
+            <p class="sr-only" role="status" aria-live="polite">
+              {{ results().length > 0 ? message('requestsTitle') : message('noMatches') }}
+            </p>
+          }
+
           @if (results().length === 0) {
             <p class="empty-state">{{ message('noMatches') }}</p>
           } @else {

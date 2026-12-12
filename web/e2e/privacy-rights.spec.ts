@@ -130,6 +130,10 @@ test('administrator verifies a protocol and exports, corrects, and erases catalo
   await page.getByRole('button', { name: 'Registrar verificação' }).click();
   await expect(page.getByText('Identidade verificada pelo responsável', { exact: true })).toBeVisible();
 
+  await page.getByLabel('Contato informado').fill(' titular@example.test ');
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(page.locator('.sr-only[role="status"]')).toContainText('Nenhuma solicitação correspondente.');
+
   await page.getByLabel('Contato informado').fill('titular@example.test');
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
   await expect(page.getByText('Café', { exact: true })).toBeVisible();
@@ -162,6 +166,8 @@ test('privacy rights route labels are available in all supported locales', async
     await expect(page.getByRole('heading', { name: getPrivacyRightsMessage(locale, 'title'), exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: getPrivacyRightsMessage(locale, 'createCase') })).toBeVisible();
   }
+  await page.goto('/settings/privacy/rights?locale=invalid-locale');
+  await expect(page.getByRole('heading', { name: 'Direitos de titulares', exact: true })).toBeVisible();
 });
 
 test('sales role cannot access privacy rights cases', async ({ page }) => {

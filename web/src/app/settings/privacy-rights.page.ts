@@ -19,7 +19,7 @@ import {
   CorrectCatalogRequestPersonalDataRequestSchema,
   type PrivacyCase,
 } from '../gen/stock/v1/privacy_pb';
-import { getInterfaceMessage } from '../locale-translations';
+import { getInterfaceMessage, supportedInterfaceLocales } from '../locale-translations';
 import { PRIVACY_CLIENT } from './privacy-client';
 import { getPrivacyRightsMessage } from './privacy-rights-translations';
 
@@ -41,6 +41,7 @@ export class PrivacyRightsPage {
   protected readonly cases = signal<PrivacyCase[]>([]);
   protected readonly selectedCaseId = signal('');
   protected readonly results = signal<CatalogRequest[]>([]);
+  protected readonly hasSearched = signal(false);
   protected readonly selectedRequestIds = signal<string[]>([]);
   protected readonly locale = signal(this.readLocale());
   protected readonly PrivacyRightType = PrivacyRightType;
@@ -112,6 +113,7 @@ export class PrivacyRightsPage {
   protected selectCase(item: PrivacyCase): void {
     this.selectedCaseId.set(item.id);
     this.results.set([]);
+    this.hasSearched.set(false);
     this.selectedRequestIds.set([]);
     this.contactSearch = '';
     this.clearCorrection();
@@ -131,13 +133,14 @@ export class PrivacyRightsPage {
 
   protected async searchContact(): Promise<void> {
     const selected = this.selectedCase();
-    const contact = this.contactSearch.trim();
-    if (!selected || !this.canHandleData() || !contact || this.busy()) return;
+    const contact = this.contactSearch;
+    if (!selected || !this.canHandleData() || !contact.trim() || this.busy()) return;
     await this.run(async () => {
       const response = await this.client.searchCatalogRequestsForPrivacy(create(SearchCatalogRequestsForPrivacyRequestSchema, {
         caseId: selected.id, contact, limit: 50,
       }));
       this.results.set(response.requests);
+      this.hasSearched.set(true);
       this.selectedRequestIds.set([]);
       this.successMessage.set('');
     }, 'operationError');
@@ -273,6 +276,7 @@ export class PrivacyRightsPage {
 
   private readLocale(): string {
     if (typeof window === 'undefined') return 'pt-BR';
-    return new URLSearchParams(window.location.search).get('locale') || window.localStorage.getItem('pure-erp.locale') || 'pt-BR';
+    const requested = new URLSearchParams(window.location.search).get('locale') || window.localStorage.getItem('pure-erp.locale') || 'pt-BR';
+    return (supportedInterfaceLocales as readonly string[]).includes(requested) ? requested : 'pt-BR';
   }
 }
