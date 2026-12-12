@@ -20,6 +20,7 @@ A interface administrativa fica em `/settings/privacy/rights`; somente Admin pod
 - O responsável do controlador verifica a identidade por método proporcional, sem armazenar documentos no ERP. O Admin registra somente o fato, a data e o ator da verificação.
 - O caso registra encaminhamento ao controlador e conclusão ou rejeição. O sistema não envia mensagens externas nem presume prazo legal; o responsável informa eventual prazo interno.
 - Admin pesquisa solicitações do catálogo por contato exato dentro do tenant autenticado. A busca aplica a expiração pendente e não mostra pedidos de outro tenant ou já anonimizados.
+- A busca envia o contato exatamente como informado, sem normalização silenciosa. Resultados e estado vazio são anunciados a tecnologias assistivas; locale inválido usa o fallback seguro `pt-BR` para datas e mensagens.
 
 ## Ações sobre os dados
 
@@ -39,7 +40,7 @@ O caso armazena protocolo, categoria do direito, estado, IDs de ator, timestamps
 3. A busca exige contato exato, expira registros vencidos e não cruza tenant.
 4. Exportação, correção e anonimização exigem caso com identidade verificada e só afetam IDs daquele tenant.
 5. Pedidos sem protocolo/verificação, IDs estrangeiros e registros anonimizados não revelam nem alteram dados.
-6. Testes CockroachDB cobrem RLS, isolamento, transações, retenção e auditoria; Playwright cobre permissões, operação e traduções.
+6. Testes CockroachDB cobrem RLS, isolamento, transações, retenção e auditoria; Playwright cobre permissões, operação, traduções, reflow e acessibilidade.
 
 ## Limites de lançamento
 
