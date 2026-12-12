@@ -75,7 +75,7 @@ docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-p
 
 Para executar os testes de integração com CockroachDB, aplique as migrações e configure `DATABASE_URL` e `MIGRATOR_DATABASE_URL`. O [plano do MVP](docs/index.md) registra a cobertura atual, limitações conhecidas e validações ainda necessárias. O CI também verifica formatação e análise Go, contratos Protocol Buffers, build da interface, traduções e documentação.
 
-Os testes de integração cobrem operações de venda e caixa, importação CSV, catálogo público e autenticação entre empresas. O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local no banco; a [auditoria de acessibilidade](docs/accessibility.md) registra os scans automatizados e a revisão manual ainda pendente.
+Os testes de integração cobrem operações de venda e caixa, importação CSV, catálogo público e autenticação entre empresas. A concorrência de gravações de estoque no CockroachDB ainda precisa de um cenário próprio; acompanhe esse gate e os demais no [plano do MVP](docs/index.md). O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local no banco; a [auditoria de acessibilidade](docs/accessibility.md) registra os scans automatizados e a revisão manual ainda pendente.
 
 Para alterar contratos, edite os arquivos em `proto/` e regenere os clientes:
 
