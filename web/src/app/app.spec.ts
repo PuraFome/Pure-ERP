@@ -133,6 +133,7 @@ describe('App route / authentication screens', () => {
   });
 
   it('requires an active terms document to be accepted before showing the workspace', async () => {
+    window.localStorage.setItem('pure-erp.locale', 'en-GB');
     const requiredIdentity = { ...identity, activeTermsVersion: 'v1', acceptedTermsVersion: '' };
     identityClient.getCurrentIdentity.mockReset()
       .mockResolvedValueOnce(requiredIdentity)
@@ -145,6 +146,7 @@ describe('App route / authentication screens', () => {
     const fixture = await createPage();
     const root = fixture.nativeElement as HTMLElement;
     await vi.waitFor(() => expect(root.querySelector('.terms-document')).not.toBeNull());
+    expect(identityClient.getCurrentTermsDocument).toHaveBeenCalledWith(expect.objectContaining({ locale: 'pt-BR' }));
     expect(root.querySelector('.terms-document')?.textContent).toContain('Termos aprovados de teste.');
     expect(root.querySelector('#dashboard-title')).toBeNull();
 
@@ -155,6 +157,7 @@ describe('App route / authentication screens', () => {
     fixture.detectChanges();
     expect(identityClient.acceptTermsDocument).toHaveBeenCalled();
     expect(root.querySelector('#dashboard-title')?.textContent).toContain('Bem-vindo ao Pure ERP');
+    window.localStorage.removeItem('pure-erp.locale');
   });
 
   it('applies and persists the chosen light/dark theme', async () => {

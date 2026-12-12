@@ -268,7 +268,7 @@ export class App {
   }
 
   protected async retryTermsLoad(): Promise<void> {
-    const locale = this.selectedLocale() || this.identity()?.defaultLocale || 'pt-BR';
+    const locale = this.identity()?.defaultLocale || 'pt-BR';
     this.termsLoadError.set(false);
     this.termsLoading.set(true);
     try {
