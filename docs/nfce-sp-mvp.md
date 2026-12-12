@@ -49,7 +49,7 @@ Antes de homologar e publicar, verificar as versões efetivas das Notas Técnica
 
 ## Estado implementado
 
-O cadastro atual já mantém `sales.fiscal_status=pending` na mesma transação que conclui a venda, atualiza estoque e caixa. O worker percorre tenants ativos, reclama as vendas com lease, verifica o perfil e a classificação dos itens e agenda retries com códigos de erro seguros. Enquanto não houver emissor homologado configurado, não faz chamada externa e não marca a venda como emitida. O token de lease impede que uma resposta atrasada sobrescreva o resultado atual. Certificado e ambiente homologado continuam pendentes.
+O cadastro atual já mantém `sales.fiscal_status=pending` na mesma transação que conclui a venda, atualiza estoque e caixa. O worker percorre tenants ativos, reclama as vendas com lease, verifica o perfil e a classificação dos itens e agenda retries com códigos de erro seguros. Enquanto não houver emissor homologado configurado, não faz chamada externa e não marca a venda como emitida. O token de lease impede que uma resposta atrasada sobrescreva o resultado atual. Respostas fiscais idempotentes atualizam o estado e o contador do caixa; após cancelamento, a devolução integral dos itens e o reembolso total aprovado registram a reversão comercial uma única vez e só então liberam o fechamento. Certificado, integração com emissor e homologação continuam pendentes.
 
 ## Gates de aceite
 

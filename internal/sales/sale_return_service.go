@@ -123,11 +123,14 @@ func (s saleReturnDB) Complete(ctx context.Context, principal auth.Principal, sa
 		if !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
-		var saleStatus, fiscalStatus string
-		if err := tx.QueryRow(ctx, `SELECT status,fiscal_status FROM sales WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, string(principal.TenantID), saleID).Scan(&saleStatus, &fiscalStatus); err != nil {
+		var saleStatus, fiscalStatus, saleSessionID string
+		if err := tx.QueryRow(ctx, `SELECT status,fiscal_status,session_id::STRING FROM sales WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, string(principal.TenantID), saleID).Scan(&saleStatus, &fiscalStatus, &saleSessionID); err != nil {
 			return err
 		}
-		if saleStatus != "completed" || fiscalStatus != "not_required" {
+		if saleStatus != "completed" || (fiscalStatus != "not_required" && fiscalStatus != "voided") {
+			return ErrInvalidSaleReturn
+		}
+		if fiscalStatus == "voided" && sessionID != saleSessionID {
 			return ErrInvalidSaleReturn
 		}
 		var closedAt *time.Time
@@ -187,6 +190,11 @@ func (s saleReturnDB) Complete(ctx context.Context, principal auth.Principal, sa
 		if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id,id,actor_type,actor_user_id,entity_type,entity_id,action,correlation_id,metadata_minimal) VALUES ($1,gen_random_uuid(),'user',$2,'sale_return',$3,'sale_return.complete',gen_random_uuid()::STRING,jsonb_build_object('sale_id',$4::STRING,'requested_refund_minor',$5::INT8))`, string(principal.TenantID), principal.UserID, id, saleID, refund); err != nil {
 			return err
 		}
+		if fiscalStatus == "voided" && refund == 0 {
+			if err := finalizeFiscalCommercialReversal(ctx, tx, principal.TenantID, saleID); err != nil {
+				return err
+			}
+		}
 		response, err = loadSaleReturn(ctx, tx, principal.TenantID, id)
 		return err
 	})
@@ -198,6 +206,16 @@ func (s saleReturnDB) ApproveRefund(ctx context.Context, principal auth.Principa
 	err := s.db.WithTenant(ctx, principal.TenantID, func(tx pgx.Tx) error {
 		var saleID, status, currency string
 		var requested int64
+		if err := tx.QueryRow(ctx, `SELECT sale_id::STRING FROM sale_returns WHERE tenant_id=$1 AND id=$2`, string(principal.TenantID), returnID).Scan(&saleID); err != nil {
+			return err
+		}
+		var fiscalStatus, saleSessionID string
+		if err := tx.QueryRow(ctx, `SELECT fiscal_status,session_id::STRING FROM sales WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, string(principal.TenantID), saleID).Scan(&fiscalStatus, &saleSessionID); err != nil {
+			return err
+		}
+		if fiscalStatus == "voided" && sessionID != saleSessionID {
+			return ErrInvalidSaleReturn
+		}
 		if err := tx.QueryRow(ctx, `SELECT sale_id::STRING,status,requested_refund_minor FROM sale_returns WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, string(principal.TenantID), returnID).Scan(&saleID, &status, &requested); err != nil {
 			return err
 		}
@@ -243,11 +261,59 @@ func (s saleReturnDB) ApproveRefund(ctx context.Context, principal auth.Principa
 		if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id,id,actor_type,actor_user_id,entity_type,entity_id,action,correlation_id,metadata_minimal) VALUES ($1,gen_random_uuid(),'user',$2,'sale_return',$3,'sale_return.refund',gen_random_uuid()::STRING,jsonb_build_object('amount_minor',$4::INT8,'method',$5::STRING))`, string(principal.TenantID), principal.UserID, returnID, amount, string(method)); err != nil {
 			return err
 		}
+		if fiscalStatus == "voided" {
+			if err := finalizeFiscalCommercialReversal(ctx, tx, principal.TenantID, saleID); err != nil {
+				return err
+			}
+		}
 		loaded, loadErr := loadSaleReturn(ctx, tx, principal.TenantID, returnID)
 		response = loaded
 		return loadErr
 	})
 	return response, err
+}
+
+// finalizeFiscalCommercialReversal resolves the cash-session blocker only after
+// every sold unit has been returned and every collected amount refunded.
+func finalizeFiscalCommercialReversal(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, saleID string) error {
+	var complete bool
+	if err := tx.QueryRow(ctx, `SELECT
+		NOT EXISTS (
+			SELECT 1 FROM sale_items si
+			LEFT JOIN (
+				SELECT sri.tenant_id,sri.sale_id,sri.product_id,sum(sri.quantity_returned) AS returned
+				FROM sale_return_items sri
+			JOIN sale_returns sr ON sr.tenant_id=sri.tenant_id AND sr.id=sri.sale_return_id
+			WHERE sri.tenant_id=$1 AND sri.sale_id=$2 AND sr.status IN ('completed','refunded')
+				GROUP BY sri.tenant_id,sri.sale_id,sri.product_id
+			) returned ON returned.tenant_id=si.tenant_id AND returned.sale_id=si.sale_id AND returned.product_id=si.product_id
+			WHERE si.tenant_id=$1 AND si.sale_id=$2 AND COALESCE(returned.returned,0) <> si.quantity
+		)
+		AND (SELECT COALESCE(sum(amount_minor),0) FROM payment_records WHERE tenant_id=$1 AND sale_id=$2 AND direction='collection')
+			= (SELECT COALESCE(sum(amount_minor),0) FROM payment_records WHERE tenant_id=$1 AND sale_id=$2 AND direction='refund')`, string(tenantID), saleID).Scan(&complete); err != nil {
+		return err
+	}
+	if !complete {
+		return nil
+	}
+	var sessionID string
+	if err := tx.QueryRow(ctx, `UPDATE sales SET commercial_reversed_at=statement_timestamp() WHERE tenant_id=$1 AND id=$2 AND fiscal_status='voided' AND commercial_reversed_at IS NULL RETURNING session_id::STRING`, string(tenantID), saleID).Scan(&sessionID); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		return err
+	}
+	ct, err := tx.Exec(ctx, `UPDATE cash_sessions SET unresolved_fiscal_documents=unresolved_fiscal_documents-1 WHERE tenant_id=$1 AND id=$2 AND unresolved_fiscal_documents>0`, string(tenantID), sessionID)
+	if err != nil {
+		return err
+	}
+	if ct.RowsAffected() != 1 {
+		return ErrFiscalCounterInconsistent
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id,id,actor_type,entity_type,entity_id,action,correlation_id,metadata_minimal) VALUES ($1,gen_random_uuid(),'system','sale',$2,'sale.fiscal.commercial_reversal',gen_random_uuid()::STRING,'{}'::JSONB)`, string(tenantID), saleID); err != nil {
+		return err
+	}
+	return nil
 }
 
 func loadSaleReturn(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, id string) (*stockv1.SaleReturn, error) {

@@ -439,6 +439,34 @@ func TestSaleCompleteDB(t *testing.T) {
 	if err := migrator.QueryRow(ctx, `SELECT unresolved_fiscal_documents FROM cash_sessions WHERE tenant_id=$1 AND id=$2`, tenantID, cancelSessionID).Scan(&unresolved); err != nil || unresolved != 1 {
 		t.Fatalf("unresolved after fiscal cancellation=%d err=%v", unresolved, err)
 	}
+
+	fiscalReversal, replayed, err := returns.Complete(ctx, adminPrincipal, cancelSale.Id, cancelSessionID, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "Estorno integral da venda cancelada", 1050, []returnItemInput{{ProductID: productID, Returned: 1, Restockable: 1}})
+	if err != nil || replayed || fiscalReversal.Status != "refund_pending" {
+		t.Fatalf("commercial reversal=%#v replayed=%v err=%v", fiscalReversal, replayed, err)
+	}
+	if _, _, err := returns.Complete(ctx, adminPrincipal, cancelSale.Id, sessionID, "cccccccc-cccc-4ccc-8ccc-cccccccccccc", "Sessão divergente", 1050, []returnItemInput{{ProductID: productID, Returned: 1, Restockable: 1}}); !errors.Is(err, ErrInvalidSaleReturn) {
+		t.Fatalf("commercial reversal in another session=%v", err)
+	}
+	if _, err := (cashSessionDB{db: db}).Close(ctx, principal.TenantID, sellerID, cancelSessionID, 0); !errors.Is(err, ErrFiscalDocumentsPending) {
+		t.Fatalf("close before refund approval=%v", err)
+	}
+	if _, err := returns.ApproveRefund(ctx, adminPrincipal, fiscalReversal.Id, sessionID, 1050, PaymentCash, "REF-WRONG-SESSION"); !errors.Is(err, ErrInvalidSaleReturn) {
+		t.Fatalf("commercial refund in another session=%v", err)
+	}
+	approvedFiscalReversal, err := returns.ApproveRefund(ctx, adminPrincipal, fiscalReversal.Id, cancelSessionID, 1050, PaymentCash, "REF-FISCAL-001")
+	if err != nil || approvedFiscalReversal.Status != "refunded" {
+		t.Fatalf("approved commercial reversal=%#v err=%v", approvedFiscalReversal, err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT unresolved_fiscal_documents FROM cash_sessions WHERE tenant_id=$1 AND id=$2`, tenantID, cancelSessionID).Scan(&unresolved); err != nil || unresolved != 0 {
+		t.Fatalf("unresolved after approved reversal=%d err=%v", unresolved, err)
+	}
+	var reversedAt *time.Time
+	if err := migrator.QueryRow(ctx, `SELECT commercial_reversed_at FROM sales WHERE tenant_id=$1 AND id=$2`, tenantID, cancelSale.Id).Scan(&reversedAt); err != nil || reversedAt == nil {
+		t.Fatalf("commercial reversal timestamp=%v err=%v", reversedAt, err)
+	}
+	if closed, err := (cashSessionDB{db: db}).Close(ctx, principal.TenantID, sellerID, cancelSessionID, 0); err != nil || closed.ExpectedCash != 0 {
+		t.Fatalf("close after approved reversal=%#v err=%v", closed, err)
+	}
 }
 
 type staticSalesAuthenticator struct{ principal auth.Principal }
