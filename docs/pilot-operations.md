@@ -1,0 +1,73 @@
+---
+title: Operação do piloto — lista de prontidão
+layout: default
+lang: pt-BR
+---
+
+# Operação do piloto — lista de prontidão
+
+Este guia reúne o que precisa ser configurado e comprovado antes de atender uma loja piloto. A infraestrutura de produção ainda não foi escolhida; por isso, este documento não presume provedor de nuvem, domínio, região, política de retenção ou credenciais. Não use o Compose local como configuração de produção.
+
+## Serviços e configuração conhecidos
+
+O Compose de desenvolvimento usa CockroachDB v26.2.0 e expõe API e interface somente em `127.0.0.1`. O serviço `migrate` aplica as migrações com a role de migração; a API usa credenciais de runtime separadas. Produção deve preservar a separação de privilégios e usar TLS com certificados de cliente, mas receber certificados e URLs por configuração protegida do ambiente escolhido.
+
+Variáveis da API encontradas no código e no `.env.example`:
+
+| Variável | Uso | Prontidão de produção |
+| --- | --- | --- |
+| `DATABASE_URL` | Conexão TLS da API com o banco usando role de runtime | Configurar com certificado/CA do ambiente e validar rotação |
+| `PUBLIC_ORIGIN` | Origem HTTPS usada para CSRF e links de conta | Deve apontar para o domínio final, sem curingas |
+| `MFA_ENCRYPTION_KEY` | Chave base64 de 32 bytes para proteger segredos MFA | Gerar fora do repositório, guardar em secret manager e planejar rotação/recuperação |
+| `SESSION_IDLE_TIMEOUT` | Limite de inatividade; padrão atual `12h` | Confirmar para o piloto e testar expiração |
+| `SESSION_ABSOLUTE_TIMEOUT` | Limite absoluto; padrão atual `168h` | Confirmar para o piloto e testar expiração |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` | SMTP STARTTLS para convites e recuperação | Configurar remetente autenticado e testar entrega, rejeição e indisponibilidade |
+| `PRODUCT_IMAGE_DIR` | Diretório persistente usado para imagens de produto | Montar volume durável, limitar espaço e incluir no plano de backup |
+
+`MIGRATOR_DATABASE_URL` e `INITIAL_ADMIN_PASSWORD` são usados pelas tarefas administrativas de migração e provisionamento; não devem ser disponibilizados à API nem mantidos em arquivos rastreados. Senhas, certificados, chaves privadas, tokens SMTP e URLs com credenciais nunca devem aparecer em logs, tickets ou capturas.
+
+## Implantação e migrações
+
+1. Fixar uma versão/tag imutável da imagem e registrar o commit correspondente.
+2. Provisionar banco TLS, armazenamento persistente de imagens, domínio HTTPS, SMTP e secrets no ambiente escolhido.
+3. Fazer backup e confirmar restauração antes de qualquer migração de produção.
+4. Executar `cmd/migrate` com a role de migração em uma tarefa separada, conferir o resultado e só então iniciar a API com a role de runtime.
+5. Conferir health check, origem pública, login, sessão, CSRF, TOTP do admin, envio de convite e recuperação de senha.
+6. Criar tenant piloto com credenciais temporárias, trocar a senha inicial e confirmar que apenas admins possuem TOTP obrigatório.
+7. Liberar tráfego apenas depois de executar o roteiro funcional abaixo e verificar logs/alertas sem segredos.
+
+O rollback da imagem não reverte automaticamente schema nem dados. Cada migração precisa ter plano de compatibilidade e recuperação revisado antes de aplicar; nunca execute rollback destrutivo sem backup restaurável e aprovação operacional.
+
+## Roteiro de aceite da loja
+
+- Admin entra com TOTP e confere tenant, país, moeda, fuso, dados de contato e política de acesso.
+- Admin cadastra terminal e produtos; estoque registra saldo inicial e confere ledger e saldo projetado.
+- Admin abre sessão; vendedor conclui venda com pagamento simples e dividido; estoque, caixa, histórico e recibo não fiscal conferem.
+- Tentar vender acima do saldo deve falhar sem venda parcial nem movimento de estoque.
+- Repetir uma requisição com a mesma chave de idempotência não pode duplicar a venda.
+- Abrir sessões em terminais diferentes deve funcionar; uma segunda sessão no mesmo terminal deve ser recusada.
+- Solicitação de suprimento/retirada pendente bloqueia fechamento até decisão do admin.
+- Reembolso pendente bloqueia fechamento; a reversão integral aprovada só é permitida após cancelamento fiscal confirmado, quando emissão estiver habilitada.
+- Fora de integração fiscal ativa, a venda não apresenta recibo fiscal nem ação de emissão. Para o piloto brasileiro, manter as vendas pendentes e o caixa bloqueado até a homologação fiscal descrita em [NFC-e de São Paulo](nfce-sp-mvp.md).
+- Exportações CSV são verificadas por perfil e período; dados de outra empresa nunca aparecem.
+- Reiniciar API e worker não pode perder vendas, movimentos ou pendências; backup é restaurado em ambiente isolado.
+
+## Recuperação de incidentes
+
+**API indisponível:** interromper novas operações, verificar health check e conectividade TLS com o banco, preservar logs com correlation ID, corrigir a causa e repetir uma venda de teste idempotente antes de liberar operadores.
+
+**Banco indisponível ou restauração necessária:** suspender operações, preservar evidência e comunicar o responsável do piloto; restaurar o backup no ambiente isolado conforme [backup e restauração](backup-restore.md), validar contagens e integridade, aprovar o alvo de recuperação e só então redirecionar a aplicação. Registrar horário, ponto recuperado, perdas e duração observadas.
+
+**Segredo exposto ou comprometido:** revogar/rotacionar a credencial no sistema de origem, atualizar o secret manager, reiniciar os serviços que a usam e verificar acessos anômalos. Para perda da `MFA_ENCRYPTION_KEY`, o procedimento de recuperação ainda precisa ser definido; não substituir a chave silenciosamente, pois segredos já cifrados podem ficar irrecuperáveis.
+
+**Emissão NFC-e ambígua:** não reenviar a emissão. Consultar o emissor pela chave estável da venda; `Processing`, `Unknown` ou `NotFound` sem garantia contratual exigem manter a pendência e escalar para reconciliação. O marcador durável está explicado no [escopo NFC-e](nfce-sp-mvp.md).
+
+## Bloqueios antes do piloto
+
+- Escolher e provisionar infraestrutura, domínio, SMTP e armazenamento externo de backup/imagens.
+- Aprovar RPO/RTO, retenção, alertas, responsabilidade de plantão e teste de restauração no ambiente real.
+- Definir recuperação/rotação da chave MFA e gestão de segredos/certificados fiscais.
+- Obter aprovação do contador para perfil e classificação fiscal; escolher emissor e provar NFC-e em homologação sem duplicidade.
+- Registrar evidências dos testes do roteiro, revisão manual de teclado/leitor de tela e aceite do proprietário.
+
+Até que esses itens tenham evidência, a aplicação permanece em estado de pré-piloto e o MVP não deve ser declarado concluído.
