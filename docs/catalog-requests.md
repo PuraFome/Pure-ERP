@@ -21,6 +21,11 @@ O pacote `internal/ratelimit` fornece contadores atômicos no CockroachDB compar
 - Antes do envio, a página apresenta o controlador e o aviso configurado pelo tenant. A solicitação registra a versão do aviso exibido; trocar a versão não altera registros anteriores.
 - A confirmação informa que a equipe recebeu o pedido para análise. Ela não reserva estoque, cria venda, promete reposição ou envia notificações ao cliente.
 - Se o tenant não tiver controlador, URL/versão do aviso e prazo de retenção válidos, a API não aceita pedidos e a tela não oferece o formulário.
+- A configuração de privacidade pertence ao tenant e não tem prazo padrão. Admin define o prazo de retenção; sem um valor salvo, a submissão segue bloqueada.
+
+## Integração prevista
+
+O envio público será `POST /public/catalog/{slug}/requests`, ao lado da consulta REST atual. Ele usará CSRF de mesma origem e o limitador compartilhado em `internal/ratelimit`. A fila e as transições serão métodos do serviço Connect autenticado de catálogo, com autorização Admin/Estoque e isolamento pelo tenant da sessão. As configurações de aviso e retenção serão administradas em rota interna própria.
 
 ## Fila interna
 
