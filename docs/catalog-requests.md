@@ -1,0 +1,45 @@
+---
+title: Solicitações do catálogo público
+layout: default
+lang: pt-BR
+---
+
+{% include docs-controls.html locale="pt-BR" language_label="Idioma" theme_label="Tema" system_label="Sistema" light_label="Claro" dark_label="Escuro" %}
+
+# Contrato do fluxo de solicitações
+
+Este documento fixa o escopo mínimo da Fase 5 do MVP. O catálogo público pode ser consultado sem conta; o formulário de solicitação só deve ser habilitado quando o tenant tiver aviso de privacidade e prazo de retenção configurados. Até a implementação e a revisão operacional desses valores, o catálogo permanece somente para consulta.
+
+## Fluxo do cliente
+
+- A solicitação é permitida apenas para produto ativo, publicado e sem disponibilidade, pertencente ao tenant ativo resolvido pelo slug público.
+- O formulário não exige conta e coleta somente nome, meio/valor de contato e quantidade inteira positiva, além do produto selecionado.
+- Antes do envio, a página apresenta o controlador e o aviso configurado pelo tenant. A solicitação registra a versão do aviso exibido; trocar a versão não altera registros anteriores.
+- A confirmação informa que a equipe recebeu o pedido para análise. Ela não reserva estoque, cria venda, promete reposição ou envia notificações ao cliente.
+- Se o tenant não tiver controlador, URL/versão do aviso e prazo de retenção válidos, a API não aceita pedidos e a tela não oferece o formulário.
+
+## Fila interna
+
+Admin e estoque podem consultar e atualizar solicitações do próprio tenant; vendas não recebe acesso por esse fluxo. Cada pedido começa como `new`, pode passar para `in_progress` e termina como `closed` ou `canceled`. As mudanças registram ator, horário e estado anterior/novo em auditoria tenant-scoped. Nenhuma transição altera saldo, catálogo, caixa ou venda.
+
+## Abuso, isolamento e retenção
+
+- O limite de envio deve ser compartilhado entre instâncias e persistido no CockroachDB; limites em memória de processo não atendem ao requisito.
+- O rate limit deve agrupar por tenant e origem de rede sem armazenar endereço IP em claro. Respostas públicas não devem revelar cadastro, estado interno ou existência de outro tenant.
+- A fila usa RLS forçada e o tenant da sessão autenticada em todas as operações internas. O slug do catálogo é a única origem do tenant no envio público.
+- Cada solicitação conserva a referência à versão do aviso exibido, o prazo configurado e a data final de retenção. Ao fim do prazo, um processo remove os dados de contato e os detalhes que identificam o cliente; métricas agregadas sem esses dados podem permanecer.
+- O prazo exato é configuração do tenant e precisa de aprovação do responsável de privacidade antes da habilitação. Não definir um prazo global por código sem essa aprovação.
+
+## Critérios de aceite
+
+1. Produto inativo, não publicado, disponível ou pertencente a tenant inativo não aceita solicitação.
+2. Ausência de aviso configurado bloqueia o envio e não grava dados pessoais.
+3. Requisição válida é persistida uma vez no tenant correto; reenvio idempotente não duplica o pedido.
+4. Um tenant não consegue listar, consultar, atualizar ou inferir solicitações de outro tenant.
+5. O limite continua aplicado através de reinício e entre duas instâncias da API.
+6. Apenas Admin/Estoque altera estado; a trilha de auditoria registra cada transição.
+7. A conclusão não reserva saldo, altera estoque, cria venda nem envia mensagem externa.
+8. Expiração remove os dados pessoais conforme o prazo aprovado e deixa a fila operacional coerente.
+9. O fluxo público e a fila são acessíveis e têm mensagens nos 25 locales suportados.
+
+O teste local demonstra comportamento e isolamento no CockroachDB de desenvolvimento; habilitar o formulário para clientes ainda exige aprovação do aviso e retenção, configuração de operação antiabuso e revisão do responsável pelo piloto.
