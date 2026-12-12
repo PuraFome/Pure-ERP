@@ -36,7 +36,7 @@ Admin e estoque podem consultar e atualizar solicitações do próprio tenant; v
 - O limite de envio deve ser compartilhado entre instâncias e persistido no CockroachDB; limites em memória de processo não atendem ao requisito.
 - O rate limit deve agrupar por tenant e origem de rede sem armazenar endereço IP em claro. Respostas públicas não devem revelar cadastro, estado interno ou existência de outro tenant.
 - A fila usa RLS forçada e o tenant da sessão autenticada em todas as operações internas. O slug do catálogo é a única origem do tenant no envio público.
-- Cada solicitação conserva a referência à versão do aviso exibido, o prazo configurado e a data final de retenção. Ao fim do prazo, um processo remove os dados de contato e os detalhes que identificam o cliente; métricas agregadas sem esses dados podem permanecer.
+- Cada solicitação conserva a referência à versão do aviso exibido, o prazo configurado e a data final de retenção. Ao fim do prazo, um processo remove nome, contato e qualquer hash derivado desses dados; métricas agregadas sem esses dados podem permanecer.
 - O prazo exato é configuração do tenant e precisa de aprovação do responsável de privacidade antes da habilitação. Não definir um prazo global por código sem essa aprovação.
 
 ## Critérios de aceite
