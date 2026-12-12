@@ -71,6 +71,7 @@ func main() {
 	mux.Handle(stockv1connect.NewCatalogServiceHandler(catalogService))
 	publicCatalogService := catalog.NewPublicService(pool, tenant.Wrap(pool))
 	mux.HandleFunc("GET /public/catalog/{slug}", publicCatalogService.ServeCatalog)
+	mux.HandleFunc("GET /public/catalog/{slug}/images/{filename}", publicCatalogService.ServeCatalogImage)
 	inventoryService := inventory.NewService(identity, tenant.Wrap(pool))
 	mux.Handle(stockv1connect.NewInventoryServiceHandler(inventoryService))
 	cashRegisterService := sales.NewCashRegisterService(identity, tenant.Wrap(pool))

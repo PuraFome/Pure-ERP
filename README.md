@@ -15,10 +15,10 @@ ERP de código aberto para pequenas lojas. Gerencie produtos, estoque, caixa e v
 - **Caixa e vendas:** terminais, abertura e fechamento de sessões, pagamentos divididos, recibos não fiscais e devoluções com aprovação de reembolso.
 - **Relatórios:** resumo diário e exportação CSV de produtos, saldos, movimentações, vendas e devoluções, com filtros.
 - **Acesso e segurança:** autenticação, permissões por função, sessões protegidas, TOTP obrigatório para administradores, convites e recuperação de senha.
-- **Catálogo público:** publicação opcional de produtos sem expor a quantidade exata em estoque.
+- **Catálogo público:** publicação opcional de produtos e imagens; imagens só são entregues enquanto o tenant e o produto estiverem ativos e publicados.
 - **Interface:** temas claro e escuro, além do tema do sistema; traduções para 25 idiomas.
 
-Convites e recuperação de senha dependem de SMTP configurado. Imagens no catálogo público ainda não carregam para visitantes sem sessão; essa correção está em andamento. Emissão de NFC-e/SEFAZ e solicitações de reposição pelo catálogo ainda não estão disponíveis. Consulte a [documentação do MVP](docs/index.md) para detalhes e limitações.
+Convites e recuperação de senha dependem de SMTP configurado. Emissão de NFC-e/SEFAZ e solicitações de reposição pelo catálogo ainda não estão disponíveis. Consulte a [documentação do MVP](docs/index.md) para detalhes e limitações.
 
 ## Capturas de tela
 

@@ -4,7 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
 	"regexp"
+	"strings"
 
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5"
@@ -16,10 +20,23 @@ var publicSlugPattern = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])
 type PublicService struct {
 	pool     *pgxpool.Pool
 	tenantDB *tenant.DB
+	imageDir string
 }
 
 func NewPublicService(pool *pgxpool.Pool, tenantDB *tenant.DB) *PublicService {
-	return &PublicService{pool: pool, tenantDB: tenantDB}
+	imageDir := os.Getenv("PRODUCT_IMAGE_DIR")
+	if imageDir == "" {
+		imageDir = filepath.Join("data", "product-images")
+	}
+	return &PublicService{pool: pool, tenantDB: tenantDB, imageDir: imageDir}
+}
+
+func publicCatalogImageURL(slug, imageURL string) string {
+	if !validProductImageURL(imageURL) {
+		return ""
+	}
+	name := strings.TrimPrefix(imageURL, "/api/uploads/product-images/")
+	return "/api/public/catalog/" + url.PathEscape(slug) + "/images/" + url.PathEscape(name)
 }
 
 type PublicCatalog struct {
@@ -84,6 +101,7 @@ func (s *PublicService) ServeCatalog(w http.ResponseWriter, r *http.Request) {
 			if err := rows.Scan(&product.ID, &product.Name, &product.Description, &product.Category, &product.ImageURL, &product.Price, &product.Available); err != nil {
 				return err
 			}
+			product.ImageURL = publicCatalogImageURL(slug, product.ImageURL)
 			catalog.Products = append(catalog.Products, product)
 		}
 		return rows.Err()
@@ -96,4 +114,61 @@ func (s *PublicService) ServeCatalog(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	_ = json.NewEncoder(w).Encode(catalog)
+}
+
+func (s *PublicService) ServeCatalogImage(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", http.MethodGet)
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	slug, name := r.PathValue("slug"), r.PathValue("filename")
+	if !publicSlugPattern.MatchString(slug) || !productImageNamePattern.MatchString(name) {
+		http.NotFound(w, r)
+		return
+	}
+	var tenantID string
+	err := s.pool.QueryRow(r.Context(), `SELECT id::STRING FROM tenants WHERE slug=$1 AND status='active'`, slug).Scan(&tenantID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		http.Error(w, "image unavailable", http.StatusInternalServerError)
+		return
+	}
+	parsedTenantID, err := tenant.ParseID(tenantID)
+	if err != nil {
+		http.Error(w, "image unavailable", http.StatusInternalServerError)
+		return
+	}
+	imageURL := "/api/uploads/product-images/" + name
+	var published bool
+	err = s.tenantDB.WithTenant(r.Context(), parsedTenantID, func(tx pgx.Tx) error {
+		return tx.QueryRow(r.Context(), `SELECT EXISTS (SELECT 1 FROM products WHERE tenant_id=$1 AND active AND public_visible AND image_url=$2)`, tenantID, imageURL).Scan(&published)
+	})
+	if err != nil {
+		http.Error(w, "image unavailable", http.StatusInternalServerError)
+		return
+	}
+	if !published {
+		http.NotFound(w, r)
+		return
+	}
+	file, err := os.Open(filepath.Join(s.imageDir, tenantID, name))
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() <= 0 || info.Size() > productImageMaxBytes {
+		http.NotFound(w, r)
+		return
+	}
+	contentType := map[string]string{".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}[filepath.Ext(name)]
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Cache-Control", "no-store")
+	http.ServeContent(w, r, name, info.ModTime(), file)
 }

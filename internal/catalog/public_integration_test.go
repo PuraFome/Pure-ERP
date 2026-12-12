@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -99,7 +100,9 @@ func TestPublicCatalogDB(t *testing.T) {
 	if err := tx.QueryRow(ctx, `INSERT INTO stock_locations (tenant_id,code,name) VALUES ($1,'MAIN','Main') RETURNING id::STRING`, tenantID).Scan(&locationID); err != nil {
 		t.Fatal(err)
 	}
-	if err := tx.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,description,content_locale,category_id,sale_price,public_visible) VALUES ($1,gen_random_uuid(),'PUB-1','Café','Torra média','pt-BR',$2,18.90,true) RETURNING id::STRING`, tenantID, categoryID).Scan(&publicProductID); err != nil {
+	imageName := "0123456789abcdef0123456789abcdef.png"
+	productImageURL := "/api/uploads/product-images/" + imageName
+	if err := tx.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,description,content_locale,category_id,image_url,sale_price,public_visible) VALUES ($1,gen_random_uuid(),'PUB-1','Café','Torra média','pt-BR',$2,$3,18.90,true) RETURNING id::STRING`, tenantID, categoryID, productImageURL).Scan(&publicProductID); err != nil {
 		t.Fatal(err)
 	}
 	if err := tx.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,content_locale,sale_price,public_visible) VALUES ($1,gen_random_uuid(),'PRIV-1','Interno','pt-BR',99,false) RETURNING id::STRING`, tenantID).Scan(&privateProductID); err != nil {
@@ -131,6 +134,15 @@ func TestPublicCatalogDB(t *testing.T) {
 	}
 
 	service := NewPublicService(migrator, runtime)
+	service.imageDir = t.TempDir()
+	imagePath := filepath.Join(service.imageDir, tenantID, imageName)
+	if err := os.MkdirAll(filepath.Dir(imagePath), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	imageBytes := []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}
+	if err := os.WriteFile(imagePath, imageBytes, 0o600); err != nil {
+		t.Fatal(err)
+	}
 	request := httptest.NewRequest("GET", "/public/catalog/"+slug, nil)
 	request.SetPathValue("slug", slug)
 	response := httptest.NewRecorder()
@@ -146,9 +158,48 @@ func TestPublicCatalogDB(t *testing.T) {
 		t.Fatalf("catalog = %#v", catalog)
 	}
 	product := catalog.Products[0]
-	if product.ID != publicProductID || product.Name != "Café" || product.Category != "Bebidas" || product.Price != "18.90" || !product.Available {
+	wantImageURL := "/api/public/catalog/" + slug + "/images/" + imageName
+	if product.ID != publicProductID || product.Name != "Café" || product.Category != "Bebidas" || product.ImageURL != wantImageURL || product.Price != "18.90" || !product.Available {
 		t.Fatalf("public product = %#v", product)
 	}
+	imageRequest := httptest.NewRequest("GET", wantImageURL, nil)
+	imageRequest.SetPathValue("slug", slug)
+	imageRequest.SetPathValue("filename", imageName)
+	imageResponse := httptest.NewRecorder()
+	service.ServeCatalogImage(imageResponse, imageRequest)
+	if imageResponse.Code != 200 || imageResponse.Header().Get("Content-Type") != "image/png" || imageResponse.Header().Get("Cache-Control") != "no-store" || imageResponse.Body.String() != string(imageBytes) {
+		t.Fatalf("anonymous published image response = status %d content-type %q cache-control %q body %v", imageResponse.Code, imageResponse.Header().Get("Content-Type"), imageResponse.Header().Get("Cache-Control"), imageResponse.Body.Bytes())
+	}
+	setPublicVisibility := func(visible bool) {
+		t.Helper()
+		visibilityTx, err := migrator.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := visibilityTx.Exec(ctx, "SET LOCAL application_name = 'estoque."+tenantID+"'"); err != nil {
+			_ = visibilityTx.Rollback(ctx)
+			t.Fatal(err)
+		}
+		result, err := visibilityTx.Exec(ctx, `UPDATE products SET public_visible=$3 WHERE tenant_id=$1 AND id=$2`, tenantID, publicProductID, visible)
+		if err != nil {
+			_ = visibilityTx.Rollback(ctx)
+			t.Fatal(err)
+		}
+		if result.RowsAffected() != 1 {
+			_ = visibilityTx.Rollback(ctx)
+			t.Fatalf("visibility update affected %d rows; want 1", result.RowsAffected())
+		}
+		if err := visibilityTx.Commit(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setPublicVisibility(false)
+	hiddenImageResponse := httptest.NewRecorder()
+	service.ServeCatalogImage(hiddenImageResponse, imageRequest)
+	if hiddenImageResponse.Code != 404 {
+		t.Fatalf("unpublished product image status = %d; want 404", hiddenImageResponse.Code)
+	}
+	setPublicVisibility(true)
 	if catalog.Products[0].ID == foreignProductID || catalog.Products[0].Name == "Produto de outra loja" {
 		t.Fatalf("foreign tenant product leaked into catalog: %#v", catalog.Products)
 	}
@@ -167,6 +218,14 @@ func TestPublicCatalogDB(t *testing.T) {
 	if foreignCatalog.Slug != foreignSlug || foreignCatalog.Currency != "EUR" || len(foreignCatalog.Products) != 1 || foreignCatalog.Products[0].ID != foreignProductID || foreignCatalog.Products[0].Name != "Produto de outra loja" || foreignCatalog.Products[0].Price != "42.00" {
 		t.Fatalf("foreign catalog = %#v", foreignCatalog)
 	}
+	foreignImageRequest := httptest.NewRequest("GET", "/api/public/catalog/"+foreignSlug+"/images/"+imageName, nil)
+	foreignImageRequest.SetPathValue("slug", foreignSlug)
+	foreignImageRequest.SetPathValue("filename", imageName)
+	foreignImageResponse := httptest.NewRecorder()
+	service.ServeCatalogImage(foreignImageResponse, foreignImageRequest)
+	if foreignImageResponse.Code != 404 {
+		t.Fatalf("image belonging to another tenant was served to active foreign tenant: status %d", foreignImageResponse.Code)
+	}
 	if _, err := migrator.Exec(ctx, `UPDATE tenants SET status='suspended' WHERE id=$1`, foreignTenantID); err != nil {
 		t.Fatal(err)
 	}
@@ -176,5 +235,13 @@ func TestPublicCatalogDB(t *testing.T) {
 	service.ServeCatalog(suspendedResponse, suspendedRequest)
 	if suspendedResponse.Code != 404 {
 		t.Fatalf("suspended tenant catalog status = %d, body = %s; want 404", suspendedResponse.Code, suspendedResponse.Body.String())
+	}
+	suspendedImageRequest := httptest.NewRequest("GET", wantImageURL, nil)
+	suspendedImageRequest.SetPathValue("slug", foreignSlug)
+	suspendedImageRequest.SetPathValue("filename", imageName)
+	suspendedImageResponse := httptest.NewRecorder()
+	service.ServeCatalogImage(suspendedImageResponse, suspendedImageRequest)
+	if suspendedImageResponse.Code != 404 {
+		t.Fatalf("suspended tenant image status = %d; want 404", suspendedImageResponse.Code)
 	}
 }
