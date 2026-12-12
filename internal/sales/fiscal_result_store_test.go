@@ -10,6 +10,7 @@ func TestValidateFiscalResponse(t *testing.T) {
 	key := "35261212ABCDEF000199650010000000011000000010"
 	valid := fiscalResponse{
 		IdempotencyKey: "11111111-1111-4111-8111-111111111111",
+		LeaseToken:     "22222222-2222-4222-8222-222222222222",
 		Status:         "issued",
 		Reference:      key,
 		Protocol:       "12345678901234567",
@@ -19,7 +20,7 @@ func TestValidateFiscalResponse(t *testing.T) {
 		t.Fatalf("valid issued response: %v", err)
 	}
 	for _, response := range []fiscalResponse{
-		{IdempotencyKey: valid.IdempotencyKey, Status: "rejected", Reference: key, ResponseCode: "204"},
+		{IdempotencyKey: valid.IdempotencyKey, LeaseToken: valid.LeaseToken, Status: "rejected", Reference: key, ResponseCode: "204"},
 		{IdempotencyKey: valid.IdempotencyKey, Status: "voided", Reference: key, Protocol: valid.Protocol},
 	} {
 		if err := validateFiscalResponse(&response); err != nil {
@@ -28,6 +29,7 @@ func TestValidateFiscalResponse(t *testing.T) {
 	}
 	if err := validateFiscalResponse(&fiscalResponse{
 		IdempotencyKey: valid.IdempotencyKey,
+		LeaseToken:     valid.LeaseToken,
 		Status:         "issued",
 		Reference:      "35261212ABCDEF00019965001000000001100000001X",
 		Protocol:       valid.Protocol,

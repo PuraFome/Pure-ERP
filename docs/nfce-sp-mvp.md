@@ -27,8 +27,8 @@ Certificado, chave privada e eventual CSC são segredos: cifrar em repouso com c
 
 ## Fluxo técnico
 
-1. A venda é gravada junto com estoque/caixa e estado `pending`, sem chamada externa dentro da transação serializável.
-2. Um processador pega vendas fiscais pendentes, valida configuração e dados fiscais, reserva série/número de forma atômica e chama o emissor usando a chave idempotente da venda.
+1. A venda é gravada junto com estoque/caixa e estado `pending`, sem chamada externa dentro da transação serializável. Esse estado persistido é a fila durável de trabalho; a emissão não pode depender de uma chamada em memória após a resposta da venda.
+2. Um processador reclama uma venda pendente com lease e controle de tentativas, valida configuração e dados fiscais, reserva série/número de forma atômica e chama o emissor usando o ID único da venda como chave externa de idempotência. Claims concorrentes precisam ser exclusivos e um lease expirado deve permitir recuperação após reinício; respostas de emissão só são aceitas enquanto o token de lease correspondente estiver ativo.
 3. O adaptador monta e assina XML segundo o XSD vigente, envia à SEFAZ-SP e normaliza autorização/rejeição. Timeouts ficam consultáveis/reprocessáveis, sem mudar o estado para autorização presumida.
 4. A resposta e o XML/protocolo são persistidos; somente autorização com total conciliado resolve o contador fiscal do caixa.
 5. Cancelamento fiscal exige nota previamente autorizada. Depois da confirmação SEFAZ, a reversão integral da venda, estoque, recebimentos e auditoria é transacional e idempotente. Falha na reversão deixa o caixa bloqueado para reconciliação.
@@ -40,6 +40,10 @@ No fluxo online do QR Code v3, a NT 2025.001 documenta a URL da UF com parâmetr
 Validar a chave como estrutura de 44 caracteres segundo a NT 2026.004: o CNPJ embutido pode conter letras maiúsculas, e os demais segmentos seguem as regras próprias de cada campo. Não tratar a chave como 44 dígitos nem converter caracteres alfanuméricos em zeros. A validação usada pelo QR Code e pelo armazenamento de resultados fiscais deve ser a mesma; divergência entre esses pontos pode aceitar a URL e depois rejeitar a resposta SEFAZ. O cálculo e a validação do dígito verificador devem ser feitos pela biblioteca fiscal escolhida e comprovados com vetores oficiais.
 
 Antes de homologar e publicar, verificar as versões efetivas das Notas Técnicas e schemas no Portal NF-e e no ambiente SEFAZ-SP. A documentação consultada informa implantação de alterações em produção em 14/12/2026; o piloto deve usar a versão então vigente, inclusive a NT 2026.005 v1.01 quando o CRT for Simples Nacional. Não declarar conformidade até conferir os campos e regras da tributação real da empresa com o contador.
+
+## Estado implementado
+
+O cadastro atual já mantém `sales.fiscal_status=pending` na mesma transação que conclui a venda, atualiza estoque e caixa. O schema inclui tentativa, agendamento do retry e lease por venda; claims e releases são tenant-scoped, e o token de lease impede que resposta atrasada de emissão sobrescreva o resultado atual. Ainda falta executar um processador, configurar os dados fiscais e conectar um emissor homologado; portanto essa pendência ainda não dispara emissão e não deve ser apresentada como NFC-e emitida.
 
 ## Gates de aceite
 

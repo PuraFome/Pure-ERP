@@ -40,9 +40,12 @@ func TestSaleCompleteDB(t *testing.T) {
 	}
 	defer db.Close()
 
-	var tenantID, sellerID, registerID, sessionID, locationID, productID string
+	var tenantID, foreignTenantID, sellerID, registerID, sessionID, locationID, productID string
 	slug := fmt.Sprintf("sale-test-%d", time.Now().UnixNano())
 	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug+"-other").Scan(&foreignTenantID); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := migrator.Exec(ctx, "SET application_name = 'estoque."+tenantID+"'"); err != nil {
@@ -63,6 +66,9 @@ func TestSaleCompleteDB(t *testing.T) {
 		}
 		if _, err := migrator.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
 			t.Errorf("cleanup tenant: %v", err)
+		}
+		if _, err := migrator.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, foreignTenantID); err != nil {
+			t.Errorf("cleanup foreign tenant: %v", err)
 		}
 	}()
 
@@ -121,37 +127,118 @@ func TestSaleCompleteDB(t *testing.T) {
 	if _, err := (cashSessionDB{db: db}).Close(ctx, principal.TenantID, sellerID, sessionID, 3100); !errors.Is(err, ErrFiscalDocumentsPending) {
 		t.Fatalf("close with pending fiscal doc=%v", err)
 	}
+	type fiscalClaimAttempt struct {
+		item *fiscalWorkItem
+		err  error
+	}
+	claimResults := make(chan fiscalClaimAttempt, 2)
+	for range 2 {
+		go func() {
+			item, err := store.ClaimNextFiscalSale(ctx, principal.TenantID, 30*time.Second)
+			claimResults <- fiscalClaimAttempt{item: item, err: err}
+		}()
+	}
+	var work *fiscalWorkItem
+	claimWinners := 0
+	for range 2 {
+		attempt := <-claimResults
+		if attempt.err != nil {
+			t.Fatalf("concurrent fiscal claim: %v", attempt.err)
+		}
+		if attempt.item != nil {
+			work = attempt.item
+			claimWinners++
+		}
+	}
+	if claimWinners != 1 || work.SaleID != sale.Id || work.IdempotencyKey != sale.Id || work.LeaseToken == "" || work.TotalMinor != sale.TotalMinor || work.Attempt != 1 {
+		if claimWinners == 0 {
+			work = claimFiscalSaleEventually(t, store, ctx, principal.TenantID)
+			claimWinners = 1
+		}
+	}
+	if claimWinners != 1 || work.SaleID != sale.Id || work.IdempotencyKey != sale.Id || work.LeaseToken == "" || work.TotalMinor != sale.TotalMinor || work.Attempt != 1 {
+		t.Fatalf("claim winners=%d fiscal work=%#v", claimWinners, work)
+	}
+	staleLeaseToken := work.LeaseToken
+	if foreignWork, err := store.ClaimNextFiscalSale(ctx, tenant.ID(foreignTenantID), 30*time.Second); err != nil || foreignWork != nil {
+		t.Fatalf("foreign tenant claim=%#v err=%v", foreignWork, err)
+	}
+	if err := store.RescheduleFiscalSale(ctx, tenant.ID(foreignTenantID), sale.Id, work.LeaseToken, "cross_tenant", time.Minute); !errors.Is(err, ErrFiscalWorkNotLeased) {
+		t.Fatalf("foreign tenant reschedule=%v", err)
+	}
+	if _, err := migrator.Exec(ctx, `UPDATE sales SET fiscal_lease_until=now()-INTERVAL '1 second' WHERE tenant_id=$1 AND id=$2`, tenantID, sale.Id); err != nil {
+		t.Fatal(err)
+	}
+	work = claimFiscalSaleEventually(t, store, ctx, principal.TenantID)
+	if work.Attempt != 2 {
+		t.Fatalf("claim after lease expiry=%#v", work)
+	}
+	if err := store.RescheduleFiscalSale(ctx, principal.TenantID, sale.Id, staleLeaseToken, "stale_worker", time.Minute); !errors.Is(err, ErrFiscalWorkNotLeased) {
+		t.Fatalf("expired worker reschedule=%v", err)
+	}
+	if err := store.RescheduleFiscalSale(ctx, principal.TenantID, sale.Id, work.LeaseToken, "provider_timeout", time.Hour); err != nil {
+		t.Fatalf("reschedule fiscal work: %v", err)
+	}
+	if err := store.RescheduleFiscalSale(ctx, principal.TenantID, sale.Id, work.LeaseToken, "provider_timeout", time.Hour); !errors.Is(err, ErrFiscalWorkNotLeased) {
+		t.Fatalf("reschedule unleased fiscal work=%v", err)
+	}
+	if err := store.RescheduleFiscalSale(ctx, principal.TenantID, sale.Id, work.LeaseToken, "contains pii!", time.Minute); !errors.Is(err, ErrInvalidFiscalRetry) {
+		t.Fatalf("invalid fiscal retry code=%v", err)
+	}
+	if _, err := migrator.Exec(ctx, `UPDATE sales SET fiscal_next_attempt_at=now()-INTERVAL '1 second' WHERE tenant_id=$1 AND id=$2`, tenantID, sale.Id); err != nil {
+		t.Fatal(err)
+	}
+	work = claimFiscalSaleEventually(t, store, ctx, principal.TenantID)
+	if work.Attempt != 3 {
+		t.Fatalf("reclaimed fiscal work=%#v", work)
+	}
 	fiscalStore := fiscalResultDB{db: db}
+	if _, _, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
+		IdempotencyKey: "12121212-1212-4212-8212-121212121212", LeaseToken: staleLeaseToken, Status: "rejected", ResponseCode: "539",
+	}); !errors.Is(err, ErrFiscalWorkNotLeased) {
+		t.Fatalf("stale worker result=%v", err)
+	}
 	rejected, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
-		IdempotencyKey: "33333333-3333-4333-8333-333333333333", Status: "rejected", ResponseCode: "539",
+		IdempotencyKey: "33333333-3333-4333-8333-333333333333", LeaseToken: work.LeaseToken, Status: "rejected", ResponseCode: "539",
 	})
 	if err != nil || replayed || rejected.FiscalStatus != "rejected" {
 		t.Fatalf("rejection=%#v replayed=%v err=%v", rejected, replayed, err)
+	}
+	var leaseUntil any
+	if err := migrator.QueryRow(ctx, `SELECT fiscal_lease_until FROM sales WHERE tenant_id=$1 AND id=$2`, tenantID, sale.Id).Scan(&leaseUntil); err != nil || leaseUntil != nil {
+		t.Fatalf("fiscal lease after response=%v err=%v", leaseUntil, err)
 	}
 	if _, err := (cashSessionDB{db: db}).Close(ctx, principal.TenantID, sellerID, sessionID, 3100); !errors.Is(err, ErrFiscalDocumentsPending) {
 		t.Fatalf("close with rejected fiscal doc=%v", err)
 	}
 	totalMismatch := int64(2000)
 	issuedKey := "44444444-4444-4444-8444-444444444444"
+	if _, err := migrator.Exec(ctx, `UPDATE sales SET fiscal_status='pending',fiscal_next_attempt_at=now() WHERE tenant_id=$1 AND id=$2`, tenantID, sale.Id); err != nil {
+		t.Fatal(err)
+	}
+	work = claimFiscalSaleEventually(t, store, ctx, principal.TenantID)
+	if work.Attempt != 4 {
+		t.Fatalf("retry fiscal claim=%#v", work)
+	}
 	if _, _, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
-		IdempotencyKey: issuedKey, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &totalMismatch,
+		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &totalMismatch,
 	}); !errors.Is(err, ErrFiscalTotalMismatch) {
 		t.Fatalf("issued total mismatch=%v", err)
 	}
 	issuedTotal := int64(2100)
 	issued, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
-		IdempotencyKey: issuedKey, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
+		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
 	})
 	if err != nil || replayed || issued.FiscalStatus != "issued" {
 		t.Fatalf("authorization=%#v replayed=%v err=%v", issued, replayed, err)
 	}
 	if _, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
-		IdempotencyKey: issuedKey, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
+		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
 	}); err != nil || !replayed {
 		t.Fatalf("authorization replayed=%v err=%v", replayed, err)
 	}
 	if _, _, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
-		IdempotencyKey: issuedKey, Status: "rejected", ResponseCode: "539",
+		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "rejected", ResponseCode: "539",
 	}); connect.CodeOf(err) != connect.CodeAlreadyExists {
 		t.Fatalf("conflicting fiscal replay=%v", err)
 	}
@@ -292,9 +379,19 @@ func TestSaleCompleteDB(t *testing.T) {
 	if err != nil || replayed || cancelSale.FiscalStatus != "pending" {
 		t.Fatalf("sale for fiscal cancellation=%#v replayed=%v err=%v", cancelSale, replayed, err)
 	}
+	cancelWork, err := store.ClaimNextFiscalSale(ctx, principal.TenantID, 30*time.Second)
+	if err != nil {
+		t.Fatalf("claim sale for fiscal cancellation: %v", err)
+	}
+	if cancelWork == nil {
+		cancelWork = claimFiscalSaleEventually(t, store, ctx, principal.TenantID)
+	}
+	if cancelWork.SaleID != cancelSale.Id {
+		t.Fatalf("claimed sale for fiscal cancellation=%s, want %s", cancelWork.SaleID, cancelSale.Id)
+	}
 	cancelTotal := int64(1050)
 	cancelledSale, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, cancelSale.Id, fiscalResponse{
-		IdempotencyKey: "99999999-9999-4999-8999-999999999999", Status: "issued", Reference: "22345678901234567890123456789012345678901234", Protocol: "22345678901234567", TotalMinor: &cancelTotal,
+		IdempotencyKey: "99999999-9999-4999-8999-999999999999", LeaseToken: cancelWork.LeaseToken, Status: "issued", Reference: "22345678901234567890123456789012345678901234", Protocol: "22345678901234567", TotalMinor: &cancelTotal,
 	})
 	if err != nil || replayed || cancelledSale.FiscalStatus != "issued" {
 		t.Fatalf("sale authorization before cancellation=%#v replayed=%v err=%v", cancelledSale, replayed, err)
@@ -326,6 +423,23 @@ func TestSaleCompleteDB(t *testing.T) {
 }
 
 type staticSalesAuthenticator struct{ principal auth.Principal }
+
+func claimFiscalSaleEventually(t *testing.T, store saleDB, ctx context.Context, tenantID tenant.ID) *fiscalWorkItem {
+	t.Helper()
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		item, err := store.ClaimNextFiscalSale(ctx, tenantID, 30*time.Second)
+		if err != nil {
+			t.Fatalf("claim fiscal sale: %v", err)
+		}
+		if item != nil {
+			return item
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatal("fiscal sale was not claimable before the deadline")
+	return nil
+}
 
 func (a staticSalesAuthenticator) Authenticate(context.Context, http.Header) (auth.Principal, error) {
 	return a.principal, nil

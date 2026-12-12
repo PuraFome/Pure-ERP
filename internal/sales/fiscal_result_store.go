@@ -17,6 +17,7 @@ import (
 
 type fiscalResponse struct {
 	IdempotencyKey string
+	LeaseToken     string
 	Status         string
 	Reference      string
 	Protocol       string
@@ -41,6 +42,13 @@ func validateFiscalResponse(response *fiscalResponse) error {
 	}
 	response.IdempotencyKey = string(key)
 	response.Status = strings.TrimSpace(response.Status)
+	if response.Status == "issued" || response.Status == "rejected" {
+		leaseToken, err := tenant.ParseID(strings.TrimSpace(response.LeaseToken))
+		if err != nil {
+			return ErrInvalidFiscalResult
+		}
+		response.LeaseToken = string(leaseToken)
+	}
 	response.Reference = strings.TrimSpace(response.Reference)
 	response.Protocol = strings.TrimSpace(response.Protocol)
 	response.ResponseCode = strings.TrimSpace(response.ResponseCode)
@@ -94,9 +102,10 @@ func (s fiscalResultDB) Apply(ctx context.Context, tenantID tenant.ID, saleID st
 	var result *stockv1.Sale
 	var replayed bool
 	err = s.db.WithTenant(ctx, tenantID, func(tx pgx.Tx) error {
-		var currentStatus, sessionID, currentReference string
+		var currentStatus, sessionID, currentReference, currentLeaseToken string
+		var currentLeaseActive bool
 		var saleTotal int64
-		if err := tx.QueryRow(ctx, `SELECT fiscal_status,session_id::STRING,total_minor,COALESCE(external_fiscal_reference,'') FROM sales WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, string(tenantID), saleID).Scan(&currentStatus, &sessionID, &saleTotal, &currentReference); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT fiscal_status,session_id::STRING,total_minor,COALESCE(external_fiscal_reference,''),COALESCE(fiscal_lease_token::STRING,''),COALESCE(fiscal_lease_until>statement_timestamp(),false) FROM sales WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, string(tenantID), saleID).Scan(&currentStatus, &sessionID, &saleTotal, &currentReference, &currentLeaseToken, &currentLeaseActive); err != nil {
 			return err
 		}
 
@@ -122,6 +131,9 @@ func (s fiscalResultDB) Apply(ctx context.Context, tenantID tenant.ID, saleID st
 		}
 		if !validFiscalTransition(currentStatus, response.Status) {
 			return ErrFiscalTransition
+		}
+		if response.Status != "voided" && (response.LeaseToken != currentLeaseToken || !currentLeaseActive) {
+			return ErrFiscalWorkNotLeased
 		}
 		if response.Status == "issued" && *response.TotalMinor != saleTotal {
 			return ErrFiscalTotalMismatch
@@ -157,7 +169,7 @@ func (s fiscalResultDB) Apply(ctx context.Context, tenantID tenant.ID, saleID st
 			}
 		}
 
-		if _, err := tx.Exec(ctx, `UPDATE sales SET fiscal_status=$3,external_fiscal_reference=NULLIF($4,''),external_fiscal_protocol=NULLIF($5,''),external_fiscal_total_minor=$6,fiscal_response_code=NULLIF($7,'') WHERE tenant_id=$1 AND id=$2`, string(tenantID), saleID, response.Status, response.Reference, response.Protocol, totalArg, response.ResponseCode); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE sales SET fiscal_status=$3,external_fiscal_reference=NULLIF($4,''),external_fiscal_protocol=NULLIF($5,''),external_fiscal_total_minor=$6,fiscal_response_code=NULLIF($7,''),fiscal_lease_until=NULL,fiscal_lease_token=NULL,fiscal_last_error_code=NULL WHERE tenant_id=$1 AND id=$2`, string(tenantID), saleID, response.Status, response.Reference, response.Protocol, totalArg, response.ResponseCode); err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id,id,actor_type,entity_type,entity_id,action,correlation_id,metadata_minimal) VALUES ($1,gen_random_uuid(),'system','sale',$2,$3,gen_random_uuid()::STRING,jsonb_build_object('previous_status',$4::STRING,'fiscal_status',$5::STRING,'response_code',$6::STRING))`, string(tenantID), saleID, "sale.fiscal."+response.Status, currentStatus, response.Status, response.ResponseCode); err != nil {
