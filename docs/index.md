@@ -106,7 +106,7 @@ O teste que gera as imagens está em [docs-screenshots.spec.ts](https://github.c
 
 ### Demonstração fiscal
 
-<figure><img src="{{ '/screenshots/fiscal-demo.png' | relative_url }}" alt="Demonstração fiscal com aviso de que os dados são fictícios e nada foi enviado à SEFAZ" loading="lazy"></figure>
+<figure><img src="screenshots/fiscal-demo.png" alt="Demonstração fiscal com aviso de que os dados são fictícios e nada foi enviado à SEFAZ" loading="lazy"></figure>
 
 Em `/sales`, admin e vendedor precisam de uma sessão de caixa aberta. A tela mostra preço e saldo atuais, exige unidades inteiras e aceita pagamentos divididos que somem o total. Se o preço mudar antes da confirmação, a tela busca o preço atual e pede confirmação explícita novamente. O recibo de impressão identifica a venda e avisa que não é documento fiscal. A busca por prefixo cobre nome, SKU e código de barras opcional.
 
