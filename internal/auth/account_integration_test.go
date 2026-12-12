@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"log"
+	"net/http"
 	"os"
 	"strings"
 	"testing"
@@ -299,6 +300,34 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	}
 	if _, err := service.ResetPassword(ctx, resetPasswordRequest); connect.CodeOf(err) != connect.CodeUnauthenticated {
 		t.Fatalf("reused reset token returned %v, want unauthenticated", err)
+	}
+
+	for _, status := range []string{"suspended", "closing", "provisioning"} {
+		sessionToken, sessionTokenHash, err := NewOpaqueToken()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := migrator.Exec(ctx, `INSERT INTO auth_sessions (id,user_id,token_hash,expires_at,mfa_level,tenant_id) VALUES (gen_random_uuid(),$1,$2,now()+INTERVAL '1 hour','totp',$3)`, adminID, sessionTokenHash[:], tenantID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := migrator.Exec(ctx, `UPDATE tenants SET status=$2 WHERE id=$1`, tenantID, status); err != nil {
+			t.Fatalf("set tenant status %q: %v", status, err)
+		}
+		authHeader := make(http.Header)
+		authHeader.Set("Cookie", sessionCookie(sessionToken, time.Hour).String())
+		if _, err := service.Authenticate(ctx, authHeader); connect.CodeOf(err) != connect.CodeUnauthenticated {
+			t.Fatalf("Authenticate for tenant status %q returned %v, want unauthenticated", status, err)
+		}
+		var revoked bool
+		if err := migrator.QueryRow(ctx, `SELECT revoked_at IS NOT NULL FROM auth_sessions WHERE token_hash=$1`, sessionTokenHash[:]).Scan(&revoked); err != nil || !revoked {
+			t.Fatalf("tenant status %q did not revoke session: revoked=%v err=%v", status, revoked, err)
+		}
+		if _, err := migrator.Exec(ctx, `UPDATE tenants SET status='active' WHERE id=$1`, tenantID); err != nil {
+			t.Fatalf("reactivate tenant after %q: %v", status, err)
+		}
+		if _, err := service.Authenticate(ctx, authHeader); connect.CodeOf(err) != connect.CodeUnauthenticated {
+			t.Fatalf("session from tenant status %q became valid after reactivation: %v", status, err)
+		}
 	}
 
 }

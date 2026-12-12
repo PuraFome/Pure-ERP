@@ -299,10 +299,16 @@ func (s *IdentityService) Authenticate(ctx context.Context, header http.Header) 
 		return Principal{}, unauthenticated()
 	}
 	hash := HashOpaqueToken(token)
-	var sessionID, userID, tenantText, mfaLevel string
+	var sessionID, userID, tenantText, mfaLevel, tenantStatus string
 	idleCutoff := time.Now().UTC().Add(-s.session.Idle)
-	err := s.pool.QueryRow(ctx, `SELECT s.id::STRING, s.user_id::STRING, s.tenant_id::STRING, s.mfa_level FROM auth_sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND s.last_seen_at > $2 AND u.active`, hash[:], idleCutoff).Scan(&sessionID, &userID, &tenantText, &mfaLevel)
+	err := s.pool.QueryRow(ctx, `SELECT s.id::STRING, s.user_id::STRING, s.tenant_id::STRING, s.mfa_level, t.status FROM auth_sessions s JOIN users u ON u.id = s.user_id JOIN tenants t ON t.id = s.tenant_id WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now() AND s.last_seen_at > $2 AND u.active`, hash[:], idleCutoff).Scan(&sessionID, &userID, &tenantText, &mfaLevel, &tenantStatus)
 	if err != nil {
+		return Principal{}, unauthenticated()
+	}
+	if tenantStatus != "active" {
+		if _, err := s.pool.Exec(ctx, `UPDATE auth_sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL`, sessionID); err != nil {
+			return Principal{}, internalError()
+		}
 		return Principal{}, unauthenticated()
 	}
 	tenantID, err := tenant.ParseID(tenantText)
