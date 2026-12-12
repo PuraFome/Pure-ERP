@@ -10,6 +10,7 @@ import (
 
 	"connectrpc.com/connect"
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
+	fiscalsp "github.com/PuraFome/Pure-ERP/internal/fiscal/sp"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5"
 )
@@ -26,9 +27,8 @@ type fiscalResponse struct {
 type fiscalResultDB struct{ db *tenant.DB }
 
 var (
-	fiscalAccessKeyPattern = regexp.MustCompile(`^[0-9]{44}$`)
-	fiscalProtocolPattern  = regexp.MustCompile(`^[A-Za-z0-9-]{1,50}$`)
-	fiscalResponsePattern  = regexp.MustCompile(`^[0-9]{3}$`)
+	fiscalProtocolPattern = regexp.MustCompile(`^[A-Za-z0-9-]{1,50}$`)
+	fiscalResponsePattern = regexp.MustCompile(`^[0-9]{3}$`)
 )
 
 func validateFiscalResponse(response *fiscalResponse) error {
@@ -46,18 +46,18 @@ func validateFiscalResponse(response *fiscalResponse) error {
 	response.ResponseCode = strings.TrimSpace(response.ResponseCode)
 	switch response.Status {
 	case "issued":
-		if !fiscalAccessKeyPattern.MatchString(response.Reference) || !fiscalProtocolPattern.MatchString(response.Protocol) || response.TotalMinor == nil || *response.TotalMinor < 0 || response.ResponseCode != "" {
+		if !fiscalsp.IsValidAccessKey(response.Reference) || !fiscalProtocolPattern.MatchString(response.Protocol) || response.TotalMinor == nil || *response.TotalMinor < 0 || response.ResponseCode != "" {
 			return ErrInvalidFiscalResult
 		}
 	case "rejected":
-		if response.ResponseCode == "" || !fiscalResponsePattern.MatchString(response.ResponseCode) || response.TotalMinor != nil || (response.Reference != "" && !fiscalAccessKeyPattern.MatchString(response.Reference)) {
+		if response.ResponseCode == "" || !fiscalResponsePattern.MatchString(response.ResponseCode) || response.TotalMinor != nil || (response.Reference != "" && !fiscalsp.IsValidAccessKey(response.Reference)) {
 			return ErrInvalidFiscalResult
 		}
 		if response.Protocol != "" && !fiscalProtocolPattern.MatchString(response.Protocol) {
 			return ErrInvalidFiscalResult
 		}
 	case "voided":
-		if !fiscalAccessKeyPattern.MatchString(response.Reference) || !fiscalProtocolPattern.MatchString(response.Protocol) || response.TotalMinor != nil || response.ResponseCode != "" {
+		if !fiscalsp.IsValidAccessKey(response.Reference) || !fiscalProtocolPattern.MatchString(response.Protocol) || response.TotalMinor != nil || response.ResponseCode != "" {
 			return ErrInvalidFiscalResult
 		}
 	default:

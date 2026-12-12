@@ -7,15 +7,33 @@ import (
 
 func TestValidateFiscalResponse(t *testing.T) {
 	total := int64(1250)
+	key := "35261212ABCDEF000199650010000000011000000010"
 	valid := fiscalResponse{
 		IdempotencyKey: "11111111-1111-4111-8111-111111111111",
 		Status:         "issued",
-		Reference:      "12345678901234567890123456789012345678901234",
+		Reference:      key,
 		Protocol:       "12345678901234567",
 		TotalMinor:     &total,
 	}
 	if err := validateFiscalResponse(&valid); err != nil {
 		t.Fatalf("valid issued response: %v", err)
+	}
+	for _, response := range []fiscalResponse{
+		{IdempotencyKey: valid.IdempotencyKey, Status: "rejected", Reference: key, ResponseCode: "204"},
+		{IdempotencyKey: valid.IdempotencyKey, Status: "voided", Reference: key, Protocol: valid.Protocol},
+	} {
+		if err := validateFiscalResponse(&response); err != nil {
+			t.Errorf("valid %s response with alphanumeric CNPJ key: %v", response.Status, err)
+		}
+	}
+	if err := validateFiscalResponse(&fiscalResponse{
+		IdempotencyKey: valid.IdempotencyKey,
+		Status:         "issued",
+		Reference:      "35261212ABCDEF00019965001000000001100000001X",
+		Protocol:       valid.Protocol,
+		TotalMinor:     &total,
+	}); !errors.Is(err, ErrInvalidFiscalResult) {
+		t.Fatalf("invalid access key error=%v, want ErrInvalidFiscalResult", err)
 	}
 	if valid.IdempotencyKey != "11111111-1111-4111-8111-111111111111" {
 		t.Fatalf("idempotency key not normalized: %q", valid.IdempotencyKey)
