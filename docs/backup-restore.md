@@ -28,9 +28,11 @@ A automação será executada na raiz do repositório com:
 
 O script deve falhar se o CockroachDB não estiver saudável, o backup ou a restauração falharem, a lista de tabelas divergir ou qualquer tabela tiver contagens diferentes. A restauração usa um nome de banco temporário e não substitui `pure_erp`.
 
+Cada execução cria um identificador aleatório `pure-erp-restore-drill-<32 hex>` em `nodelocal://1`. O cleanup aceita somente esse formato, confere que `readlink -f` resolve para o diretório gerado diretamente sob `/cockroach/cockroach-data/extern` e remove somente aquele backup temporário.
+
 ## Resultado local
 
-Em 11 de dezembro de 2026, a prova passou no container `cockroachdb/cockroach:v26.2.0`: backup de `pure_erp`, restauração sob nome temporário e comparação de contagem nas 33 tabelas públicas. O banco restaurado e os arquivos de backup temporários foram removidos ao final. Isso confirma o fluxo no nó único local, não a recuperação do ambiente de produção.
+Em 12 de dezembro de 2026, a prova passou no container `cockroachdb/cockroach:v26.2.0`: backup de `pure_erp`, restauração sob nome temporário e comparação de contagem nas 34 tabelas públicas, após a migration 000028. O banco restaurado e os arquivos de backup temporários foram removidos ao final. Isso confirma o fluxo no nó único local, não a recuperação do ambiente de produção.
 
 ## Gate de produção
 
