@@ -12,6 +12,10 @@ Esta página registra o que já funciona no ERP, como cada parte foi implementad
 
 O seletor acima abre a documentação nos 24 idiomas oficiais da União Europeia e em português do Brasil. O tema segue a preferência do sistema por padrão; também é possível escolher claro ou escuro. A escolha fica salva neste navegador.
 
+## Licença
+
+O código original do Pure ERP é distribuído sob a GNU Affero General Public License, versão 3 ou qualquer versão posterior (AGPL-3.0-or-later). Consulte o arquivo [`LICENSE`](../LICENSE) para os termos completos. Dependências e componentes de terceiros podem ter licenças próprias.
+
 ## Estado da implementação
 
 | Área | O que está implementado | O que ainda falta |
