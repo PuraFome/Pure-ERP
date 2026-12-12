@@ -164,7 +164,7 @@ export class App {
 
   private isShellPath(url: string): boolean {
     const path = url.split('?')[0];
-    return ['/catalog/categories', '/catalog/products', '/catalog/requests', '/inventory', '/settings/cash-registers', '/settings/fiscal-profile', '/settings/privacy', '/settings/access', '/cash', '/sales', '/fiscal-demo', '/reports', '/reset-password'].includes(path)
+    return ['/catalog/categories', '/catalog/products', '/catalog/requests', '/inventory', '/settings/cash-registers', '/settings/fiscal-profile', '/settings/privacy', '/settings/privacy/rights', '/settings/access', '/cash', '/sales', '/fiscal-demo', '/reports', '/reset-password'].includes(path)
       || path.startsWith('/invite/');
   }
 

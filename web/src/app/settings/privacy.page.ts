@@ -10,6 +10,7 @@ import { GetPrivacySettingsRequestSchema, PrivacySettingsSchema, UpdatePrivacySe
 import { getInterfaceMessage } from '../locale-translations';
 import { PRIVACY_CLIENT } from './privacy-client';
 import { getCatalogRequestAdminMessage, getCatalogPrivacyDisableMessage } from '../catalog/catalog-request-admin-translations';
+import { getPrivacyRightsMessage } from './privacy-rights-translations';
 
 @Component({
   selector: 'app-privacy-page',
@@ -118,6 +119,7 @@ export class PrivacyPage {
   }
 
   protected disableMessage(): string { return getCatalogPrivacyDisableMessage(this.locale()); }
+  protected rightsLinkLabel(): string { return getPrivacyRightsMessage(this.locale(), 'openCases'); }
 
   private readLocale(): string {
     if (typeof window === 'undefined') return 'pt-BR';

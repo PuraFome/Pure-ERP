@@ -9,6 +9,7 @@ import { ReportsPage } from './reports/reports.page';
 import { PublicCatalogPage } from './public-catalog/public-catalog.page';
 import { FiscalProfilePage } from './settings/fiscal-profile.page';
 import { PrivacyPage } from './settings/privacy.page';
+import { PrivacyRightsPage } from './settings/privacy-rights.page';
 import { CatalogRequestsPage } from './catalog/catalog-requests.page';
 import { FiscalDemoPage } from './fiscal-demo/fiscal-demo.page';
 
@@ -21,6 +22,7 @@ export const routes: Routes = [
   { path: 'settings/cash-registers', component: CashRegistersPage },
   { path: 'settings/fiscal-profile', component: FiscalProfilePage },
   { path: 'settings/privacy', component: PrivacyPage },
+  { path: 'settings/privacy/rights', component: PrivacyRightsPage },
   { path: 'cash', component: CashSessionPage },
   { path: 'sales', component: SalesPage },
   { path: 'fiscal-demo', component: FiscalDemoPage },

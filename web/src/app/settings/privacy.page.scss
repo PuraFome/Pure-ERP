@@ -4,6 +4,7 @@
 h1 { margin: 0; }
 .intro { color: var(--mat-sys-on-surface-variant); max-width: 680px; }
 .back-link { color: var(--mat-sys-primary); }
+.privacy-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .notice { padding: 14px 16px; border-left: 4px solid var(--mat-sys-primary); background: var(--mat-sys-surface-container); border-radius: 4px; }
 .privacy-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 .privacy-form label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }

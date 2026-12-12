@@ -2,17 +2,384 @@
 // @generated from file stock/v1/privacy.proto (package stock.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { CatalogRequest } from "./catalog_pb";
+import { file_stock_v1_catalog } from "./catalog_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file stock/v1/privacy.proto.
  */
 export const file_stock_v1_privacy: GenFile = /*@__PURE__*/
-  fileDesc("ChZzdG9jay92MS9wcml2YWN5LnByb3RvEghzdG9jay52MSLhAQoPUHJpdmFjeVNldHRpbmdzEhcKD2NvbnRyb2xsZXJfbmFtZRgBIAEoCRIXCg9wcml2YWN5X2NvbnRhY3QYAiABKAkSEgoKbm90aWNlX3VybBgDIAEoCRIWCg5ub3RpY2VfdmVyc2lvbhgEIAEoCRIwCgxlZmZlY3RpdmVfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiMKFnJlcXVlc3RfcmV0ZW50aW9uX2RheXMYBiABKAVIAIgBAUIZChdfcmVxdWVzdF9yZXRlbnRpb25fZGF5cyIbChlHZXRQcml2YWN5U2V0dGluZ3NSZXF1ZXN0IkkKGkdldFByaXZhY3lTZXR0aW5nc1Jlc3BvbnNlEisKCHNldHRpbmdzGAEgASgLMhkuc3RvY2sudjEuUHJpdmFjeVNldHRpbmdzIksKHFVwZGF0ZVByaXZhY3lTZXR0aW5nc1JlcXVlc3QSKwoIc2V0dGluZ3MYASABKAsyGS5zdG9jay52MS5Qcml2YWN5U2V0dGluZ3MiTAodVXBkYXRlUHJpdmFjeVNldHRpbmdzUmVzcG9uc2USKwoIc2V0dGluZ3MYASABKAsyGS5zdG9jay52MS5Qcml2YWN5U2V0dGluZ3My2wEKDlByaXZhY3lTZXJ2aWNlEl8KEkdldFByaXZhY3lTZXR0aW5ncxIjLnN0b2NrLnYxLkdldFByaXZhY3lTZXR0aW5nc1JlcXVlc3QaJC5zdG9jay52MS5HZXRQcml2YWN5U2V0dGluZ3NSZXNwb25zZRJoChVVcGRhdGVQcml2YWN5U2V0dGluZ3MSJi5zdG9jay52MS5VcGRhdGVQcml2YWN5U2V0dGluZ3NSZXF1ZXN0Gicuc3RvY2sudjEuVXBkYXRlUHJpdmFjeVNldHRpbmdzUmVzcG9uc2VCNlo0Z2l0aHViLmNvbS9QdXJhRm9tZS9QdXJlLUVSUC9nZW4vZ28vc3RvY2svdjE7c3RvY2t2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("ChZzdG9jay92MS9wcml2YWN5LnByb3RvEghzdG9jay52MSLeAwoLUHJpdmFjeUNhc2USCgoCaWQYASABKAkSLgoKcmlnaHRfdHlwZRgCIAEoDjIaLnN0b2NrLnYxLlByaXZhY3lSaWdodFR5cGUSKwoGc3RhdHVzGAMgASgOMhsuc3RvY2sudjEuUHJpdmFjeUNhc2VTdGF0dXMSLwoLcmVjZWl2ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjgKFGlkZW50aXR5X3ZlcmlmaWVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcChRpZGVudGl0eV92ZXJpZmllZF9ieRgGIAEoCRIwCgxmb3J3YXJkZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGNvbXBsZXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASNQoRY29udHJvbGxlcl9kdWVfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCmNyZWF0ZWRfYnkYCiABKAkSLgoKdXBkYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiSgoYQ3JlYXRlUHJpdmFjeUNhc2VSZXF1ZXN0Ei4KCnJpZ2h0X3R5cGUYASABKA4yGi5zdG9jay52MS5Qcml2YWN5UmlnaHRUeXBlIkgKGUNyZWF0ZVByaXZhY3lDYXNlUmVzcG9uc2USKwoMcHJpdmFjeV9jYXNlGAEgASgLMhUuc3RvY2sudjEuUHJpdmFjeUNhc2UiOAoXTGlzdFByaXZhY3lDYXNlc1JlcXVlc3QSDQoFbGltaXQYASABKAUSDgoGb2Zmc2V0GAIgASgFIkgKGExpc3RQcml2YWN5Q2FzZXNSZXNwb25zZRIsCg1wcml2YWN5X2Nhc2VzGAEgAygLMhUuc3RvY2sudjEuUHJpdmFjeUNhc2UiwAEKGFVwZGF0ZVByaXZhY3lDYXNlUmVxdWVzdBIKCgJpZBgBIAEoCRIrCgZzdGF0dXMYAiABKA4yGy5zdG9jay52MS5Qcml2YWN5Q2FzZVN0YXR1cxIeChFpZGVudGl0eV92ZXJpZmllZBgDIAEoCEgAiAEBEjUKEWNvbnRyb2xsZXJfZHVlX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIUChJfaWRlbnRpdHlfdmVyaWZpZWQiSAoZVXBkYXRlUHJpdmFjeUNhc2VSZXNwb25zZRIrCgxwcml2YWN5X2Nhc2UYASABKAsyFS5zdG9jay52MS5Qcml2YWN5Q2FzZSJZCiZTZWFyY2hDYXRhbG9nUmVxdWVzdHNGb3JQcml2YWN5UmVxdWVzdBIPCgdjYXNlX2lkGAEgASgJEg8KB2NvbnRhY3QYAiABKAkSDQoFbGltaXQYAyABKAUiVQonU2VhcmNoQ2F0YWxvZ1JlcXVlc3RzRm9yUHJpdmFjeVJlc3BvbnNlEioKCHJlcXVlc3RzGAEgAygLMhguc3RvY2sudjEuQ2F0YWxvZ1JlcXVlc3QiTgomRXhwb3J0Q2F0YWxvZ1JlcXVlc3RzRm9yUHJpdmFjeVJlcXVlc3QSDwoHY2FzZV9pZBgBIAEoCRITCgtyZXF1ZXN0X2lkcxgCIAMoCSJRCidFeHBvcnRDYXRhbG9nUmVxdWVzdHNGb3JQcml2YWN5UmVzcG9uc2USFAoManNvbl9jb250ZW50GAEgASgMEhAKCGZpbGVuYW1lGAIgASgJIncKKENvcnJlY3RDYXRhbG9nUmVxdWVzdFBlcnNvbmFsRGF0YVJlcXVlc3QSDwoHY2FzZV9pZBgBIAEoCRISCgpyZXF1ZXN0X2lkGAIgASgJEhUKDWN1c3RvbWVyX25hbWUYAyABKAkSDwoHY29udGFjdBgEIAEoCSJWCilDb3JyZWN0Q2F0YWxvZ1JlcXVlc3RQZXJzb25hbERhdGFSZXNwb25zZRIpCgdyZXF1ZXN0GAEgASgLMhguc3RvY2sudjEuQ2F0YWxvZ1JlcXVlc3QiUQoqQW5vbnltaXplQ2F0YWxvZ1JlcXVlc3RQZXJzb25hbERhdGFSZXF1ZXN0Eg8KB2Nhc2VfaWQYASABKAkSEgoKcmVxdWVzdF9pZBgCIAEoCSJYCitBbm9ueW1pemVDYXRhbG9nUmVxdWVzdFBlcnNvbmFsRGF0YVJlc3BvbnNlEikKB3JlcXVlc3QYASABKAsyGC5zdG9jay52MS5DYXRhbG9nUmVxdWVzdCLhAQoPUHJpdmFjeVNldHRpbmdzEhcKD2NvbnRyb2xsZXJfbmFtZRgBIAEoCRIXCg9wcml2YWN5X2NvbnRhY3QYAiABKAkSEgoKbm90aWNlX3VybBgDIAEoCRIWCg5ub3RpY2VfdmVyc2lvbhgEIAEoCRIwCgxlZmZlY3RpdmVfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiMKFnJlcXVlc3RfcmV0ZW50aW9uX2RheXMYBiABKAVIAIgBAUIZChdfcmVxdWVzdF9yZXRlbnRpb25fZGF5cyIbChlHZXRQcml2YWN5U2V0dGluZ3NSZXF1ZXN0IkkKGkdldFByaXZhY3lTZXR0aW5nc1Jlc3BvbnNlEisKCHNldHRpbmdzGAEgASgLMhkuc3RvY2sudjEuUHJpdmFjeVNldHRpbmdzIksKHFVwZGF0ZVByaXZhY3lTZXR0aW5nc1JlcXVlc3QSKwoIc2V0dGluZ3MYASABKAsyGS5zdG9jay52MS5Qcml2YWN5U2V0dGluZ3MiTAodVXBkYXRlUHJpdmFjeVNldHRpbmdzUmVzcG9uc2USKwoIc2V0dGluZ3MYASABKAsyGS5zdG9jay52MS5Qcml2YWN5U2V0dGluZ3Mq/QEKEFByaXZhY3lSaWdodFR5cGUSIgoeUFJJVkFDWV9SSUdIVF9UWVBFX1VOU1BFQ0lGSUVEEAASHQoZUFJJVkFDWV9SSUdIVF9UWVBFX0FDQ0VTUxABEiEKHVBSSVZBQ1lfUklHSFRfVFlQRV9DT1JSRUNUSU9OEAISHwobUFJJVkFDWV9SSUdIVF9UWVBFX0RFTEVUSU9OEAMSIAocUFJJVkFDWV9SSUdIVF9UWVBFX09CSkVDVElPThAEEiIKHlBSSVZBQ1lfUklHSFRfVFlQRV9QT1JUQUJJTElUWRAFEhwKGFBSSVZBQ1lfUklHSFRfVFlQRV9PVEhFUhAGKrcCChFQcml2YWN5Q2FzZVN0YXR1cxIjCh9QUklWQUNZX0NBU0VfU1RBVFVTX1VOU1BFQ0lGSUVEEAASIAocUFJJVkFDWV9DQVNFX1NUQVRVU19SRUNFSVZFRBABEiwKKFBSSVZBQ1lfQ0FTRV9TVEFUVVNfVkVSSUZJQ0FUSU9OX1BFTkRJTkcQAhIgChxQUklWQUNZX0NBU0VfU1RBVFVTX1ZFUklGSUVEEAMSIQodUFJJVkFDWV9DQVNFX1NUQVRVU19GT1JXQVJERUQQBBIjCh9QUklWQUNZX0NBU0VfU1RBVFVTX0lOX1BST0dSRVNTEAUSIQodUFJJVkFDWV9DQVNFX1NUQVRVU19DT01QTEVURUQQBhIgChxQUklWQUNZX0NBU0VfU1RBVFVTX1JFSkVDVEVEEAcyqAgKDlByaXZhY3lTZXJ2aWNlEl8KEkdldFByaXZhY3lTZXR0aW5ncxIjLnN0b2NrLnYxLkdldFByaXZhY3lTZXR0aW5nc1JlcXVlc3QaJC5zdG9jay52MS5HZXRQcml2YWN5U2V0dGluZ3NSZXNwb25zZRJoChVVcGRhdGVQcml2YWN5U2V0dGluZ3MSJi5zdG9jay52MS5VcGRhdGVQcml2YWN5U2V0dGluZ3NSZXF1ZXN0Gicuc3RvY2sudjEuVXBkYXRlUHJpdmFjeVNldHRpbmdzUmVzcG9uc2USXAoRQ3JlYXRlUHJpdmFjeUNhc2USIi5zdG9jay52MS5DcmVhdGVQcml2YWN5Q2FzZVJlcXVlc3QaIy5zdG9jay52MS5DcmVhdGVQcml2YWN5Q2FzZVJlc3BvbnNlElkKEExpc3RQcml2YWN5Q2FzZXMSIS5zdG9jay52MS5MaXN0UHJpdmFjeUNhc2VzUmVxdWVzdBoiLnN0b2NrLnYxLkxpc3RQcml2YWN5Q2FzZXNSZXNwb25zZRJcChFVcGRhdGVQcml2YWN5Q2FzZRIiLnN0b2NrLnYxLlVwZGF0ZVByaXZhY3lDYXNlUmVxdWVzdBojLnN0b2NrLnYxLlVwZGF0ZVByaXZhY3lDYXNlUmVzcG9uc2UShgEKH1NlYXJjaENhdGFsb2dSZXF1ZXN0c0ZvclByaXZhY3kSMC5zdG9jay52MS5TZWFyY2hDYXRhbG9nUmVxdWVzdHNGb3JQcml2YWN5UmVxdWVzdBoxLnN0b2NrLnYxLlNlYXJjaENhdGFsb2dSZXF1ZXN0c0ZvclByaXZhY3lSZXNwb25zZRKGAQofRXhwb3J0Q2F0YWxvZ1JlcXVlc3RzRm9yUHJpdmFjeRIwLnN0b2NrLnYxLkV4cG9ydENhdGFsb2dSZXF1ZXN0c0ZvclByaXZhY3lSZXF1ZXN0GjEuc3RvY2sudjEuRXhwb3J0Q2F0YWxvZ1JlcXVlc3RzRm9yUHJpdmFjeVJlc3BvbnNlEowBCiFDb3JyZWN0Q2F0YWxvZ1JlcXVlc3RQZXJzb25hbERhdGESMi5zdG9jay52MS5Db3JyZWN0Q2F0YWxvZ1JlcXVlc3RQZXJzb25hbERhdGFSZXF1ZXN0GjMuc3RvY2sudjEuQ29ycmVjdENhdGFsb2dSZXF1ZXN0UGVyc29uYWxEYXRhUmVzcG9uc2USkgEKI0Fub255bWl6ZUNhdGFsb2dSZXF1ZXN0UGVyc29uYWxEYXRhEjQuc3RvY2sudjEuQW5vbnltaXplQ2F0YWxvZ1JlcXVlc3RQZXJzb25hbERhdGFSZXF1ZXN0GjUuc3RvY2sudjEuQW5vbnltaXplQ2F0YWxvZ1JlcXVlc3RQZXJzb25hbERhdGFSZXNwb25zZUI2WjRnaXRodWIuY29tL1B1cmFGb21lL1B1cmUtRVJQL2dlbi9nby9zdG9jay92MTtzdG9ja3YxYgZwcm90bzM", [file_google_protobuf_timestamp, file_stock_v1_catalog]);
+
+/**
+ * @generated from message stock.v1.PrivacyCase
+ */
+export type PrivacyCase = Message<"stock.v1.PrivacyCase"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: stock.v1.PrivacyRightType right_type = 2;
+   */
+  rightType: PrivacyRightType;
+
+  /**
+   * @generated from field: stock.v1.PrivacyCaseStatus status = 3;
+   */
+  status: PrivacyCaseStatus;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp received_at = 4;
+   */
+  receivedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp identity_verified_at = 5;
+   */
+  identityVerifiedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string identity_verified_by = 6;
+   */
+  identityVerifiedBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp forwarded_at = 7;
+   */
+  forwardedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp completed_at = 8;
+   */
+  completedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp controller_due_at = 9;
+   */
+  controllerDueAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: string created_by = 10;
+   */
+  createdBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 11;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message stock.v1.PrivacyCase.
+ * Use `create(PrivacyCaseSchema)` to create a new message.
+ */
+export const PrivacyCaseSchema: GenMessage<PrivacyCase> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 0);
+
+/**
+ * @generated from message stock.v1.CreatePrivacyCaseRequest
+ */
+export type CreatePrivacyCaseRequest = Message<"stock.v1.CreatePrivacyCaseRequest"> & {
+  /**
+   * @generated from field: stock.v1.PrivacyRightType right_type = 1;
+   */
+  rightType: PrivacyRightType;
+};
+
+/**
+ * Describes the message stock.v1.CreatePrivacyCaseRequest.
+ * Use `create(CreatePrivacyCaseRequestSchema)` to create a new message.
+ */
+export const CreatePrivacyCaseRequestSchema: GenMessage<CreatePrivacyCaseRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 1);
+
+/**
+ * @generated from message stock.v1.CreatePrivacyCaseResponse
+ */
+export type CreatePrivacyCaseResponse = Message<"stock.v1.CreatePrivacyCaseResponse"> & {
+  /**
+   * @generated from field: stock.v1.PrivacyCase privacy_case = 1;
+   */
+  privacyCase?: PrivacyCase | undefined;
+};
+
+/**
+ * Describes the message stock.v1.CreatePrivacyCaseResponse.
+ * Use `create(CreatePrivacyCaseResponseSchema)` to create a new message.
+ */
+export const CreatePrivacyCaseResponseSchema: GenMessage<CreatePrivacyCaseResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 2);
+
+/**
+ * @generated from message stock.v1.ListPrivacyCasesRequest
+ */
+export type ListPrivacyCasesRequest = Message<"stock.v1.ListPrivacyCasesRequest"> & {
+  /**
+   * @generated from field: int32 limit = 1;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 2;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message stock.v1.ListPrivacyCasesRequest.
+ * Use `create(ListPrivacyCasesRequestSchema)` to create a new message.
+ */
+export const ListPrivacyCasesRequestSchema: GenMessage<ListPrivacyCasesRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 3);
+
+/**
+ * @generated from message stock.v1.ListPrivacyCasesResponse
+ */
+export type ListPrivacyCasesResponse = Message<"stock.v1.ListPrivacyCasesResponse"> & {
+  /**
+   * @generated from field: repeated stock.v1.PrivacyCase privacy_cases = 1;
+   */
+  privacyCases: PrivacyCase[];
+};
+
+/**
+ * Describes the message stock.v1.ListPrivacyCasesResponse.
+ * Use `create(ListPrivacyCasesResponseSchema)` to create a new message.
+ */
+export const ListPrivacyCasesResponseSchema: GenMessage<ListPrivacyCasesResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 4);
+
+/**
+ * @generated from message stock.v1.UpdatePrivacyCaseRequest
+ */
+export type UpdatePrivacyCaseRequest = Message<"stock.v1.UpdatePrivacyCaseRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: stock.v1.PrivacyCaseStatus status = 2;
+   */
+  status: PrivacyCaseStatus;
+
+  /**
+   * @generated from field: optional bool identity_verified = 3;
+   */
+  identityVerified?: boolean | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp controller_due_at = 4;
+   */
+  controllerDueAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message stock.v1.UpdatePrivacyCaseRequest.
+ * Use `create(UpdatePrivacyCaseRequestSchema)` to create a new message.
+ */
+export const UpdatePrivacyCaseRequestSchema: GenMessage<UpdatePrivacyCaseRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 5);
+
+/**
+ * @generated from message stock.v1.UpdatePrivacyCaseResponse
+ */
+export type UpdatePrivacyCaseResponse = Message<"stock.v1.UpdatePrivacyCaseResponse"> & {
+  /**
+   * @generated from field: stock.v1.PrivacyCase privacy_case = 1;
+   */
+  privacyCase?: PrivacyCase | undefined;
+};
+
+/**
+ * Describes the message stock.v1.UpdatePrivacyCaseResponse.
+ * Use `create(UpdatePrivacyCaseResponseSchema)` to create a new message.
+ */
+export const UpdatePrivacyCaseResponseSchema: GenMessage<UpdatePrivacyCaseResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 6);
+
+/**
+ * @generated from message stock.v1.SearchCatalogRequestsForPrivacyRequest
+ */
+export type SearchCatalogRequestsForPrivacyRequest = Message<"stock.v1.SearchCatalogRequestsForPrivacyRequest"> & {
+  /**
+   * @generated from field: string case_id = 1;
+   */
+  caseId: string;
+
+  /**
+   * @generated from field: string contact = 2;
+   */
+  contact: string;
+
+  /**
+   * @generated from field: int32 limit = 3;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message stock.v1.SearchCatalogRequestsForPrivacyRequest.
+ * Use `create(SearchCatalogRequestsForPrivacyRequestSchema)` to create a new message.
+ */
+export const SearchCatalogRequestsForPrivacyRequestSchema: GenMessage<SearchCatalogRequestsForPrivacyRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 7);
+
+/**
+ * @generated from message stock.v1.SearchCatalogRequestsForPrivacyResponse
+ */
+export type SearchCatalogRequestsForPrivacyResponse = Message<"stock.v1.SearchCatalogRequestsForPrivacyResponse"> & {
+  /**
+   * @generated from field: repeated stock.v1.CatalogRequest requests = 1;
+   */
+  requests: CatalogRequest[];
+};
+
+/**
+ * Describes the message stock.v1.SearchCatalogRequestsForPrivacyResponse.
+ * Use `create(SearchCatalogRequestsForPrivacyResponseSchema)` to create a new message.
+ */
+export const SearchCatalogRequestsForPrivacyResponseSchema: GenMessage<SearchCatalogRequestsForPrivacyResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 8);
+
+/**
+ * @generated from message stock.v1.ExportCatalogRequestsForPrivacyRequest
+ */
+export type ExportCatalogRequestsForPrivacyRequest = Message<"stock.v1.ExportCatalogRequestsForPrivacyRequest"> & {
+  /**
+   * @generated from field: string case_id = 1;
+   */
+  caseId: string;
+
+  /**
+   * @generated from field: repeated string request_ids = 2;
+   */
+  requestIds: string[];
+};
+
+/**
+ * Describes the message stock.v1.ExportCatalogRequestsForPrivacyRequest.
+ * Use `create(ExportCatalogRequestsForPrivacyRequestSchema)` to create a new message.
+ */
+export const ExportCatalogRequestsForPrivacyRequestSchema: GenMessage<ExportCatalogRequestsForPrivacyRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 9);
+
+/**
+ * @generated from message stock.v1.ExportCatalogRequestsForPrivacyResponse
+ */
+export type ExportCatalogRequestsForPrivacyResponse = Message<"stock.v1.ExportCatalogRequestsForPrivacyResponse"> & {
+  /**
+   * @generated from field: bytes json_content = 1;
+   */
+  jsonContent: Uint8Array;
+
+  /**
+   * @generated from field: string filename = 2;
+   */
+  filename: string;
+};
+
+/**
+ * Describes the message stock.v1.ExportCatalogRequestsForPrivacyResponse.
+ * Use `create(ExportCatalogRequestsForPrivacyResponseSchema)` to create a new message.
+ */
+export const ExportCatalogRequestsForPrivacyResponseSchema: GenMessage<ExportCatalogRequestsForPrivacyResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 10);
+
+/**
+ * @generated from message stock.v1.CorrectCatalogRequestPersonalDataRequest
+ */
+export type CorrectCatalogRequestPersonalDataRequest = Message<"stock.v1.CorrectCatalogRequestPersonalDataRequest"> & {
+  /**
+   * @generated from field: string case_id = 1;
+   */
+  caseId: string;
+
+  /**
+   * @generated from field: string request_id = 2;
+   */
+  requestId: string;
+
+  /**
+   * @generated from field: string customer_name = 3;
+   */
+  customerName: string;
+
+  /**
+   * @generated from field: string contact = 4;
+   */
+  contact: string;
+};
+
+/**
+ * Describes the message stock.v1.CorrectCatalogRequestPersonalDataRequest.
+ * Use `create(CorrectCatalogRequestPersonalDataRequestSchema)` to create a new message.
+ */
+export const CorrectCatalogRequestPersonalDataRequestSchema: GenMessage<CorrectCatalogRequestPersonalDataRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 11);
+
+/**
+ * @generated from message stock.v1.CorrectCatalogRequestPersonalDataResponse
+ */
+export type CorrectCatalogRequestPersonalDataResponse = Message<"stock.v1.CorrectCatalogRequestPersonalDataResponse"> & {
+  /**
+   * @generated from field: stock.v1.CatalogRequest request = 1;
+   */
+  request?: CatalogRequest | undefined;
+};
+
+/**
+ * Describes the message stock.v1.CorrectCatalogRequestPersonalDataResponse.
+ * Use `create(CorrectCatalogRequestPersonalDataResponseSchema)` to create a new message.
+ */
+export const CorrectCatalogRequestPersonalDataResponseSchema: GenMessage<CorrectCatalogRequestPersonalDataResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 12);
+
+/**
+ * @generated from message stock.v1.AnonymizeCatalogRequestPersonalDataRequest
+ */
+export type AnonymizeCatalogRequestPersonalDataRequest = Message<"stock.v1.AnonymizeCatalogRequestPersonalDataRequest"> & {
+  /**
+   * @generated from field: string case_id = 1;
+   */
+  caseId: string;
+
+  /**
+   * @generated from field: string request_id = 2;
+   */
+  requestId: string;
+};
+
+/**
+ * Describes the message stock.v1.AnonymizeCatalogRequestPersonalDataRequest.
+ * Use `create(AnonymizeCatalogRequestPersonalDataRequestSchema)` to create a new message.
+ */
+export const AnonymizeCatalogRequestPersonalDataRequestSchema: GenMessage<AnonymizeCatalogRequestPersonalDataRequest> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 13);
+
+/**
+ * @generated from message stock.v1.AnonymizeCatalogRequestPersonalDataResponse
+ */
+export type AnonymizeCatalogRequestPersonalDataResponse = Message<"stock.v1.AnonymizeCatalogRequestPersonalDataResponse"> & {
+  /**
+   * @generated from field: stock.v1.CatalogRequest request = 1;
+   */
+  request?: CatalogRequest | undefined;
+};
+
+/**
+ * Describes the message stock.v1.AnonymizeCatalogRequestPersonalDataResponse.
+ * Use `create(AnonymizeCatalogRequestPersonalDataResponseSchema)` to create a new message.
+ */
+export const AnonymizeCatalogRequestPersonalDataResponseSchema: GenMessage<AnonymizeCatalogRequestPersonalDataResponse> = /*@__PURE__*/
+  messageDesc(file_stock_v1_privacy, 14);
 
 /**
  * @generated from message stock.v1.PrivacySettings
@@ -54,7 +421,7 @@ export type PrivacySettings = Message<"stock.v1.PrivacySettings"> & {
  * Use `create(PrivacySettingsSchema)` to create a new message.
  */
 export const PrivacySettingsSchema: GenMessage<PrivacySettings> = /*@__PURE__*/
-  messageDesc(file_stock_v1_privacy, 0);
+  messageDesc(file_stock_v1_privacy, 15);
 
 /**
  * @generated from message stock.v1.GetPrivacySettingsRequest
@@ -67,7 +434,7 @@ export type GetPrivacySettingsRequest = Message<"stock.v1.GetPrivacySettingsRequ
  * Use `create(GetPrivacySettingsRequestSchema)` to create a new message.
  */
 export const GetPrivacySettingsRequestSchema: GenMessage<GetPrivacySettingsRequest> = /*@__PURE__*/
-  messageDesc(file_stock_v1_privacy, 1);
+  messageDesc(file_stock_v1_privacy, 16);
 
 /**
  * @generated from message stock.v1.GetPrivacySettingsResponse
@@ -84,7 +451,7 @@ export type GetPrivacySettingsResponse = Message<"stock.v1.GetPrivacySettingsRes
  * Use `create(GetPrivacySettingsResponseSchema)` to create a new message.
  */
 export const GetPrivacySettingsResponseSchema: GenMessage<GetPrivacySettingsResponse> = /*@__PURE__*/
-  messageDesc(file_stock_v1_privacy, 2);
+  messageDesc(file_stock_v1_privacy, 17);
 
 /**
  * @generated from message stock.v1.UpdatePrivacySettingsRequest
@@ -101,7 +468,7 @@ export type UpdatePrivacySettingsRequest = Message<"stock.v1.UpdatePrivacySettin
  * Use `create(UpdatePrivacySettingsRequestSchema)` to create a new message.
  */
 export const UpdatePrivacySettingsRequestSchema: GenMessage<UpdatePrivacySettingsRequest> = /*@__PURE__*/
-  messageDesc(file_stock_v1_privacy, 3);
+  messageDesc(file_stock_v1_privacy, 18);
 
 /**
  * @generated from message stock.v1.UpdatePrivacySettingsResponse
@@ -118,7 +485,104 @@ export type UpdatePrivacySettingsResponse = Message<"stock.v1.UpdatePrivacySetti
  * Use `create(UpdatePrivacySettingsResponseSchema)` to create a new message.
  */
 export const UpdatePrivacySettingsResponseSchema: GenMessage<UpdatePrivacySettingsResponse> = /*@__PURE__*/
-  messageDesc(file_stock_v1_privacy, 4);
+  messageDesc(file_stock_v1_privacy, 19);
+
+/**
+ * @generated from enum stock.v1.PrivacyRightType
+ */
+export enum PrivacyRightType {
+  /**
+   * @generated from enum value: PRIVACY_RIGHT_TYPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PRIVACY_RIGHT_TYPE_ACCESS = 1;
+   */
+  ACCESS = 1,
+
+  /**
+   * @generated from enum value: PRIVACY_RIGHT_TYPE_CORRECTION = 2;
+   */
+  CORRECTION = 2,
+
+  /**
+   * @generated from enum value: PRIVACY_RIGHT_TYPE_DELETION = 3;
+   */
+  DELETION = 3,
+
+  /**
+   * @generated from enum value: PRIVACY_RIGHT_TYPE_OBJECTION = 4;
+   */
+  OBJECTION = 4,
+
+  /**
+   * @generated from enum value: PRIVACY_RIGHT_TYPE_PORTABILITY = 5;
+   */
+  PORTABILITY = 5,
+
+  /**
+   * @generated from enum value: PRIVACY_RIGHT_TYPE_OTHER = 6;
+   */
+  OTHER = 6,
+}
+
+/**
+ * Describes the enum stock.v1.PrivacyRightType.
+ */
+export const PrivacyRightTypeSchema: GenEnum<PrivacyRightType> = /*@__PURE__*/
+  enumDesc(file_stock_v1_privacy, 0);
+
+/**
+ * @generated from enum stock.v1.PrivacyCaseStatus
+ */
+export enum PrivacyCaseStatus {
+  /**
+   * @generated from enum value: PRIVACY_CASE_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PRIVACY_CASE_STATUS_RECEIVED = 1;
+   */
+  RECEIVED = 1,
+
+  /**
+   * @generated from enum value: PRIVACY_CASE_STATUS_VERIFICATION_PENDING = 2;
+   */
+  VERIFICATION_PENDING = 2,
+
+  /**
+   * @generated from enum value: PRIVACY_CASE_STATUS_VERIFIED = 3;
+   */
+  VERIFIED = 3,
+
+  /**
+   * @generated from enum value: PRIVACY_CASE_STATUS_FORWARDED = 4;
+   */
+  FORWARDED = 4,
+
+  /**
+   * @generated from enum value: PRIVACY_CASE_STATUS_IN_PROGRESS = 5;
+   */
+  IN_PROGRESS = 5,
+
+  /**
+   * @generated from enum value: PRIVACY_CASE_STATUS_COMPLETED = 6;
+   */
+  COMPLETED = 6,
+
+  /**
+   * @generated from enum value: PRIVACY_CASE_STATUS_REJECTED = 7;
+   */
+  REJECTED = 7,
+}
+
+/**
+ * Describes the enum stock.v1.PrivacyCaseStatus.
+ */
+export const PrivacyCaseStatusSchema: GenEnum<PrivacyCaseStatus> = /*@__PURE__*/
+  enumDesc(file_stock_v1_privacy, 1);
 
 /**
  * @generated from service stock.v1.PrivacyService
@@ -139,6 +603,62 @@ export const PrivacyService: GenService<{
     methodKind: "unary";
     input: typeof UpdatePrivacySettingsRequestSchema;
     output: typeof UpdatePrivacySettingsResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.PrivacyService.CreatePrivacyCase
+   */
+  createPrivacyCase: {
+    methodKind: "unary";
+    input: typeof CreatePrivacyCaseRequestSchema;
+    output: typeof CreatePrivacyCaseResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.PrivacyService.ListPrivacyCases
+   */
+  listPrivacyCases: {
+    methodKind: "unary";
+    input: typeof ListPrivacyCasesRequestSchema;
+    output: typeof ListPrivacyCasesResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.PrivacyService.UpdatePrivacyCase
+   */
+  updatePrivacyCase: {
+    methodKind: "unary";
+    input: typeof UpdatePrivacyCaseRequestSchema;
+    output: typeof UpdatePrivacyCaseResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.PrivacyService.SearchCatalogRequestsForPrivacy
+   */
+  searchCatalogRequestsForPrivacy: {
+    methodKind: "unary";
+    input: typeof SearchCatalogRequestsForPrivacyRequestSchema;
+    output: typeof SearchCatalogRequestsForPrivacyResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.PrivacyService.ExportCatalogRequestsForPrivacy
+   */
+  exportCatalogRequestsForPrivacy: {
+    methodKind: "unary";
+    input: typeof ExportCatalogRequestsForPrivacyRequestSchema;
+    output: typeof ExportCatalogRequestsForPrivacyResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.PrivacyService.CorrectCatalogRequestPersonalData
+   */
+  correctCatalogRequestPersonalData: {
+    methodKind: "unary";
+    input: typeof CorrectCatalogRequestPersonalDataRequestSchema;
+    output: typeof CorrectCatalogRequestPersonalDataResponseSchema;
+  },
+  /**
+   * @generated from rpc stock.v1.PrivacyService.AnonymizeCatalogRequestPersonalData
+   */
+  anonymizeCatalogRequestPersonalData: {
+    methodKind: "unary";
+    input: typeof AnonymizeCatalogRequestPersonalDataRequestSchema;
+    output: typeof AnonymizeCatalogRequestPersonalDataResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_stock_v1_privacy, 0);

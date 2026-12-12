@@ -1,0 +1,127 @@
+<section class="rights-page" aria-labelledby="rights-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">{{ message('title') }}</p>
+      <h1 id="rights-title">{{ message('title') }}</h1>
+      <p class="intro">{{ message('intro') }}</p>
+    </div>
+    <a class="back-link" routerLink="/settings/privacy">{{ interfaceMessage('1515214639919547148') }}</a>
+  </header>
+
+  @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+  @if (successMessage()) { <p class="form-success" role="status">{{ successMessage() }}</p> }
+
+  @if (loading()) {
+    <p class="empty-state" aria-live="polite">{{ message('loading') }}</p>
+  } @else if (!canManage()) {
+    <p class="empty-state">{{ message('noAccess') }}</p>
+  } @else {
+    <section class="rights-card" aria-labelledby="new-case-title">
+      <h2 id="new-case-title">{{ message('openCaseTitle') }}</h2>
+      <label>
+        {{ message('requestType') }}
+        <select name="rightType" [(ngModel)]="newRightType">
+          @for (item of rightTypes; track item.value) { <option [ngValue]="item.value">{{ message(item.key) }}</option> }
+        </select>
+      </label>
+      <button mat-flat-button type="button" [disabled]="busy()" (click)="createCase()">{{ message('createCase') }}</button>
+    </section>
+
+    <section class="rights-card" aria-labelledby="case-list-title">
+      <h2 id="case-list-title">{{ message('caseListTitle') }}</h2>
+      @if (cases().length === 0) {
+        <p class="empty-state">{{ message('caseEmpty') }}</p>
+      } @else {
+        <ul class="case-list">
+          @for (item of cases(); track item.id) {
+            <li>
+              <button type="button" class="case-choice" [attr.aria-pressed]="selectedCaseId() === item.id" (click)="selectCase(item)">
+                <span><strong>{{ item.id }}</strong><span>{{ rightTypeLabel(item.rightType) }}</span></span>
+                <span><span>{{ statusLabel(item.status) }}</span><time>{{ receivedAt(item) }}</time></span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    @if (selectedCase(); as currentCase) {
+      <section class="rights-card selected-case" aria-labelledby="selected-case-title">
+        <h2 id="selected-case-title">{{ message('caseId') }}: {{ currentCase.id }}</h2>
+        <p>{{ rightTypeLabel(currentCase.rightType) }} · {{ statusLabel(currentCase.status) }}</p>
+
+        @if (!currentCase.identityVerifiedAt) {
+          <p class="verification-help">{{ message('verificationHelp') }}</p>
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="verifyIdentity()">{{ message('verifyIdentity') }}</button>
+        } @else {
+          <p class="verified-state" role="status">{{ message('identityVerified') }} · {{ verifiedAt(currentCase) }}</p>
+        }
+
+        <div class="case-actions">
+          @if (canForward()) {
+            <label>
+              {{ message('controllerDeadline') }}
+              <input name="controllerDueAt" type="datetime-local" [(ngModel)]="controllerDueAt">
+            </label>
+            <button mat-stroked-button type="button" [disabled]="busy()" (click)="forwardCase()">{{ message('forwardCase') }}</button>
+          }
+          @if (currentCase.status === PrivacyCaseStatus.VERIFIED || currentCase.status === PrivacyCaseStatus.FORWARDED) {
+            <button mat-stroked-button type="button" [disabled]="busy()" (click)="startWork()">{{ message('startWork') }}</button>
+          }
+          @if (canClose()) {
+            <button mat-flat-button type="button" [disabled]="busy()" (click)="completeCase()">{{ message('completeCase') }}</button>
+            <button mat-stroked-button type="button" [disabled]="busy()" (click)="rejectCase()">{{ message('rejectCase') }}</button>
+          }
+        </div>
+      </section>
+
+      @if (canHandleData()) {
+        <section class="rights-card" aria-labelledby="contact-search-title">
+          <h2 id="contact-search-title">{{ message('contactSearchTitle') }}</h2>
+          <p class="field-help">{{ message('contactSearchHelp') }}</p>
+          <form class="contact-search" (ngSubmit)="searchContact()">
+            <label>
+              {{ message('contactSearch') }}
+              <input name="contactSearch" type="text" maxlength="254" autocomplete="off" required [(ngModel)]="contactSearch">
+            </label>
+            <button mat-flat-button type="submit" [disabled]="busy() || !contactSearch.trim()">{{ message('search') }}</button>
+          </form>
+
+          @if (results().length === 0) {
+            <p class="empty-state">{{ message('noMatches') }}</p>
+          } @else {
+            <h3>{{ message('requestsTitle') }}</h3>
+            <ul class="request-results">
+              @for (item of results(); track item.id) {
+                <li>
+                  <label class="request-choice">
+                    <input type="checkbox" [checked]="isRequestSelected(item.id)" (change)="toggleRequest(item.id)">
+                    <span class="request-copy">
+                      <strong>{{ item.productName }}</strong>
+                      <span>{{ message('customerName') }}: {{ item.customerName || '—' }}</span>
+                      <span>{{ message('contact') }}: {{ item.contact || '—' }}</span>
+                      <span>{{ message('quantity') }}: {{ item.quantity }} · {{ requestCreatedAt(item) }}</span>
+                    </span>
+                  </label>
+                  <button mat-stroked-button type="button" [disabled]="busy() || !isRequestSelected(item.id)" (click)="eraseRequest(item)">{{ message('eraseData') }}</button>
+                </li>
+              }
+            </ul>
+
+            <div class="data-actions">
+              <button mat-stroked-button type="button" [disabled]="busy() || selectedRequestIds().length === 0" (click)="exportRequests()">{{ message('exportData') }}</button>
+            </div>
+            @if (selectedRequestIds().length === 1) {
+              <form class="correction-form" (ngSubmit)="applyCorrection()">
+                <h3>{{ message('correctionTitle') }}</h3>
+                <label>{{ message('correctName') }}<input name="correctionName" maxlength="120" required [(ngModel)]="correctionName"></label>
+                <label>{{ message('correctContact') }}<input name="correctionContact" maxlength="254" required [(ngModel)]="correctionContact"></label>
+                <button mat-flat-button type="submit" [disabled]="busy() || !correctionName.trim() || !correctionContact.trim()">{{ message('applyCorrection') }}</button>
+              </form>
+            }
+          }
+        </section>
+      }
+    }
+  }
+</section>
