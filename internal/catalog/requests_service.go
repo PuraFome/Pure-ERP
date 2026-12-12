@@ -89,7 +89,7 @@ func (s *Service) UpdateCatalogRequest(ctx context.Context, req *connect.Request
 		if !validRequestTransition(previous, next) {
 			return errInvalidRequestTransition
 		}
-		if _, err := tx.Exec(ctx, `UPDATE catalog_requests SET status=$3,closed_at=CASE WHEN $3 IN ('closed','canceled') THEN now() ELSE NULL END,retention_until=CASE WHEN $3 IN ('closed','canceled') THEN now()+(request_retention_days::INT8*INTERVAL '1 day') ELSE NULL END,updated_at=now() WHERE tenant_id=$1 AND id=$2`, string(principal.TenantID), string(id), next); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE catalog_requests SET status=$3,closed_at=CASE WHEN $3 IN ('closed','canceled') THEN now() ELSE NULL END,retention_until=CASE WHEN $3 IN ('closed','canceled') THEN now()+(request_retention_days::INT8*INTERVAL '1 day') ELSE retention_until END,updated_at=now() WHERE tenant_id=$1 AND id=$2`, string(principal.TenantID), string(id), next); err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id,id,actor_type,actor_user_id,entity_type,entity_id,action,correlation_id) VALUES ($1,gen_random_uuid(),'user',$2,'catalog_request',$3,$4,gen_random_uuid()::STRING)`, string(principal.TenantID), principal.UserID, string(id), "catalog_request.status."+previous+"_to_"+next); err != nil {
@@ -170,7 +170,7 @@ func scanCatalogRequest(row interface{ Scan(...any) error }) (*stockv1.CatalogRe
 }
 
 func expireRequestsForTenant(ctx context.Context, tx pgx.Tx, id tenant.ID) error {
-	_, err := tx.Exec(ctx, `UPDATE catalog_requests SET customer_name=NULL,contact=NULL,request_fingerprint=NULL,personal_data_expired_at=now(),updated_at=now() WHERE tenant_id=$1 AND status IN ('closed','canceled') AND closed_at IS NOT NULL AND retention_until<=now() AND customer_name IS NOT NULL`, string(id))
+	_, err := tx.Exec(ctx, `UPDATE catalog_requests SET customer_name=NULL,contact=NULL,request_fingerprint=NULL,personal_data_expired_at=now(),updated_at=now() WHERE tenant_id=$1 AND retention_until<=now() AND customer_name IS NOT NULL`, string(id))
 	return err
 }
 

@@ -164,7 +164,7 @@ func (s *PublicService) SubmitCatalogRequest(w http.ResponseWriter, r *http.Requ
 		if !available {
 			return errPublicRequestUnavailable
 		}
-		_, err = tx.Exec(r.Context(), `INSERT INTO catalog_requests (tenant_id,id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,idempotency_key_hash,request_fingerprint) VALUES ($1,gen_random_uuid(),$2,$3,$4,$5,$6,$7,$8,$9)`, tenantID, input.ProductID, input.Quantity, input.CustomerName, input.Contact, input.NoticeVersion, *retention, keyHash[:], fingerprint[:])
+		_, err = tx.Exec(r.Context(), `INSERT INTO catalog_requests (tenant_id,id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash,request_fingerprint) VALUES ($1,gen_random_uuid(),$2,$3,$4,$5,$6,$7,now()+($7::INT8*INTERVAL '1 day'),$8,$9)`, tenantID, input.ProductID, input.Quantity, input.CustomerName, input.Contact, input.NoticeVersion, *retention, keyHash[:], fingerprint[:])
 		return err
 	})
 	if err != nil {

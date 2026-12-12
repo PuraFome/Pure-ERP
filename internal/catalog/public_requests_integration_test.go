@@ -70,7 +70,7 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 				return err
 			}
 			if fixture.id == foreignTenantID {
-				return tx.QueryRow(ctx, `INSERT INTO catalog_requests (tenant_id,id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,idempotency_key_hash,request_fingerprint) VALUES ($1,gen_random_uuid(),$2,1,'Foreign customer','foreign@example.test','v1',1,$3,$4) RETURNING id::STRING`, fixture.id, foreignProductID, []byte("foreign-idempotency-hash"), []byte("foreign-fingerprint")).Scan(&foreignRequestID)
+				return tx.QueryRow(ctx, `INSERT INTO catalog_requests (tenant_id,id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash,request_fingerprint) VALUES ($1,gen_random_uuid(),$2,1,'Foreign customer','foreign@example.test','v1',1,now()+INTERVAL '1 day',$3,$4) RETURNING id::STRING`, fixture.id, foreignProductID, []byte("foreign-idempotency-hash"), []byte("foreign-fingerprint")).Scan(&foreignRequestID)
 			}
 			if fixture.location != nil {
 				if err := tx.QueryRow(ctx, `INSERT INTO stock_locations (tenant_id,code,name) VALUES ($1,'MAIN','Principal') RETURNING id::STRING`, fixture.id).Scan(fixture.location); err != nil {
@@ -117,6 +117,12 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	}
 	public := NewPublicService(runtimePool, runtimeDB)
 	privacy := NewPrivacyService(identity, runtimeDB)
+	getSettings := connect.NewRequest(&stockv1.GetPrivacySettingsRequest{})
+	getSettings.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
+	settingsResult, err := privacy.GetPrivacySettings(ctx, getSettings)
+	if err != nil || settingsResult.Msg.Settings.RequestRetentionDays == nil || *settingsResult.Msg.Settings.RequestRetentionDays != 90 {
+		t.Fatalf("privacy settings default retention=%v err=%v, want 90 days", settingsResult, err)
+	}
 	adminRequest := func(message *stockv1.UpdatePrivacySettingsRequest) *connect.Request[stockv1.UpdatePrivacySettingsRequest] {
 		req := connect.NewRequest(message)
 		req.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
@@ -126,11 +132,11 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	if _, err := privacy.UpdatePrivacySettings(ctx, adminRequest(&stockv1.UpdatePrivacySettingsRequest{Settings: validPrivacy})); err != nil {
 		t.Fatalf("save without retention: %v", err)
 	}
-	getSettings := connect.NewRequest(&stockv1.GetPrivacySettingsRequest{})
+	getSettings = connect.NewRequest(&stockv1.GetPrivacySettingsRequest{})
 	getSettings.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
-	settingsResult, err := privacy.GetPrivacySettings(ctx, getSettings)
+	settingsResult, err = privacy.GetPrivacySettings(ctx, getSettings)
 	if err != nil || settingsResult.Msg.Settings.RequestRetentionDays != nil {
-		t.Fatalf("privacy settings default retention=%v err=%v", settingsResult, err)
+		t.Fatalf("cleared privacy retention=%v err=%v, want disabled", settingsResult, err)
 	}
 	catalogResponse := servePublicCatalog(t, public, slug)
 	if catalogResponse.PrivacyNotice.RequestEnabled {
@@ -238,12 +244,17 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	if err := updateAsStock(openID, stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_IN_PROGRESS); err != nil {
 		t.Fatal(err)
 	}
-	var retentionUntil time.Time
-	var nullableRetention *time.Time
+	var retentionUntil, openRetentionUntil time.Time
 	if err := runtimeDB.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
-		return tx.QueryRow(ctx, `SELECT retention_until FROM catalog_requests WHERE tenant_id=$1 AND id=$2`, tenantID, openID).Scan(&nullableRetention)
-	}); err != nil || nullableRetention != nil {
-		t.Fatalf("in-progress request retention should start only on closure, value=%v err=%v", nullableRetention, err)
+		return tx.QueryRow(ctx, `SELECT retention_until FROM catalog_requests WHERE tenant_id=$1 AND id=$2`, tenantID, openID).Scan(&openRetentionUntil)
+	}); err != nil || !openRetentionUntil.After(time.Now().Add(23*time.Hour)) {
+		t.Fatalf("open request should expire one day after submission, value=%v err=%v", openRetentionUntil, err)
+	}
+	if err := withMigratorTenant(ctx, migrator, tenantID, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, `UPDATE catalog_requests SET retention_until=now()-INTERVAL '1 day' WHERE tenant_id=$1 AND id=$2`, tenantID, openID)
+		return err
+	}); err != nil {
+		t.Fatal(err)
 	}
 	if err := updateAsStock(openID, stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_CLOSED); err != nil {
 		t.Fatal(err)
@@ -251,10 +262,20 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	if err := runtimeDB.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
 		return tx.QueryRow(ctx, `SELECT retention_until FROM catalog_requests WHERE tenant_id=$1 AND id=$2`, tenantID, openID).Scan(&retentionUntil)
 	}); err != nil || !retentionUntil.After(time.Now().Add(23*time.Hour)) {
-		t.Fatalf("closure should start one-day retention, value=%v err=%v", retentionUntil, err)
+		t.Fatalf("closure should reset one-day retention, value=%v err=%v", retentionUntil, err)
+	}
+	var expiredOpenID string
+	if err := runtimeDB.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT id::STRING FROM catalog_requests WHERE tenant_id=$1 AND id!=$2 ORDER BY created_at,id LIMIT 1`, tenantID, openID).Scan(&expiredOpenID)
+	}); err != nil {
+		t.Fatal(err)
 	}
 	if err := withMigratorTenant(ctx, migrator, tenantID, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, `UPDATE catalog_requests SET closed_at=now()-INTERVAL '2 days',retention_until=now()-INTERVAL '1 day' WHERE tenant_id=$1 AND id=$2`, tenantID, openID)
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `UPDATE catalog_requests SET retention_until=now()-INTERVAL '1 day' WHERE tenant_id=$1 AND id=$2`, tenantID, expiredOpenID)
 		return err
 	}); err != nil {
 		t.Fatal(err)
@@ -262,11 +283,15 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	if err := public.PurgeExpiredRequestData(ctx); err != nil {
 		t.Fatal(err)
 	}
-	var expiredAt *time.Time
-	var expiredName, expiredContact *string
+	var expiredAt, expiredOpenAt *time.Time
+	var expiredName, expiredContact, expiredOpenName, expiredOpenContact *string
+	var expiredOpenStatus string
 	var expiredFingerprint []byte
 	if err := runtimeDB.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
-		return tx.QueryRow(ctx, `SELECT customer_name,contact,personal_data_expired_at,request_fingerprint FROM catalog_requests WHERE tenant_id=$1 AND id=$2`, tenantID, openID).Scan(&expiredName, &expiredContact, &expiredAt, &expiredFingerprint)
+		if err := tx.QueryRow(ctx, `SELECT customer_name,contact,personal_data_expired_at,request_fingerprint FROM catalog_requests WHERE tenant_id=$1 AND id=$2`, tenantID, openID).Scan(&expiredName, &expiredContact, &expiredAt, &expiredFingerprint); err != nil {
+			return err
+		}
+		return tx.QueryRow(ctx, `SELECT customer_name,contact,personal_data_expired_at,status FROM catalog_requests WHERE tenant_id=$1 AND id=$2`, tenantID, expiredOpenID).Scan(&expiredOpenName, &expiredOpenContact, &expiredOpenAt, &expiredOpenStatus)
 	}); err != nil || expiredAt == nil {
 		t.Fatalf("expired closed request should be anonymized, expiredAt=%v err=%v", expiredAt, err)
 	}
@@ -275,6 +300,9 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	}
 	if expiredFingerprint != nil {
 		t.Fatal("expired request fingerprint must be NULL after its PII is removed")
+	}
+	if expiredOpenName != nil || expiredOpenContact != nil || expiredOpenAt == nil || expiredOpenStatus != "new" {
+		t.Fatalf("expired open request data/state mismatch: name=%v contact=%v expiredAt=%v status=%s", expiredOpenName, expiredOpenContact, expiredOpenAt, expiredOpenStatus)
 	}
 	if got := postPublicCatalogRequest(public, slug, productID, keys[0], "198.51.100.41:4000", "v1"); got.Code != http.StatusOK {
 		t.Fatalf("expired idempotent replay must return a generic success without preserving the fingerprint, status=%d", got.Code)

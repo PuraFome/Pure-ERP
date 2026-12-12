@@ -357,7 +357,7 @@ func seedIsolationTenant(ctx context.Context, migrator *pgxpool.Pool, fixture is
 	if _, err := tx.Exec(ctx, `INSERT INTO catalog_csv_imports (tenant_id,idempotency_key,request_fingerprint,product_count,opening_movement_count,actor_user_id) VALUES ($1,gen_random_uuid(),$2,1,1,$3)`, fixture.id, []byte("import-"+fixture.slug), fixture.userID); err != nil {
 		return fixture, err
 	}
-	if _, err := tx.Exec(ctx, `INSERT INTO catalog_requests (tenant_id,id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,idempotency_key_hash,request_fingerprint) VALUES ($1,gen_random_uuid(),$2,1,'Fixture customer','fixture@example.invalid','v1',30,$3,$4)`, fixture.id, fixture.productID, []byte("request-key-"+fixture.slug), []byte("request-fingerprint-"+fixture.slug)); err != nil {
+	if _, err := tx.Exec(ctx, `INSERT INTO catalog_requests (tenant_id,id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash,request_fingerprint) VALUES ($1,gen_random_uuid(),$2,1,'Fixture customer','fixture@example.invalid','v1',30,now()+INTERVAL '30 days',$3,$4)`, fixture.id, fixture.productID, []byte("request-key-"+fixture.slug), []byte("request-fingerprint-"+fixture.slug)); err != nil {
 		return fixture, err
 	}
 	if err := tx.Commit(ctx); err != nil {
