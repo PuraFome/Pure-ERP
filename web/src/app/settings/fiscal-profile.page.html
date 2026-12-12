@@ -18,7 +18,16 @@
   } @else {
     <form class="profile-form" (ngSubmit)="save()">
       <label>{{ message('companyName') }}<input name="companyName" [ngModel]="profile.companyName" readonly></label>
-      <label>{{ message('taxId') }}<input name="taxId" [(ngModel)]="profile.taxId" maxlength="14" pattern="[A-Za-z0-9]{14}" autocomplete="off"></label>
+      <label>
+        {{ message('taxId') }}
+        <input name="taxId" [(ngModel)]="profile.taxId" maxlength="14" autocomplete="off"
+          [attr.aria-invalid]="taxIdTouched() && hasInvalidTaxId()"
+          [attr.aria-describedby]="taxIdTouched() && hasInvalidTaxId() ? 'tax-id-error' : null"
+          (blur)="taxIdTouched.set(true)">
+        @if (taxIdTouched() && hasInvalidTaxId()) {
+          <span id="tax-id-error" class="field-error" role="alert">{{ message('invalidTaxId') }}</span>
+        }
+      </label>
       <label>{{ message('stateRegistration') }}<input name="stateRegistration" [(ngModel)]="profile.stateRegistration" maxlength="30"></label>
       <label>{{ message('taxRegime') }}<select name="taxRegime" [(ngModel)]="profile.taxRegime"><option value="">—</option><option value="1">1 — {{ message('crtSimples') }}</option><option value="2">2 — {{ message('crtSublimit') }}</option><option value="3">3 — {{ message('crtNormal') }}</option></select></label>
 

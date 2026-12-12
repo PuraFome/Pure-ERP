@@ -13,8 +13,9 @@ func TestValidateFiscalProfile(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "empty profile stays incomplete", profile: &stockv1.FiscalProfile{}},
-		{name: "normalizes CNPJ and UF", profile: &stockv1.FiscalProfile{TaxId: "ab123456789012", State: " sp ", TaxRegime: "1", NfceSeries: "001", NfceEnvironment: int32ptr(2)}},
+		{name: "normalizes and accepts official alphanumeric CNPJ vector", profile: &stockv1.FiscalProfile{TaxId: "12abc34501de35", State: " sp ", TaxRegime: "1", NfceSeries: "001", NfceEnvironment: int32ptr(2)}},
 		{name: "rejects invalid alphanumeric CNPJ", profile: &stockv1.FiscalProfile{TaxId: "123"}, wantErr: true},
+		{name: "rejects CNPJ with incorrect check digits", profile: &stockv1.FiscalProfile{TaxId: "12ABC34501DE34"}, wantErr: true},
 		{name: "rejects unsupported CRT", profile: &stockv1.FiscalProfile{TaxRegime: "4"}, wantErr: true},
 		{name: "rejects invalid CEP", profile: &stockv1.FiscalProfile{PostalCode: "123"}, wantErr: true},
 		{name: "rejects invalid municipality code", profile: &stockv1.FiscalProfile{MunicipalityCode: "123"}, wantErr: true},
@@ -28,7 +29,7 @@ func TestValidateFiscalProfile(t *testing.T) {
 			if (err != nil) != test.wantErr {
 				t.Fatalf("validate() error = %v, wantErr %t", err, test.wantErr)
 			}
-			if err == nil && test.name == "normalizes CNPJ and UF" && (got.TaxId != "AB123456789012" || got.State != "SP") {
+			if err == nil && test.name == "normalizes and accepts official alphanumeric CNPJ vector" && (got.TaxId != "12ABC34501DE35" || got.State != "SP") {
 				t.Fatalf("validate() did not normalize CNPJ/UF: %#v", got)
 			}
 		})

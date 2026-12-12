@@ -11,13 +11,14 @@ import (
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
 	"github.com/PuraFome/Pure-ERP/gen/go/stock/v1/stockv1connect"
 	"github.com/PuraFome/Pure-ERP/internal/auth"
+	"github.com/PuraFome/Pure-ERP/internal/fiscal"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/proto"
 )
 
 var (
-	taxIDPattern        = regexp.MustCompile(`^[A-Z0-9]{14}$`)
+	taxIDPattern        = regexp.MustCompile(`^[A-Z0-9]{12}[0-9]{2}$`)
 	postalCodePattern   = regexp.MustCompile(`^[0-9]{8}$`)
 	municipalityPattern = regexp.MustCompile(`^[0-9]{7}$`)
 	seriesPattern       = regexp.MustCompile(`^[0-9]{1,3}$`)
@@ -118,8 +119,8 @@ func validate(input *stockv1.FiscalProfile) (*stockv1.FiscalProfile, error) {
 			return nil, errors.New("campo do perfil fiscal excede o limite")
 		}
 	}
-	if profile.TaxId != "" && !taxIDPattern.MatchString(profile.TaxId) {
-		return nil, errors.New("CNPJ deve conter 14 letras ou números")
+	if profile.TaxId != "" && (!taxIDPattern.MatchString(profile.TaxId) || !fiscal.IsValidCNPJ(profile.TaxId)) {
+		return nil, errors.New("CNPJ inválido: confira os 14 caracteres e os dígitos verificadores")
 	}
 	if profile.TaxRegime != "" && profile.TaxRegime != "1" && profile.TaxRegime != "2" && profile.TaxRegime != "3" {
 		return nil, errors.New("CRT deve ser 1, 2 ou 3")

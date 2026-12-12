@@ -13,9 +13,11 @@ import (
 
 func TestFiscalProfileReadinessErrorCode(t *testing.T) {
 	profile := fiscalProfileReadiness{
-		TaxID: "AB123456789012", StateRegistration: "123", TaxRegime: "1", Street: "Rua A", Number: "1",
+		TaxID: "12ABC34501DE35", StateRegistration: "123", TaxRegime: "1", Street: "Rua A", Number: "1",
 		District: "Centro", City: "São Paulo", MunicipalityCode: "3550308", PostalCode: "01001000", State: "SP", Series: "1", EnvironmentSet: true,
 	}
+	invalidTaxIDProfile := profile
+	invalidTaxIDProfile.TaxID = "12ABC34501DE34"
 	tests := []struct {
 		name               string
 		profile            fiscalProfileReadiness
@@ -23,6 +25,7 @@ func TestFiscalProfileReadinessErrorCode(t *testing.T) {
 		want               string
 	}{
 		{name: "incomplete company profile", profile: fiscalProfileReadiness{}, productsClassified: true, want: "fiscal_profile_incomplete"},
+		{name: "invalid CNPJ check digits", profile: invalidTaxIDProfile, productsClassified: true, want: "fiscal_profile_incomplete"},
 		{name: "missing item classification", profile: profile, productsClassified: false, want: "fiscal_item_classification_incomplete"},
 		{name: "ready for provider", profile: profile, productsClassified: true, want: "fiscal_emitter_unconfigured"},
 	}

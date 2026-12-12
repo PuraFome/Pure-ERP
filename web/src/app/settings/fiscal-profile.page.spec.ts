@@ -50,10 +50,28 @@ describe('route /settings/fiscal-profile', () => {
   it('saves the chosen fiscal environment without a default', async () => {
     const fixture = await render();
     const page = fixture.componentInstance as unknown as { profile: { taxId: string; nfceEnvironment: number | '' }; save(): Promise<void> };
-    page.profile.taxId = 'ab123456789012';
+    page.profile.taxId = '12abc34501de35';
     page.profile.nfceEnvironment = 2;
     await page.save();
-    expect(client.updateFiscalProfile).toHaveBeenCalledWith(expect.objectContaining({ profile: expect.objectContaining({ taxId: 'ab123456789012', nfceEnvironment: 2 }) }));
+    expect(client.updateFiscalProfile).toHaveBeenCalledWith(expect.objectContaining({ profile: expect.objectContaining({ taxId: '12ABC34501DE35', nfceEnvironment: 2 }) }));
+  });
+
+  it('shows the localized CNPJ error accessibly and blocks submitting it', async () => {
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector<HTMLInputElement>('input[name="taxId"]')!;
+    input.value = '12ABC34501DE34';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe('tax-id-error');
+    expect(root.querySelector('#tax-id-error')?.textContent).toContain(getFiscalProfileMessage('pt-BR', 'invalidTaxId'));
+
+    const page = fixture.componentInstance as unknown as { save(): Promise<void> };
+    await page.save();
+    expect(client.updateFiscalProfile).not.toHaveBeenCalled();
   });
 
   it('does not request or expose the profile to non-admin roles', async () => {

@@ -119,7 +119,7 @@ func TestSaleCompleteDB(t *testing.T) {
 	if err != nil || readinessCode != "fiscal_profile_incomplete" {
 		t.Fatalf("incomplete profile readiness code=%q err=%v", readinessCode, err)
 	}
-	if _, err := migrator.Exec(ctx, `UPDATE company_settings SET tax_id='AB123456789012',state_registration='123',tax_regime='1',address_street='Rua A',address_number='1',address_district='Centro',address_city='São Paulo',municipality_code='3550308',postal_code='01001000',fiscal_state='SP',nfce_series='1',nfce_environment=2 WHERE tenant_id=$1`, tenantID); err != nil {
+	if _, err := migrator.Exec(ctx, `UPDATE company_settings SET tax_id='12ABC34501DE35',state_registration='123',tax_regime='1',address_street='Rua A',address_number='1',address_district='Centro',address_city='São Paulo',municipality_code='3550308',postal_code='01001000',fiscal_state='SP',nfce_series='1',nfce_environment=2 WHERE tenant_id=$1`, tenantID); err != nil {
 		t.Fatal(err)
 	}
 	readinessCode, err = workerStore.FiscalReadinessError(ctx, principal.TenantID, sale.Id)
@@ -248,19 +248,19 @@ func TestSaleCompleteDB(t *testing.T) {
 		t.Fatalf("retry fiscal claim=%#v", work)
 	}
 	if _, _, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
-		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &totalMismatch,
+		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "issued", Reference: "35260712ABC34501DE35650010000000011000000017", Protocol: "12345678901234567", TotalMinor: &totalMismatch,
 	}); !errors.Is(err, ErrFiscalTotalMismatch) {
 		t.Fatalf("issued total mismatch=%v", err)
 	}
 	issuedTotal := int64(2100)
 	issued, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
-		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
+		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "issued", Reference: "35260712ABC34501DE35650010000000011000000017", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
 	})
 	if err != nil || replayed || issued.FiscalStatus != "issued" {
 		t.Fatalf("authorization=%#v replayed=%v err=%v", issued, replayed, err)
 	}
 	if _, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
-		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
+		IdempotencyKey: issuedKey, LeaseToken: work.LeaseToken, Status: "issued", Reference: "35260712ABC34501DE35650010000000011000000017", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
 	}); err != nil || !replayed {
 		t.Fatalf("authorization replayed=%v err=%v", replayed, err)
 	}
@@ -418,25 +418,25 @@ func TestSaleCompleteDB(t *testing.T) {
 	}
 	cancelTotal := int64(1050)
 	cancelledSale, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, cancelSale.Id, fiscalResponse{
-		IdempotencyKey: "99999999-9999-4999-8999-999999999999", LeaseToken: cancelWork.LeaseToken, Status: "issued", Reference: "22345678901234567890123456789012345678901234", Protocol: "22345678901234567", TotalMinor: &cancelTotal,
+		IdempotencyKey: "99999999-9999-4999-8999-999999999999", LeaseToken: cancelWork.LeaseToken, Status: "issued", Reference: "35260712ABC34501DE35650010000000011000000017", Protocol: "22345678901234567", TotalMinor: &cancelTotal,
 	})
 	if err != nil || replayed || cancelledSale.FiscalStatus != "issued" {
 		t.Fatalf("sale authorization before cancellation=%#v replayed=%v err=%v", cancelledSale, replayed, err)
 	}
 	voidedKey := "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 	if _, _, err := fiscalStore.Apply(ctx, principal.TenantID, cancelSale.Id, fiscalResponse{
-		IdempotencyKey: voidedKey, Status: "voided", Reference: "32345678901234567890123456789012345678901234", Protocol: "32345678901234567",
+		IdempotencyKey: voidedKey, Status: "voided", Reference: "35260712ABC34501DE35650010000000021000000022", Protocol: "32345678901234567",
 	}); !errors.Is(err, ErrFiscalTransition) {
 		t.Fatalf("cancellation for another document=%v", err)
 	}
 	voided, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, cancelSale.Id, fiscalResponse{
-		IdempotencyKey: voidedKey, Status: "voided", Reference: "22345678901234567890123456789012345678901234", Protocol: "32345678901234567",
+		IdempotencyKey: voidedKey, Status: "voided", Reference: "35260712ABC34501DE35650010000000011000000017", Protocol: "32345678901234567",
 	})
 	if err != nil || replayed || voided.FiscalStatus != "voided" {
 		t.Fatalf("fiscal cancellation=%#v replayed=%v err=%v", voided, replayed, err)
 	}
 	if _, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, cancelSale.Id, fiscalResponse{
-		IdempotencyKey: voidedKey, Status: "voided", Reference: "22345678901234567890123456789012345678901234", Protocol: "32345678901234567",
+		IdempotencyKey: voidedKey, Status: "voided", Reference: "35260712ABC34501DE35650010000000011000000017", Protocol: "32345678901234567",
 	}); err != nil || !replayed {
 		t.Fatalf("fiscal cancellation replayed=%v err=%v", replayed, err)
 	}

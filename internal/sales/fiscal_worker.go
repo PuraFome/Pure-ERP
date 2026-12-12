@@ -5,6 +5,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/PuraFome/Pure-ERP/internal/fiscal"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -33,7 +34,7 @@ type fiscalProfileReadiness struct {
 }
 
 func (p fiscalProfileReadiness) ready() bool {
-	return p.TaxID != "" && p.StateRegistration != "" && p.TaxRegime != "" && p.Street != "" && p.Number != "" &&
+	return fiscal.IsValidCNPJ(p.TaxID) && p.StateRegistration != "" && p.TaxRegime != "" && p.Street != "" && p.Number != "" &&
 		p.District != "" && p.City != "" && p.MunicipalityCode != "" && p.PostalCode != "" && p.State != "" &&
 		p.Series != "" && p.EnvironmentSet
 }

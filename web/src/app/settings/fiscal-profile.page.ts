@@ -9,6 +9,7 @@ import { GetFiscalProfileRequestSchema, UpdateFiscalProfileRequestSchema } from 
 import { getInterfaceMessage } from '../locale-translations';
 import { FISCAL_PROFILE_CLIENT } from './fiscal-profile-client';
 import { getFiscalProfileMessage } from './fiscal-profile-translations';
+import { isValidCnpj, normalizeCnpj } from './cnpj';
 
 @Component({
   selector: 'app-fiscal-profile-page',
@@ -25,6 +26,7 @@ export class FiscalProfilePage {
   protected readonly canManage = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly successMessage = signal('');
+  protected readonly taxIdTouched = signal(false);
   protected readonly locale = signal(this.readLocale());
   protected profile = this.emptyProfile();
 
@@ -38,14 +40,26 @@ export class FiscalProfilePage {
     return getInterfaceMessage(this.locale(), id) ?? '';
   }
 
+  protected hasInvalidTaxId(): boolean {
+    const taxId = normalizeCnpj(this.profile.taxId);
+    return taxId !== '' && !isValidCnpj(taxId);
+  }
+
   protected async save(): Promise<void> {
     if (!this.canManage()) return;
+    this.taxIdTouched.set(true);
+    const taxId = normalizeCnpj(this.profile.taxId);
+    if (taxId !== '' && !isValidCnpj(taxId)) {
+      this.errorMessage.set('');
+      this.successMessage.set('');
+      return;
+    }
     this.busy.set(true);
     this.errorMessage.set('');
     this.successMessage.set('');
     try {
       await this.client.updateFiscalProfile(create(UpdateFiscalProfileRequestSchema, {
-        profile: { ...this.profile, nfceEnvironment: this.profile.nfceEnvironment === '' ? undefined : Number(this.profile.nfceEnvironment) },
+        profile: { ...this.profile, taxId, nfceEnvironment: this.profile.nfceEnvironment === '' ? undefined : Number(this.profile.nfceEnvironment) },
       }));
       this.successMessage.set(this.message('saved'));
     } catch {

@@ -12,6 +12,7 @@ h1 { margin: 0; }
 .profile-form input[readonly] { opacity: .75; }
 .profile-form button { justify-self: start; }
 .form-error { color: var(--mat-sys-error); }
+.field-error { color: var(--mat-sys-error); font-size: .85rem; font-weight: 400; }
 .form-success { color: var(--mat-sys-primary); }
 .empty-state { padding: 24px; text-align: center; color: var(--mat-sys-on-surface-variant); }
 @media (max-width: 640px) { .fiscal-profile-page { padding: 16px; } .page-heading { flex-direction: column; } .profile-form { grid-template-columns: 1fr; } }

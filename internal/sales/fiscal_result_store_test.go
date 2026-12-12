@@ -7,7 +7,7 @@ import (
 
 func TestValidateFiscalResponse(t *testing.T) {
 	total := int64(1250)
-	key := "35261212ABCDEF000199650010000000011000000010"
+	key := "35260712ABC34501DE35650010000000011000000017"
 	valid := fiscalResponse{
 		IdempotencyKey: "11111111-1111-4111-8111-111111111111",
 		LeaseToken:     "22222222-2222-4222-8222-222222222222",
@@ -31,11 +31,22 @@ func TestValidateFiscalResponse(t *testing.T) {
 		IdempotencyKey: valid.IdempotencyKey,
 		LeaseToken:     valid.LeaseToken,
 		Status:         "issued",
-		Reference:      "35261212ABCDEF00019965001000000001100000001X",
+		Reference:      "35260712ABC34501DE3565001000000001100000001X",
 		Protocol:       valid.Protocol,
 		TotalMinor:     &total,
 	}); !errors.Is(err, ErrInvalidFiscalResult) {
 		t.Fatalf("invalid access key error=%v, want ErrInvalidFiscalResult", err)
+	}
+	badKeyDigit := key[:43] + "8"
+	if err := validateFiscalResponse(&fiscalResponse{
+		IdempotencyKey: valid.IdempotencyKey,
+		LeaseToken:     valid.LeaseToken,
+		Status:         "issued",
+		Reference:      badKeyDigit,
+		Protocol:       valid.Protocol,
+		TotalMinor:     &total,
+	}); !errors.Is(err, ErrInvalidFiscalResult) {
+		t.Fatalf("invalid access-key check digit error=%v, want ErrInvalidFiscalResult", err)
 	}
 	if valid.IdempotencyKey != "11111111-1111-4111-8111-111111111111" {
 		t.Fatalf("idempotency key not normalized: %q", valid.IdempotencyKey)
