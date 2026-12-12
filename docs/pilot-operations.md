@@ -44,7 +44,7 @@ O rollback da imagem não reverte automaticamente schema nem dados. Cada migraç
 ## Roteiro de aceite da loja
 
 - Admin entra com TOTP e confere tenant, país, moeda, fuso, dados de contato e política de acesso.
-- Admin cadastra terminal e produtos; estoque registra saldo inicial e confere ledger e saldo projetado.
+- Admin cadastra/renomeia/inativa um terminal e confirma os dados salvos; estoque registra saldo inicial e confere ledger e saldo projetado.
 - Admin abre sessão; vendedor conclui venda com pagamento simples e dividido; estoque, caixa, histórico e recibo não fiscal conferem.
 - Tentar vender acima do saldo deve falhar sem venda parcial nem movimento de estoque.
 - Repetir uma requisição com a mesma chave de idempotência não pode duplicar a venda.
