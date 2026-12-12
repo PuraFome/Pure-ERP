@@ -21,6 +21,8 @@ services:
       SMTP_FROM: "${SMTP_FROM:-}"
       SMTP_USERNAME: "${SMTP_USERNAME:-}"
       SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      TERMS_VERSION: "${TERMS_VERSION:-}"
+      TERMS_DOCUMENT_DIR: "${TERMS_DOCUMENT_DIR:-}"
       TZ: UTC
     ports:
       - "127.0.0.1:4200:4200"

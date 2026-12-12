@@ -2,6 +2,7 @@ package tenant
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"os"
 	"strings"
@@ -22,7 +23,7 @@ var tenantRLSTables = []string{
 	"tenant_membership_roles", "audit_events", "stock_locations", "stock_balances", "stock_movements",
 	"cash_registers", "cash_sessions", "cash_movements", "cash_movement_requests", "sales", "sale_items",
 	"sale_payments", "sale_returns", "sale_return_items", "payment_records", "catalog_csv_imports", "catalog_requests",
-	"sale_fiscal_events",
+	"sale_fiscal_events", "terms_acceptances", "privacy_cases", "privacy_case_catalog_requests",
 }
 
 var tenantIDTableExclusions = map[string]string{
@@ -293,6 +294,10 @@ func seedIsolationTenant(ctx context.Context, migrator *pgxpool.Pool, fixture is
 	if _, err := tx.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id,user_id) VALUES ($1,$2)`, fixture.id, fixture.userID); err != nil {
 		return fixture, err
 	}
+	termsHash := sha256.Sum256([]byte("accepted terms for " + fixture.slug))
+	if _, err := tx.Exec(ctx, `INSERT INTO terms_acceptances (tenant_id,user_id,terms_version,locale,channel,document_sha256) VALUES ($1,$2,'v1','pt-BR','web',$3)`, fixture.id, fixture.userID, termsHash[:]); err != nil {
+		return fixture, err
+	}
 	if _, err := tx.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,'admin')`, fixture.id, fixture.userID); err != nil {
 		return fixture, err
 	}
@@ -357,7 +362,15 @@ func seedIsolationTenant(ctx context.Context, migrator *pgxpool.Pool, fixture is
 	if _, err := tx.Exec(ctx, `INSERT INTO catalog_csv_imports (tenant_id,idempotency_key,request_fingerprint,product_count,opening_movement_count,actor_user_id) VALUES ($1,gen_random_uuid(),$2,1,1,$3)`, fixture.id, []byte("import-"+fixture.slug), fixture.userID); err != nil {
 		return fixture, err
 	}
-	if _, err := tx.Exec(ctx, `INSERT INTO catalog_requests (tenant_id,id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash,request_fingerprint) VALUES ($1,gen_random_uuid(),$2,1,'Fixture customer','fixture@example.invalid','v1',30,now()+INTERVAL '30 days',$3,$4)`, fixture.id, fixture.productID, []byte("request-key-"+fixture.slug), []byte("request-fingerprint-"+fixture.slug)); err != nil {
+	var catalogRequestID string
+	if err := tx.QueryRow(ctx, `INSERT INTO catalog_requests (tenant_id,id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash,request_fingerprint) VALUES ($1,gen_random_uuid(),$2,1,'Fixture customer','fixture@example.invalid','v1',30,now()+INTERVAL '30 days',$3,$4) RETURNING id::STRING`, fixture.id, fixture.productID, []byte("request-key-"+fixture.slug), []byte("request-fingerprint-"+fixture.slug)).Scan(&catalogRequestID); err != nil {
+		return fixture, err
+	}
+	var privacyCaseID string
+	if err := tx.QueryRow(ctx, `INSERT INTO privacy_cases (tenant_id,right_type,created_by) VALUES ($1,'access',$2) RETURNING id::STRING`, fixture.id, fixture.userID).Scan(&privacyCaseID); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO privacy_case_catalog_requests (tenant_id,privacy_case_id,catalog_request_id) VALUES ($1,$2,$3)`, fixture.id, privacyCaseID, catalogRequestID); err != nil {
 		return fixture, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -378,7 +391,7 @@ func cleanupIsolationFixtures(t *testing.T, migrator *pgxpool.Pool, fixtures []i
 			for _, table := range []string{
 				"sale_return_items", "payment_records", "sale_returns", "sale_fiscal_events", "sale_payments", "sale_items", "sales",
 				"cash_movement_requests", "cash_movements", "cash_sessions", "cash_registers",
-				"stock_movements", "stock_balances", "catalog_requests", "products", "categories", "stock_locations",
+				"stock_movements", "stock_balances", "privacy_case_catalog_requests", "privacy_cases", "terms_acceptances", "catalog_requests", "products", "categories", "stock_locations",
 				"catalog_csv_imports", "audit_events", "invitations", "tenant_membership_roles",
 				"company_settings", "tenant_memberships",
 			} {

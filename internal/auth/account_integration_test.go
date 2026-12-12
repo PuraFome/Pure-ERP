@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -86,7 +87,7 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 			t.Errorf("bind cleanup tenant: %v", err)
 			return
 		}
-		for _, table := range []string{"password_reset_tokens", "auth_sessions", "invitations", "tenant_membership_roles", "auth_user_tenant_index", "tenant_memberships", "company_settings"} {
+		for _, table := range []string{"password_reset_tokens", "auth_sessions", "invitations", "terms_acceptances", "audit_events", "tenant_membership_roles", "auth_user_tenant_index", "tenant_memberships", "company_settings"} {
 			column := "tenant_id"
 			if table == "password_reset_tokens" || table == "auth_sessions" {
 				continue
@@ -174,6 +175,72 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	if identityResponse.Msg.GetCountryCode() != "PT" {
 		t.Fatalf("current identity country = %q, want PT", identityResponse.Msg.GetCountryCode())
 	}
+
+	termsDirectory := t.TempDir()
+	termsPath := filepath.Join(termsDirectory, "v1", "pt-PT.md")
+	if err := os.MkdirAll(filepath.Dir(termsPath), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	termsContent := "Approved terms supplied by integration fixture."
+	if err := os.WriteFile(termsPath, []byte(termsContent), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	termsService, err := newIdentityServiceWithTerms(runtime, nil, SessionConfig{Idle: time.Hour, Absolute: 24 * time.Hour}, log.New(io.Discard, "", 0), mailer, TermsConfig{Version: "v1", Directory: termsDirectory})
+	if err != nil {
+		t.Fatal(err)
+	}
+	termsIdentity, err := termsService.GetCurrentIdentity(ctx, identityRequest)
+	if err != nil || termsIdentity.Msg.GetActiveTermsVersion() != "v1" || termsIdentity.Msg.GetAcceptedTermsVersion() != "" {
+		t.Fatalf("identity before accepting terms = %#v, %v", termsIdentity, err)
+	}
+	if _, err := termsService.Authenticate(ctx, identityRequest.Header()); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("business authentication before terms acceptance = %v, want failed precondition", err)
+	}
+	documentRequest := connect.NewRequest(&stockv1.GetCurrentTermsDocumentRequest{Locale: "pt-PT"})
+	documentRequest.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
+	document, err := termsService.GetCurrentTermsDocument(ctx, documentRequest)
+	if err != nil || document.Msg.GetContent() != termsContent || document.Msg.GetAccepted() || document.Msg.GetVersion() != "v1" {
+		t.Fatalf("get current terms = %#v, %v", document, err)
+	}
+	wrongHash := document.Msg.GetSha256()
+	if wrongHash[0] == '0' {
+		wrongHash = "1" + wrongHash[1:]
+	} else {
+		wrongHash = "0" + wrongHash[1:]
+	}
+	badAcceptance := connect.NewRequest(&stockv1.AcceptTermsDocumentRequest{Version: "v1", Locale: "pt-PT", Sha256: wrongHash})
+	badAcceptance.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
+	if _, err := termsService.AcceptTermsDocument(ctx, badAcceptance); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("terms acceptance with mismatched content hash = %v, want failed precondition", err)
+	}
+	acceptance := connect.NewRequest(&stockv1.AcceptTermsDocumentRequest{Version: document.Msg.GetVersion(), Locale: document.Msg.GetLocale(), Sha256: document.Msg.GetSha256()})
+	acceptance.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
+	accepted, err := termsService.AcceptTermsDocument(ctx, acceptance)
+	if err != nil || !accepted.Msg.GetAccepted() {
+		t.Fatalf("accept current terms = %#v, %v", accepted, err)
+	}
+	if _, err := termsService.Authenticate(ctx, acceptance.Header()); err != nil {
+		t.Fatalf("business authentication after acceptance: %v", err)
+	}
+	if _, err := termsService.AcceptTermsDocument(ctx, acceptance); err != nil {
+		t.Fatalf("replay terms acceptance: %v", err)
+	}
+	var acceptanceCount int
+	if err := tenant.Wrap(runtime).WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT count(*) FROM terms_acceptances WHERE tenant_id=$1 AND user_id=$2 AND terms_version='v1' AND locale='pt-PT'`, tenantID, adminID).Scan(&acceptanceCount)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if acceptanceCount != 1 {
+		t.Fatalf("idempotent terms acceptance count = %d, want 1", acceptanceCount)
+	}
+	if err := os.WriteFile(termsPath, []byte(termsContent+" changed"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := termsService.Authenticate(ctx, acceptance.Header()); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Fatalf("business authentication after document changed without version bump = %v, want failed precondition", err)
+	}
+
 	createRequest := connect.NewRequest(&stockv1.CreateInvitationRequest{Email: accountEmail, RoleCode: "sales"})
 	createRequest.Header().Set("Cookie", sessionCookie(adminToken, time.Hour).String())
 	if _, err := service.CreateInvitation(ctx, createRequest); err != nil {

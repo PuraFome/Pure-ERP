@@ -36,11 +36,16 @@ type IdentityService struct {
 	session    SessionConfig
 	argonSlots chan struct{}
 	mailer     EmailSender
+	terms      TermsConfig
 }
 
 var _ stockv1connect.IdentityServiceHandler = (*IdentityService)(nil)
 
 func NewIdentityService(pool *pgxpool.Pool, mfaKey []byte, session SessionConfig, logger *log.Logger) (*IdentityService, error) {
+	terms, err := TermsConfigFromEnv()
+	if err != nil {
+		return nil, err
+	}
 	mailConfig, err := SMTPConfigFromEnv(os.Getenv("PUBLIC_ORIGIN"))
 	if err != nil {
 		return nil, err
@@ -49,10 +54,14 @@ func NewIdentityService(pool *pgxpool.Pool, mfaKey []byte, session SessionConfig
 	if mailConfig != nil {
 		mailer = NewSMTPMailer(*mailConfig)
 	}
-	return newIdentityService(pool, mfaKey, session, logger, mailer)
+	return newIdentityServiceWithTerms(pool, mfaKey, session, logger, mailer, terms)
 }
 
 func newIdentityService(pool *pgxpool.Pool, mfaKey []byte, session SessionConfig, logger *log.Logger, mailer EmailSender) (*IdentityService, error) {
+	return newIdentityServiceWithTerms(pool, mfaKey, session, logger, mailer, TermsConfig{})
+}
+
+func newIdentityServiceWithTerms(pool *pgxpool.Pool, mfaKey []byte, session SessionConfig, logger *log.Logger, mailer EmailSender, terms TermsConfig) (*IdentityService, error) {
 	dummyHash, err := HashPassword("not-a-real-user-password")
 	if err != nil {
 		return nil, fmt.Errorf("prepare constant-time login verifier: %w", err)
@@ -60,7 +69,7 @@ func newIdentityService(pool *pgxpool.Pool, mfaKey []byte, session SessionConfig
 	if logger == nil {
 		logger = log.New(log.Writer(), "", log.LstdFlags|log.LUTC)
 	}
-	return &IdentityService{pool: pool, tenantDB: tenant.Wrap(pool), mfaKey: mfaKey, dummyHash: dummyHash, logger: logger, session: session, argonSlots: make(chan struct{}, 4), mailer: mailer}, nil
+	return &IdentityService{pool: pool, tenantDB: tenant.Wrap(pool), mfaKey: mfaKey, dummyHash: dummyHash, logger: logger, session: session, argonSlots: make(chan struct{}, 4), mailer: mailer, terms: terms}, nil
 }
 
 func (s *IdentityService) Login(ctx context.Context, req *connect.Request[stockv1.LoginRequest]) (*connect.Response[stockv1.LoginResponse], error) {
@@ -265,7 +274,7 @@ func (s *IdentityService) CompleteTOTP(ctx context.Context, req *connect.Request
 }
 
 func (s *IdentityService) GetCurrentIdentity(ctx context.Context, req *connect.Request[stockv1.GetCurrentIdentityRequest]) (*connect.Response[stockv1.GetCurrentIdentityResponse], error) {
-	principal, err := s.Authenticate(ctx, req.Header())
+	principal, err := s.authenticateSession(ctx, req.Header())
 	if err != nil {
 		return nil, err
 	}
@@ -276,9 +285,14 @@ func (s *IdentityService) GetCurrentIdentity(ctx context.Context, req *connect.R
 	if err != nil {
 		return nil, internalError()
 	}
+	activeTermsVersion, acceptedTermsVersion, err := s.termsStatus(ctx, principal, locale)
+	if err != nil {
+		return nil, internalError()
+	}
 	return connect.NewResponse(&stockv1.GetCurrentIdentityResponse{
 		UserId: principal.UserID, TenantId: string(principal.TenantID), RoleCodes: principal.Roles,
 		CurrencyCode: currency, DefaultLocale: locale, CountryCode: country,
+		ActiveTermsVersion: activeTermsVersion, AcceptedTermsVersion: acceptedTermsVersion,
 	}), nil
 }
 
@@ -294,6 +308,17 @@ func (principal Principal) HasRole(role string) bool {
 }
 
 func (s *IdentityService) Authenticate(ctx context.Context, header http.Header) (Principal, error) {
+	principal, err := s.authenticateSession(ctx, header)
+	if err != nil {
+		return Principal{}, err
+	}
+	if err := s.requireTermsAcceptance(ctx, principal); err != nil {
+		return Principal{}, err
+	}
+	return principal, nil
+}
+
+func (s *IdentityService) authenticateSession(ctx context.Context, header http.Header) (Principal, error) {
 	token := requestCookie(header, sessionCookieName)
 	if token == "" {
 		return Principal{}, unauthenticated()

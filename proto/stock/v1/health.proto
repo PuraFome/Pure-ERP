@@ -19,6 +19,8 @@ service IdentityService {
   rpc SelectTenant(SelectTenantRequest) returns (SelectTenantResponse);
   rpc CompleteTOTP(CompleteTOTPRequest) returns (CompleteTOTPResponse);
   rpc GetCurrentIdentity(GetCurrentIdentityRequest) returns (GetCurrentIdentityResponse);
+  rpc GetCurrentTermsDocument(GetCurrentTermsDocumentRequest) returns (GetCurrentTermsDocumentResponse);
+  rpc AcceptTermsDocument(AcceptTermsDocumentRequest) returns (AcceptTermsDocumentResponse);
   rpc Logout(LogoutRequest) returns (LogoutResponse);
   rpc CreateInvitation(CreateInvitationRequest) returns (CreateInvitationResponse);
   rpc AcceptInvitation(AcceptInvitationRequest) returns (AcceptInvitationResponse);
@@ -76,6 +78,33 @@ message GetCurrentIdentityResponse {
   string currency_code = 4;
   string default_locale = 5;
   string country_code = 6;
+  string active_terms_version = 7;
+  string accepted_terms_version = 8;
+}
+
+message GetCurrentTermsDocumentRequest {
+  string locale = 1;
+}
+
+message GetCurrentTermsDocumentResponse {
+  string version = 1;
+  string locale = 2;
+  string content = 3;
+  string sha256 = 4;
+  bool accepted = 5;
+}
+
+message AcceptTermsDocumentRequest {
+  string version = 1;
+  string locale = 2;
+  string sha256 = 3;
+}
+
+message AcceptTermsDocumentResponse {
+  bool accepted = 1;
+  string version = 2;
+  string locale = 3;
+  string sha256 = 4;
 }
 
 message CreateInvitationRequest {

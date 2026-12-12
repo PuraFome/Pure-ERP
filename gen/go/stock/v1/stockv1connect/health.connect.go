@@ -48,6 +48,12 @@ const (
 	// IdentityServiceGetCurrentIdentityProcedure is the fully-qualified name of the IdentityService's
 	// GetCurrentIdentity RPC.
 	IdentityServiceGetCurrentIdentityProcedure = "/stock.v1.IdentityService/GetCurrentIdentity"
+	// IdentityServiceGetCurrentTermsDocumentProcedure is the fully-qualified name of the
+	// IdentityService's GetCurrentTermsDocument RPC.
+	IdentityServiceGetCurrentTermsDocumentProcedure = "/stock.v1.IdentityService/GetCurrentTermsDocument"
+	// IdentityServiceAcceptTermsDocumentProcedure is the fully-qualified name of the IdentityService's
+	// AcceptTermsDocument RPC.
+	IdentityServiceAcceptTermsDocumentProcedure = "/stock.v1.IdentityService/AcceptTermsDocument"
 	// IdentityServiceLogoutProcedure is the fully-qualified name of the IdentityService's Logout RPC.
 	IdentityServiceLogoutProcedure = "/stock.v1.IdentityService/Logout"
 	// IdentityServiceCreateInvitationProcedure is the fully-qualified name of the IdentityService's
@@ -140,6 +146,8 @@ type IdentityServiceClient interface {
 	SelectTenant(context.Context, *connect.Request[v1.SelectTenantRequest]) (*connect.Response[v1.SelectTenantResponse], error)
 	CompleteTOTP(context.Context, *connect.Request[v1.CompleteTOTPRequest]) (*connect.Response[v1.CompleteTOTPResponse], error)
 	GetCurrentIdentity(context.Context, *connect.Request[v1.GetCurrentIdentityRequest]) (*connect.Response[v1.GetCurrentIdentityResponse], error)
+	GetCurrentTermsDocument(context.Context, *connect.Request[v1.GetCurrentTermsDocumentRequest]) (*connect.Response[v1.GetCurrentTermsDocumentResponse], error)
+	AcceptTermsDocument(context.Context, *connect.Request[v1.AcceptTermsDocumentRequest]) (*connect.Response[v1.AcceptTermsDocumentResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 	CreateInvitation(context.Context, *connect.Request[v1.CreateInvitationRequest]) (*connect.Response[v1.CreateInvitationResponse], error)
 	AcceptInvitation(context.Context, *connect.Request[v1.AcceptInvitationRequest]) (*connect.Response[v1.AcceptInvitationResponse], error)
@@ -182,6 +190,18 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(identityServiceMethods.ByName("GetCurrentIdentity")),
 			connect.WithClientOptions(opts...),
 		),
+		getCurrentTermsDocument: connect.NewClient[v1.GetCurrentTermsDocumentRequest, v1.GetCurrentTermsDocumentResponse](
+			httpClient,
+			baseURL+IdentityServiceGetCurrentTermsDocumentProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("GetCurrentTermsDocument")),
+			connect.WithClientOptions(opts...),
+		),
+		acceptTermsDocument: connect.NewClient[v1.AcceptTermsDocumentRequest, v1.AcceptTermsDocumentResponse](
+			httpClient,
+			baseURL+IdentityServiceAcceptTermsDocumentProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("AcceptTermsDocument")),
+			connect.WithClientOptions(opts...),
+		),
 		logout: connect.NewClient[v1.LogoutRequest, v1.LogoutResponse](
 			httpClient,
 			baseURL+IdentityServiceLogoutProcedure,
@@ -217,15 +237,17 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 
 // identityServiceClient implements IdentityServiceClient.
 type identityServiceClient struct {
-	login                *connect.Client[v1.LoginRequest, v1.LoginResponse]
-	selectTenant         *connect.Client[v1.SelectTenantRequest, v1.SelectTenantResponse]
-	completeTOTP         *connect.Client[v1.CompleteTOTPRequest, v1.CompleteTOTPResponse]
-	getCurrentIdentity   *connect.Client[v1.GetCurrentIdentityRequest, v1.GetCurrentIdentityResponse]
-	logout               *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
-	createInvitation     *connect.Client[v1.CreateInvitationRequest, v1.CreateInvitationResponse]
-	acceptInvitation     *connect.Client[v1.AcceptInvitationRequest, v1.AcceptInvitationResponse]
-	requestPasswordReset *connect.Client[v1.RequestPasswordResetRequest, v1.RequestPasswordResetResponse]
-	resetPassword        *connect.Client[v1.ResetPasswordRequest, v1.ResetPasswordResponse]
+	login                   *connect.Client[v1.LoginRequest, v1.LoginResponse]
+	selectTenant            *connect.Client[v1.SelectTenantRequest, v1.SelectTenantResponse]
+	completeTOTP            *connect.Client[v1.CompleteTOTPRequest, v1.CompleteTOTPResponse]
+	getCurrentIdentity      *connect.Client[v1.GetCurrentIdentityRequest, v1.GetCurrentIdentityResponse]
+	getCurrentTermsDocument *connect.Client[v1.GetCurrentTermsDocumentRequest, v1.GetCurrentTermsDocumentResponse]
+	acceptTermsDocument     *connect.Client[v1.AcceptTermsDocumentRequest, v1.AcceptTermsDocumentResponse]
+	logout                  *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
+	createInvitation        *connect.Client[v1.CreateInvitationRequest, v1.CreateInvitationResponse]
+	acceptInvitation        *connect.Client[v1.AcceptInvitationRequest, v1.AcceptInvitationResponse]
+	requestPasswordReset    *connect.Client[v1.RequestPasswordResetRequest, v1.RequestPasswordResetResponse]
+	resetPassword           *connect.Client[v1.ResetPasswordRequest, v1.ResetPasswordResponse]
 }
 
 // Login calls stock.v1.IdentityService.Login.
@@ -246,6 +268,16 @@ func (c *identityServiceClient) CompleteTOTP(ctx context.Context, req *connect.R
 // GetCurrentIdentity calls stock.v1.IdentityService.GetCurrentIdentity.
 func (c *identityServiceClient) GetCurrentIdentity(ctx context.Context, req *connect.Request[v1.GetCurrentIdentityRequest]) (*connect.Response[v1.GetCurrentIdentityResponse], error) {
 	return c.getCurrentIdentity.CallUnary(ctx, req)
+}
+
+// GetCurrentTermsDocument calls stock.v1.IdentityService.GetCurrentTermsDocument.
+func (c *identityServiceClient) GetCurrentTermsDocument(ctx context.Context, req *connect.Request[v1.GetCurrentTermsDocumentRequest]) (*connect.Response[v1.GetCurrentTermsDocumentResponse], error) {
+	return c.getCurrentTermsDocument.CallUnary(ctx, req)
+}
+
+// AcceptTermsDocument calls stock.v1.IdentityService.AcceptTermsDocument.
+func (c *identityServiceClient) AcceptTermsDocument(ctx context.Context, req *connect.Request[v1.AcceptTermsDocumentRequest]) (*connect.Response[v1.AcceptTermsDocumentResponse], error) {
+	return c.acceptTermsDocument.CallUnary(ctx, req)
 }
 
 // Logout calls stock.v1.IdentityService.Logout.
@@ -279,6 +311,8 @@ type IdentityServiceHandler interface {
 	SelectTenant(context.Context, *connect.Request[v1.SelectTenantRequest]) (*connect.Response[v1.SelectTenantResponse], error)
 	CompleteTOTP(context.Context, *connect.Request[v1.CompleteTOTPRequest]) (*connect.Response[v1.CompleteTOTPResponse], error)
 	GetCurrentIdentity(context.Context, *connect.Request[v1.GetCurrentIdentityRequest]) (*connect.Response[v1.GetCurrentIdentityResponse], error)
+	GetCurrentTermsDocument(context.Context, *connect.Request[v1.GetCurrentTermsDocumentRequest]) (*connect.Response[v1.GetCurrentTermsDocumentResponse], error)
+	AcceptTermsDocument(context.Context, *connect.Request[v1.AcceptTermsDocumentRequest]) (*connect.Response[v1.AcceptTermsDocumentResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 	CreateInvitation(context.Context, *connect.Request[v1.CreateInvitationRequest]) (*connect.Response[v1.CreateInvitationResponse], error)
 	AcceptInvitation(context.Context, *connect.Request[v1.AcceptInvitationRequest]) (*connect.Response[v1.AcceptInvitationResponse], error)
@@ -315,6 +349,18 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 		IdentityServiceGetCurrentIdentityProcedure,
 		svc.GetCurrentIdentity,
 		connect.WithSchema(identityServiceMethods.ByName("GetCurrentIdentity")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceGetCurrentTermsDocumentHandler := connect.NewUnaryHandler(
+		IdentityServiceGetCurrentTermsDocumentProcedure,
+		svc.GetCurrentTermsDocument,
+		connect.WithSchema(identityServiceMethods.ByName("GetCurrentTermsDocument")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceAcceptTermsDocumentHandler := connect.NewUnaryHandler(
+		IdentityServiceAcceptTermsDocumentProcedure,
+		svc.AcceptTermsDocument,
+		connect.WithSchema(identityServiceMethods.ByName("AcceptTermsDocument")),
 		connect.WithHandlerOptions(opts...),
 	)
 	identityServiceLogoutHandler := connect.NewUnaryHandler(
@@ -357,6 +403,10 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 			identityServiceCompleteTOTPHandler.ServeHTTP(w, r)
 		case IdentityServiceGetCurrentIdentityProcedure:
 			identityServiceGetCurrentIdentityHandler.ServeHTTP(w, r)
+		case IdentityServiceGetCurrentTermsDocumentProcedure:
+			identityServiceGetCurrentTermsDocumentHandler.ServeHTTP(w, r)
+		case IdentityServiceAcceptTermsDocumentProcedure:
+			identityServiceAcceptTermsDocumentHandler.ServeHTTP(w, r)
 		case IdentityServiceLogoutProcedure:
 			identityServiceLogoutHandler.ServeHTTP(w, r)
 		case IdentityServiceCreateInvitationProcedure:
@@ -390,6 +440,14 @@ func (UnimplementedIdentityServiceHandler) CompleteTOTP(context.Context, *connec
 
 func (UnimplementedIdentityServiceHandler) GetCurrentIdentity(context.Context, *connect.Request[v1.GetCurrentIdentityRequest]) (*connect.Response[v1.GetCurrentIdentityResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.GetCurrentIdentity is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) GetCurrentTermsDocument(context.Context, *connect.Request[v1.GetCurrentTermsDocumentRequest]) (*connect.Response[v1.GetCurrentTermsDocumentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.GetCurrentTermsDocument is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) AcceptTermsDocument(context.Context, *connect.Request[v1.AcceptTermsDocumentRequest]) (*connect.Response[v1.AcceptTermsDocumentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("stock.v1.IdentityService.AcceptTermsDocument is not implemented"))
 }
 
 func (UnimplementedIdentityServiceHandler) Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error) {
