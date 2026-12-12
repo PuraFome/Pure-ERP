@@ -79,6 +79,8 @@ A prova de isolamento dos CSVs no CockroachDB verifica produtos, saldos, movimen
 
 A integração do catálogo público compara respostas HTTP de dois tenants e confirma que slug, moeda e produtos não se misturam; tenant suspenso recebe `404`. A matriz adversarial de outros handlers e a validação no cluster de produção ainda estão pendentes.
 
+A validação de pedidos de movimentação de caixa ainda usa um tenant fictício sem registros no teste cruzado. Essa verificação será substituída por fixtures reais de duas lojas para comprovar que pedidos não atravessam fronteiras de tenant.
+
 A autenticação rejeita e revoga sessões de tenants suspensos, em encerramento ou em provisionamento; a integração também confirma que reativar um tenant não restaura sessões revogadas. A matriz adversarial de outros handlers e a validação no cluster de produção seguem pendentes nos [gates do MVP](docs/index.md#testes-e-limites).
 
 O [runbook de backup e restauração](docs/backup-restore.md) registra a prova local nas 33 tabelas públicas. O destino de backup e os objetivos de recuperação de produção ainda dependem do ambiente escolhido.
