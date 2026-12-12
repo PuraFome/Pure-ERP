@@ -40,6 +40,8 @@ type ProductForm = {
   cfop: string;
   taxCode: string;
   taxOrigin: string | number;
+  pisTaxSituationCode: string;
+  cofinsTaxSituationCode: string;
 };
 
 @Component({
@@ -225,6 +227,8 @@ export class ProductsPage {
       cfop: product.cfop,
       taxCode: product.taxCode,
       taxOrigin: product.taxOrigin?.toString() ?? '',
+      pisTaxSituationCode: product.pisTaxSituationCode,
+      cofinsTaxSituationCode: product.cofinsTaxSituationCode,
     };
   }
 
@@ -367,6 +371,8 @@ export class ProductsPage {
         cfop: product.cfop,
         taxCode: product.taxCode,
         ...(product.taxOrigin === undefined ? {} : { taxOrigin: product.taxOrigin }),
+        pisTaxSituationCode: product.pisTaxSituationCode,
+        cofinsTaxSituationCode: product.cofinsTaxSituationCode,
         imageUrl: product.imageUrl,
         active: true,
       }));
@@ -396,12 +402,14 @@ export class ProductsPage {
     return value === '' ? {} : { lowStockThreshold: BigInt(value) };
   }
 
-  private fiscalFields(): { ncm: string; cfop: string; taxCode: string; taxOrigin?: number } {
+  private fiscalFields(): { ncm: string; cfop: string; taxCode: string; taxOrigin?: number; pisTaxSituationCode: string; cofinsTaxSituationCode: string } {
     const taxOrigin = String(this.productForm.taxOrigin ?? '').trim();
     return {
       ncm: String(this.productForm.ncm ?? '').trim(),
       cfop: String(this.productForm.cfop ?? '').trim(),
       taxCode: String(this.productForm.taxCode ?? '').trim(),
+      pisTaxSituationCode: String(this.productForm.pisTaxSituationCode ?? '').trim(),
+      cofinsTaxSituationCode: String(this.productForm.cofinsTaxSituationCode ?? '').trim(),
       ...(taxOrigin === '' ? {} : { taxOrigin: Number(taxOrigin) }),
     };
   }
@@ -464,7 +472,7 @@ export class ProductsPage {
   }
 
   private emptyForm(): ProductForm {
-    return { sku: '', barcode: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: '', publicVisible: false, ncm: '', cfop: '', taxCode: '', taxOrigin: '' };
+    return { sku: '', barcode: '', name: '', description: '', contentLocale: '', categoryId: '', salePrice: '', lowStockThreshold: '', publicVisible: false, ncm: '', cfop: '', taxCode: '', taxOrigin: '', pisTaxSituationCode: '', cofinsTaxSituationCode: '' };
   }
 
   private generalMessage(id: string): string {

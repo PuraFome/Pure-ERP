@@ -126,7 +126,7 @@ func TestSaleCompleteDB(t *testing.T) {
 	if err != nil || readinessCode != "fiscal_item_classification_incomplete" {
 		t.Fatalf("missing product classification readiness code=%q err=%v", readinessCode, err)
 	}
-	if _, err := migrator.Exec(ctx, `UPDATE products SET ncm_code='12345678',cfop_code='5102',tax_situation_code='102' WHERE tenant_id=$1 AND id=$2`, tenantID, productID); err != nil {
+	if _, err := migrator.Exec(ctx, `UPDATE products SET ncm_code='12345678',cfop_code='5102',tax_situation_code='102',pis_tax_situation_code='01',cofins_tax_situation_code='49' WHERE tenant_id=$1 AND id=$2`, tenantID, productID); err != nil {
 		t.Fatal(err)
 	}
 	readinessCode, err = workerStore.FiscalReadinessError(ctx, principal.TenantID, sale.Id)

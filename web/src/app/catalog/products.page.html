@@ -114,6 +114,14 @@
           <input matInput name="taxCode" inputmode="numeric" maxlength="3" [(ngModel)]="productForm.taxCode">
         </mat-form-field>
         <mat-form-field appearance="outline">
+          <mat-label>{{ message('pisCst') }}</mat-label>
+          <input matInput name="pisTaxSituationCode" inputmode="numeric" maxlength="2" [(ngModel)]="productForm.pisTaxSituationCode">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ message('cofinsCst') }}</mat-label>
+          <input matInput name="cofinsTaxSituationCode" inputmode="numeric" maxlength="2" [(ngModel)]="productForm.cofinsTaxSituationCode">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
           <mat-label>{{ message('fiscalOrigin') }}</mat-label>
           <input matInput type="number" min="0" max="8" step="1" name="taxOrigin" [(ngModel)]="productForm.taxOrigin">
         </mat-form-field>

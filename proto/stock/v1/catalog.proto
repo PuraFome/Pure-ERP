@@ -79,6 +79,8 @@ message Product {
   // CST or CSOSN, according to the company's tax regime.
   string tax_code = 18;
   optional int32 tax_origin = 19;
+  string pis_tax_situation_code = 20;
+  string cofins_tax_situation_code = 21;
 }
 
 message ListProductsRequest {
@@ -117,6 +119,8 @@ message CreateProductRequest {
   string cfop = 12;
   string tax_code = 13;
   optional int32 tax_origin = 14;
+  string pis_tax_situation_code = 15;
+  string cofins_tax_situation_code = 16;
 }
 
 message CreateProductResponse {
@@ -139,6 +143,8 @@ message UpdateProductRequest {
   optional string cfop = 13;
   optional string tax_code = 14;
   optional int32 tax_origin = 15;
+  optional string pis_tax_situation_code = 16;
+  optional string cofins_tax_situation_code = 17;
 }
 
 message UpdateProductResponse {

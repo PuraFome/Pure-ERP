@@ -21,4 +21,14 @@ describe('product interface translations', () => {
       expect(getProductMessage(locale.code, 'publicVisible'), `${locale.code}.publicVisible`).toBeTruthy();
     }
   });
+
+  it('labels PIS and COFINS tax status codes in every supported locale', () => {
+    for (const locale of interfaceLocaleOptions()) {
+      const pis = getProductMessage(locale.code, 'pisCst');
+      const cofins = getProductMessage(locale.code, 'cofinsCst');
+      expect(pis, `${locale.code}.pisCst`).toBeTruthy();
+      expect(cofins, `${locale.code}.cofinsCst`).toBeTruthy();
+      expect(pis).not.toBe(cofins);
+    }
+  });
 });

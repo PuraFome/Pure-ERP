@@ -188,7 +188,7 @@ func (s *Service) ListProducts(ctx context.Context, req *connect.Request[stockv1
 		if err := tx.QueryRow(ctx, `SELECT count(*) FROM products WHERE `+where, string(principal.TenantID), searchQuery, categoryID).Scan(&response.TotalCount); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT id::STRING, sku, COALESCE(barcode, ''), name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at, public_visible, COALESCE(ncm_code,''), COALESCE(cfop_code,''), COALESCE(tax_situation_code,''), tax_origin FROM products WHERE `+where+` ORDER BY lower(name), id LIMIT $4 OFFSET $5`, string(principal.TenantID), searchQuery, categoryID, limit, req.Msg.GetOffset())
+		rows, err := tx.Query(ctx, `SELECT id::STRING, sku, COALESCE(barcode, ''), name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at, public_visible, COALESCE(ncm_code,''), COALESCE(cfop_code,''), COALESCE(tax_situation_code,''), tax_origin, COALESCE(pis_tax_situation_code,''), COALESCE(cofins_tax_situation_code,'') FROM products WHERE `+where+` ORDER BY lower(name), id LIMIT $4 OFFSET $5`, string(principal.TenantID), searchQuery, categoryID, limit, req.Msg.GetOffset())
 		if err != nil {
 			return err
 		}
@@ -223,7 +223,7 @@ func (s *Service) GetProduct(ctx context.Context, req *connect.Request[stockv1.G
 		if err != nil {
 			return err
 		}
-		query := `SELECT id::STRING, sku, COALESCE(barcode, ''), name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at, public_visible, COALESCE(ncm_code,''), COALESCE(cfop_code,''), COALESCE(tax_situation_code,''), tax_origin FROM products WHERE tenant_id = $1 AND id = $2`
+		query := `SELECT id::STRING, sku, COALESCE(barcode, ''), name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at, public_visible, COALESCE(ncm_code,''), COALESCE(cfop_code,''), COALESCE(tax_situation_code,''), tax_origin, COALESCE(pis_tax_situation_code,''), COALESCE(cofins_tax_situation_code,'') FROM products WHERE tenant_id = $1 AND id = $2`
 		if !principal.HasRole("admin") && !principal.HasRole("stock") {
 			query += ` AND active`
 		}
@@ -252,7 +252,7 @@ func (s *Service) CreateProduct(ctx context.Context, req *connect.Request[stockv
 	if err != nil {
 		return nil, err
 	}
-	fiscal, err := validateFiscalProductClassification(req.Msg.GetNcm(), req.Msg.GetCfop(), req.Msg.GetTaxCode(), req.Msg.TaxOrigin)
+	fiscal, err := validateFiscalProductClassification(req.Msg.GetNcm(), req.Msg.GetCfop(), req.Msg.GetTaxCode(), req.Msg.GetPisTaxSituationCode(), req.Msg.GetCofinsTaxSituationCode(), req.Msg.TaxOrigin)
 	if err != nil {
 		return nil, err
 	}
@@ -279,7 +279,7 @@ func (s *Service) CreateProduct(ctx context.Context, req *connect.Request[stockv
 			return err
 		}
 		var id string
-		if err := tx.QueryRow(ctx, `INSERT INTO products (tenant_id, id, sku, barcode, name, description, content_locale, category_id, sale_price, low_stock_threshold, image_url, public_visible, ncm_code, cfop_code, tax_situation_code, tax_origin) VALUES ($1, gen_random_uuid(), $2, NULLIF($3, ''), $4, $5, $6, NULLIF($7, '')::UUID, $8::DECIMAL, $9, NULLIF($10, ''), $11, NULLIF($12, ''), NULLIF($13, ''), NULLIF($14, ''), $15) RETURNING id::STRING`, string(principal.TenantID), input.sku, input.barcode, input.name, input.description, input.locale, input.categoryID, price, input.lowStockThreshold, input.imageURL, req.Msg.GetPublicVisible(), fiscal.ncm, fiscal.cfop, fiscal.taxCode, fiscal.taxOrigin).Scan(&id); err != nil {
+		if err := tx.QueryRow(ctx, `INSERT INTO products (tenant_id, id, sku, barcode, name, description, content_locale, category_id, sale_price, low_stock_threshold, image_url, public_visible, ncm_code, cfop_code, tax_situation_code, tax_origin, pis_tax_situation_code, cofins_tax_situation_code) VALUES ($1, gen_random_uuid(), $2, NULLIF($3, ''), $4, $5, $6, NULLIF($7, '')::UUID, $8::DECIMAL, $9, NULLIF($10, ''), $11, NULLIF($12, ''), NULLIF($13, ''), NULLIF($14, ''), $15, NULLIF($16, ''), NULLIF($17, '')) RETURNING id::STRING`, string(principal.TenantID), input.sku, input.barcode, input.name, input.description, input.locale, input.categoryID, price, input.lowStockThreshold, input.imageURL, req.Msg.GetPublicVisible(), fiscal.ncm, fiscal.cfop, fiscal.taxCode, fiscal.taxOrigin, fiscal.pisTaxCode, fiscal.cofinsTaxCode).Scan(&id); err != nil {
 			return err
 		}
 		if err := writeAudit(ctx, tx, principal, "product", id, "product.create"); err != nil {
@@ -307,7 +307,7 @@ func (s *Service) UpdateProduct(ctx context.Context, req *connect.Request[stockv
 	if err != nil {
 		return nil, err
 	}
-	fiscal, err := validateFiscalProductClassification(req.Msg.GetNcm(), req.Msg.GetCfop(), req.Msg.GetTaxCode(), req.Msg.TaxOrigin)
+	fiscal, err := validateFiscalProductClassification(req.Msg.GetNcm(), req.Msg.GetCfop(), req.Msg.GetTaxCode(), req.Msg.GetPisTaxSituationCode(), req.Msg.GetCofinsTaxSituationCode(), req.Msg.TaxOrigin)
 	if err != nil {
 		return nil, err
 	}
@@ -329,7 +329,7 @@ func (s *Service) UpdateProduct(ctx context.Context, req *connect.Request[stockv
 		if err := validateCategory(ctx, tx, principal.TenantID, input.categoryID); err != nil {
 			return err
 		}
-		tag, err := tx.Exec(ctx, `UPDATE products SET sku = $3, barcode = NULLIF($4, ''), name = $5, description = $6, content_locale = $7, category_id = NULLIF($8, '')::UUID, low_stock_threshold = $9, image_url = NULLIF($10, ''), active = $11, public_visible = $12, ncm_code = CASE WHEN $13 THEN NULLIF($14, '') ELSE ncm_code END, cfop_code = CASE WHEN $15 THEN NULLIF($16, '') ELSE cfop_code END, tax_situation_code = CASE WHEN $17 THEN NULLIF($18, '') ELSE tax_situation_code END, tax_origin = CASE WHEN $19 THEN $20 ELSE tax_origin END, updated_at = now() WHERE tenant_id = $1 AND id = $2`, string(principal.TenantID), string(id), input.sku, input.barcode, input.name, input.description, input.locale, input.categoryID, input.lowStockThreshold, input.imageURL, req.Msg.GetActive(), req.Msg.GetPublicVisible(), req.Msg.Ncm != nil, fiscal.ncm, req.Msg.Cfop != nil, fiscal.cfop, req.Msg.TaxCode != nil, fiscal.taxCode, req.Msg.TaxOrigin != nil, fiscal.taxOrigin)
+		tag, err := tx.Exec(ctx, `UPDATE products SET sku = $3, barcode = NULLIF($4, ''), name = $5, description = $6, content_locale = $7, category_id = NULLIF($8, '')::UUID, low_stock_threshold = $9, image_url = NULLIF($10, ''), active = $11, public_visible = $12, ncm_code = CASE WHEN $13 THEN NULLIF($14, '') ELSE ncm_code END, cfop_code = CASE WHEN $15 THEN NULLIF($16, '') ELSE cfop_code END, tax_situation_code = CASE WHEN $17 THEN NULLIF($18, '') ELSE tax_situation_code END, tax_origin = CASE WHEN $19 THEN $20 ELSE tax_origin END, pis_tax_situation_code = CASE WHEN $21 THEN NULLIF($22, '') ELSE pis_tax_situation_code END, cofins_tax_situation_code = CASE WHEN $23 THEN NULLIF($24, '') ELSE cofins_tax_situation_code END, updated_at = now() WHERE tenant_id = $1 AND id = $2`, string(principal.TenantID), string(id), input.sku, input.barcode, input.name, input.description, input.locale, input.categoryID, input.lowStockThreshold, input.imageURL, req.Msg.GetActive(), req.Msg.GetPublicVisible(), req.Msg.Ncm != nil, fiscal.ncm, req.Msg.Cfop != nil, fiscal.cfop, req.Msg.TaxCode != nil, fiscal.taxCode, req.Msg.TaxOrigin != nil, fiscal.taxOrigin, req.Msg.PisTaxSituationCode != nil, fiscal.pisTaxCode, req.Msg.CofinsTaxSituationCode != nil, fiscal.cofinsTaxCode)
 		if err != nil {
 			return err
 		}
@@ -512,18 +512,18 @@ func validateCategory(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, catego
 }
 
 func loadProduct(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, productID, currency string) (*stockv1.Product, error) {
-	row := tx.QueryRow(ctx, `SELECT id::STRING, sku, COALESCE(barcode, ''), name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at, public_visible, COALESCE(ncm_code,''), COALESCE(cfop_code,''), COALESCE(tax_situation_code,''), tax_origin FROM products WHERE tenant_id = $1 AND id = $2`, string(tenantID), productID)
+	row := tx.QueryRow(ctx, `SELECT id::STRING, sku, COALESCE(barcode, ''), name, description, content_locale, COALESCE(category_id::STRING, ''), sale_price::STRING, unit, low_stock_threshold, COALESCE(image_url, ''), active, created_at, updated_at, public_visible, COALESCE(ncm_code,''), COALESCE(cfop_code,''), COALESCE(tax_situation_code,''), tax_origin, COALESCE(pis_tax_situation_code,''), COALESCE(cofins_tax_situation_code,'') FROM products WHERE tenant_id = $1 AND id = $2`, string(tenantID), productID)
 	return scanProduct(row, currency)
 }
 
 func scanProduct(row interface{ Scan(...any) error }, currency string) (*stockv1.Product, error) {
 	var product stockv1.Product
 	var price string
-	var ncm, cfop, taxCode string
+	var ncm, cfop, taxCode, pisTaxCode, cofinsTaxCode string
 	var taxOrigin *int32
 	var lowStockThreshold *int64
 	var createdAt, updatedAt time.Time
-	if err := row.Scan(&product.Id, &product.Sku, &product.Barcode, &product.Name, &product.Description, &product.ContentLocale, &product.CategoryId, &price, &product.Unit, &lowStockThreshold, &product.ImageUrl, &product.Active, &createdAt, &updatedAt, &product.PublicVisible, &ncm, &cfop, &taxCode, &taxOrigin); err != nil {
+	if err := row.Scan(&product.Id, &product.Sku, &product.Barcode, &product.Name, &product.Description, &product.ContentLocale, &product.CategoryId, &price, &product.Unit, &lowStockThreshold, &product.ImageUrl, &product.Active, &createdAt, &updatedAt, &product.PublicVisible, &ncm, &cfop, &taxCode, &taxOrigin, &pisTaxCode, &cofinsTaxCode); err != nil {
 		return nil, err
 	}
 	product.LowStockThreshold = lowStockThreshold
@@ -531,6 +531,8 @@ func scanProduct(row interface{ Scan(...any) error }, currency string) (*stockv1
 	product.Cfop = cfop
 	product.TaxCode = taxCode
 	product.TaxOrigin = taxOrigin
+	product.PisTaxSituationCode = pisTaxCode
+	product.CofinsTaxSituationCode = cofinsTaxCode
 	moneyValue, err := decimalToMoney(price, currency)
 	if err != nil {
 		return nil, err

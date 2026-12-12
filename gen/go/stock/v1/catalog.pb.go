@@ -402,10 +402,12 @@ type Product struct {
 	// Suggested CFOP for the pilot; the applicable CFOP may vary by operation.
 	Cfop string `protobuf:"bytes,17,opt,name=cfop,proto3" json:"cfop,omitempty"`
 	// CST or CSOSN, according to the company's tax regime.
-	TaxCode       string `protobuf:"bytes,18,opt,name=tax_code,json=taxCode,proto3" json:"tax_code,omitempty"`
-	TaxOrigin     *int32 `protobuf:"varint,19,opt,name=tax_origin,json=taxOrigin,proto3,oneof" json:"tax_origin,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TaxCode                string `protobuf:"bytes,18,opt,name=tax_code,json=taxCode,proto3" json:"tax_code,omitempty"`
+	TaxOrigin              *int32 `protobuf:"varint,19,opt,name=tax_origin,json=taxOrigin,proto3,oneof" json:"tax_origin,omitempty"`
+	PisTaxSituationCode    string `protobuf:"bytes,20,opt,name=pis_tax_situation_code,json=pisTaxSituationCode,proto3" json:"pis_tax_situation_code,omitempty"`
+	CofinsTaxSituationCode string `protobuf:"bytes,21,opt,name=cofins_tax_situation_code,json=cofinsTaxSituationCode,proto3" json:"cofins_tax_situation_code,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *Product) Reset() {
@@ -569,6 +571,20 @@ func (x *Product) GetTaxOrigin() int32 {
 		return *x.TaxOrigin
 	}
 	return 0
+}
+
+func (x *Product) GetPisTaxSituationCode() string {
+	if x != nil {
+		return x.PisTaxSituationCode
+	}
+	return ""
+}
+
+func (x *Product) GetCofinsTaxSituationCode() string {
+	if x != nil {
+		return x.CofinsTaxSituationCode
+	}
+	return ""
 }
 
 type ListProductsRequest struct {
@@ -788,23 +804,25 @@ func (x *GetProductResponse) GetProduct() *Product {
 }
 
 type CreateProductRequest struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	Sku               string                 `protobuf:"bytes,1,opt,name=sku,proto3" json:"sku,omitempty"`
-	Name              string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description       string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	ContentLocale     string                 `protobuf:"bytes,4,opt,name=content_locale,json=contentLocale,proto3" json:"content_locale,omitempty"`
-	CategoryId        string                 `protobuf:"bytes,5,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
-	LowStockThreshold *int64                 `protobuf:"varint,6,opt,name=low_stock_threshold,json=lowStockThreshold,proto3,oneof" json:"low_stock_threshold,omitempty"`
-	ImageUrl          string                 `protobuf:"bytes,7,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
-	SalePrice         *money.Money           `protobuf:"bytes,8,opt,name=sale_price,json=salePrice,proto3" json:"sale_price,omitempty"`
-	Barcode           string                 `protobuf:"bytes,9,opt,name=barcode,proto3" json:"barcode,omitempty"`
-	PublicVisible     bool                   `protobuf:"varint,10,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
-	Ncm               string                 `protobuf:"bytes,11,opt,name=ncm,proto3" json:"ncm,omitempty"`
-	Cfop              string                 `protobuf:"bytes,12,opt,name=cfop,proto3" json:"cfop,omitempty"`
-	TaxCode           string                 `protobuf:"bytes,13,opt,name=tax_code,json=taxCode,proto3" json:"tax_code,omitempty"`
-	TaxOrigin         *int32                 `protobuf:"varint,14,opt,name=tax_origin,json=taxOrigin,proto3,oneof" json:"tax_origin,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	Sku                    string                 `protobuf:"bytes,1,opt,name=sku,proto3" json:"sku,omitempty"`
+	Name                   string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Description            string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	ContentLocale          string                 `protobuf:"bytes,4,opt,name=content_locale,json=contentLocale,proto3" json:"content_locale,omitempty"`
+	CategoryId             string                 `protobuf:"bytes,5,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	LowStockThreshold      *int64                 `protobuf:"varint,6,opt,name=low_stock_threshold,json=lowStockThreshold,proto3,oneof" json:"low_stock_threshold,omitempty"`
+	ImageUrl               string                 `protobuf:"bytes,7,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
+	SalePrice              *money.Money           `protobuf:"bytes,8,opt,name=sale_price,json=salePrice,proto3" json:"sale_price,omitempty"`
+	Barcode                string                 `protobuf:"bytes,9,opt,name=barcode,proto3" json:"barcode,omitempty"`
+	PublicVisible          bool                   `protobuf:"varint,10,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
+	Ncm                    string                 `protobuf:"bytes,11,opt,name=ncm,proto3" json:"ncm,omitempty"`
+	Cfop                   string                 `protobuf:"bytes,12,opt,name=cfop,proto3" json:"cfop,omitempty"`
+	TaxCode                string                 `protobuf:"bytes,13,opt,name=tax_code,json=taxCode,proto3" json:"tax_code,omitempty"`
+	TaxOrigin              *int32                 `protobuf:"varint,14,opt,name=tax_origin,json=taxOrigin,proto3,oneof" json:"tax_origin,omitempty"`
+	PisTaxSituationCode    string                 `protobuf:"bytes,15,opt,name=pis_tax_situation_code,json=pisTaxSituationCode,proto3" json:"pis_tax_situation_code,omitempty"`
+	CofinsTaxSituationCode string                 `protobuf:"bytes,16,opt,name=cofins_tax_situation_code,json=cofinsTaxSituationCode,proto3" json:"cofins_tax_situation_code,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *CreateProductRequest) Reset() {
@@ -935,6 +953,20 @@ func (x *CreateProductRequest) GetTaxOrigin() int32 {
 	return 0
 }
 
+func (x *CreateProductRequest) GetPisTaxSituationCode() string {
+	if x != nil {
+		return x.PisTaxSituationCode
+	}
+	return ""
+}
+
+func (x *CreateProductRequest) GetCofinsTaxSituationCode() string {
+	if x != nil {
+		return x.CofinsTaxSituationCode
+	}
+	return ""
+}
+
 type CreateProductResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Product       *Product               `protobuf:"bytes,1,opt,name=product,proto3" json:"product,omitempty"`
@@ -980,24 +1012,26 @@ func (x *CreateProductResponse) GetProduct() *Product {
 }
 
 type UpdateProductRequest struct {
-	state             protoimpl.MessageState `protogen:"open.v1"`
-	Id                string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Sku               string                 `protobuf:"bytes,2,opt,name=sku,proto3" json:"sku,omitempty"`
-	Name              string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	Description       string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
-	ContentLocale     string                 `protobuf:"bytes,5,opt,name=content_locale,json=contentLocale,proto3" json:"content_locale,omitempty"`
-	CategoryId        string                 `protobuf:"bytes,6,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
-	LowStockThreshold *int64                 `protobuf:"varint,7,opt,name=low_stock_threshold,json=lowStockThreshold,proto3,oneof" json:"low_stock_threshold,omitempty"`
-	ImageUrl          string                 `protobuf:"bytes,8,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
-	Active            bool                   `protobuf:"varint,9,opt,name=active,proto3" json:"active,omitempty"`
-	Barcode           string                 `protobuf:"bytes,10,opt,name=barcode,proto3" json:"barcode,omitempty"`
-	PublicVisible     bool                   `protobuf:"varint,11,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
-	Ncm               *string                `protobuf:"bytes,12,opt,name=ncm,proto3,oneof" json:"ncm,omitempty"`
-	Cfop              *string                `protobuf:"bytes,13,opt,name=cfop,proto3,oneof" json:"cfop,omitempty"`
-	TaxCode           *string                `protobuf:"bytes,14,opt,name=tax_code,json=taxCode,proto3,oneof" json:"tax_code,omitempty"`
-	TaxOrigin         *int32                 `protobuf:"varint,15,opt,name=tax_origin,json=taxOrigin,proto3,oneof" json:"tax_origin,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	Id                     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Sku                    string                 `protobuf:"bytes,2,opt,name=sku,proto3" json:"sku,omitempty"`
+	Name                   string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Description            string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	ContentLocale          string                 `protobuf:"bytes,5,opt,name=content_locale,json=contentLocale,proto3" json:"content_locale,omitempty"`
+	CategoryId             string                 `protobuf:"bytes,6,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	LowStockThreshold      *int64                 `protobuf:"varint,7,opt,name=low_stock_threshold,json=lowStockThreshold,proto3,oneof" json:"low_stock_threshold,omitempty"`
+	ImageUrl               string                 `protobuf:"bytes,8,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
+	Active                 bool                   `protobuf:"varint,9,opt,name=active,proto3" json:"active,omitempty"`
+	Barcode                string                 `protobuf:"bytes,10,opt,name=barcode,proto3" json:"barcode,omitempty"`
+	PublicVisible          bool                   `protobuf:"varint,11,opt,name=public_visible,json=publicVisible,proto3" json:"public_visible,omitempty"`
+	Ncm                    *string                `protobuf:"bytes,12,opt,name=ncm,proto3,oneof" json:"ncm,omitempty"`
+	Cfop                   *string                `protobuf:"bytes,13,opt,name=cfop,proto3,oneof" json:"cfop,omitempty"`
+	TaxCode                *string                `protobuf:"bytes,14,opt,name=tax_code,json=taxCode,proto3,oneof" json:"tax_code,omitempty"`
+	TaxOrigin              *int32                 `protobuf:"varint,15,opt,name=tax_origin,json=taxOrigin,proto3,oneof" json:"tax_origin,omitempty"`
+	PisTaxSituationCode    *string                `protobuf:"bytes,16,opt,name=pis_tax_situation_code,json=pisTaxSituationCode,proto3,oneof" json:"pis_tax_situation_code,omitempty"`
+	CofinsTaxSituationCode *string                `protobuf:"bytes,17,opt,name=cofins_tax_situation_code,json=cofinsTaxSituationCode,proto3,oneof" json:"cofins_tax_situation_code,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *UpdateProductRequest) Reset() {
@@ -1133,6 +1167,20 @@ func (x *UpdateProductRequest) GetTaxOrigin() int32 {
 		return *x.TaxOrigin
 	}
 	return 0
+}
+
+func (x *UpdateProductRequest) GetPisTaxSituationCode() string {
+	if x != nil && x.PisTaxSituationCode != nil {
+		return *x.PisTaxSituationCode
+	}
+	return ""
+}
+
+func (x *UpdateProductRequest) GetCofinsTaxSituationCode() string {
+	if x != nil && x.CofinsTaxSituationCode != nil {
+		return *x.CofinsTaxSituationCode
+	}
+	return ""
 }
 
 type UpdateProductResponse struct {
@@ -1675,7 +1723,7 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
 	"\x06active\x18\x03 \x01(\bR\x06active\"H\n" +
 	"\x16UpdateCategoryResponse\x12.\n" +
-	"\bcategory\x18\x01 \x01(\v2\x12.stock.v1.CategoryR\bcategory\"\x9d\x05\n" +
+	"\bcategory\x18\x01 \x01(\v2\x12.stock.v1.CategoryR\bcategory\"\x8d\x06\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -1701,7 +1749,9 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x04cfop\x18\x11 \x01(\tR\x04cfop\x12\x19\n" +
 	"\btax_code\x18\x12 \x01(\tR\ataxCode\x12\"\n" +
 	"\n" +
-	"tax_origin\x18\x13 \x01(\x05H\x01R\ttaxOrigin\x88\x01\x01B\x16\n" +
+	"tax_origin\x18\x13 \x01(\x05H\x01R\ttaxOrigin\x88\x01\x01\x123\n" +
+	"\x16pis_tax_situation_code\x18\x14 \x01(\tR\x13pisTaxSituationCode\x129\n" +
+	"\x19cofins_tax_situation_code\x18\x15 \x01(\tR\x16cofinsTaxSituationCodeB\x16\n" +
 	"\x14_low_stock_thresholdB\r\n" +
 	"\v_tax_origin\"\xb2\x01\n" +
 	"\x13ListProductsRequest\x12)\n" +
@@ -1718,7 +1768,7 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x11GetProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"A\n" +
 	"\x12GetProductResponse\x12+\n" +
-	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xf8\x03\n" +
+	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xe8\x04\n" +
 	"\x14CreateProductRequest\x12\x10\n" +
 	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1737,11 +1787,13 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x04cfop\x18\f \x01(\tR\x04cfop\x12\x19\n" +
 	"\btax_code\x18\r \x01(\tR\ataxCode\x12\"\n" +
 	"\n" +
-	"tax_origin\x18\x0e \x01(\x05H\x01R\ttaxOrigin\x88\x01\x01B\x16\n" +
+	"tax_origin\x18\x0e \x01(\x05H\x01R\ttaxOrigin\x88\x01\x01\x123\n" +
+	"\x16pis_tax_situation_code\x18\x0f \x01(\tR\x13pisTaxSituationCode\x129\n" +
+	"\x19cofins_tax_situation_code\x18\x10 \x01(\tR\x16cofinsTaxSituationCodeB\x16\n" +
 	"\x14_low_stock_thresholdB\r\n" +
 	"\v_tax_origin\"D\n" +
 	"\x15CreateProductResponse\x12+\n" +
-	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\x9a\x04\n" +
+	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"\xcd\x05\n" +
 	"\x14UpdateProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -1760,12 +1812,16 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\x04cfop\x18\r \x01(\tH\x02R\x04cfop\x88\x01\x01\x12\x1e\n" +
 	"\btax_code\x18\x0e \x01(\tH\x03R\ataxCode\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"tax_origin\x18\x0f \x01(\x05H\x04R\ttaxOrigin\x88\x01\x01B\x16\n" +
+	"tax_origin\x18\x0f \x01(\x05H\x04R\ttaxOrigin\x88\x01\x01\x128\n" +
+	"\x16pis_tax_situation_code\x18\x10 \x01(\tH\x05R\x13pisTaxSituationCode\x88\x01\x01\x12>\n" +
+	"\x19cofins_tax_situation_code\x18\x11 \x01(\tH\x06R\x16cofinsTaxSituationCode\x88\x01\x01B\x16\n" +
 	"\x14_low_stock_thresholdB\x06\n" +
 	"\x04_ncmB\a\n" +
 	"\x05_cfopB\v\n" +
 	"\t_tax_codeB\r\n" +
-	"\v_tax_origin\"D\n" +
+	"\v_tax_originB\x19\n" +
+	"\x17_pis_tax_situation_codeB\x1c\n" +
+	"\x1a_cofins_tax_situation_code\"D\n" +
 	"\x15UpdateProductResponse\x12+\n" +
 	"\aproduct\x18\x01 \x01(\v2\x11.stock.v1.ProductR\aproduct\"[\n" +
 	"\x16SetProductPriceRequest\x12\x0e\n" +

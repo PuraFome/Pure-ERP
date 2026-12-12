@@ -9,6 +9,7 @@ describe('route /catalog/products', () => {
     id: 'product-1', sku: 'CAF-001', barcode: '7891234567890', name: 'Café', description: '', contentLocale: 'pt-BR',
     categoryId: 'cat-1', salePrice: { currencyCode: 'BRL', units: 18n, nanos: 900000000 }, unit: 'un',
     lowStockThreshold: 2n, imageUrl: '', active: true, publicVisible: false, ncm: '09012100', cfop: '5102', taxCode: '102', taxOrigin: 0,
+    pisTaxSituationCode: '01', cofinsTaxSituationCode: '49',
   };
   type ProductFixture = typeof product;
   let catalogClient: {
@@ -132,6 +133,8 @@ describe('route /catalog/products', () => {
       cfop: '5102',
       taxCode: '102',
       taxOrigin: 0,
+      pisTaxSituationCode: '01',
+      cofinsTaxSituationCode: '49',
     }));
   });
 

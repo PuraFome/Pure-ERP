@@ -2,7 +2,7 @@ import { interfaceLocaleOptions } from '../locale-translations';
 
 const keys = ['title','search','new','sku','name','description','category','allCategories','salePrice','lowStock','image','chooseImage','save','none','loading','loadError','saveError','imageHint','updatePrice'] as const;
 const csvKeys = ['csvImport','csvHint','csvTemplate','csvChooseFile','csvPreview','csvConfirm','csvEmpty','csvSummary','csvNoPartial','csvSuccess','csvFailure','csvIssueFile','csvIssueHeader','csvIssueRow','csvIssueCategory','csvIssueDuplicate','csvIssueValue','csvContentLocale','csvInitialQuantity'] as const;
-type Key = (typeof keys)[number] | 'thresholdHint' | 'barcode' | 'publicVisible' | 'fiscalOrigin' | (typeof csvKeys)[number];
+type Key = (typeof keys)[number] | 'thresholdHint' | 'barcode' | 'publicVisible' | 'fiscalOrigin' | 'pisCst' | 'cofinsCst' | (typeof csvKeys)[number];
 
 const fiscalOriginLabels: Record<string, string> = {
   'pt-BR': 'Origem tributária (0–8)', 'bg-BG': 'Данъчен произход (0–8)', 'hr-HR': 'Porezno podrijetlo (0–8)',
@@ -14,6 +14,30 @@ const fiscalOriginLabels: Record<string, string> = {
   'pl-PL': 'Pochodzenie podatkowe (0–8)', 'pt-PT': 'Origem fiscal (0–8)', 'ro-RO': 'Origine fiscală (0–8)',
   'sk-SK': 'Daňový pôvod (0–8)', 'sl-SI': 'Davčni izvor (0–8)', 'es-ES': 'Origen fiscal (0–8)',
   'sv-SE': 'Skattemässigt ursprung (0–8)',
+};
+
+const pisCstLabels: Record<string, string> = {
+  'pt-BR': 'CST do PIS', 'bg-BG': 'CST за PIS', 'hr-HR': 'CST za PIS',
+  'cs-CZ': 'CST pro PIS', 'da-DK': 'CST for PIS', 'nl-NL': 'CST voor PIS',
+  'en-GB': 'PIS tax status code (CST)', 'et-EE': 'PIS-i maksustaatuse kood (CST)', 'fi-FI': 'PIS-verotustilakoodi (CST)',
+  'fr-FR': 'Code de situation fiscale du PIS (CST)', 'de-DE': 'Steuerstatuscode für PIS (CST)', 'el-GR': 'Κωδικός φορολογικής κατάστασης PIS (CST)',
+  'hu-HU': 'PIS adózási státuszkód (CST)', 'ga-IE': 'Cód stádas cánach PIS (CST)', 'it-IT': 'Codice di situazione fiscale PIS (CST)',
+  'lv-LV': 'PIS nodokļu statusa kods (CST)', 'lt-LT': 'PIS mokesčių būsenos kodas (CST)', 'mt-MT': 'Kodiċi tal-istatus fiskali tal-PIS (CST)',
+  'pl-PL': 'Kod statusu podatkowego PIS (CST)', 'pt-PT': 'CST do PIS', 'ro-RO': 'Cod de stare fiscală PIS (CST)',
+  'sk-SK': 'Kód daňového stavu PIS (CST)', 'sl-SI': 'Koda davčnega statusa PIS (CST)', 'es-ES': 'Código de situación fiscal del PIS (CST)',
+  'sv-SE': 'Skattemässig statuskod för PIS (CST)',
+};
+
+const cofinsCstLabels: Record<string, string> = {
+  'pt-BR': 'CST da COFINS', 'bg-BG': 'CST за COFINS', 'hr-HR': 'CST za COFINS',
+  'cs-CZ': 'CST pro COFINS', 'da-DK': 'CST for COFINS', 'nl-NL': 'CST voor COFINS',
+  'en-GB': 'COFINS tax status code (CST)', 'et-EE': 'COFINS-i maksustaatuse kood (CST)', 'fi-FI': 'COFINS-verotustilakoodi (CST)',
+  'fr-FR': 'Code de situation fiscale de la COFINS (CST)', 'de-DE': 'Steuerstatuscode für COFINS (CST)', 'el-GR': 'Κωδικός φορολογικής κατάστασης COFINS (CST)',
+  'hu-HU': 'COFINS adózási státuszkód (CST)', 'ga-IE': 'Cód stádas cánach COFINS (CST)', 'it-IT': 'Codice di situazione fiscale COFINS (CST)',
+  'lv-LV': 'COFINS nodokļu statusa kods (CST)', 'lt-LT': 'COFINS mokesčių būsenos kodas (CST)', 'mt-MT': 'Kodiċi tal-istatus fiskali tal-COFINS (CST)',
+  'pl-PL': 'Kod statusu podatkowego COFINS (CST)', 'pt-PT': 'CST da COFINS', 'ro-RO': 'Cod de stare fiscală COFINS (CST)',
+  'sk-SK': 'Kód daňového stavu COFINS (CST)', 'sl-SI': 'Koda davčnega statusa COFINS (CST)', 'es-ES': 'Código de situación fiscal de la COFINS (CST)',
+  'sv-SE': 'Skattemässig statuskod för COFINS (CST)',
 };
 
 const csvTranslations: Record<string, readonly string[]> = {
@@ -129,6 +153,8 @@ export function getProductMessage(locale: string, key: Key): string {
   if (key === 'thresholdHint') return thresholdHints[locale] ?? thresholdHints['pt-BR'];
   if (key === 'barcode') return barcodeLabels[locale] ?? barcodeLabels['en-GB'];
   if (key === 'fiscalOrigin') return fiscalOriginLabels[locale] ?? fiscalOriginLabels['pt-BR'];
+  if (key === 'pisCst') return pisCstLabels[locale] ?? pisCstLabels['pt-BR'];
+  if (key === 'cofinsCst') return cofinsCstLabels[locale] ?? cofinsCstLabels['pt-BR'];
   const csvIndex = csvKeys.indexOf(key as (typeof csvKeys)[number]);
   if (csvIndex >= 0) return (csvTranslations[locale] ?? csvTranslations['pt-BR'])[csvIndex];
   const index = keys.indexOf(key as (typeof keys)[number]);
@@ -138,8 +164,8 @@ export function getProductMessage(locale: string, key: Key): string {
 }
 
 export function productTranslationLocales(): readonly string[] {
-  return interfaceLocaleOptions().map(locale => locale.code).filter(locale => locale === 'pt-BR' || translations[locale]?.length === keys.length && fiscalOriginLabels[locale] !== undefined);
+  return interfaceLocaleOptions().map(locale => locale.code).filter(locale => locale === 'pt-BR' || translations[locale]?.length === keys.length && fiscalOriginLabels[locale] !== undefined && pisCstLabels[locale] !== undefined && cofinsCstLabels[locale] !== undefined);
 }
 
-export const productTranslationKeys = [...keys, 'barcode', 'publicVisible', 'fiscalOrigin', ...csvKeys] as const;
+export const productTranslationKeys = [...keys, 'barcode', 'publicVisible', 'fiscalOrigin', 'pisCst', 'cofinsCst', ...csvKeys] as const;
 export const productTranslationMessageCount = productTranslationKeys.length;
