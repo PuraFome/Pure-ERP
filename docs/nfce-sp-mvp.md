@@ -49,9 +49,10 @@ Antes de acoplar um emissor, persistir um marcador antes de qualquer envio exter
 
 ### Avaliação de provedor
 
-A API Openi/TWDocs é a candidata mais próxima verificada: a documentação descreve configuração por ambiente com QR Code v3, emissão síncrona, consulta pelo ID da nota e cancelamento. A própria documentação lista certificado A1, IE ativa e credenciamento na SEFAZ como pré-requisitos. Isso ainda não é aceite do provedor para o piloto: embora `cnpj_emitente` seja documentado como texto, não há declaração explícita de que a emissão NFC-e gere e transmita corretamente chave com CNPJ alfanumérico; a documentação pública consultada também não descreve uma chave idempotente para repetição da emissão. Antes de ativar chamadas, obter confirmação escrita dos dois pontos e provar em homologação a recuperação de timeout sem duplicidade.
+Openi/TWDocs foi avaliada como candidata, mas o contrato público documentado atualmente não atende à proteção contra duplicidade exigida pelo MVP. A visão geral diz que cada POST cria uma nova nota, que um timeout do cliente pode resultar em duas notas autorizadas e que `GET` exige o ID retornado pelo próprio POST. Portanto, após perder a resposta do primeiro POST, o adaptador não tem como consultar por uma chave estável da venda; não repetir protege contra duplicidade, mas pode deixar o resultado sem reconciliação. Não ativar este contrato sem uma capacidade documentada e garantida de idempotência ou consulta pela chave estável. Também obter confirmação escrita de que a API gera e transmite chave compatível com CNPJ alfanumérico; `cnpj_emitente` ser tipo string não comprova esse comportamento. Uma homologação sem duplicidade é necessária, mas não substitui a garantia para timeouts ambíguos.
 
 - [Configurar NFC-e e QR Code v3](https://developer.openi.com.br/docs/docs/endpoints/nfce/settings-nfce)
+- [Visão geral — comportamento de reenvio e risco de duplicidade](https://developer.openi.com.br/docs/docs/endpoints/nfce/intro)
 - [Emitir NFC-e](https://developer.openi.com.br/docs/docs/endpoints/nfce/create-nfce)
 - [Consultar NFC-e](https://developer.openi.com.br/docs/docs/endpoints/nfce/get-nfce)
 - [Cancelar NFC-e](https://developer.openi.com.br/docs/docs/endpoints/nfce/cancel-nfce)
@@ -60,7 +61,7 @@ No fluxo online do QR Code v3, a NT 2025.001 documenta a URL da UF com parâmetr
 
 Validar a chave como 44 caracteres conforme as regras da NT Conjunta DFe 2025.001 incorporadas ao leiaute da NT 2026.004: o CNPJ embutido pode conter letras maiúsculas, e os demais segmentos seguem as regras próprias de cada campo. A chave de acesso calcula seu dígito verificador com módulo 11, convertendo letras pelo valor ASCII menos 48; o CNPJ também tem dois dígitos verificadores numéricos calculados sobre seus doze primeiros caracteres alfanuméricos. A validação usada pelo QR Code e pelo armazenamento de resultados fiscais deve ser a mesma. Essa checagem local detecta erros de digitação e inconsistências aritméticas, mas não substitui validação do cadastro oficial, das regras completas de cada campo, do XSD nem a autorização da SEFAZ.
 
-Antes de homologar e publicar, verificar as versões efetivas das Notas Técnicas e schemas no Portal NF-e e no ambiente SEFAZ-SP. A documentação consultada informa implantação de alterações em produção em 14/12/2026; o piloto deve usar a versão então vigente, inclusive a NT 2026.005 v1.01 quando o CRT for Simples Nacional. Não declarar conformidade até conferir os campos e regras da tributação real da empresa com o contador.
+Antes de homologar e publicar, verificar as versões efetivas das Notas Técnicas e schemas no Portal NF-e e no ambiente SEFAZ-SP. Em 12/12/2026, o portal oficial lista a NT 2026.004 v1.01 e informa que alterações em produção estão previstas para 14/12/2026; conferir novamente após essa data e usar os schemas vigentes no piloto. Não declarar conformidade até conferir os campos e regras da tributação real da empresa com o contador.
 
 ## Estado implementado
 
@@ -81,7 +82,7 @@ O cadastro atual já mantém `sales.fiscal_status=pending` na mesma transação 
 - [Portal NF-e — MOC e notas técnicas](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=ndIjl%2BiEFdE%3D)
 - [NT 2025.001 v1.03 — leiaute QR Code v3](https://www.nfe.fazenda.gov.br/Portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=NvuzQGYd6E8%3D)
 - [NT Conjunta DFe 2025.001 — CNPJ e chave alfanuméricos](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=5ZkvIZt10mQ%3D)
-- [NT 2026.004 — CNPJ alfanumérico](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BTZQzgsO9Ws%3D)
+- [Portal NF-e — lista oficial de Notas Técnicas vigentes, incluindo NT 2026.004 v1.01](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=04BIflQt1aY%3D)
 - [Receita Federal — manual de cálculo do DV do CNPJ alfanumérico](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/documentos-tecnicos/cnpj)
 - [SEFAZ-SP — atualização de cronograma e regras](https://portal.fazenda.sp.gov.br/servicos/nfce/Paginas/Sobre.aspx)
 - [Manual DANFE NFC-e e QR Code 6.1](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=Dw3K4SSf2zg%3D)
