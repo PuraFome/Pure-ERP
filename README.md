@@ -15,10 +15,11 @@ ERP web de código aberto para pequenas lojas. Cadastre produtos, acompanhe o es
 - **Caixa e vendas:** terminais, abertura e fechamento de sessões, pagamentos divididos, recibos não fiscais, devoluções e aprovação de reembolsos.
 - **Relatórios:** resumo diário e exportações CSV de produtos, estoque, movimentações, vendas e devoluções.
 - **Acesso por função:** autenticação, permissões verificadas no servidor, TOTP para administradores, convites e recuperação de senha.
-- **Catálogo público:** publicação opcional de produtos e imagens, acessível sem conta.
+- **Catálogo público:** publicação opcional de produtos e imagens; solicitações de itens indisponíveis com aviso de privacidade, retenção e fila interna.
+- **Demonstração fiscal:** tela com registros fictícios e aviso de que não há emissão nem autorização fiscal real.
 - **Interface:** temas claro e escuro, preferência pelo tema do sistema e traduções para 25 idiomas.
 
-Convites e recuperação de senha exigem SMTP configurado. A emissão integrada de NFC-e/SEFAZ e as solicitações de reposição pelo catálogo ainda não estão disponíveis. O escopo mínimo do piloto fiscal está em [NFC-e de São Paulo](docs/nfce-sp-mvp.md).
+Convites e recuperação de senha exigem SMTP configurado. A emissão integrada de NFC-e/SEFAZ está fora do escopo deste MVP: a tela fiscal contém apenas dados fictícios e não gera documento válido. Consulte o [estado e plano do MVP](docs/index.md) e a [evolução fiscal posterior](docs/nfce-sp-mvp.md).
 
 ## Telas
 
