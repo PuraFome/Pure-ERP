@@ -18,6 +18,10 @@ Os componentes da família usam links, botões, inputs e controles Angular Mater
 
 A suíte Playwright agora autentica e executa por Tab/Enter os fluxos críticos de concluir venda e abrir/fechar sessão. Verifica que o foco retorna ao título estável da página, a ordem Tab alcança o próximo link e as ações do recibo, que o status da sessão é anunciado e que o indicador `:focus-visible` de 3 px tem contraste de 3:1 ou mais no Chromium. Assim, o indicador aparece no fluxo de teclado sem deixar capturas ou interações feitas com mouse no estado de foco visual. Esse teste verifica comportamento executável, mas não substitui navegação manual com teclado nem comprova o anúncio em leitor de tela.
 
+### Troca de idioma com formulário alterado
+
+O seletor de idioma deve avisar antes de recarregar a aplicação quando houver texto não salvo em um formulário. Cancelar a confirmação mantém o idioma e os dados digitados; confirmar permite a troca e o recarregamento. Esse comportamento deve ser validado por teste unitário e Playwright.
+
 ## Limites
 
 Uma auditoria axe-core encontra problemas detectáveis na árvore acessível e em combinações de cor, mas não prova conformidade integral. O lançamento ainda exige navegação manual por teclado, teste com leitor de tela, revisão de conteúdo e confirmação de que rótulos, mensagens e foco fazem sentido nos idiomas suportados.
