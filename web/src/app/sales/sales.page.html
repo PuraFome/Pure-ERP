@@ -204,7 +204,7 @@
               </div>
             }
           </div>
-          <button mat-stroked-button type="button" [disabled]="busy() || !isOpen() || sale.fiscalStatus === 'pending' || !saleHasReturnableItems(sale)" (click)="startReturn(sale)">{{ message('startReturn') }}</button>
+          <button mat-stroked-button type="button" [disabled]="busy() || !isOpen() || sale.fiscalStatus !== 'not_required' || !saleHasReturnableItems(sale)" (click)="startReturn(sale)">{{ message('startReturn') }}</button>
           @if (selectedReturnSale()?.id === sale.id) {
             <form class="return-form" (ngSubmit)="submitReturn()">
               <h3>{{ message('startReturn') }}</h3>

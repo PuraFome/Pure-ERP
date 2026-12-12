@@ -51,7 +51,7 @@ func TestSaleCompleteDB(t *testing.T) {
 	defer func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cleanupCancel()
-		for _, table := range []string{"payment_records", "sale_return_items", "sale_returns", "sale_payments", "sale_items", "stock_movements", "sales", "audit_events", "stock_balances", "products", "cash_sessions", "cash_registers", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
+		for _, table := range []string{"payment_records", "sale_return_items", "sale_returns", "sale_fiscal_events", "sale_payments", "sale_items", "stock_movements", "sales", "audit_events", "stock_balances", "products", "cash_sessions", "cash_registers", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
 			if _, err := migrator.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id = $1", tenantID); err != nil {
 				t.Errorf("cleanup %s: %v", table, err)
 			}
@@ -121,6 +121,40 @@ func TestSaleCompleteDB(t *testing.T) {
 	if _, err := (cashSessionDB{db: db}).Close(ctx, principal.TenantID, sellerID, sessionID, 3100); !errors.Is(err, ErrFiscalDocumentsPending) {
 		t.Fatalf("close with pending fiscal doc=%v", err)
 	}
+	fiscalStore := fiscalResultDB{db: db}
+	rejected, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
+		IdempotencyKey: "33333333-3333-4333-8333-333333333333", Status: "rejected", ResponseCode: "539",
+	})
+	if err != nil || replayed || rejected.FiscalStatus != "rejected" {
+		t.Fatalf("rejection=%#v replayed=%v err=%v", rejected, replayed, err)
+	}
+	if _, err := (cashSessionDB{db: db}).Close(ctx, principal.TenantID, sellerID, sessionID, 3100); !errors.Is(err, ErrFiscalDocumentsPending) {
+		t.Fatalf("close with rejected fiscal doc=%v", err)
+	}
+	totalMismatch := int64(2000)
+	issuedKey := "44444444-4444-4444-8444-444444444444"
+	if _, _, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
+		IdempotencyKey: issuedKey, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &totalMismatch,
+	}); !errors.Is(err, ErrFiscalTotalMismatch) {
+		t.Fatalf("issued total mismatch=%v", err)
+	}
+	issuedTotal := int64(2100)
+	issued, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
+		IdempotencyKey: issuedKey, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
+	})
+	if err != nil || replayed || issued.FiscalStatus != "issued" {
+		t.Fatalf("authorization=%#v replayed=%v err=%v", issued, replayed, err)
+	}
+	if _, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
+		IdempotencyKey: issuedKey, Status: "issued", Reference: "12345678901234567890123456789012345678901234", Protocol: "12345678901234567", TotalMinor: &issuedTotal,
+	}); err != nil || !replayed {
+		t.Fatalf("authorization replayed=%v err=%v", replayed, err)
+	}
+	if _, _, err := fiscalStore.Apply(ctx, principal.TenantID, sale.Id, fiscalResponse{
+		IdempotencyKey: issuedKey, Status: "rejected", ResponseCode: "539",
+	}); connect.CodeOf(err) != connect.CodeAlreadyExists {
+		t.Fatalf("conflicting fiscal replay=%v", err)
+	}
 	var quantity, cashSales, pending, movementCount, saleCount int64
 	if err := migrator.QueryRow(ctx, `SELECT quantity FROM stock_balances WHERE tenant_id=$1 AND product_id=$2`, tenantID, productID).Scan(&quantity); err != nil {
 		t.Fatal(err)
@@ -134,7 +168,7 @@ func TestSaleCompleteDB(t *testing.T) {
 	if err := migrator.QueryRow(ctx, `SELECT count(*) FROM sales WHERE tenant_id=$1 AND session_id=$2`, tenantID, sessionID).Scan(&saleCount); err != nil {
 		t.Fatal(err)
 	}
-	if quantity != 3 || cashSales != 2100 || pending != 1 || movementCount != 1 || saleCount != 1 {
+	if quantity != 3 || cashSales != 2100 || pending != 0 || movementCount != 1 || saleCount != 1 {
 		t.Fatalf("quantity=%d cashSales=%d pending=%d movements=%d sales=%d", quantity, cashSales, pending, movementCount, saleCount)
 	}
 
@@ -239,6 +273,55 @@ func TestSaleCompleteDB(t *testing.T) {
 	}
 	if raceBalance != 0 || raceLedger != -1 || raceMovements != 1 || raceSales != 1 {
 		t.Fatalf("race balance=%d ledger=%d movements=%d sale items=%d; want 0, -1, 1, 1", raceBalance, raceLedger, raceMovements, raceSales)
+	}
+	if closed, err := (cashSessionDB{db: db}).Close(ctx, principal.TenantID, sellerID, sessionID, 3200); err != nil || closed.ExpectedCash != 3200 {
+		t.Fatalf("close after fiscal authorization=%#v err=%v", closed, err)
+	}
+
+	if _, err := migrator.Exec(ctx, `UPDATE company_settings SET fiscal_document_required=true WHERE tenant_id=$1`, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	var cancelRegisterID, cancelSessionID string
+	if err := migrator.QueryRow(ctx, `INSERT INTO cash_registers (tenant_id,code,name,created_by,updated_by) VALUES ($1,'CX-CANCEL','Fiscal cancel test',$2,$2) RETURNING id::STRING`, tenantID, sellerID).Scan(&cancelRegisterID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO cash_sessions (tenant_id,register_id,opened_by,opening_float) VALUES ($1,$2,$3,0) RETURNING id::STRING`, tenantID, cancelRegisterID, sellerID).Scan(&cancelSessionID); err != nil {
+		t.Fatal(err)
+	}
+	cancelSale, replayed, err := store.Complete(ctx, principal, cancelSessionID, "88888888-8888-4888-8888-888888888888", []SaleItem{{ProductID: productID, Quantity: 1}}, prices, "BRL", []Payment{{Method: PaymentCash, Amount: 1050}})
+	if err != nil || replayed || cancelSale.FiscalStatus != "pending" {
+		t.Fatalf("sale for fiscal cancellation=%#v replayed=%v err=%v", cancelSale, replayed, err)
+	}
+	cancelTotal := int64(1050)
+	cancelledSale, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, cancelSale.Id, fiscalResponse{
+		IdempotencyKey: "99999999-9999-4999-8999-999999999999", Status: "issued", Reference: "22345678901234567890123456789012345678901234", Protocol: "22345678901234567", TotalMinor: &cancelTotal,
+	})
+	if err != nil || replayed || cancelledSale.FiscalStatus != "issued" {
+		t.Fatalf("sale authorization before cancellation=%#v replayed=%v err=%v", cancelledSale, replayed, err)
+	}
+	voidedKey := "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+	if _, _, err := fiscalStore.Apply(ctx, principal.TenantID, cancelSale.Id, fiscalResponse{
+		IdempotencyKey: voidedKey, Status: "voided", Reference: "32345678901234567890123456789012345678901234", Protocol: "32345678901234567",
+	}); !errors.Is(err, ErrFiscalTransition) {
+		t.Fatalf("cancellation for another document=%v", err)
+	}
+	voided, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, cancelSale.Id, fiscalResponse{
+		IdempotencyKey: voidedKey, Status: "voided", Reference: "22345678901234567890123456789012345678901234", Protocol: "32345678901234567",
+	})
+	if err != nil || replayed || voided.FiscalStatus != "voided" {
+		t.Fatalf("fiscal cancellation=%#v replayed=%v err=%v", voided, replayed, err)
+	}
+	if _, replayed, err := fiscalStore.Apply(ctx, principal.TenantID, cancelSale.Id, fiscalResponse{
+		IdempotencyKey: voidedKey, Status: "voided", Reference: "22345678901234567890123456789012345678901234", Protocol: "32345678901234567",
+	}); err != nil || !replayed {
+		t.Fatalf("fiscal cancellation replayed=%v err=%v", replayed, err)
+	}
+	if _, err := (cashSessionDB{db: db}).Close(ctx, principal.TenantID, sellerID, cancelSessionID, 1050); !errors.Is(err, ErrFiscalDocumentsPending) {
+		t.Fatalf("close before commercial cancellation reversal=%v", err)
+	}
+	var unresolved int64
+	if err := migrator.QueryRow(ctx, `SELECT unresolved_fiscal_documents FROM cash_sessions WHERE tenant_id=$1 AND id=$2`, tenantID, cancelSessionID).Scan(&unresolved); err != nil || unresolved != 1 {
+		t.Fatalf("unresolved after fiscal cancellation=%d err=%v", unresolved, err)
 	}
 }
 

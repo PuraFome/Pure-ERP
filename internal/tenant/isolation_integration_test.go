@@ -22,6 +22,7 @@ var tenantRLSTables = []string{
 	"tenant_membership_roles", "audit_events", "stock_locations", "stock_balances", "stock_movements",
 	"cash_registers", "cash_sessions", "cash_movements", "cash_movement_requests", "sales", "sale_items",
 	"sale_payments", "sale_returns", "sale_return_items", "payment_records", "catalog_csv_imports",
+	"sale_fiscal_events",
 }
 
 var tenantIDTableExclusions = map[string]string{
@@ -329,7 +330,10 @@ func seedIsolationTenant(ctx context.Context, migrator *pgxpool.Pool, fixture is
 	if _, err := tx.Exec(ctx, `INSERT INTO cash_movement_requests (tenant_id,id,session_id,movement_type,amount,reason,idempotency_key,requested_by,status,decided_by,decision_key,decided_at,movement_id) VALUES ($1,gen_random_uuid(),$2,'supply',100,'fixture request',gen_random_uuid(),$3,'approved',$3,gen_random_uuid(),now(),$4)`, fixture.id, fixture.sessionID, fixture.userID, cashMovementID); err != nil {
 		return fixture, err
 	}
-	if err := tx.QueryRow(ctx, `INSERT INTO sales (tenant_id,id,session_id,status,fiscal_status,currency_code,currency_scale,total_minor,idempotency_key,request_fingerprint,actor_user_id) VALUES ($1,gen_random_uuid(),$2,'completed','not_required','BRL',2,1000,gen_random_uuid(),$3,$4) RETURNING id::STRING`, fixture.id, fixture.sessionID, []byte("sale-"+fixture.slug), fixture.userID).Scan(&fixture.saleID); err != nil {
+	if err := tx.QueryRow(ctx, `INSERT INTO sales (tenant_id,id,session_id,status,fiscal_status,currency_code,currency_scale,total_minor,idempotency_key,request_fingerprint,actor_user_id) VALUES ($1,gen_random_uuid(),$2,'completed','issued','BRL',2,1000,gen_random_uuid(),$3,$4) RETURNING id::STRING`, fixture.id, fixture.sessionID, []byte("sale-"+fixture.slug), fixture.userID).Scan(&fixture.saleID); err != nil {
+		return fixture, err
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO sale_fiscal_events (tenant_id,sale_id,idempotency_key,request_fingerprint,result_status,external_reference,protocol,total_minor) VALUES ($1,$2,gen_random_uuid(),$3,'issued','12345678901234567890123456789012345678901234','12345678901234567',1000)`, fixture.id, fixture.saleID, []byte("fiscal-"+fixture.slug)); err != nil {
 		return fixture, err
 	}
 	if _, err := tx.Exec(ctx, `INSERT INTO sale_items (tenant_id,sale_id,product_id,sku,product_name,quantity,unit_price,line_total_minor) VALUES ($1,$2,$3,$4,$4,1,10.00,1000)`, fixture.id, fixture.saleID, fixture.productID, fixture.slug); err != nil {
@@ -369,7 +373,7 @@ func cleanupIsolationFixtures(t *testing.T, migrator *pgxpool.Pool, fixtures []i
 		}
 		if err := Wrap(migrator).WithTenant(ctx, ID(fixture.id), func(tx pgx.Tx) error {
 			for _, table := range []string{
-				"sale_return_items", "payment_records", "sale_returns", "sale_payments", "sale_items", "sales",
+				"sale_return_items", "payment_records", "sale_returns", "sale_fiscal_events", "sale_payments", "sale_items", "sales",
 				"cash_movement_requests", "cash_movements", "cash_sessions", "cash_registers",
 				"stock_movements", "stock_balances", "products", "categories", "stock_locations",
 				"catalog_csv_imports", "audit_events", "invitations", "tenant_membership_roles",

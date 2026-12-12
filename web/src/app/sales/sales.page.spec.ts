@@ -108,6 +108,26 @@ describe('route /sales', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.fiscal-market-notice')?.textContent).toContain('A emissão fiscal integrada ainda está em desenvolvimento neste país.');
   });
 
+  it('only offers returns for sales that do not require a fiscal document', async () => {
+    const fixture = await render();
+    const fiscalStatuses = ['pending', 'rejected', 'issued', 'voided', 'not_required'];
+    salesClient.listSales.mockResolvedValue({ sales: fiscalStatuses.map((fiscalStatus, index) => ({
+      id: `sale-${index}`, status: 'completed', fiscalStatus, totalMinor: 100n,
+      items: [{ productId: `product-${index}`, productName: 'Café', quantity: 1n, quantityReturned: 0n, lineTotalMinor: 100n }],
+      returns: [], totalRefundedMinor: 0n,
+    })), totalCount: BigInt(fiscalStatuses.length) });
+    const page = fixture.componentInstance as unknown as { loadSalesHistory(): Promise<void> };
+    await page.loadSalesHistory();
+    fixture.detectChanges();
+
+    const articles = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.history-item'));
+    expect(articles).toHaveLength(fiscalStatuses.length);
+    articles.forEach((article, index) => {
+      const button = article.querySelector('button') as HTMLButtonElement;
+      expect(button.disabled).toBe(index < fiscalStatuses.length - 1);
+    });
+  });
+
   it('does not show the unsupported-market notice for Brazilian tenants', async () => {
     const fixture = await render();
     expect((fixture.nativeElement as HTMLElement).querySelector('.fiscal-market-notice')).toBeNull();
