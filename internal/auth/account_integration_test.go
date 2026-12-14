@@ -71,8 +71,11 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 
 	slug := "account-flow-test-" + time.Now().UTC().Format("20060102150405.000000000")
 	accountEmail := slug + "-invite@example.invalid"
-	var tenantID, adminID, invitedID string
+	var tenantID, foreignTenantID, adminID, invitedID string
 	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug+"-foreign").Scan(&foreignTenantID); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
@@ -87,6 +90,9 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 			for _, userID := range []string{adminID, invitedID} {
 				if userID == "" {
 					continue
+				}
+				if _, err := tx.Exec(cleanupCtx, `DELETE FROM auth_login_challenges WHERE user_id=$1`, userID); err != nil {
+					return fmt.Errorf("cleanup login challenges: %w", err)
 				}
 				if _, err := tx.Exec(cleanupCtx, `DELETE FROM password_reset_tokens WHERE user_id=$1`, userID); err != nil {
 					return fmt.Errorf("cleanup reset tokens: %w", err)
@@ -105,6 +111,14 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 		})
 		if err != nil {
 			t.Errorf("cleanup tenant: %v", err)
+		}
+		if foreignTenantID != "" {
+			if err := withAuthIntegrationCleanup(cleanupCtx, migrator, foreignTenantID, func(tx pgx.Tx) error {
+				_, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, foreignTenantID)
+				return err
+			}); err != nil {
+				t.Errorf("cleanup foreign tenant: %v", err)
+			}
 		}
 	})
 
@@ -306,6 +320,42 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	}
 	if _, err := service.AcceptInvitation(ctx, acceptRequest); connect.CodeOf(err) != connect.CodeUnauthenticated {
 		t.Fatalf("reused invitation returned %v, want unauthenticated", err)
+	}
+
+	loginRequest := connect.NewRequest(&stockv1.LoginRequest{Email: accountEmail, Password: "correct horse battery"})
+	loginResponse, err := service.Login(ctx, loginRequest)
+	if err != nil {
+		t.Fatalf("login invited account: %v", err)
+	}
+	var challengeCookie *http.Cookie
+	for _, cookie := range (&http.Response{Header: loginResponse.Header()}).Cookies() {
+		if cookie.Name == loginCookieName {
+			challengeCookie = cookie
+			break
+		}
+	}
+	if challengeCookie == nil {
+		t.Fatal("login did not issue a challenge cookie")
+	}
+	foreignSelection := connect.NewRequest(&stockv1.SelectTenantRequest{TenantId: foreignTenantID})
+	foreignSelection.Header().Set("Cookie", challengeCookie.String())
+	if _, err := service.SelectTenant(ctx, foreignSelection); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("select foreign tenant returned %v, want unauthenticated", err)
+	}
+	var selectedTenant string
+	var challengeConsumed bool
+	challengeTokenHash := HashOpaqueToken(challengeCookie.Value)
+	if err := migrator.QueryRow(ctx, `SELECT COALESCE(selected_tenant_id::STRING,''), consumed_at IS NOT NULL FROM auth_login_challenges WHERE token_hash=$1`, challengeTokenHash[:]).Scan(&selectedTenant, &challengeConsumed); err != nil {
+		t.Fatal(err)
+	}
+	if selectedTenant != "" || challengeConsumed {
+		t.Fatalf("foreign tenant attempt changed challenge: selected tenant=%q consumed=%v", selectedTenant, challengeConsumed)
+	}
+	validSelection := connect.NewRequest(&stockv1.SelectTenantRequest{TenantId: tenantID})
+	validSelection.Header().Set("Cookie", challengeCookie.String())
+	selectionResponse, err := service.SelectTenant(ctx, validSelection)
+	if err != nil || selectionResponse.Msg.GetNextStep() != stockv1.AuthenticationStep_AUTHENTICATION_STEP_AUTHENTICATED {
+		t.Fatalf("select own tenant after rejected foreign selection: response=%#v err=%v", selectionResponse, err)
 	}
 
 	unknownReset := connect.NewRequest(&stockv1.RequestPasswordResetRequest{Email: "missing@example.invalid"})

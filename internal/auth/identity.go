@@ -475,13 +475,16 @@ func (s *IdentityService) finishLogin(ctx context.Context, challengeValue challe
 	}
 	defer tx.Rollback(ctx)
 	var tenantStatus string
-	if err := tx.QueryRow(ctx, `SELECT status FROM tenants WHERE id=$1 FOR UPDATE`, string(tenantID)).Scan(&tenantStatus); err != nil {
+	if err := tx.QueryRow(ctx, `SELECT status FROM tenants WHERE id=$1`, string(tenantID)).Scan(&tenantStatus); err != nil {
 		return "", err
 	}
 	if tenantStatus != "active" {
 		return "", errors.New("tenant is not active")
 	}
 	var userID string
+	// Tenant closure consumes these same challenge rows in its transaction. This
+	// write serializes session creation with closure without granting runtime
+	// UPDATE access to the global tenants table.
 	err = tx.QueryRow(ctx, `UPDATE auth_login_challenges SET consumed_at = now() WHERE token_hash = $1 AND selected_tenant_id = $2 AND consumed_at IS NULL AND expires_at > now() AND attempts < 10 RETURNING user_id::STRING`, challengeValue.tokenHash, string(tenantID)).Scan(&userID)
 	if err != nil {
 		return "", err
