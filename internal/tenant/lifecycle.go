@@ -147,6 +147,9 @@ func Close(ctx context.Context, pool *pgxpool.Pool, id ID) error {
 		if _, err := tx.Exec(ctx, `UPDATE auth_sessions SET revoked_at=now() WHERE tenant_id=$1 AND revoked_at IS NULL`, string(id)); err != nil {
 			return fmt.Errorf("revoke tenant sessions: %w", err)
 		}
+		if _, err := tx.Exec(ctx, `UPDATE auth_login_challenges SET consumed_at=now() WHERE selected_tenant_id=$1 AND consumed_at IS NULL`, string(id)); err != nil {
+			return fmt.Errorf("invalidate tenant login challenges: %w", err)
+		}
 		return nil
 	})
 }

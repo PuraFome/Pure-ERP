@@ -110,9 +110,14 @@ func TestTenantLifecycleExportAndCloseIsolationDB(t *testing.T) {
 		}
 	}
 	sessionHashes := make([][32]byte, 2)
+	challengeHashes := make([][32]byte, 2)
 	for index, fixture := range fixtures {
 		sessionHashes[index] = sha256.Sum256([]byte(marker + " session " + fixture.slug))
+		challengeHashes[index] = sha256.Sum256([]byte(marker + " challenge " + fixture.slug))
 		if _, err := db.Exec(ctx, `INSERT INTO auth_sessions (id,user_id,token_hash,expires_at,mfa_level,tenant_id) VALUES (gen_random_uuid(),$1,$2,now()+INTERVAL '1 hour','totp',$3)`, fixture.userID, sessionHashes[index][:], fixture.id); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.Exec(ctx, `INSERT INTO auth_login_challenges (id,user_id,token_hash,expires_at,selected_tenant_id) VALUES (gen_random_uuid(),$1,$2,now()+INTERVAL '10 minutes',$3)`, fixture.userID, challengeHashes[index][:], fixture.id); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -121,6 +126,9 @@ func TestTenantLifecycleExportAndCloseIsolationDB(t *testing.T) {
 			if fixture.id != "" {
 				if _, err := db.Exec(context.Background(), `DELETE FROM auth_sessions WHERE tenant_id=$1`, fixture.id); err != nil {
 					t.Errorf("clean up tenant sessions: %v", err)
+				}
+				if _, err := db.Exec(context.Background(), `DELETE FROM auth_login_challenges WHERE selected_tenant_id=$1`, fixture.id); err != nil {
+					t.Errorf("clean up tenant login challenges: %v", err)
 				}
 			}
 		}
@@ -180,6 +188,13 @@ func TestTenantLifecycleExportAndCloseIsolationDB(t *testing.T) {
 		}
 		if revoked != (index == 0) {
 			t.Errorf("tenant %s session revoked=%v; want %v", fixture.slug, revoked, index == 0)
+		}
+		var challengeConsumed bool
+		if err := db.QueryRow(ctx, `SELECT consumed_at IS NOT NULL FROM auth_login_challenges WHERE token_hash=$1`, challengeHashes[index][:]).Scan(&challengeConsumed); err != nil {
+			t.Fatal(err)
+		}
+		if challengeConsumed != (index == 0) {
+			t.Errorf("tenant %s pending login challenge consumed=%v; want %v", fixture.slug, challengeConsumed, index == 0)
 		}
 	}
 	for table, want := range foreignCounts {
