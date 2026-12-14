@@ -44,20 +44,20 @@ Returns can be partial or complete. Only items approved for resale return to sto
 
 ## Tests and limits
 
-The local Docker Go checks and vet passed, and Angular passed 100 unit tests. The final Playwright run had 79 passes and one real-API product flow skipped because credentials were not configured. An intermittent till-terminal locator failure did not recur across 20 focused runs or the final full suite. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation. CockroachDB integration tests cover concurrent stock receipts and sales, tenant isolation, CSV reports and imports, public catalog images and requests, cash requests and inactive-tenant sessions.
+The last complete local validation recorded on 12 December passed Go checks and vet, 108 Angular tests, and 85 Playwright tests; one real-API product scenario was skipped because credentials were unavailable. Those figures predate the current queue and report changes. The current change adds queue filters, internal notes, a “no forecast” state and a daily request summary; full tests and backup/restore must be rerun after this work. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation.
 
-The local backup/restore proof covers all 38 public tables through migration 000033. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore and SMTP delivery remain pending. Real Brazilian NFC-e is outside this MVP.
+The last local backup/restore proof covered all 38 public tables through migration 000033. The current work adds migration 000034, so the restore proof is due again. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore and SMTP delivery remain pending. Real Brazilian NFC-e is outside this MVP.
 
 ## Current MVP plan
 
-1. Fix the pending Playwright gate: investigate the till-terminal edit failure and rerun the complete browser suite.
-2. Internal sales: complete, including server-confirmed prices, split payments, idempotency, atomic stock deduction, history and non-fiscal receipt.
-3. Returns and refunds: complete in the API and `/sales`; refund approval is administrative and capped at collected payments.
-4. Fiscal demo: complete. `/fiscal-demo` uses fictional local fixtures and a persistent notice; it has no issuance action and sends nothing to SEFAZ. Real NFC-e is outside this MVP and requires a separately approved phase.
-5. Other countries: `/sales` displays a translated notice that integrated fiscal issuance is in development; no issuance action is available.
-6. Public catalogue and restock: the no-account request form, shared database rate limit, privacy settings and internal tenant-isolated queue are implemented. Configure an approved notice and retention period per tenant before accepting requests; review proxy-aware rate-limit operation for the pilot deployment.
-7. Operations: reports, CSV import/export, invitations and password recovery are implemented; SMTP delivery requires production credentials and a sender domain.
-8. Launch gates: complete adversarial isolation coverage, manual accessibility and pilot translation reviews, local backup/restore, and privacy/support/legal review. Real Brazilian NFC-e homologation is outside this MVP.
+1. Tenant lifecycle/export (criterion 35): implement and prove that exporting, closing or deleting one tenant cannot expose or erase another tenant's data. Existing RLS coverage does not prove this operational flow.
+2. Queue and daily summary: finish validating request filters, internal notes, the “no forecast” state and daily new-request counter.
+3. Database proof: rerun CockroachDB integration tests and backup/restore through migration 000034.
+4. Production setup: configure infrastructure, domain, SMTP, persistent storage and secret recovery.
+5. Production operations: configure external backups, RPO/RTO, probes and alerts; verify restoration in the selected environment.
+6. Human review: manual keyboard and screen-reader review, plus native review of the pilot language.
+7. Legal and operational approval: approve terms and privacy notices, and obtain controller acceptance of the data-subject process.
+8. Fiscal demo: complete and fictional. It sends nothing to SEFAZ. Real NFC-e remains outside this MVP and must be scoped separately.
 
 [Official EU language list](https://european-union.europa.eu/principles-countries-history/languages_en) · [Source code](https://github.com/PuraFome/Pure-ERP) · [Main documentation in Brazilian Portuguese]({{ '/' | relative_url }})
 
