@@ -50,7 +50,7 @@ The local backup/restore proof passed for all 38 public tables through migration
 
 ## Current MVP plan
 
-1. Tenant lifecycle/export (criterion 35): implement and prove that exporting, closing or deleting one tenant cannot expose or erase another tenant's data. Existing RLS coverage does not prove this operational flow.
+1. Tenant lifecycle/export (criterion 35, partial): JSON export and logical closure (`closing`, with session revocation) passed a two-tenant CockroachDB test. Physical deletion awaits an approved retention policy; administrative backups remain full-cluster, multi-tenant snapshots.
 2. Queue and daily summary: finish validating request filters, internal notes, the “no forecast” state and daily new-request counter.
 3. Database proof: local CockroachDB integration tests and backup/restore through migration 000034 passed; production backup/restore remains pending.
 4. Production setup: configure infrastructure, domain, SMTP, persistent storage and secret recovery.
