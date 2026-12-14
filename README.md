@@ -21,6 +21,8 @@ ERP web de código aberto para pequenas lojas. Cadastre produtos, acompanhe o es
 
 Convites e recuperação de senha exigem SMTP configurado. A emissão integrada de NFC-e/SEFAZ está fora do escopo deste MVP: a tela fiscal contém apenas dados fictícios e não gera documento válido. Consulte o [estado e plano do MVP](docs/index.md) e a [evolução fiscal posterior](docs/nfce-sp-mvp.md).
 
+A interface agora oferece um link para saltar os controles globais e focar o conteúdo principal. Playwright verifica a navegação por Tab/Enter e o rótulo nos 25 locales; revisão com leitor de tela e conteúdo traduzido ainda está pendente. Confira o [plano de acessibilidade](docs/accessibility.md).
+
 ## Telas
 
 ![Tela de vendas do Pure ERP no tema claro](docs/screenshots/pt-BR/sales-light.png)

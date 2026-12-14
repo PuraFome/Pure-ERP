@@ -4,6 +4,8 @@ import { create, toJson } from '@bufbuild/protobuf';
 import { AuthenticationStep } from '../src/app/gen/stock/v1/health_pb';
 import { GetDailySummaryResponseSchema } from '../src/app/gen/stock/v1/reports_pb';
 import { mockIdentityApi, testCredentials } from './identity-api';
+import { getAccountShellMessage } from '../src/app/auth/account-shell-translations';
+import { supportedInterfaceLocales } from '../src/app/locale-translations';
 
 const authenticatedRoutes = [
   '/catalog/categories',
@@ -25,6 +27,24 @@ async function signIn(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: 'Bem-vindo ao Pure ERP' })).toBeVisible();
 }
 
+test('keyboard users can skip the global navigation to the main content', async ({ page }) => {
+  await mockIdentityApi(page, AuthenticationStep.TOTP_REQUIRED);
+
+  for (const locale of supportedInterfaceLocales) {
+    await page.goto(locale === 'pt-BR' ? '/' : `/?locale=${locale}`);
+    const skipLink = page.getByRole('link', {
+      name: getAccountShellMessage(locale, 'skipToContent'),
+      exact: true,
+    });
+    await page.keyboard.press('Tab');
+    await expect(skipLink).toBeFocused();
+    if (locale === 'pt-BR') {
+      await page.keyboard.press('Enter');
+      await expect(page.locator('#main-content')).toBeFocused();
+    }
+  }
+});
+
 async function scan(
   page: Page,
   route: string,
@@ -35,7 +55,10 @@ async function scan(
   if (viewport) await page.setViewportSize(viewport);
   if (theme === 'system-dark') await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(`${route}?locale=${locale}`);
-  await page.evaluate(mode => localStorage.setItem('pure-erp.theme', mode), theme === 'system-dark' ? 'system' : theme);
+  await page.evaluate(
+    (mode) => localStorage.setItem('pure-erp.theme', mode),
+    theme === 'system-dark' ? 'system' : theme,
+  );
   await page.reload();
   await expect(page.locator('h1').first()).toBeVisible();
   await page.waitForLoadState('networkidle');
@@ -44,10 +67,15 @@ async function scan(
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'])
     .analyze();
 
-  expect(results.violations, `${route} (${locale}, ${theme}): ${results.violations.map(item => `${item.id}: ${item.help}`).join('; ')}`).toEqual([]);
+  expect(
+    results.violations,
+    `${route} (${locale}, ${theme}): ${results.violations.map((item) => `${item.id}: ${item.help}`).join('; ')}`,
+  ).toEqual([]);
 }
 
-test('main authenticated routes pass WCAG 2.2 A/AA scans in light pt-BR and dark en-GB', async ({ page }) => {
+test('main authenticated routes pass WCAG 2.2 A/AA scans in light pt-BR and dark en-GB', async ({
+  page,
+}) => {
   test.setTimeout(180_000);
   await signIn(page);
 
@@ -59,20 +87,37 @@ test('main authenticated routes pass WCAG 2.2 A/AA scans in light pt-BR and dark
 
 test('reports pass WCAG 2.2 A/AA scans on desktop and mobile viewports', async ({ page }) => {
   await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED, ['admin']);
-  await page.route('**/api/stock.v1.ReportsService/GetDailySummary', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify(toJson(GetDailySummaryResponseSchema, create(GetDailySummaryResponseSchema, {
-      currencyCode: 'BRL', currencyScale: 2, grossMinor: 12345n, refundedMinor: 2345n, netMinor: 10000n,
-      completedSaleCount: 3n, payments: [{ method: 'pix', amountMinor: 10000n }],
-      openCashSessionCount: 1n, lowStockCount: 1n,
-      lowStockProducts: [{ productId: 'p-1', sku: 'CAF-1', name: 'Café', balance: 1n, threshold: 2n }],
-    }))),
-  }));
+  await page.route('**/api/stock.v1.ReportsService/GetDailySummary', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(
+        toJson(
+          GetDailySummaryResponseSchema,
+          create(GetDailySummaryResponseSchema, {
+            currencyCode: 'BRL',
+            currencyScale: 2,
+            grossMinor: 12345n,
+            refundedMinor: 2345n,
+            netMinor: 10000n,
+            completedSaleCount: 3n,
+            payments: [{ method: 'pix', amountMinor: 10000n }],
+            openCashSessionCount: 1n,
+            lowStockCount: 1n,
+            lowStockProducts: [
+              { productId: 'p-1', sku: 'CAF-1', name: 'Café', balance: 1n, threshold: 2n },
+            ],
+          }),
+        ),
+      ),
+    }),
+  );
   await signIn(page);
 
   await scan(page, '/reports', 'pt-BR', 'light', { width: 390, height: 844 });
-  expect(await page.locator('body').evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(await page.locator('body').evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(
+    390,
+  );
   await scan(page, '/reports', 'en-GB', 'dark', { width: 1280, height: 800 });
 });
 
@@ -84,33 +129,68 @@ test('inventory passes WCAG 2.2 A/AA with the system dark theme preference', asy
 
 test('public catalogue passes WCAG 2.2 A/AA scans in both locales and themes', async ({ page }) => {
   await mockIdentityApi(page, AuthenticationStep.AUTHENTICATED);
-  await page.route('**/api/public/catalog/loja-demo', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ slug: 'loja-demo', currency: 'BRL', products: [
-      { id: 'published-1', name: 'Café', description: 'Torra média', category: 'Bebidas', price: '18.90', available: true },
-    ] }),
-  }));
+  await page.route('**/api/public/catalog/loja-demo', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        slug: 'loja-demo',
+        currency: 'BRL',
+        products: [
+          {
+            id: 'published-1',
+            name: 'Café',
+            description: 'Torra média',
+            category: 'Bebidas',
+            price: '18.90',
+            available: true,
+          },
+        ],
+      }),
+    }),
+  );
 
-  for (const [locale, theme] of [['pt-BR', 'light'], ['en-GB', 'dark']] as const) {
+  for (const [locale, theme] of [
+    ['pt-BR', 'light'],
+    ['en-GB', 'dark'],
+  ] as const) {
     await scan(page, '/store/loja-demo', locale, theme);
   }
 });
 
-test('critical inventory, sales, and public catalogue flows reflow at the supported viewport matrix', async ({ page }) => {
+test('critical inventory, sales, and public catalogue flows reflow at the supported viewport matrix', async ({
+  page,
+}) => {
   await signIn(page);
   const publicPage = await page.context().newPage();
   await mockIdentityApi(publicPage, AuthenticationStep.AUTHENTICATED);
-  await publicPage.route('**/api/stock.v1.IdentityService/GetCurrentIdentity', route => route.fulfill({
-    status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'unauthenticated', message: 'unauthenticated' }),
-  }));
-  await publicPage.route('**/api/public/catalog/loja-demo', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ slug: 'loja-demo', currency: 'BRL', products: [
-      { id: 'published-1', name: 'Café', description: 'Torra média', category: 'Bebidas', price: '18.90', available: true },
-    ] }),
-  }));
+  await publicPage.route('**/api/stock.v1.IdentityService/GetCurrentIdentity', (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ code: 'unauthenticated', message: 'unauthenticated' }),
+    }),
+  );
+  await publicPage.route('**/api/public/catalog/loja-demo', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        slug: 'loja-demo',
+        currency: 'BRL',
+        products: [
+          {
+            id: 'published-1',
+            name: 'Café',
+            description: 'Torra média',
+            category: 'Bebidas',
+            price: '18.90',
+            available: true,
+          },
+        ],
+      }),
+    }),
+  );
 
   const viewports = [
     { width: 390, height: 844 },
@@ -128,17 +208,26 @@ test('critical inventory, sales, and public catalogue flows reflow at the suppor
     await expect(page.getByRole('heading', { name: 'Estoque' })).toBeVisible();
     await expect(page.getByTestId('select-product-1')).toBeVisible();
     await expect(page.getByTestId('record-movement')).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `inventory at ${viewport.width}px`).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      `inventory at ${viewport.width}px`,
+    ).toBe(true);
 
     await page.goto('/sales');
     await expect(page.getByRole('heading', { name: 'Vendas', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Adicionar', exact: true })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `sales at ${viewport.width}px`).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      `sales at ${viewport.width}px`,
+    ).toBe(true);
 
     await publicPage.goto('/store/loja-demo');
     await expect(publicPage.getByRole('heading', { name: 'Catálogo' })).toBeVisible();
     await expect(publicPage.getByRole('heading', { name: 'Café' })).toBeVisible();
-    expect(await publicPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `public catalogue at ${viewport.width}px`).toBe(true);
+    expect(
+      await publicPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      `public catalogue at ${viewport.width}px`,
+    ).toBe(true);
   }
   await publicPage.close();
 });

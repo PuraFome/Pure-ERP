@@ -44,7 +44,7 @@ Returns can be partial or complete. Only items approved for resale return to sto
 
 ## Tests and limits
 
-On 14 December, Docker validation passed the full Go suite against CockroachDB with no skips, `go vet`, 113 Angular tests, and 96 Playwright tests; one real-API scenario was skipped because credentials were unavailable. Firefox and WebKit passed all six smoke scenarios. GitHub Actions [run 115](https://github.com/PuraFome/Pure-ERP/actions/runs/49269362739) passed both `integration` and `foundation` on commit `5678892`, including the runtime-role privilege audit. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation.
+On 14 December, Docker validation passed the full Go suite against CockroachDB with no skips, `go vet`, 113 Angular tests, and 97 Playwright tests; one real-API scenario was skipped because credentials were unavailable. The keyboard skip link is checked with Tab and Enter in all 25 locales. Firefox and WebKit passed all six smoke scenarios. GitHub Actions [run 115](https://github.com/PuraFome/Pure-ERP/actions/runs/49269362739) passed both `integration` and `foundation` on commit `5678892`, including the runtime-role privilege audit. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation.
 
 The local backup/restore proof passed for all 38 public tables through migration 000034. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore and SMTP delivery remain pending. Real Brazilian NFC-e is outside this MVP.
 

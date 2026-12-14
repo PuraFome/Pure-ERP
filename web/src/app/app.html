@@ -1,4 +1,5 @@
 <div class="app-shell">
+  <a class="skip-link" href="#main-content">{{ accountMessage('skipToContent') }}</a>
   <header class="topbar">
     <a class="brand" href="/">
       <span class="brand-mark" aria-hidden="true">PF</span>
@@ -7,11 +8,21 @@
 
     <div class="topbar-actions">
       <div class="api-status" aria-live="polite" aria-label="Status da API" i18n-aria-label>
-        <span class="api-dot" [class.connected]="apiStatus() === 'connected'" [class.offline]="apiStatus() === 'offline'"></span>
+        <span
+          class="api-dot"
+          [class.connected]="apiStatus() === 'connected'"
+          [class.offline]="apiStatus() === 'offline'"
+        ></span>
         @switch (apiStatus()) {
-          @case ('connected') { <span i18n>API conectada</span> }
-          @case ('offline') { <span i18n>API indisponível</span> }
-          @default { <span i18n>Conectando à API</span> }
+          @case ('connected') {
+            <span i18n>API conectada</span>
+          }
+          @case ('offline') {
+            <span i18n>API indisponível</span>
+          }
+          @default {
+            <span i18n>Conectando à API</span>
+          }
         }
       </div>
 
@@ -27,13 +38,21 @@
           <a class="catalog-link" routerLink="/fiscal-demo">{{ fiscalDemoNavLabel() }}</a>
           <a class="catalog-link" routerLink="/cash">{{ cashSessionNavLabel() }}</a>
         }
-        @if (identity()?.roleCodes?.includes('admin') || identity()?.roleCodes?.includes('stock') || identity()?.roleCodes?.includes('sales')) {
+        @if (
+          identity()?.roleCodes?.includes('admin') ||
+          identity()?.roleCodes?.includes('stock') ||
+          identity()?.roleCodes?.includes('sales')
+        ) {
           <a class="catalog-link" routerLink="/reports">{{ reportsNavLabel() }}</a>
         }
         @if (identity()?.roleCodes?.includes('admin')) {
           <a class="catalog-link" routerLink="/settings/access">{{ accessNavLabel() }}</a>
-          <a class="catalog-link" routerLink="/settings/cash-registers">{{ cashRegisterNavLabel() }}</a>
-          <a class="catalog-link" routerLink="/settings/fiscal-profile">{{ fiscalProfileNavLabel() }}</a>
+          <a class="catalog-link" routerLink="/settings/cash-registers">{{
+            cashRegisterNavLabel()
+          }}</a>
+          <a class="catalog-link" routerLink="/settings/fiscal-profile">{{
+            fiscalProfileNavLabel()
+          }}</a>
           <a class="catalog-link" routerLink="/settings/privacy">{{ privacyNavLabel() }}</a>
         }
       }
@@ -58,7 +77,7 @@
     </div>
   </header>
 
-  <main class="content">
+  <main class="content" id="main-content" tabindex="-1">
     @if (authView() === 'loading') {
       <section class="auth-card" aria-live="polite"><p i18n>Carregando sua sessão…</p></section>
     } @else if (authView() === 'login') {
@@ -72,16 +91,34 @@
           <h2 i18n>Entrar</h2>
           <mat-form-field appearance="outline">
             <mat-label i18n>E-mail</mat-label>
-            <input matInput type="email" name="email" autocomplete="username" required [(ngModel)]="emailValue">
+            <input
+              matInput
+              type="email"
+              name="email"
+              autocomplete="username"
+              required
+              [(ngModel)]="emailValue"
+            />
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label i18n>Senha</mat-label>
-            <input matInput type="password" name="password" autocomplete="current-password" required [(ngModel)]="passwordValue">
+            <input
+              matInput
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              required
+              [(ngModel)]="passwordValue"
+            />
           </mat-form-field>
-          @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+          @if (errorMessage()) {
+            <p class="form-error" role="alert">{{ errorMessage() }}</p>
+          }
           <button mat-flat-button type="submit" [disabled]="busy()" i18n>Continuar</button>
           <p class="form-hint" i18n>O acesso é criado pela equipe administradora da loja.</p>
-          <a class="form-hint" routerLink="/reset-password">{{ accountMessage('forgotPassword') }}</a>
+          <a class="form-hint" routerLink="/reset-password">{{
+            accountMessage('forgotPassword')
+          }}</a>
         </form>
       </section>
     } @else if (authView() === 'tenants') {
@@ -91,12 +128,19 @@
         <p class="intro" i18n>Seu acesso será confirmado novamente para a loja selecionada.</p>
         <div class="choice-list">
           @for (choice of tenantChoices(); track choice.tenantId) {
-            <button mat-stroked-button type="button" [disabled]="busy()" (click)="selectTenant(choice.tenantId)">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="busy()"
+              (click)="selectTenant(choice.tenantId)"
+            >
               {{ choice.slug }}
             </button>
           }
         </div>
-        @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+        @if (errorMessage()) {
+          <p class="form-error" role="alert">{{ errorMessage() }}</p>
+        }
         <button mat-button type="button" (click)="backToLogin()" i18n>Voltar</button>
       </section>
     } @else if (authView() === 'totp' || authView() === 'totpSetup') {
@@ -104,7 +148,9 @@
         <p class="eyebrow" i18n>Proteção da conta</p>
         <h1 id="mfa-title" i18n>Verificação em duas etapas</h1>
         @if (authView() === 'totpSetup') {
-          <p class="intro" i18n>Adicione esta chave em um aplicativo autenticador e depois informe o código gerado.</p>
+          <p class="intro" i18n>
+            Adicione esta chave em um aplicativo autenticador e depois informe o código gerado.
+          </p>
           <code class="totp-secret">{{ totpSecret() }}</code>
         } @else {
           <p class="intro" i18n>Informe o código atual do aplicativo autenticador.</p>
@@ -112,9 +158,20 @@
         <form (ngSubmit)="completeTOTP()">
           <mat-form-field appearance="outline">
             <mat-label i18n>Código de seis dígitos</mat-label>
-            <input matInput inputmode="numeric" autocomplete="one-time-code" name="totp" maxlength="6" pattern="[0-9]{6}" required [(ngModel)]="totpCode">
+            <input
+              matInput
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              name="totp"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              required
+              [(ngModel)]="totpCode"
+            />
           </mat-form-field>
-          @if (errorMessage()) { <p class="form-error" role="alert">{{ errorMessage() }}</p> }
+          @if (errorMessage()) {
+            <p class="form-error" role="alert">{{ errorMessage() }}</p>
+          }
           <button mat-flat-button type="submit" [disabled]="busy()" i18n>Verificar código</button>
         </form>
       </section>
@@ -126,25 +183,51 @@
           <p role="status">{{ termsMessage('loading') }}</p>
         } @else if (termsLoadError()) {
           <p class="form-error" role="alert">{{ termsMessage('loadError') }}</p>
-          <button mat-stroked-button type="button" (click)="retryTermsLoad()">{{ termsMessage('retry') }}</button>
+          <button mat-stroked-button type="button" (click)="retryTermsLoad()">
+            {{ termsMessage('retry') }}
+          </button>
         } @else if (!termsDocument()) {
           <p class="form-error" role="alert">{{ termsMessage('unavailableLocale') }}</p>
         } @else {
           <dl class="terms-metadata">
-            <div><dt>{{ termsMessage('version') }}</dt><dd>{{ termsDocument()?.version }}</dd></div>
-            <div><dt>{{ termsMessage('locale') }}</dt><dd>{{ termsDocument()?.locale }}</dd></div>
-            <div><dt>{{ termsMessage('documentHash') }}</dt><dd>{{ termsDocument()?.sha256 }}</dd></div>
+            <div>
+              <dt>{{ termsMessage('version') }}</dt>
+              <dd>{{ termsDocument()?.version }}</dd>
+            </div>
+            <div>
+              <dt>{{ termsMessage('locale') }}</dt>
+              <dd>{{ termsDocument()?.locale }}</dd>
+            </div>
+            <div>
+              <dt>{{ termsMessage('documentHash') }}</dt>
+              <dd>{{ termsDocument()?.sha256 }}</dd>
+            </div>
           </dl>
-          <article class="terms-document" tabindex="0" [attr.aria-label]="termsMessage('reviewDocument')">
+          <article
+            class="terms-document"
+            tabindex="0"
+            [attr.aria-label]="termsMessage('reviewDocument')"
+          >
             <h2>{{ termsMessage('reviewDocument') }}</h2>
             <pre>{{ termsDocument()?.content }}</pre>
           </article>
           <label class="terms-confirmation">
-            <input type="checkbox" [checked]="termsConfirmed()" (change)="termsConfirmed.set($any($event.target).checked)">
+            <input
+              type="checkbox"
+              [checked]="termsConfirmed()"
+              (change)="termsConfirmed.set($any($event.target).checked)"
+            />
             <span>{{ termsMessage('acceptConfirmation') }}</span>
           </label>
-          @if (errorMessage()) { <p class="form-error" role="alert">{{ termsMessage('acceptError') }}</p> }
-          <button mat-flat-button type="button" [disabled]="busy() || !termsConfirmed()" (click)="acceptTerms()">
+          @if (errorMessage()) {
+            <p class="form-error" role="alert">{{ termsMessage('acceptError') }}</p>
+          }
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="busy() || !termsConfirmed()"
+            (click)="acceptTerms()"
+          >
             {{ busy() ? termsMessage('accepting') : termsMessage('acceptButton') }}
           </button>
         }

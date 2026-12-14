@@ -40,19 +40,26 @@ import {
 
 type ThemeMode = 'system' | 'light' | 'dark';
 type ApiStatus = 'checking' | 'connected' | 'offline';
-type AuthView = 'loading' | 'login' | 'tenants' | 'totp' | 'totpSetup' | 'terms' | 'authenticated' | 'public';
+type AuthView =
+  'loading' | 'login' | 'tenants' | 'totp' | 'totpSetup' | 'terms' | 'authenticated' | 'public';
 
 export const API_TRANSPORT = createConnectTransport({ baseUrl: '/api', fetch: csrfFetch });
 
-export const HEALTH_CLIENT = new InjectionToken<Pick<Client<typeof HealthService>, 'check'>>('HEALTH_CLIENT', {
-  providedIn: 'root',
-  factory: () => createClient(HealthService, API_TRANSPORT),
-});
+export const HEALTH_CLIENT = new InjectionToken<Pick<Client<typeof HealthService>, 'check'>>(
+  'HEALTH_CLIENT',
+  {
+    providedIn: 'root',
+    factory: () => createClient(HealthService, API_TRANSPORT),
+  },
+);
 
-export const IDENTITY_CLIENT = new InjectionToken<Client<typeof IdentityService>>('IDENTITY_CLIENT', {
-  providedIn: 'root',
-  factory: () => createClient(IdentityService, API_TRANSPORT),
-});
+export const IDENTITY_CLIENT = new InjectionToken<Client<typeof IdentityService>>(
+  'IDENTITY_CLIENT',
+  {
+    providedIn: 'root',
+    factory: () => createClient(IdentityService, API_TRANSPORT),
+  },
+);
 
 const localeOptions = interfaceLocaleOptions();
 
@@ -64,14 +71,24 @@ async function csrfFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
     const token = document.cookie
       .split('; ')
       .find((cookie) => cookie.startsWith('__Host-pure-erp-csrf='))
-      ?.split('=').slice(1).join('=');
+      ?.split('=')
+      .slice(1)
+      .join('=');
     if (token) headers.set('X-CSRF-Token', decodeURIComponent(token));
   }
   return fetch(input, { ...init, headers, credentials: 'same-origin' });
 }
 
 @Component({
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, RouterLink, RouterOutlet],
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    RouterLink,
+    RouterOutlet,
+  ],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -100,8 +117,9 @@ export class App {
   protected totpCode = '';
 
   constructor() {
-    this.router.events.subscribe(event => {
-      if (event instanceof NavigationEnd) this.shellRoute.set(this.isShellPath(event.urlAfterRedirects));
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd)
+        this.shellRoute.set(this.isShellPath(event.urlAfterRedirects));
     });
     this.applyTheme(this.themeMode());
     void this.checkApi();
@@ -162,15 +180,19 @@ export class App {
     return getAccountShellMessage(this.selectedLocale(), 'access');
   }
 
-  protected privacyNavLabel(): string { return getCatalogRequestAdminMessage(this.selectedLocale(), 'title'); }
+  protected privacyNavLabel(): string {
+    return getCatalogRequestAdminMessage(this.selectedLocale(), 'title');
+  }
 
   protected termsMessage(key: Parameters<typeof getTermsAcceptanceMessage>[1]): string {
     return getTermsAcceptanceMessage(this.selectedLocale(), key);
   }
 
-  protected catalogRequestsNavLabel(): string { return getCatalogRequestAdminMessage(this.selectedLocale(), 'queueTitle'); }
+  protected catalogRequestsNavLabel(): string {
+    return getCatalogRequestAdminMessage(this.selectedLocale(), 'queueTitle');
+  }
 
-  protected accountMessage(key: 'forgotPassword'): string {
+  protected accountMessage(key: 'forgotPassword' | 'skipToContent'): string {
     return getAccountShellMessage(this.selectedLocale(), key);
   }
 
@@ -180,23 +202,43 @@ export class App {
 
   private isShellPath(url: string): boolean {
     const path = url.split('?')[0];
-    return ['/catalog/categories', '/catalog/products', '/catalog/requests', '/inventory', '/settings/cash-registers', '/settings/fiscal-profile', '/settings/privacy', '/settings/privacy/rights', '/settings/access', '/cash', '/sales', '/fiscal-demo', '/reports', '/reset-password'].includes(path)
-      || path.startsWith('/invite/');
+    return (
+      [
+        '/catalog/categories',
+        '/catalog/products',
+        '/catalog/requests',
+        '/inventory',
+        '/settings/cash-registers',
+        '/settings/fiscal-profile',
+        '/settings/privacy',
+        '/settings/privacy/rights',
+        '/settings/access',
+        '/cash',
+        '/sales',
+        '/fiscal-demo',
+        '/reports',
+        '/reset-password',
+      ].includes(path) || path.startsWith('/invite/')
+    );
   }
 
   protected async login(): Promise<void> {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      const response = await this.identityClient.login(create(LoginRequestSchema, {
-        email: this.emailValue,
-        password: this.passwordValue,
-      }));
+      const response = await this.identityClient.login(
+        create(LoginRequestSchema, {
+          email: this.emailValue,
+          password: this.passwordValue,
+        }),
+      );
       this.passwordValue = '';
       this.tenantChoices.set(response.tenantChoices);
       this.authView.set('tenants');
     } catch {
-      this.errorMessage.set('Não foi possível entrar. Confira e-mail e senha ou aguarde antes de tentar novamente.');
+      this.errorMessage.set(
+        'Não foi possível entrar. Confira e-mail e senha ou aguarde antes de tentar novamente.',
+      );
     } finally {
       this.busy.set(false);
     }
@@ -206,7 +248,9 @@ export class App {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      const response = await this.identityClient.selectTenant(create(SelectTenantRequestSchema, { tenantId }));
+      const response = await this.identityClient.selectTenant(
+        create(SelectTenantRequestSchema, { tenantId }),
+      );
       if (response.nextStep === AuthenticationStep.TOTP_REQUIRED) {
         this.authView.set('totp');
       } else if (response.nextStep === AuthenticationStep.TOTP_SETUP_REQUIRED) {
@@ -216,7 +260,9 @@ export class App {
         await this.restoreIdentity();
       }
     } catch {
-      this.errorMessage.set('Não foi possível selecionar esta loja. Entre novamente e tente outra vez.');
+      this.errorMessage.set(
+        'Não foi possível selecionar esta loja. Entre novamente e tente outra vez.',
+      );
       this.authView.set('login');
     } finally {
       this.busy.set(false);
@@ -227,12 +273,16 @@ export class App {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      await this.identityClient.completeTOTP(create(CompleteTOTPRequestSchema, { code: this.totpCode }));
+      await this.identityClient.completeTOTP(
+        create(CompleteTOTPRequestSchema, { code: this.totpCode }),
+      );
       this.totpCode = '';
       this.totpSecret.set('');
       await this.restoreIdentity();
     } catch {
-      this.errorMessage.set('Código inválido ou expirado. Confira o relógio do dispositivo autenticador e tente novamente.');
+      this.errorMessage.set(
+        'Código inválido ou expirado. Confira o relógio do dispositivo autenticador e tente novamente.',
+      );
     } finally {
       this.busy.set(false);
     }
@@ -255,11 +305,13 @@ export class App {
     this.busy.set(true);
     this.errorMessage.set('');
     try {
-      const response = await this.identityClient.acceptTermsDocument(create(AcceptTermsDocumentRequestSchema, {
-        version: document.version,
-        locale: document.locale,
-        sha256: document.sha256,
-      }));
+      const response = await this.identityClient.acceptTermsDocument(
+        create(AcceptTermsDocumentRequestSchema, {
+          version: document.version,
+          locale: document.locale,
+          sha256: document.sha256,
+        }),
+      );
       if (!response.accepted) throw new Error('terms acceptance not recorded');
       this.termsDocument.set(null);
       this.termsConfirmed.set(false);
@@ -276,7 +328,9 @@ export class App {
     this.termsLoadError.set(false);
     this.termsLoading.set(true);
     try {
-      const document = await this.identityClient.getCurrentTermsDocument(create(GetCurrentTermsDocumentRequestSchema, { locale }));
+      const document = await this.identityClient.getCurrentTermsDocument(
+        create(GetCurrentTermsDocumentRequestSchema, { locale }),
+      );
       this.termsDocument.set(document);
     } catch {
       this.termsLoadError.set(true);
@@ -294,13 +348,18 @@ export class App {
 
   private async restoreIdentity(): Promise<void> {
     try {
-      const response = await this.identityClient.getCurrentIdentity(create(GetCurrentIdentityRequestSchema));
+      const response = await this.identityClient.getCurrentIdentity(
+        create(GetCurrentIdentityRequestSchema),
+      );
       this.identity.set(response);
       this.termsDocument.set(null);
       this.termsConfirmed.set(false);
       this.termsLoadError.set(false);
       this.termsLoading.set(false);
-      if (response.activeTermsVersion && response.acceptedTermsVersion !== response.activeTermsVersion) {
+      if (
+        response.activeTermsVersion &&
+        response.acceptedTermsVersion !== response.activeTermsVersion
+      ) {
         this.authView.set('terms');
         await this.retryTermsLoad();
         return;
@@ -312,7 +371,13 @@ export class App {
         this.termsLoadError.set(true);
       } else {
         this.identity.set(null);
-        this.authView.set(/^\/store\/[a-z0-9-]+$/.test(window.location.pathname) || /^\/invite\/[0-9a-f-]+$/i.test(window.location.pathname) || window.location.pathname === '/reset-password' ? 'public' : 'login');
+        this.authView.set(
+          /^\/store\/[a-z0-9-]+$/.test(window.location.pathname) ||
+            /^\/invite\/[0-9a-f-]+$/i.test(window.location.pathname) ||
+            window.location.pathname === '/reset-password'
+            ? 'public'
+            : 'login',
+        );
       }
     }
   }
@@ -323,10 +388,13 @@ export class App {
   }
 
   private readLocale(): string {
-    const requested = new URLSearchParams(window.location.search).get('locale')
-      ?? window.localStorage.getItem('pure-erp.locale')
-      ?? 'pt-BR';
-    return (supportedInterfaceLocales as readonly string[]).includes(requested) ? requested : 'pt-BR';
+    const requested =
+      new URLSearchParams(window.location.search).get('locale') ??
+      window.localStorage.getItem('pure-erp.locale') ??
+      'pt-BR';
+    return (supportedInterfaceLocales as readonly string[]).includes(requested)
+      ? requested
+      : 'pt-BR';
   }
 
   private applyTheme(mode: ThemeMode): void {
