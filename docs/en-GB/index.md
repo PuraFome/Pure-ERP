@@ -44,15 +44,15 @@ Returns can be partial or complete. Only items approved for resale return to sto
 
 ## Tests and limits
 
-The last complete local validation recorded on 12 December passed Go checks and vet, 108 Angular tests, and 85 Playwright tests; one real-API product scenario was skipped because credentials were unavailable. Those figures predate the current queue and report changes. The current change adds queue filters, internal notes, a “no forecast” state and a daily request summary; full tests and backup/restore must be rerun after this work. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation.
+Local validation on 14 December passed Go tests with CockroachDB and `go vet`, 113 Angular tests, and 90 Chromium Playwright tests; one real-API product scenario was skipped because credentials were unavailable. Firefox and WebKit passed all six browser smoke scenarios. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation.
 
-The last local backup/restore proof covered all 38 public tables through migration 000033. The current work adds migration 000034, so the restore proof is due again. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore and SMTP delivery remain pending. Real Brazilian NFC-e is outside this MVP.
+The local backup/restore proof passed for all 38 public tables through migration 000034. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore and SMTP delivery remain pending. Real Brazilian NFC-e is outside this MVP.
 
 ## Current MVP plan
 
 1. Tenant lifecycle/export (criterion 35): implement and prove that exporting, closing or deleting one tenant cannot expose or erase another tenant's data. Existing RLS coverage does not prove this operational flow.
 2. Queue and daily summary: finish validating request filters, internal notes, the “no forecast” state and daily new-request counter.
-3. Database proof: rerun CockroachDB integration tests and backup/restore through migration 000034.
+3. Database proof: local CockroachDB integration tests and backup/restore through migration 000034 passed; production backup/restore remains pending.
 4. Production setup: configure infrastructure, domain, SMTP, persistent storage and secret recovery.
 5. Production operations: configure external backups, RPO/RTO, probes and alerts; verify restoration in the selected environment.
 6. Human review: manual keyboard and screen-reader review, plus native review of the pilot language.
