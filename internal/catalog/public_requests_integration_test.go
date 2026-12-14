@@ -511,18 +511,7 @@ func fixtureProductPtr(id, primary string, a, b *string) *string {
 }
 
 func withMigratorTenant(ctx context.Context, pool *pgxpool.Pool, id string, fn func(pgx.Tx) error) error {
-	tx, err := pool.BeginTx(ctx, pgx.TxOptions{})
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback(ctx)
-	if _, err := tx.Exec(ctx, "SET LOCAL application_name = 'estoque."+id+"'"); err != nil {
-		return err
-	}
-	if err := fn(tx); err != nil {
-		return err
-	}
-	return tx.Commit(ctx)
+	return tenant.Wrap(pool).WithTenant(ctx, tenant.ID(id), fn)
 }
 
 func cleanupCatalogRequestFixtures(t *testing.T, pool *pgxpool.Pool, ctx context.Context, tenants, users []string) {
