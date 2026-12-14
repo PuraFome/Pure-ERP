@@ -8,7 +8,7 @@ lang: pt-BR
 
 ## Escopo do MVP
 
-As operações de exportação e encerramento são administrativas e devem ser executadas por operador autorizado, fora da interface da loja. `cmd/tenant-lifecycle` gera um arquivo JSON com os dados vinculados ao ID do tenant selecionado. As linhas são consultadas por tabelas públicas com coluna `tenant_id`, sempre filtradas pelo ID escolhido; hashes de senha, tokens, chaves de idempotência, sessões e projeções de autenticação não são exportados. O teste CockroachDB com dois tenants passou e confirma que a exportação de um não contém os registros do outro. A exportação não substitui o backup do banco.
+As operações de exportação e encerramento são administrativas e devem ser executadas por operador autorizado, fora da interface da loja. `cmd/tenant-lifecycle` gera um arquivo JSON com os dados vinculados ao ID do tenant selecionado. A ferramenta usa uma lista explícita das tabelas tenant-scoped e filtra cada consulta pelo ID escolhido; tabelas novas precisam ser classificadas e adicionadas ao inventário. Hashes de senha, tokens, chaves de idempotência, token interno de lease fiscal, sessões e projeções de autenticação não são exportados. O teste CockroachDB com dois tenants valida linhas reais, redaction dos campos internos e ausência de registros da outra loja. A exportação não substitui o backup do banco.
 
 Com `MIGRATOR_DATABASE_URL` apontando para o banco correto, gere a exportação e confira o arquivo antes de encerrar a loja:
 
@@ -19,7 +19,7 @@ go run ./cmd/tenant-lifecycle --action close --tenant-id <uuid>
 
 A exportação remove hashes de senha, tokens, chaves de idempotência e sessões ativas. O arquivo de destino deve ser armazenado e entregue por canal protegido, conforme a solicitação aprovada.
 
-O encerramento muda o estado do tenant para `closing`, grava auditoria e revoga as sessões associadas. O autenticador já rejeita e invalida sessões de tenants que não estejam ativos. O encerramento não apaga registros, não afeta outras lojas e pode ser verificado antes de qualquer política de descarte. O mesmo teste confirma que a segunda loja continua ativa, mantém suas linhas e mantém sua sessão válida.
+O encerramento muda o estado do tenant para `closing`, grava auditoria e revoga as sessões associadas. A conclusão do login também bloqueia a linha do tenant e confirma que ela continua ativa antes de inserir uma sessão, evitando que um login iniciado antes do fechamento crie uma sessão depois dele. O encerramento não apaga registros, não afeta outras lojas e pode ser verificado antes de qualquer política de descarte. O teste confirma que a segunda loja continua ativa, mantém suas linhas e mantém sua sessão válida.
 
 ## Exclusão e backups
 
