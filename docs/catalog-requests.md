@@ -31,7 +31,7 @@ O envio público será `POST /public/catalog/{slug}/requests`, ao lado da consul
 
 ## Fila interna
 
-Admin e estoque podem consultar e atualizar solicitações do próprio tenant; vendas não recebe acesso por esse fluxo. A fila permite filtrar por estado, produto e intervalo de datas de recebimento (início inclusivo, fim exclusivo), além de paginação. Cada pedido começa como `new`, pode passar para `in_progress` e termina como `closed`, `no_forecast` (“sem previsão”) ou `canceled`. A equipe pode guardar uma nota interna de atendimento; ela só é visível na fila autorizada e nunca aparece no catálogo público nem na exportação de dados do titular. As mudanças registram ator, horário e estado anterior/novo em auditoria tenant-scoped. Nenhuma transição altera saldo, catálogo, caixa ou venda.
+Admin e estoque podem consultar e atualizar solicitações do próprio tenant; vendas não recebe acesso por esse fluxo. A fila permite filtrar por estado, produto e intervalo de datas de recebimento (início inclusivo, fim exclusivo), além de paginação. No seletor de datas, os dois dias informados são inclusivos; o dia final é convertido para o início do dia seguinte, e um único dia pode ser consultado informando a mesma data inicial e final. Cada pedido começa como `new`, pode passar para `in_progress` e termina como `closed`, `no_forecast` (“sem previsão”) ou `canceled`. A equipe pode guardar uma nota interna de atendimento; ela só é visível na fila autorizada e nunca aparece no catálogo público nem na exportação de dados do titular. As mudanças registram ator, horário e estado anterior/novo em auditoria tenant-scoped. Nenhuma transição altera saldo, catálogo, caixa ou venda.
 
 ## Abuso, isolamento e retenção
 
