@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -13,6 +14,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+var tenantExportSensitiveColumn = regexp.MustCompile(`(?i)(password|token|secret|credential|idempotency|fingerprint|lease|hash|(^|_)key($|_))`)
 
 func TestTenantExportInventoryCoversTenantScopedTables(t *testing.T) {
 	included := make(map[string]struct{}, len(tenantExportTables))
@@ -27,6 +30,54 @@ func TestTenantExportInventoryCoversTenantScopedTables(t *testing.T) {
 			t.Errorf("tenant table %s is neither exported nor explicitly excluded", table)
 		}
 	}
+}
+
+func TestTenantExportSensitiveColumnsAreRedactedDB(t *testing.T) {
+	migratorURL := os.Getenv("MIGRATOR_DATABASE_URL")
+	if migratorURL == "" {
+		t.Skip("MIGRATOR_DATABASE_URL required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	config, err := pgxpool.ParseConfig(migratorURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	db, err := pgxpool.NewWithConfig(ctx, config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(db.Close)
+	for _, table := range tenantExportTables {
+		rows, err := db.Query(ctx, `SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name=$1 ORDER BY ordinal_position`, table)
+		if err != nil {
+			t.Fatalf("read columns for %s: %v", table, err)
+		}
+		for rows.Next() {
+			var column string
+			if err := rows.Scan(&column); err != nil {
+				rows.Close()
+				t.Fatalf("scan columns for %s: %v", table, err)
+			}
+			if tenantExportSensitiveColumn.MatchString(column) && !containsString(exportExcludedFields[table], column) {
+				t.Errorf("sensitive export field %s.%s is not explicitly redacted", table, column)
+			}
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			t.Fatalf("iterate columns for %s: %v", table, err)
+		}
+		rows.Close()
+	}
+}
+
+func containsString(values []string, want string) bool {
+	for _, value := range values {
+		if strings.EqualFold(value, want) {
+			return true
+		}
+	}
+	return false
 }
 
 func TestTenantLifecycleExportAndCloseIsolationDB(t *testing.T) {
@@ -103,7 +154,7 @@ func TestTenantLifecycleExportAndCloseIsolationDB(t *testing.T) {
 	if len(products) != 1 || products[0] == nil || products[0]["sku"] != fixtures[0].slug || products[0]["name"] != fixtures[0].slug {
 		t.Fatalf("tenant export products=%v; want tenant A's actual product row", products)
 	}
-	for _, secret := range []string{"password_hash", "token_hash", "secret_encrypted", "idempotency_key", "fiscal_lease_token", "auth_sessions", "auth_user_tenant_index"} {
+	for _, secret := range []string{"password_hash", "token_hash", "secret_encrypted", "idempotency_key", "fiscal_lease_token", "fiscal_lease_until", "auth_sessions", "auth_user_tenant_index"} {
 		if strings.Contains(string(export), secret) {
 			t.Errorf("tenant export includes excluded credential field or table %q", secret)
 		}

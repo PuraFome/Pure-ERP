@@ -38,7 +38,7 @@ var exportExcludedFields = map[string][]string{
 	"cash_sessions":          {"idempotency_key"},
 	"cash_movements":         {"idempotency_key"},
 	"cash_movement_requests": {"idempotency_key", "decision_key"},
-	"sales":                  {"idempotency_key", "request_fingerprint", "fiscal_lease_token"},
+	"sales":                  {"idempotency_key", "request_fingerprint", "fiscal_lease_token", "fiscal_lease_until"},
 	"sale_returns":           {"idempotency_key", "request_fingerprint"},
 	"sale_fiscal_events":     {"idempotency_key", "request_fingerprint"},
 	"catalog_csv_imports":    {"idempotency_key", "request_fingerprint"},
