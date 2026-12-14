@@ -219,7 +219,7 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	start := timestamppb.New(time.Now().Add(-time.Hour))
 	end := timestamppb.New(time.Now().Add(time.Hour))
 	filtered := connect.NewRequest(&stockv1.ListCatalogRequestsRequest{
-		Status: stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_NEW,
+		Status:       stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_NEW,
 		ProductQuery: "indisponível", CreatedAtStart: start, CreatedAtEnd: end,
 	})
 	filtered.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["stock"])
