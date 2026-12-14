@@ -359,6 +359,11 @@ func TestSaleCompleteDB(t *testing.T) {
 	if err != nil || listing.Msg.TotalCount != 1 || len(listing.Msg.Sales) != 1 || listing.Msg.Sales[0].TotalRefundedMinor != 1050 || len(listing.Msg.Sales[0].Returns) != 1 {
 		t.Fatalf("sales listing=%#v err=%v", listing, err)
 	}
+	foreignAPI := &SaleService{identity: staticSalesAuthenticator{principal: foreignPrincipal}, db: db}
+	foreignListing, err := foreignAPI.ListSales(ctx, connect.NewRequest(&stockv1.ListSalesRequest{}))
+	if err != nil || foreignListing.Msg.TotalCount != 0 || len(foreignListing.Msg.Sales) != 0 {
+		t.Fatalf("foreign tenant sales listing=%#v err=%v; want no visible sales", foreignListing, err)
+	}
 
 	var raceProductID string
 	if err := migrator.QueryRow(ctx, `INSERT INTO products (tenant_id,id,sku,name,content_locale,sale_price) VALUES ($1,gen_random_uuid(),'RACE-1','Última unidade','pt-BR',1.00) RETURNING id::STRING`, tenantID).Scan(&raceProductID); err != nil {
