@@ -20,7 +20,7 @@ A suíte Playwright agora autentica e executa por Tab/Enter os fluxos críticos 
 
 ### Troca de idioma com formulário alterado
 
-O seletor de idioma deve avisar antes de recarregar a aplicação quando houver texto não salvo em um formulário. Cancelar a confirmação mantém o idioma e os dados digitados; confirmar permite a troca e o recarregamento. Esse comportamento deve ser validado por teste unitário e Playwright.
+O seletor de idioma avisa antes de recarregar a aplicação quando há texto não salvo em um formulário. O teste unitário verifica que cancelar mantém o locale e os dados; o Playwright cobre cancelamento e confirmação da troca.
 
 ## Limites
 
