@@ -14,6 +14,7 @@ import (
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
 	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -113,6 +114,26 @@ func TestSaleCompleteDB(t *testing.T) {
 	sale, replayed, err := store.Complete(ctx, principal, sessionID, key, items, prices, "BRL", payments)
 	if err != nil || replayed || sale == nil || sale.TotalMinor != 2100 || sale.FiscalStatus != "pending" || len(sale.Items) != 1 || len(sale.Payments) != 1 {
 		t.Fatalf("sale=%#v replayed=%v err=%v", sale, replayed, err)
+	}
+	foreignPrincipal := auth.Principal{UserID: sellerID, TenantID: tenant.ID(foreignTenantID), Roles: []string{"sales"}}
+	if _, _, err := store.Complete(ctx, foreignPrincipal, sessionID, "abababab-abab-4bab-8bab-abababababab", items, prices, "BRL", payments); !errors.Is(err, pgx.ErrNoRows) {
+		t.Fatalf("cross-tenant sale using foreign session returned %v, want no matching session", err)
+	}
+	var initialBalance, initialCashSales, initialLedgerCount, initialSaleCount int64
+	if err := migrator.QueryRow(ctx, `SELECT quantity FROM stock_balances WHERE tenant_id=$1 AND product_id=$2`, tenantID, productID).Scan(&initialBalance); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT cash_sales FROM cash_sessions WHERE tenant_id=$1 AND id=$2`, tenantID, sessionID).Scan(&initialCashSales); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT count(*) FROM stock_movements WHERE tenant_id=$1 AND product_id=$2 AND movement_type='sale'`, tenantID, productID).Scan(&initialLedgerCount); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `SELECT count(*) FROM sales WHERE tenant_id=$1 AND session_id=$2`, tenantID, sessionID).Scan(&initialSaleCount); err != nil {
+		t.Fatal(err)
+	}
+	if initialBalance != 3 || initialCashSales != 2100 || initialLedgerCount != 1 || initialSaleCount != 1 {
+		t.Fatalf("cross-tenant sale changed owner data: balance=%d cash sales=%d ledger=%d sales=%d", initialBalance, initialCashSales, initialLedgerCount, initialSaleCount)
 	}
 	workerStore := fiscalWorkerDB{sales: store}
 	readinessCode, err := workerStore.FiscalReadinessError(ctx, principal.TenantID, sale.Id)
