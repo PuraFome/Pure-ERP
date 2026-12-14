@@ -162,10 +162,11 @@ O escopo funcional principal do MVP está implementado: estoque, vendas e caixa,
 3. **Direitos de titulares — implementação concluída; aprovação operacional pendente:** a tela/API cobrem protocolo, verificação, busca, exportação, correção, anonimização e atendimento. O controlador ainda precisa aprovar procedimento, prazos e evidências para fechar o critério 21.
 4. **Aceite de termos — integração de locale corrigida; conteúdo legal pendente:** textos e idiomas aprovados seguem como gate jurídico separado.
 5. **Login e isolamento de tenant — validação concluída:** o teste reproduziu a falta de privilégio `UPDATE` da role `runtime` exigida pelo antigo `SELECT ... FOR UPDATE` em `tenants`. `finishLogin` agora serializa no desafio de uso único, que o encerramento também invalida. O teste comprova que seleção estrangeira é recusada sem consumir o desafio e que a loja legítima ainda pode ser selecionada; os testes focados passaram cinco vezes e a suíte completa Go e `go vet` passaram no Docker.
-6. **Produção — configuração pendente:** provisionar infraestrutura, domínio, SMTP, armazenamento persistente e recuperação de segredos.
-7. **Produção — evidência operacional pendente:** configurar backup externo, RPO/RTO, probes e alertas; restaurar no destino escolhido.
-8. **Revisão humana e aceite — pendente:** executar teclado e leitor de tela manualmente, revisar as traduções nativamente para o locale do piloto e registrar aprovação do proprietário e evidências do roteiro de aceite.
-9. **Operação fiscal — fora do MVP aprovado:** `/fiscal-demo` não transmite nem autoriza documento. Sem emissor fiscal, a venda pode permanecer pendente e bloquear o fechamento; não usar o sistema para vendas produtivas no Brasil. Homologação/emissão real exige uma fase aprovada separadamente.
+6. **Venda entre tenants — cobertura pendente:** `TestSaleCompleteDB` já cria uma segunda loja, mas ainda não tenta concluir venda usando a sessão da primeira loja no contexto da segunda. O próximo teste deve comprovar recusa e ausência de alteração no saldo, caixa e ledger; não há evidência atual de falha no serviço.
+7. **Produção — configuração pendente:** provisionar infraestrutura, domínio, SMTP, armazenamento persistente e recuperação de segredos.
+8. **Produção — evidência operacional pendente:** configurar backup externo, RPO/RTO, probes e alertas; restaurar no destino escolhido.
+9. **Revisão humana e aceite — pendente:** executar teclado e leitor de tela manualmente, revisar as traduções nativamente para o locale do piloto e registrar aprovação do proprietário e evidências do roteiro de aceite.
+10. **Operação fiscal — fora do MVP aprovado:** `/fiscal-demo` não transmite nem autoriza documento. Sem emissor fiscal, a venda pode permanecer pendente e bloquear o fechamento; não usar o sistema para vendas produtivas no Brasil. Homologação/emissão real exige uma fase aprovada separadamente.
 
 O [runbook do piloto](pilot-operations.md) documenta as etapas operacionais e os bloqueios que dependem de infraestrutura, controlador, revisor ou proprietário. Nenhum gate acima deve ser marcado como concluído sem a evidência indicada.
 
