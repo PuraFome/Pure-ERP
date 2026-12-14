@@ -19,7 +19,7 @@ go run ./cmd/tenant-lifecycle --action close --tenant-id <uuid>
 
 A exportação remove hashes de senha, tokens, chaves de idempotência e sessões ativas. O arquivo de destino deve ser armazenado e entregue por canal protegido, conforme a solicitação aprovada.
 
-O encerramento muda o estado do tenant para `closing`, grava auditoria e revoga as sessões associadas. A conclusão do login também bloqueia a linha do tenant e confirma que ela continua ativa antes de inserir uma sessão, evitando que um login iniciado antes do fechamento crie uma sessão depois dele. O encerramento não apaga registros, não afeta outras lojas e pode ser verificado antes de qualquer política de descarte. O teste confirma que a segunda loja continua ativa, mantém suas linhas e mantém sua sessão válida.
+O encerramento muda o estado do tenant para `closing`, grava auditoria, revoga as sessões associadas e invalida desafios de login ainda pendentes. A conclusão do login também bloqueia a linha do tenant e confirma que ela continua ativa antes de inserir uma sessão, evitando que um login iniciado antes do fechamento crie uma sessão depois dele. O encerramento não apaga registros, não afeta outras lojas e pode ser verificado antes de qualquer política de descarte. O teste confirma que a segunda loja continua ativa, mantém suas linhas e mantém sua sessão válida.
 
 ## Exclusão e backups
 
