@@ -44,4 +44,4 @@ O caso armazena protocolo, categoria do direito, estado, IDs de ator, timestamps
 
 ## Limites de lançamento
 
-O controlador ainda precisa aprovar procedimento externo, verificação proporcional, encaminhamento, prazos internos, atendimento fora do catálogo, retenção de outras classes e tratamento de incidentes. Este software não fornece aconselhamento jurídico. O critério de software está implementado; o gate operacional permanece aberto até a aprovação e o aceite do controlador.
+O controlador ainda precisa aprovar procedimento externo, verificação proporcional, encaminhamento, prazos internos, atendimento fora do catálogo, retenção de outras classes e tratamento de incidentes. Este software não fornece aconselhamento jurídico. A automação de dados cobre somente solicitações do catálogo; contas de equipe e registros de negócio/auditoria não têm busca, exportação, correção ou anonimização automatizadas por este fluxo. O critério 21 permanece parcial até definir o tratamento dessas classes e o aceite do controlador.
