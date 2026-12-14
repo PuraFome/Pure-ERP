@@ -42,7 +42,7 @@ As vendas são registadas numa sessão de caixa aberta. Os pagamentos podem ser 
 
 ## Testes e limitações
 
-Na validação local de 14/12/2026, a suíte Go passou no Docker com CockroachDB e sem skips; `go vet` passou. Angular teve 113 testes aprovados; Playwright teve 96 aprovados e um cenário ignorado por depender de credenciais da API real. O GitHub Actions run 113 passou nos jobs de integração e da pipeline principal no commit `93f0355`. Os testes de browser usam maioritariamente uma API simulada e não substituem validação no cluster de produção nem homologação fiscal.
+Na validação local de 14/12/2026, a suíte Go passou no Docker com CockroachDB e sem skips; `go vet` passou. Angular teve 113 testes aprovados; Playwright teve 96 aprovados e um cenário ignorado por depender de credenciais da API real. O GitHub Actions [run 115](https://github.com/PuraFome/Pure-ERP/actions/runs/49269362739) passou nos jobs de integração e da pipeline principal no commit `5678892`, incluindo a auditoria dos privilégios da role `runtime`. Os testes de browser usam maioritariamente uma API simulada e não substituem validação no cluster de produção nem homologação fiscal.
 
 As vendas concluídas actualizam o total recebido em numerário na sessão de caixa. A demonstração `/fiscal-demo` apresenta apenas dados fictícios e um aviso persistente; não transmite documentos. A emissão fiscal real está fora deste MVP. Os testes de isolamento cobrem os handlers de catálogo, stock, caixa, vendas, relatórios e perfil fiscal; a prova de backup/restauro no ambiente de produção continua pendente.
 
