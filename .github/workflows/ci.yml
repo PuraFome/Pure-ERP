@@ -53,6 +53,9 @@ jobs:
       - name: Run Go unit tests
         run: go test ./...
 
+      - name: Verify CockroachDB integration job configuration
+        run: node --test scripts/ci-integration-workflow.test.mjs
+
       - name: Build Angular development bundle
         run: npm --prefix web run build -- --configuration development
 
@@ -67,3 +70,26 @@ jobs:
 
       - name: Check protobuf compatibility
         run: npm exec --prefix web -- buf breaking --against '.git#branch=main'
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Run CockroachDB integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose up -d db
+          docker compose run --rm migrate
+          docker compose run --rm \
+            -e 'DATABASE_URL=postgres://runtime@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/certs/ca.crt&sslcert=/cockroach/certs/client.runtime.crt&sslkey=/cockroach/certs/client.runtime.key' \
+            -e 'MIGRATOR_DATABASE_URL=postgres://migrator@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/certs/ca.crt&sslcert=/cockroach/certs/client.migrator.crt&sslkey=/cockroach/certs/client.migrator.key' \
+            migrate sh -c '
+              go test -v ./... -count=1 > /tmp/go-integration.log 2>&1 || { cat /tmp/go-integration.log; exit 1; }
+              cat /tmp/go-integration.log
+              if grep -E "^--- SKIP:" /tmp/go-integration.log; then
+                echo "Integration job must not skip tests"
+                exit 1
+              fi
+            '
