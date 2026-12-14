@@ -128,6 +128,42 @@ func TestCashMovementRequestDB(t *testing.T) {
 
 	store := cashSessionDB{db: db}
 	scope := tenant.ID(tenantID)
+	adminSessionService := newCashSessionService(cashRegisterTestAuth{principal: auth.Principal{
+		UserID: adminID, TenantID: scope, Roles: []string{"admin"},
+	}}, store)
+	foreignMovementRequest := connect.NewRequest(&stockv1.RecordCashMovementRequest{
+		SessionId: foreignSessionID, Kind: stockv1.CashMovementKind_CASH_MOVEMENT_KIND_SUPPLY,
+		Amount: 500, Reason: "Cross tenant movement", IdempotencyKey: "77777777-7777-4777-8777-777777777777",
+	})
+	if response, err := adminSessionService.RecordCashMovement(ctx, foreignMovementRequest); connect.CodeOf(err) != connect.CodeNotFound || response != nil {
+		t.Fatalf("cross-tenant cash movement response=%#v err=%v; want NOT_FOUND", response, err)
+	}
+	foreignCloseRequest := connect.NewRequest(&stockv1.CloseCashSessionRequest{SessionId: foreignSessionID, CountedCash: 20000})
+	if response, err := adminSessionService.CloseCashSession(ctx, foreignCloseRequest); connect.CodeOf(err) != connect.CodeNotFound || response != nil {
+		t.Fatalf("cross-tenant cash close response=%#v err=%v; want NOT_FOUND", response, err)
+	}
+	foreignActiveRequest := connect.NewRequest(&stockv1.GetActiveCashSessionRequest{RegisterId: foreignRegisterID})
+	foreignActive, err := adminSessionService.GetActiveCashSession(ctx, foreignActiveRequest)
+	if err != nil || foreignActive.Msg.GetSession() != nil {
+		t.Fatalf("cross-tenant active-session lookup=%#v err=%v; want no visible session", foreignActive, err)
+	}
+	otherTenant := tenant.ID(foreignTenantID)
+	if err := db.WithTenant(ctx, otherTenant, func(tx pgx.Tx) error {
+		var open bool
+		var movementCount int
+		if err := tx.QueryRow(ctx, `SELECT closed_at IS NULL FROM cash_sessions WHERE tenant_id=$1 AND id=$2`, foreignTenantID, foreignSessionID).Scan(&open); err != nil {
+			return err
+		}
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM cash_movements WHERE tenant_id=$1 AND session_id=$2`, foreignTenantID, foreignSessionID).Scan(&movementCount); err != nil {
+			return err
+		}
+		if !open || movementCount != 0 {
+			return fmt.Errorf("foreign session open=%v movement count=%d; want open and empty ledger", open, movementCount)
+		}
+		return nil
+	}); err != nil {
+		t.Fatalf("verify foreign cash session unchanged after cross-tenant calls: %v", err)
+	}
 	requestKey := "11111111-1111-4111-8111-111111111111"
 	request, replayed, err := store.Request(ctx, scope, sellerID, sessionID, CashSupply, 500, "Troco adicional", requestKey)
 	if err != nil || replayed || request.Status != "pending" {
@@ -141,7 +177,6 @@ func TestCashMovementRequestDB(t *testing.T) {
 	if err != nil || len(visible) != 1 || visible[0].ID != request.ID {
 		t.Fatalf("seller list=%#v err=%v", visible, err)
 	}
-	otherTenant := tenant.ID(foreignTenantID)
 	foreignRequest, replayed, err := store.Request(ctx, otherTenant, sellerID, foreignSessionID, CashSupply, 700, "Pedido da outra loja", "66666666-6666-4666-8666-666666666666")
 	if err != nil || replayed || foreignRequest.Status != "pending" {
 		t.Fatalf("foreign request=%#v replay=%v err=%v", foreignRequest, replayed, err)

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -54,30 +55,18 @@ func TestPublicCatalogDB(t *testing.T) {
 			if fixtureTenantID == "" {
 				continue
 			}
-			tx, err := migrator.Begin(cleanupCtx)
-			if err != nil {
-				t.Errorf("begin cleanup: %v", err)
-				return
-			}
-			if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+fixtureTenantID+"'"); err != nil {
-				_ = tx.Rollback(cleanupCtx)
-				t.Errorf("set cleanup tenant: %v", err)
-				return
-			}
-			for _, table := range []string{"stock_balances", "products", "categories", "stock_locations", "company_settings"} {
-				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", fixtureTenantID); err != nil {
-					_ = tx.Rollback(cleanupCtx)
-					t.Errorf("cleanup %s: %v", table, err)
-					return
+			if err := tenant.Wrap(migrator).WithTenant(cleanupCtx, tenant.ID(fixtureTenantID), func(tx pgx.Tx) error {
+				for _, table := range []string{"stock_balances", "products", "categories", "stock_locations", "company_settings"} {
+					if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", fixtureTenantID); err != nil {
+						return fmt.Errorf("cleanup %s: %w", table, err)
+					}
 				}
-			}
-			if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, fixtureTenantID); err != nil {
-				_ = tx.Rollback(cleanupCtx)
-				t.Errorf("cleanup tenant: %v", err)
-				return
-			}
-			if err := tx.Commit(cleanupCtx); err != nil {
-				t.Errorf("commit cleanup: %v", err)
+				if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, fixtureTenantID); err != nil {
+					return fmt.Errorf("cleanup tenant: %w", err)
+				}
+				return nil
+			}); err != nil {
+				t.Errorf("cleanup tenant %s: %v", fixtureTenantID, err)
 				return
 			}
 		}
