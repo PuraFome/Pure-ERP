@@ -24,12 +24,21 @@ var exportExcludedTables = map[string]struct{}{
 	"auth_user_tenant_index": {},
 }
 
+var tenantExportTables = []string{
+	"tenant_memberships", "invitations", "company_settings", "categories", "products",
+	"tenant_membership_roles", "audit_events", "stock_locations", "stock_balances", "stock_movements",
+	"cash_registers", "cash_sessions", "cash_movements", "cash_movement_requests", "sales", "sale_items",
+	"sale_payments", "sale_returns", "sale_return_items", "payment_records", "catalog_csv_imports", "catalog_requests",
+	"sale_fiscal_events", "terms_acceptances", "privacy_cases", "privacy_case_catalog_requests",
+}
+
 var exportExcludedFields = map[string][]string{
 	"invitations":            {"token_hash"},
 	"stock_movements":        {"idempotency_key"},
+	"cash_sessions":          {"idempotency_key"},
 	"cash_movements":         {"idempotency_key"},
 	"cash_movement_requests": {"idempotency_key", "decision_key"},
-	"sales":                  {"idempotency_key", "request_fingerprint"},
+	"sales":                  {"idempotency_key", "request_fingerprint", "fiscal_lease_token"},
 	"sale_returns":           {"idempotency_key", "request_fingerprint"},
 	"sale_fiscal_events":     {"idempotency_key", "request_fingerprint"},
 	"catalog_csv_imports":    {"idempotency_key", "request_fingerprint"},
@@ -75,30 +84,12 @@ func Export(ctx context.Context, pool *pgxpool.Pool, id ID) ([]byte, error) {
 	}
 	memberRows.Close()
 
-	tables := make([]string, 0, 32)
-	tableRows, err := tx.Query(ctx, `SELECT table_name FROM information_schema.columns WHERE table_schema='public' AND column_name='tenant_id' GROUP BY table_name ORDER BY table_name`)
-	if err != nil {
-		return nil, fmt.Errorf("list tenant tables for export: %w", err)
-	}
-	for tableRows.Next() {
-		var table string
-		if err := tableRows.Scan(&table); err != nil {
-			tableRows.Close()
-			return nil, fmt.Errorf("read tenant table inventory: %w", err)
-		}
-		if _, excluded := exportExcludedTables[table]; !excluded {
-			tables = append(tables, table)
-		}
-	}
-	if err := tableRows.Err(); err != nil {
-		tableRows.Close()
-		return nil, fmt.Errorf("iterate tenant table inventory: %w", err)
-	}
-	tableRows.Close()
-
-	result.Tables = make(map[string][]json.RawMessage, len(tables))
-	for _, table := range tables {
+	result.Tables = make(map[string][]json.RawMessage, len(tenantExportTables))
+	for _, table := range tenantExportTables {
 		fields := exportExcludedFields[table]
+		if fields == nil {
+			fields = []string{}
+		}
 		query := "SELECT to_jsonb(row_data) - $2::STRING[] FROM " + pgx.Identifier{"public", table}.Sanitize() + " AS row_data WHERE tenant_id=$1"
 		rows, err := tx.Query(ctx, query, string(id), fields)
 		if err != nil {

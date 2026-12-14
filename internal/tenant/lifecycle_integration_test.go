@@ -3,6 +3,7 @@ package tenant
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -12,6 +13,21 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+func TestTenantExportInventoryCoversTenantScopedTables(t *testing.T) {
+	included := make(map[string]struct{}, len(tenantExportTables))
+	for _, table := range tenantExportTables {
+		included[table] = struct{}{}
+	}
+	for _, table := range tenantRLSTables {
+		if _, ok := included[table]; ok {
+			continue
+		}
+		if _, excluded := exportExcludedTables[table]; !excluded {
+			t.Errorf("tenant table %s is neither exported nor explicitly excluded", table)
+		}
+	}
+}
 
 func TestTenantLifecycleExportAndCloseIsolationDB(t *testing.T) {
 	migratorURL := os.Getenv("MIGRATOR_DATABASE_URL")
@@ -77,7 +93,17 @@ func TestTenantLifecycleExportAndCloseIsolationDB(t *testing.T) {
 	if !strings.Contains(string(export), fixtures[0].slug) || strings.Contains(string(export), fixtures[1].slug) {
 		t.Fatalf("tenant export must include tenant A and exclude tenant B: %s", export)
 	}
-	for _, secret := range []string{"password_hash", "token_hash", "secret_encrypted", "idempotency_key", "auth_sessions", "auth_user_tenant_index"} {
+	var exported struct {
+		Tables map[string][]map[string]any `json:"tables"`
+	}
+	if err := json.Unmarshal(export, &exported); err != nil {
+		t.Fatalf("decode tenant export: %v", err)
+	}
+	products := exported.Tables["products"]
+	if len(products) != 1 || products[0] == nil || products[0]["sku"] != fixtures[0].slug || products[0]["name"] != fixtures[0].slug {
+		t.Fatalf("tenant export products=%v; want tenant A's actual product row", products)
+	}
+	for _, secret := range []string{"password_hash", "token_hash", "secret_encrypted", "idempotency_key", "fiscal_lease_token", "auth_sessions", "auth_user_tenant_index"} {
 		if strings.Contains(string(export), secret) {
 			t.Errorf("tenant export includes excluded credential field or table %q", secret)
 		}

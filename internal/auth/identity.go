@@ -474,6 +474,13 @@ func (s *IdentityService) finishLogin(ctx context.Context, challengeValue challe
 		return "", err
 	}
 	defer tx.Rollback(ctx)
+	var tenantStatus string
+	if err := tx.QueryRow(ctx, `SELECT status FROM tenants WHERE id=$1 FOR UPDATE`, string(tenantID)).Scan(&tenantStatus); err != nil {
+		return "", err
+	}
+	if tenantStatus != "active" {
+		return "", errors.New("tenant is not active")
+	}
 	var userID string
 	err = tx.QueryRow(ctx, `UPDATE auth_login_challenges SET consumed_at = now() WHERE token_hash = $1 AND selected_tenant_id = $2 AND consumed_at IS NULL AND expires_at > now() AND attempts < 10 RETURNING user_id::STRING`, challengeValue.tokenHash, string(tenantID)).Scan(&userID)
 	if err != nil {
