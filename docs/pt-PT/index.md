@@ -10,9 +10,11 @@ lang: pt-PT
 
 Esta documentação descreve as funcionalidades já disponíveis, as referências ao código e o trabalho ainda necessário para o MVP. As capturas mostram a aplicação com dados de demonstração.
 
+> Página em revisão, pendente de validação por um revisor nativo de português europeu. O estado oficial e actualizado do MVP está na [documentação principal em português do Brasil]({{ '/' | relative_url }}).
+
 ## Estado actual
 
-- **Base e acesso:** Go, Connect, Protocol Buffers, Angular Material e CockroachDB com TLS. Início de sessão, selecção da loja depois da validação da palavra-passe, revalidação da adesão, TOTP obrigatório para administradores e permissões verificadas pela API. As novas palavras-passe têm pelo menos 12 caracteres. Os convites e a recuperação de palavra-passe ainda não estão implementados; o SMTP será configurável.
+- **Base e acesso:** Go, Connect, Protocol Buffers, Angular Material e CockroachDB com TLS. Início de sessão, selecção da loja depois da validação da palavra-passe, revalidação da adesão, TOTP obrigatório para administradores e permissões verificadas pela API. As novas palavras-passe têm pelo menos 12 caracteres. Os convites e a recuperação da palavra-passe usam tokens de utilização única; a entrega depende da configuração de SMTP em produção.
 - **Categorias e produtos:** criação e edição de categorias; pesquisa, edição, activação e desactivação de produtos. O preço de venda é obrigatório, incluindo zero. Imagens JPG, PNG e WebP até 5 MB. As alterações ficam registadas na auditoria.
 - **Stock:** saldo inicial, entradas, correcções por contagem física, registo imutável de movimentos, histórico e reconciliação. Uma redução exige um administrador; o stock negativo é recusado. Chaves de idempotência protegem as operações de escrita.
 - **Caixas:** o administrador regista terminais físicos nas Definições. Administradores e vendedores consultam terminais activos e podem abrir ou fechar uma sessão; cada terminal só pode ter uma sessão aberta. Só o administrador pode lançar directamente um reforço ou levantamento. O vendedor pode pedir um reforço ou levantamento; o administrador aprova ou rejeita o pedido. Um pedido pendente impede o fecho da caixa.
@@ -40,20 +42,20 @@ As vendas são registadas numa sessão de caixa aberta. Os pagamentos podem ser 
 
 ## Testes e limitações
 
-O CI executa testes Go, testes unitários Angular e Playwright. Os testes no browser usam uma API simulada; não comprovam transacções CockroachDB nem autorização real da autoridade tributária. Faltam testes de vendas concorrentes, verificações adversariais do isolamento entre tenants e um ensaio de recuperação de cópia de segurança. Também falta a medição automática do contraste WCAG 2.2 AA.
+Na validação local de 14/12/2026, os testes Go passaram com CockroachDB, incluindo venda concorrente, e `go vet` passou. Angular teve 113 testes aprovados; Playwright teve 96 aprovados e um cenário ignorado por depender de credenciais da API real. O GitHub Actions run 90 passou os jobs de integração e da pipeline principal. Os testes de browser usam maioritariamente uma API simulada e não substituem validação no cluster de produção nem homologação fiscal.
 
-As vendas ainda não alteram o saldo da caixa. O serviço impede o fecho se o contador de documentos fiscais por resolver for superior a zero, mas o futuro fluxo de vendas e documentos ainda não actualiza esse contador. A NFC-e brasileira e o aviso para os outros países estão planeados, não implementados.
+As vendas concluídas actualizam o total recebido em numerário na sessão de caixa. A demonstração `/fiscal-demo` apresenta apenas dados fictícios e um aviso persistente; não transmite documentos. A emissão fiscal real está fora deste MVP. A revisão adversarial de alguns handlers e a prova de backup/restauro em produção continuam pendentes.
 
 ## Plano actual do MVP
 
-1. Ligar vendas e estados fiscais ao saldo e ao fecho da caixa; os pedidos e as aprovações já funcionam.
-2. Implementar vendas internas com carrinho, preço recalculado no servidor, pagamentos divididos, idempotência e baixa atómica de stock.
+1. Vendas internas com carrinho, preço validado no servidor, pagamentos divididos, idempotência e baixa atómica de stock estão implementadas.
+2. O resumo diário, os filtros e as exportações de vendas/caixa/stock foram implementados e testados.
 3. As devoluções estão implementadas na API e em `/sales`: registam o motivo e as quantidades para revenda ou abate; só o administrador aprova reembolsos até ao valor recebido.
-4. Implementar NFC-e modelo 65 no Brasil: dados fiscais validados pelo contabilista, certificado e CSC protegidos, geração e assinatura XML, homologação em São Paulo, respostas e rejeições SEFAZ, arquivo de XML/protocolo, DANFE com QR, cancelamento e contingência permitida pelo estado.
-5. Nos outros países, indicar que a emissão fiscal está em desenvolvimento e manter a função desactivada; avaliar as integrações nacionais depois do MVP.
-6. Criar catálogo público responsivo e fila interna de pedidos de reposição.
-7. Acrescentar painel, relatórios de vendas/caixa/stock, importação e exportação CSV, convites e recuperação de palavra-passe por SMTP configurável.
-8. Antes do lançamento, testar concorrência e isolamento, rever traduções e acessibilidade, demonstrar cópia/restauro e validar privacidade e procedimentos fiscais brasileiros.
+4. O catálogo público e a fila de pedidos estão implementados; os contactos são anonimizados após o prazo de retenção configurado, de 90 dias por omissão.
+5. A exportação JSON e o encerramento lógico do tenant estão implementados; a eliminação física aguarda política de retenção aprovada.
+6. Antes do lançamento, concluir a revisão adversarial do isolamento entre tenants e validar backup/restauro no ambiente de produção.
+7. Configurar infraestrutura, domínio, SMTP, armazenamento persistente, segredos, sondas de saúde e alertas.
+8. Obter aprovação jurídica e operacional; concluir a revisão humana de acessibilidade, traduções do idioma piloto e roteiro de aceitação.
 
 [Idiomas oficiais da UE](https://european-union.europa.eu/principles-countries-history/languages_en) · [Código-fonte](https://github.com/PuraFome/Pure-ERP) · [Documentação principal em português do Brasil]({{ '/' | relative_url }})
 
