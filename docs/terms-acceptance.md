@@ -36,4 +36,4 @@ Antes do onboarding comercial, o proprietário fornece Termos de Uso/Contrato, P
 4. Tenant, locale padrão e versão selecionam o documento correspondente; API recusa leitura/aceite em locale que não seja o do tenant e não reaproveita aceite incompatível.
 5. Testes cobrem hash, idempotência, locale incompatível, aceite ausente/antigo, isolamento entre tenants, bloqueio de API e traduções.
 
-Backend, migrations, testes de integração e tela web estão prontos. O critério legal permanece aberto até textos/idiomas aprovados e publicados pelo responsável. Em 12/12/2026, a unidade Angular passou com 105 testes, os dois fluxos Playwright de aceite passaram (documento pt-BR com interface en-GB e cobertura dos 25 locales), e `docs/verify-locales.mjs` passou.
+Backend, migrations, testes de integração e tela web estão prontos. O critério legal permanece aberto até textos/idiomas aprovados e publicados pelo responsável. Em 14/12/2026, a suíte Angular passou com 113 testes; o Playwright confirmou os fluxos de aceite, incluindo documento pt-BR com interface en-GB e renderização nos 25 locales, e `docs/verify-locales.mjs` passou.

@@ -44,14 +44,14 @@ Returns can be partial or complete. Only items approved for resale return to sto
 
 ## Tests and limits
 
-Local validation on 14 December passed Go tests with CockroachDB and `go vet`, 113 Angular tests, and 90 Chromium Playwright tests; one real-API product scenario was skipped because credentials were unavailable. Firefox and WebKit passed all six browser smoke scenarios. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation.
+On 14 December, Docker validation passed the full Go suite against CockroachDB with no skips, `go vet`, 113 Angular tests, and 96 Playwright tests; one real-API scenario was skipped because credentials were unavailable. Firefox and WebKit passed all six smoke scenarios. GitHub Actions run 113 passed both `integration` and `foundation` on commit `93f0355`. Browser tests mostly use a mocked API and do not replace CockroachDB transactions or tax-authority homologation.
 
 The local backup/restore proof passed for all 38 public tables through migration 000034. Automated axe-core scans passed on the main routes, reports and public catalog across supported themes and viewports. Manual keyboard, screen-reader, contrast, translation and legal reviews remain launch gates. Production backup/restore and SMTP delivery remain pending. Real Brazilian NFC-e is outside this MVP.
 
 ## Current MVP plan
 
 1. Tenant lifecycle/export (criterion 35, partial): JSON export and logical closure (`closing`, with session revocation) passed a two-tenant CockroachDB test. Physical deletion awaits an approved retention policy; administrative backups remain full-cluster, multi-tenant snapshots.
-2. Queue and daily summary: finish validating request filters, internal notes, the “no forecast” state and daily new-request counter.
+2. Queue and daily summary: request filters, internal notes, the “no forecast” state and daily new-request counter are implemented and validated.
 3. Database proof: local CockroachDB integration tests and backup/restore through migration 000034 passed; production backup/restore remains pending.
 4. Production setup: configure infrastructure, domain, SMTP, persistent storage and secret recovery.
 5. Production operations: configure external backups, RPO/RTO, probes and alerts; verify restoration in the selected environment.

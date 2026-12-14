@@ -14,7 +14,7 @@ Este documento registra a implementação da Fase 5 do MVP. O catálogo público
 
 O fluxo de privacidade, envio e fila foi implementado nas rotas `/settings/privacy`, `/store/{slug}` e `/catalog/requests`. `PrivacyService` é exclusivo de Admin; a fila permite Admin e Estoque. O pacote `internal/ratelimit` fornece contadores atômicos no CockroachDB compartilhados entre pools e namespaces; o envio público aplica cinco pedidos por tenant e origem de rede a cada 15 minutos. Replays idempotentes não consomem cota. O limite falha fechado se o banco estiver indisponível.
 
-O formulário só é exposto quando o aviso de privacidade está configurado. O prazo padrão aprovado é 90 dias; Admin pode ajustar esse prazo ou limpar a configuração para desligar os pedidos. O prazo de pedidos ainda abertos conta do envio; quando um pedido é fechado ou cancelado antes do prazo, a contagem passa a partir do fechamento. A migration 000031 aplica o padrão nos tenants existentes e preenche os prazos pendentes. Testes unitários e de integração no Docker passaram; o backup/restauração passou após essa migration. Na execução Playwright completa de 12/12/2026, houve 80 aprovações e 1 skip por depender da API real e credenciais. Uma falha transitória de locator em edição de terminal não se repetiu em 20 execuções focadas nem na suíte completa seguinte.
+O formulário só é exposto quando o aviso de privacidade está configurado. O prazo padrão aprovado é 90 dias; Admin pode ajustar esse prazo ou limpar a configuração para desligar os pedidos. O prazo de pedidos ainda abertos conta do envio; quando um pedido é fechado ou cancelado antes do prazo, a contagem passa a partir do fechamento. A migration 000031 aplica o padrão nos tenants existentes e preenche os prazos pendentes. Testes unitários e de integração no Docker passaram; o backup/restauração passou após essa migration. Na execução Playwright completa de 14/12/2026, houve 96 aprovações e 1 cenário ignorado por depender da API real e credenciais. Uma falha transitória de locator em edição de terminal não se repetiu em 20 execuções focadas nem na suíte completa seguinte.
 
 ## Fluxo do cliente
 
@@ -27,7 +27,7 @@ O formulário só é exposto quando o aviso de privacidade está configurado. O 
 
 ## Integração
 
-O envio público será `POST /public/catalog/{slug}/requests`, ao lado da consulta REST atual. Ele usará CSRF de mesma origem e o limitador compartilhado em `internal/ratelimit`. A fila e as transições serão métodos do serviço Connect autenticado de catálogo, com autorização Admin/Estoque e isolamento pelo tenant da sessão. As configurações de aviso e retenção serão administradas em rota interna própria.
+O envio público usa `POST /public/catalog/{slug}/requests`, ao lado da consulta REST. A API exige CSRF de mesma origem e aplica o limitador compartilhado em `internal/ratelimit`. A fila e as transições usam o serviço Connect autenticado de catálogo, com autorização Admin/Estoque e isolamento pelo tenant da sessão. Aviso e retenção são administrados em rota interna própria.
 
 ## Fila interna
 
