@@ -56,7 +56,7 @@ func TestCatalogAPITenantIsolationDB(t *testing.T) {
 	t.Cleanup(migrator.Close)
 
 	marker := fmt.Sprintf("catalog-api-isolation-%d", time.Now().UnixNano())
-	var tenantID, foreignTenantID, userID, categoryID, ownProductID, foreignProductID string
+	var tenantID, foreignTenantID, userID, categoryID, ownProductID, foreignProductID, foreignPrivacyCaseID, foreignRequestID string
 	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, marker).Scan(&tenantID); err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestCatalogAPITenantIsolationDB(t *testing.T) {
 				continue
 			}
 			if err := tenant.Wrap(migrator).WithTenant(cleanupCtx, tenant.ID(id), func(tx pgx.Tx) error {
-				for _, table := range []string{"products", "categories", "company_settings", "tenant_membership_roles", "audit_events", "tenant_memberships"} {
+				for _, table := range []string{"privacy_case_catalog_requests", "privacy_cases", "catalog_requests", "products", "categories", "company_settings", "tenant_membership_roles", "audit_events", "tenant_memberships"} {
 					if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", id); err != nil {
 						return fmt.Errorf("cleanup %s: %w", table, err)
 					}
@@ -120,6 +120,13 @@ func TestCatalogAPITenantIsolationDB(t *testing.T) {
 			if _, err := tx.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,'admin')`, id, userID); err != nil {
 				t.Fatal(err)
 			}
+		} else {
+			if _, err := tx.Exec(ctx, `INSERT INTO tenant_memberships (tenant_id,user_id) VALUES ($1,$2)`, id, userID); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := tx.Exec(ctx, `INSERT INTO tenant_membership_roles (tenant_id,user_id,role_code) VALUES ($1,$2,'admin')`, id, userID); err != nil {
+				t.Fatal(err)
+			}
 		}
 		if err := tx.QueryRow(ctx, `INSERT INTO categories (tenant_id,id,name) VALUES ($1,gen_random_uuid(),$2) RETURNING id::STRING`, id, company+" category").Scan(&productCategoryID); err != nil {
 			t.Fatal(err)
@@ -135,6 +142,14 @@ func TestCatalogAPITenantIsolationDB(t *testing.T) {
 	}
 	categoryID, ownProductID = seedTenant(tenantID, "own", true)
 	_, foreignProductID = seedTenant(foreignTenantID, "foreign", false)
+	if err := tenant.Wrap(migrator).WithTenant(ctx, tenant.ID(foreignTenantID), func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `INSERT INTO privacy_cases (tenant_id,right_type,status,identity_verified_at,identity_verified_by,created_by) VALUES ($1,'access','verified',now(),$2,$2) RETURNING id::STRING`, foreignTenantID, userID).Scan(&foreignPrivacyCaseID); err != nil {
+			return err
+		}
+		return tx.QueryRow(ctx, `INSERT INTO catalog_requests (tenant_id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash) VALUES ($1,$2,1,'Foreign customer','foreign-customer@example.test','v1',90,now()+INTERVAL '90 days',$3) RETURNING id::STRING`, foreignTenantID, foreignProductID, []byte(marker+"-request")).Scan(&foreignRequestID)
+	}); err != nil {
+		t.Fatalf("seed foreign privacy records: %v", err)
+	}
 
 	sessionToken, tokenHash, err := auth.NewOpaqueToken()
 	if err != nil {
@@ -180,6 +195,52 @@ func TestCatalogAPITenantIsolationDB(t *testing.T) {
 	}
 	if foreignName != "foreign product" || foreignPrice != "10.00" {
 		t.Fatalf("foreign product after cross-tenant API writes = name %q price %q; want unchanged", foreignName, foreignPrice)
+	}
+
+	privacyService := NewPrivacyService(identity, runtimeDB)
+	privacyRequests := []struct {
+		name string
+		call func() error
+	}{
+		{"case update", func() error {
+			_, err := privacyService.UpdatePrivacyCase(ctx, catalogAPIRequest(&stockv1.UpdatePrivacyCaseRequest{Id: foreignPrivacyCaseID, Status: stockv1.PrivacyCaseStatus_PRIVACY_CASE_STATUS_REJECTED}, sessionToken))
+			return err
+		}},
+		{"contact search", func() error {
+			_, err := privacyService.SearchCatalogRequestsForPrivacy(ctx, catalogAPIRequest(&stockv1.SearchCatalogRequestsForPrivacyRequest{CaseId: foreignPrivacyCaseID, Contact: "foreign-customer@example.test"}, sessionToken))
+			return err
+		}},
+		{"personal data export", func() error {
+			_, err := privacyService.ExportCatalogRequestsForPrivacy(ctx, catalogAPIRequest(&stockv1.ExportCatalogRequestsForPrivacyRequest{CaseId: foreignPrivacyCaseID, RequestIds: []string{foreignRequestID}}, sessionToken))
+			return err
+		}},
+		{"personal data correction", func() error {
+			_, err := privacyService.CorrectCatalogRequestPersonalData(ctx, catalogAPIRequest(&stockv1.CorrectCatalogRequestPersonalDataRequest{CaseId: foreignPrivacyCaseID, RequestId: foreignRequestID, CustomerName: "Changed", Contact: "changed@example.test"}, sessionToken))
+			return err
+		}},
+		{"personal data anonymization", func() error {
+			_, err := privacyService.AnonymizeCatalogRequestPersonalData(ctx, catalogAPIRequest(&stockv1.AnonymizeCatalogRequestPersonalDataRequest{CaseId: foreignPrivacyCaseID, RequestId: foreignRequestID}, sessionToken))
+			return err
+		}},
+	}
+	for _, operation := range privacyRequests {
+		t.Run(operation.name, func(t *testing.T) {
+			if err := operation.call(); connect.CodeOf(err) != connect.CodeNotFound {
+				t.Fatalf("cross-tenant privacy API error = %v; want NOT_FOUND", err)
+			}
+		})
+	}
+	var foreignContact, foreignCustomerName, foreignCaseStatus string
+	if err := tenant.Wrap(migrator).WithTenant(ctx, tenant.ID(foreignTenantID), func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT contact,customer_name FROM catalog_requests WHERE tenant_id=$1 AND id=$2`, foreignTenantID, foreignRequestID).Scan(&foreignContact, &foreignCustomerName); err != nil {
+			return err
+		}
+		return tx.QueryRow(ctx, `SELECT status FROM privacy_cases WHERE tenant_id=$1 AND id=$2`, foreignTenantID, foreignPrivacyCaseID).Scan(&foreignCaseStatus)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if foreignContact != "foreign-customer@example.test" || foreignCustomerName != "Foreign customer" || foreignCaseStatus != "verified" {
+		t.Fatalf("foreign privacy data after cross-tenant APIs = contact %q customer %q case status %q; want unchanged", foreignContact, foreignCustomerName, foreignCaseStatus)
 	}
 
 }
