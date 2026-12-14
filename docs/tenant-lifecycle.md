@@ -1,0 +1,25 @@
+---
+title: Exportação e encerramento de tenant
+layout: default
+lang: pt-BR
+---
+
+# Exportação e encerramento de tenant
+
+## Escopo do MVP
+
+As operações de exportação e encerramento são administrativas e devem ser executadas por operador autorizado, fora da interface da loja. A exportação gera um arquivo JSON com os dados vinculados ao ID do tenant selecionado. A consulta usa filtro explícito por tenant e não substitui o backup do banco.
+
+O encerramento muda o estado do tenant para `closing` e revoga as sessões associadas. O autenticador já rejeita e invalida sessões de tenants que não estejam ativos. O encerramento não apaga registros, não afeta outras lojas e pode ser verificado antes de qualquer política de descarte.
+
+## Exclusão e backups
+
+A exclusão física fica pendente da política aprovada de retenção e descarte. Vendas, devoluções, caixa, auditoria e outros registros podem estar sujeitos a requisitos de conservação; apagar em cascata sem prazo e fundamento definidos seria irreversível.
+
+Backups administrativos contêm o cluster multi-tenant completo. Eles não são exportações de uma única loja. A restauração deve ocorrer em ambiente isolado; qualquer entrega de dados de tenant deve usar a exportação filtrada e ter sua integridade conferida.
+
+## Verificação e operação
+
+O teste CockroachDB cria duas lojas com dados representativos, exporta e encerra uma delas, verifica que o arquivo não contém IDs nem valores da outra, confirma que as sessões da loja encerrada são revogadas e compara os registros da segunda loja antes e depois. O teste também mantém a loja não selecionada ativa.
+
+Consulte o [runbook do piloto](pilot-operations.md) e a [prova de backup e restauração](backup-restore.md) antes de executar operações administrativas em produção.
