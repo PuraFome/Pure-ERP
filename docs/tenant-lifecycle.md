@@ -10,6 +10,15 @@ lang: pt-BR
 
 As operações de exportação e encerramento são administrativas e devem ser executadas por operador autorizado, fora da interface da loja. A exportação gera um arquivo JSON com os dados vinculados ao ID do tenant selecionado. A consulta usa filtro explícito por tenant e não substitui o backup do banco.
 
+Com `MIGRATOR_DATABASE_URL` apontando para o banco correto, gere a exportação e confira o arquivo antes de encerrar a loja:
+
+```sh
+go run ./cmd/tenant-lifecycle --action export --tenant-id <uuid> --output <arquivo.json>
+go run ./cmd/tenant-lifecycle --action close --tenant-id <uuid>
+```
+
+A exportação remove hashes de senha, tokens, chaves de idempotência e sessões ativas. O arquivo de destino deve ser armazenado e entregue por canal protegido, conforme a solicitação aprovada.
+
 O encerramento muda o estado do tenant para `closing` e revoga as sessões associadas. O autenticador já rejeita e invalida sessões de tenants que não estejam ativos. O encerramento não apaga registros, não afeta outras lojas e pode ser verificado antes de qualquer política de descarte.
 
 ## Exclusão e backups
