@@ -84,6 +84,8 @@ docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-p
 
 Os testes de integração com CockroachDB exigem banco ativo, migrações aplicadas e as variáveis `DATABASE_URL` e `MIGRATOR_DATABASE_URL`. Para instalar o Chromium do Playwright na primeira execução, use o mesmo volume de cache:
 
+O teste de privilégio da role `runtime` usa `AUDIT_DATABASE_URL` somente no container de integração, para inspecionar memberships e proprietários de tabelas. Essa conexão administrativa não deve ser fornecida à API nem aos serviços de aplicação.
+
 ```powershell
 docker compose run --rm --no-deps -v pure-erp_playwright-cache:/root/.cache/ms-playwright workspace npm exec --prefix web -- playwright install chromium
 ```
