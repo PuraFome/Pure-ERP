@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -77,49 +78,33 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cleanupCancel()
-		tx, err := migrator.Begin(cleanupCtx)
+		err := withAuthIntegrationCleanup(cleanupCtx, migrator, tenantID, func(tx pgx.Tx) error {
+			for _, table := range []string{"invitations", "terms_acceptances", "audit_events", "tenant_membership_roles", "auth_user_tenant_index", "tenant_memberships", "company_settings"} {
+				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", tenantID); err != nil {
+					return fmt.Errorf("cleanup %s: %w", table, err)
+				}
+			}
+			for _, userID := range []string{adminID, invitedID} {
+				if userID == "" {
+					continue
+				}
+				if _, err := tx.Exec(cleanupCtx, `DELETE FROM password_reset_tokens WHERE user_id=$1`, userID); err != nil {
+					return fmt.Errorf("cleanup reset tokens: %w", err)
+				}
+				if _, err := tx.Exec(cleanupCtx, `DELETE FROM auth_sessions WHERE user_id=$1`, userID); err != nil {
+					return fmt.Errorf("cleanup sessions: %w", err)
+				}
+				if _, err := tx.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, userID); err != nil {
+					return fmt.Errorf("cleanup user: %w", err)
+				}
+			}
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
+				return fmt.Errorf("cleanup tenant: %w", err)
+			}
+			return nil
+		})
 		if err != nil {
-			t.Errorf("begin cleanup: %v", err)
-			return
-		}
-		defer tx.Rollback(cleanupCtx)
-		if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+tenantID+"'"); err != nil {
-			t.Errorf("bind cleanup tenant: %v", err)
-			return
-		}
-		for _, table := range []string{"password_reset_tokens", "auth_sessions", "invitations", "terms_acceptances", "audit_events", "tenant_membership_roles", "auth_user_tenant_index", "tenant_memberships", "company_settings"} {
-			column := "tenant_id"
-			if table == "password_reset_tokens" || table == "auth_sessions" {
-				continue
-			}
-			if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE "+column+"=$1", tenantID); err != nil {
-				t.Errorf("cleanup %s: %v", table, err)
-				return
-			}
-		}
-		for _, userID := range []string{adminID, invitedID} {
-			if userID == "" {
-				continue
-			}
-			if _, err := tx.Exec(cleanupCtx, `DELETE FROM password_reset_tokens WHERE user_id=$1`, userID); err != nil {
-				t.Errorf("cleanup reset tokens: %v", err)
-				return
-			}
-			if _, err := tx.Exec(cleanupCtx, `DELETE FROM auth_sessions WHERE user_id=$1`, userID); err != nil {
-				t.Errorf("cleanup sessions: %v", err)
-				return
-			}
-			if _, err := tx.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, userID); err != nil {
-				t.Errorf("cleanup user: %v", err)
-				return
-			}
-		}
-		if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
 			t.Errorf("cleanup tenant: %v", err)
-			return
-		}
-		if err := tx.Commit(cleanupCtx); err != nil {
-			t.Errorf("commit cleanup: %v", err)
 		}
 	})
 
