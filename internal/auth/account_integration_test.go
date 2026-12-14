@@ -160,7 +160,7 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, key := range []string{"reset-ip:unknown", "reset-email:" + accountEmail, "reset-complete-ip:unknown"} {
+	for _, key := range []string{"reset-ip:unknown", "reset-email:" + accountEmail, "reset-complete-ip:unknown", "invite-accept-ip:unknown"} {
 		if err := service.clearRateLimit(ctx, key); err != nil {
 			t.Fatalf("clear rate limit for integration fixture: %v", err)
 		}
@@ -298,6 +298,10 @@ func TestAccountInvitationsAndPasswordRecoveryDB(t *testing.T) {
 		t.Fatalf("failed invitation email left %d usable records", failedInvitationCount)
 	}
 
+	foreignAcceptRequest := connect.NewRequest(&stockv1.AcceptInvitationRequest{TenantId: foreignTenantID, Token: mailer.links[0].token, Name: "New User", Password: "correct horse battery"})
+	if _, err := service.AcceptInvitation(ctx, foreignAcceptRequest); connect.CodeOf(err) != connect.CodeUnauthenticated {
+		t.Fatalf("accept invitation under foreign tenant returned %v, want unauthenticated", err)
+	}
 	acceptRequest := connect.NewRequest(&stockv1.AcceptInvitationRequest{TenantId: tenantID, Token: mailer.links[0].token, Name: "New User", Password: "correct horse battery"})
 	acceptResponse, err := service.AcceptInvitation(ctx, acceptRequest)
 	if err != nil || acceptResponse.Msg.GetAccountExists() {
