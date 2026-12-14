@@ -34,4 +34,5 @@ message GetDailySummaryResponse {
   int64 open_cash_session_count = 8;
   int64 low_stock_count = 9;
   repeated LowStockProduct low_stock_products = 10;
+  int64 new_catalog_request_count = 11;
 }

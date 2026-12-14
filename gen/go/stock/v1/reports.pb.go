@@ -186,19 +186,20 @@ func (x *LowStockProduct) GetThreshold() int64 {
 }
 
 type GetDailySummaryResponse struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	CurrencyCode         string                 `protobuf:"bytes,1,opt,name=currency_code,json=currencyCode,proto3" json:"currency_code,omitempty"`
-	CurrencyScale        int32                  `protobuf:"varint,2,opt,name=currency_scale,json=currencyScale,proto3" json:"currency_scale,omitempty"`
-	GrossMinor           int64                  `protobuf:"varint,3,opt,name=gross_minor,json=grossMinor,proto3" json:"gross_minor,omitempty"`
-	RefundedMinor        int64                  `protobuf:"varint,4,opt,name=refunded_minor,json=refundedMinor,proto3" json:"refunded_minor,omitempty"`
-	NetMinor             int64                  `protobuf:"varint,5,opt,name=net_minor,json=netMinor,proto3" json:"net_minor,omitempty"`
-	CompletedSaleCount   int64                  `protobuf:"varint,6,opt,name=completed_sale_count,json=completedSaleCount,proto3" json:"completed_sale_count,omitempty"`
-	Payments             []*ReportPaymentTotal  `protobuf:"bytes,7,rep,name=payments,proto3" json:"payments,omitempty"`
-	OpenCashSessionCount int64                  `protobuf:"varint,8,opt,name=open_cash_session_count,json=openCashSessionCount,proto3" json:"open_cash_session_count,omitempty"`
-	LowStockCount        int64                  `protobuf:"varint,9,opt,name=low_stock_count,json=lowStockCount,proto3" json:"low_stock_count,omitempty"`
-	LowStockProducts     []*LowStockProduct     `protobuf:"bytes,10,rep,name=low_stock_products,json=lowStockProducts,proto3" json:"low_stock_products,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	CurrencyCode           string                 `protobuf:"bytes,1,opt,name=currency_code,json=currencyCode,proto3" json:"currency_code,omitempty"`
+	CurrencyScale          int32                  `protobuf:"varint,2,opt,name=currency_scale,json=currencyScale,proto3" json:"currency_scale,omitempty"`
+	GrossMinor             int64                  `protobuf:"varint,3,opt,name=gross_minor,json=grossMinor,proto3" json:"gross_minor,omitempty"`
+	RefundedMinor          int64                  `protobuf:"varint,4,opt,name=refunded_minor,json=refundedMinor,proto3" json:"refunded_minor,omitempty"`
+	NetMinor               int64                  `protobuf:"varint,5,opt,name=net_minor,json=netMinor,proto3" json:"net_minor,omitempty"`
+	CompletedSaleCount     int64                  `protobuf:"varint,6,opt,name=completed_sale_count,json=completedSaleCount,proto3" json:"completed_sale_count,omitempty"`
+	Payments               []*ReportPaymentTotal  `protobuf:"bytes,7,rep,name=payments,proto3" json:"payments,omitempty"`
+	OpenCashSessionCount   int64                  `protobuf:"varint,8,opt,name=open_cash_session_count,json=openCashSessionCount,proto3" json:"open_cash_session_count,omitempty"`
+	LowStockCount          int64                  `protobuf:"varint,9,opt,name=low_stock_count,json=lowStockCount,proto3" json:"low_stock_count,omitempty"`
+	LowStockProducts       []*LowStockProduct     `protobuf:"bytes,10,rep,name=low_stock_products,json=lowStockProducts,proto3" json:"low_stock_products,omitempty"`
+	NewCatalogRequestCount int64                  `protobuf:"varint,11,opt,name=new_catalog_request_count,json=newCatalogRequestCount,proto3" json:"new_catalog_request_count,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *GetDailySummaryResponse) Reset() {
@@ -301,6 +302,13 @@ func (x *GetDailySummaryResponse) GetLowStockProducts() []*LowStockProduct {
 	return nil
 }
 
+func (x *GetDailySummaryResponse) GetNewCatalogRequestCount() int64 {
+	if x != nil {
+		return x.NewCatalogRequestCount
+	}
+	return 0
+}
+
 var File_stock_v1_reports_proto protoreflect.FileDescriptor
 
 const file_stock_v1_reports_proto_rawDesc = "" +
@@ -316,7 +324,7 @@ const file_stock_v1_reports_proto_rawDesc = "" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x18\n" +
 	"\abalance\x18\x04 \x01(\x03R\abalance\x12\x1c\n" +
-	"\tthreshold\x18\x05 \x01(\x03R\tthreshold\"\xde\x03\n" +
+	"\tthreshold\x18\x05 \x01(\x03R\tthreshold\"\x99\x04\n" +
 	"\x17GetDailySummaryResponse\x12#\n" +
 	"\rcurrency_code\x18\x01 \x01(\tR\fcurrencyCode\x12%\n" +
 	"\x0ecurrency_scale\x18\x02 \x01(\x05R\rcurrencyScale\x12\x1f\n" +
@@ -329,7 +337,8 @@ const file_stock_v1_reports_proto_rawDesc = "" +
 	"\x17open_cash_session_count\x18\b \x01(\x03R\x14openCashSessionCount\x12&\n" +
 	"\x0flow_stock_count\x18\t \x01(\x03R\rlowStockCount\x12G\n" +
 	"\x12low_stock_products\x18\n" +
-	" \x03(\v2\x19.stock.v1.LowStockProductR\x10lowStockProducts2h\n" +
+	" \x03(\v2\x19.stock.v1.LowStockProductR\x10lowStockProducts\x129\n" +
+	"\x19new_catalog_request_count\x18\v \x01(\x03R\x16newCatalogRequestCount2h\n" +
 	"\x0eReportsService\x12V\n" +
 	"\x0fGetDailySummary\x12 .stock.v1.GetDailySummaryRequest\x1a!.stock.v1.GetDailySummaryResponseB6Z4github.com/PuraFome/Pure-ERP/gen/go/stock/v1;stockv1b\x06proto3"
 

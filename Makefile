@@ -1,4 +1,4 @@
-.PHONY: up down logs shell api web generate proto-lint proto-breaking fmt
+.PHONY: up down logs shell api web generate proto-lint proto-breaking fmt e2e-smoke
 
 up:
 	docker compose up -d --build db workspace
@@ -29,3 +29,6 @@ proto-breaking:
 
 fmt:
 	docker compose exec workspace gofmt -w $$(find cmd internal -name '*.go' -type f)
+
+e2e-smoke:
+	docker compose run --rm --no-deps e2e sh -lc 'npm ci && npm run test:e2e -- --project=firefox --project=webkit'

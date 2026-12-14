@@ -13,9 +13,42 @@
     <p class="empty-state" aria-live="polite">{{ message('queueLoading') }}</p>
   } @else if (!canManage()) {
     <p class="empty-state">{{ message('queueNoAccess') }}</p>
-  } @else if (requests().length === 0) {
-    <p class="empty-state">{{ message('queueEmpty') }}</p>
   } @else {
+    <section class="request-filters" aria-labelledby="request-filters-title">
+      <h2 id="request-filters-title">{{ queueMessage('filters') }}</h2>
+      <label>
+        {{ queueMessage('statusFilter') }}
+        <select name="statusFilter" [(ngModel)]="filterStatus">
+          <option [ngValue]="CatalogRequestStatus.UNSPECIFIED">{{ queueMessage('allStatuses') }}</option>
+          <option [ngValue]="CatalogRequestStatus.NEW">{{ message('new') }}</option>
+          <option [ngValue]="CatalogRequestStatus.IN_PROGRESS">{{ message('inProgress') }}</option>
+          <option [ngValue]="CatalogRequestStatus.CLOSED">{{ message('closed') }}</option>
+          <option [ngValue]="CatalogRequestStatus.NO_FORECAST">{{ queueMessage('noForecast') }}</option>
+          <option [ngValue]="CatalogRequestStatus.CANCELED">{{ message('canceled') }}</option>
+        </select>
+      </label>
+      <label>
+        {{ queueMessage('productFilter') }}
+        <input name="productQuery" type="search" maxlength="120" [(ngModel)]="productQuery">
+      </label>
+      <label>
+        {{ queueMessage('dateStart') }}
+        <input name="dateFrom" type="date" [(ngModel)]="dateFrom">
+      </label>
+      <label>
+        {{ queueMessage('dateEnd') }}
+        <input name="dateUntil" type="date" [(ngModel)]="dateUntil">
+      </label>
+      <div class="filter-actions">
+        <button mat-flat-button type="button" [disabled]="loading()" (click)="applyFilters()">{{ queueMessage('applyFilters') }}</button>
+        <button mat-stroked-button type="button" [disabled]="loading()" (click)="clearFilters()">{{ queueMessage('clearFilters') }}</button>
+      </div>
+    </section>
+    @if (loading()) {
+      <p class="empty-state" aria-live="polite">{{ message('queueLoading') }}</p>
+    } @else if (requests().length === 0) {
+      <p class="empty-state">{{ message('queueEmpty') }}</p>
+    } @else {
     <ul class="request-list" aria-label="{{ message('queueTitle') }}">
       @for (request of requests(); track request.id) {
         <li class="request-card">
@@ -31,6 +64,11 @@
             <div><dt>{{ message('createdAt') }}</dt><dd>{{ receivedAt(request) }}</dd></div>
             @if (request.retentionUntil) { <div><dt>{{ message('retentionUntil') }}</dt><dd>{{ retentionUntil(request) }}</dd></div> }
           </dl>
+          <label class="internal-note">
+            {{ queueMessage('internalNote') }}
+            <textarea [attr.name]="'internalNote-' + request.id" maxlength="1000" rows="3" [value]="noteValues()[request.id] ?? request.internalNote" (input)="setNote(request.id, $any($event.target).value)"></textarea>
+          </label>
+          <button mat-stroked-button type="button" [disabled]="busyId() !== ''" (click)="saveNote(request)">{{ queueMessage('saveNote') }}</button>
           @if (request.status === CatalogRequestStatus.NEW) {
             <div class="request-actions">
               <button mat-flat-button type="button" [disabled]="busyId() !== ''" (click)="updateStatus(request, CatalogRequestStatus.IN_PROGRESS)">{{ message('inProgress') }}</button>
@@ -39,11 +77,13 @@
           } @else if (request.status === CatalogRequestStatus.IN_PROGRESS) {
             <div class="request-actions">
               <button mat-flat-button type="button" [disabled]="busyId() !== ''" (click)="updateStatus(request, CatalogRequestStatus.CLOSED)">{{ message('closed') }}</button>
+              <button mat-stroked-button type="button" [disabled]="busyId() !== ''" (click)="updateStatus(request, CatalogRequestStatus.NO_FORECAST)">{{ queueMessage('noForecast') }}</button>
               <button mat-stroked-button type="button" [disabled]="busyId() !== ''" (click)="updateStatus(request, CatalogRequestStatus.CANCELED)">{{ message('canceled') }}</button>
             </div>
           }
         </li>
       }
     </ul>
+    }
   }
 </section>

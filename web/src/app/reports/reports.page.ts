@@ -11,6 +11,7 @@ import { GetDailySummaryRequestSchema, type GetDailySummaryResponse } from '../g
 import { formatMinorUnits } from '../money';
 import { REPORTS_CLIENT } from './reports-client';
 import { getReportsMessage, type ReportsKey } from './reports-translations';
+import { getNewCatalogRequestsLabel } from './new-requests-translations';
 
 type ExportDataset = 'products' | 'balances' | 'movements' | 'sales';
 
@@ -42,6 +43,10 @@ export class ReportsPage {
 
   protected message(key: ReportsKey): string {
     return getReportsMessage(this.locale(), key);
+  }
+
+  protected newCatalogRequestsLabel(): string {
+    return getNewCatalogRequestsLabel(this.locale());
   }
 
   protected formatMoney(minor: bigint): string {

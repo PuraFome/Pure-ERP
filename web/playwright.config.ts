@@ -7,10 +7,22 @@ export default defineConfig({
   fullyParallel: true,
   workers: 1,
   reporter: 'list',
-  use: {
-    baseURL,
-    ...devices['Desktop Chrome'],
-  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { baseURL, ...devices['Desktop Chrome'], browserName: 'chromium' },
+    },
+    {
+      name: 'firefox',
+      testMatch: '**/browser-smoke.spec.ts',
+      use: { baseURL, ...devices['Desktop Firefox'], browserName: 'firefox' },
+    },
+    {
+      name: 'webkit',
+      testMatch: '**/browser-smoke.spec.ts',
+      use: { baseURL, ...devices['Desktop Safari'], browserName: 'webkit' },
+    },
+  ],
   webServer: {
     command: 'npm run start -- --host 0.0.0.0 --port 4300',
     url: baseURL,

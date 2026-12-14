@@ -31,6 +31,7 @@ const (
 	CatalogRequestStatus_CATALOG_REQUEST_STATUS_IN_PROGRESS CatalogRequestStatus = 2
 	CatalogRequestStatus_CATALOG_REQUEST_STATUS_CLOSED      CatalogRequestStatus = 3
 	CatalogRequestStatus_CATALOG_REQUEST_STATUS_CANCELED    CatalogRequestStatus = 4
+	CatalogRequestStatus_CATALOG_REQUEST_STATUS_NO_FORECAST CatalogRequestStatus = 5
 )
 
 // Enum value maps for CatalogRequestStatus.
@@ -41,6 +42,7 @@ var (
 		2: "CATALOG_REQUEST_STATUS_IN_PROGRESS",
 		3: "CATALOG_REQUEST_STATUS_CLOSED",
 		4: "CATALOG_REQUEST_STATUS_CANCELED",
+		5: "CATALOG_REQUEST_STATUS_NO_FORECAST",
 	}
 	CatalogRequestStatus_value = map[string]int32{
 		"CATALOG_REQUEST_STATUS_UNSPECIFIED": 0,
@@ -48,6 +50,7 @@ var (
 		"CATALOG_REQUEST_STATUS_IN_PROGRESS": 2,
 		"CATALOG_REQUEST_STATUS_CLOSED":      3,
 		"CATALOG_REQUEST_STATUS_CANCELED":    4,
+		"CATALOG_REQUEST_STATUS_NO_FORECAST": 5,
 	}
 )
 
@@ -1763,6 +1766,7 @@ type CatalogRequest struct {
 	CreatedAt           *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	RetentionUntil      *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=retention_until,json=retentionUntil,proto3" json:"retention_until,omitempty"`
 	PersonalDataExpired bool                   `protobuf:"varint,11,opt,name=personal_data_expired,json=personalDataExpired,proto3" json:"personal_data_expired,omitempty"`
+	InternalNote        string                 `protobuf:"bytes,12,opt,name=internal_note,json=internalNote,proto3" json:"internal_note,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -1874,13 +1878,23 @@ func (x *CatalogRequest) GetPersonalDataExpired() bool {
 	return false
 }
 
+func (x *CatalogRequest) GetInternalNote() string {
+	if x != nil {
+		return x.InternalNote
+	}
+	return ""
+}
+
 type ListCatalogRequestsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Status        CatalogRequestStatus   `protobuf:"varint,1,opt,name=status,proto3,enum=stock.v1.CatalogRequestStatus" json:"status,omitempty"`
-	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
-	Offset        int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Status         CatalogRequestStatus   `protobuf:"varint,1,opt,name=status,proto3,enum=stock.v1.CatalogRequestStatus" json:"status,omitempty"`
+	Limit          int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset         int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	ProductQuery   string                 `protobuf:"bytes,4,opt,name=product_query,json=productQuery,proto3" json:"product_query,omitempty"`
+	CreatedAtStart *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at_start,json=createdAtStart,proto3" json:"created_at_start,omitempty"`
+	CreatedAtEnd   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at_end,json=createdAtEnd,proto3" json:"created_at_end,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *ListCatalogRequestsRequest) Reset() {
@@ -1934,6 +1948,27 @@ func (x *ListCatalogRequestsRequest) GetOffset() int32 {
 	return 0
 }
 
+func (x *ListCatalogRequestsRequest) GetProductQuery() string {
+	if x != nil {
+		return x.ProductQuery
+	}
+	return ""
+}
+
+func (x *ListCatalogRequestsRequest) GetCreatedAtStart() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAtStart
+	}
+	return nil
+}
+
+func (x *ListCatalogRequestsRequest) GetCreatedAtEnd() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAtEnd
+	}
+	return nil
+}
+
 type ListCatalogRequestsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Requests      []*CatalogRequest      `protobuf:"bytes,1,rep,name=requests,proto3" json:"requests,omitempty"`
@@ -1982,6 +2017,7 @@ type UpdateCatalogRequestRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Status        CatalogRequestStatus   `protobuf:"varint,2,opt,name=status,proto3,enum=stock.v1.CatalogRequestStatus" json:"status,omitempty"`
+	InternalNote  *string                `protobuf:"bytes,3,opt,name=internal_note,json=internalNote,proto3,oneof" json:"internal_note,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2028,6 +2064,13 @@ func (x *UpdateCatalogRequestRequest) GetStatus() CatalogRequestStatus {
 		return x.Status
 	}
 	return CatalogRequestStatus_CATALOG_REQUEST_STATUS_UNSPECIFIED
+}
+
+func (x *UpdateCatalogRequestRequest) GetInternalNote() string {
+	if x != nil && x.InternalNote != nil {
+		return *x.InternalNote
+	}
+	return ""
 }
 
 type UpdateCatalogRequestResponse struct {
@@ -2235,7 +2278,7 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"\timport_id\x18\x01 \x01(\tR\bimportId\x12#\n" +
 	"\rproduct_count\x18\x02 \x01(\x05R\fproductCount\x124\n" +
 	"\x16opening_movement_count\x18\x03 \x01(\x05R\x14openingMovementCount\x12\x1a\n" +
-	"\breplayed\x18\x04 \x01(\bR\breplayed\"\xd0\x03\n" +
+	"\breplayed\x18\x04 \x01(\bR\breplayed\"\xf5\x03\n" +
 	"\x0eCatalogRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -2250,24 +2293,31 @@ const file_stock_v1_catalog_proto_rawDesc = "" +
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12C\n" +
 	"\x0fretention_until\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\x0eretentionUntil\x122\n" +
-	"\x15personal_data_expired\x18\v \x01(\bR\x13personalDataExpired\"\x82\x01\n" +
+	"\x15personal_data_expired\x18\v \x01(\bR\x13personalDataExpired\x12#\n" +
+	"\rinternal_note\x18\f \x01(\tR\finternalNote\"\xaf\x02\n" +
 	"\x1aListCatalogRequestsRequest\x126\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1e.stock.v1.CatalogRequestStatusR\x06status\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x03 \x01(\x05R\x06offset\"S\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\x12#\n" +
+	"\rproduct_query\x18\x04 \x01(\tR\fproductQuery\x12D\n" +
+	"\x10created_at_start\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x0ecreatedAtStart\x12@\n" +
+	"\x0ecreated_at_end\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\fcreatedAtEnd\"S\n" +
 	"\x1bListCatalogRequestsResponse\x124\n" +
-	"\brequests\x18\x01 \x03(\v2\x18.stock.v1.CatalogRequestR\brequests\"e\n" +
+	"\brequests\x18\x01 \x03(\v2\x18.stock.v1.CatalogRequestR\brequests\"\xa1\x01\n" +
 	"\x1bUpdateCatalogRequestRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x126\n" +
-	"\x06status\x18\x02 \x01(\x0e2\x1e.stock.v1.CatalogRequestStatusR\x06status\"R\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x1e.stock.v1.CatalogRequestStatusR\x06status\x12(\n" +
+	"\rinternal_note\x18\x03 \x01(\tH\x00R\finternalNote\x88\x01\x01B\x10\n" +
+	"\x0e_internal_note\"R\n" +
 	"\x1cUpdateCatalogRequestResponse\x122\n" +
-	"\arequest\x18\x01 \x01(\v2\x18.stock.v1.CatalogRequestR\arequest*\xce\x01\n" +
+	"\arequest\x18\x01 \x01(\v2\x18.stock.v1.CatalogRequestR\arequest*\xf6\x01\n" +
 	"\x14CatalogRequestStatus\x12&\n" +
 	"\"CATALOG_REQUEST_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aCATALOG_REQUEST_STATUS_NEW\x10\x01\x12&\n" +
 	"\"CATALOG_REQUEST_STATUS_IN_PROGRESS\x10\x02\x12!\n" +
 	"\x1dCATALOG_REQUEST_STATUS_CLOSED\x10\x03\x12#\n" +
-	"\x1fCATALOG_REQUEST_STATUS_CANCELED\x10\x042\xa9\t\n" +
+	"\x1fCATALOG_REQUEST_STATUS_CANCELED\x10\x04\x12&\n" +
+	"\"CATALOG_REQUEST_STATUS_NO_FORECAST\x10\x052\xa9\t\n" +
 	"\x0eCatalogService\x12S\n" +
 	"\x0eListCategories\x12\x1f.stock.v1.ListCategoriesRequest\x1a .stock.v1.ListCategoriesResponse\x12S\n" +
 	"\x0eCreateCategory\x12\x1f.stock.v1.CreateCategoryRequest\x1a .stock.v1.CreateCategoryResponse\x12S\n" +
@@ -2355,40 +2405,42 @@ var file_stock_v1_catalog_proto_depIdxs = []int32{
 	31, // 18: stock.v1.CatalogRequest.created_at:type_name -> google.protobuf.Timestamp
 	31, // 19: stock.v1.CatalogRequest.retention_until:type_name -> google.protobuf.Timestamp
 	0,  // 20: stock.v1.ListCatalogRequestsRequest.status:type_name -> stock.v1.CatalogRequestStatus
-	26, // 21: stock.v1.ListCatalogRequestsResponse.requests:type_name -> stock.v1.CatalogRequest
-	0,  // 22: stock.v1.UpdateCatalogRequestRequest.status:type_name -> stock.v1.CatalogRequestStatus
-	26, // 23: stock.v1.UpdateCatalogRequestResponse.request:type_name -> stock.v1.CatalogRequest
-	2,  // 24: stock.v1.CatalogService.ListCategories:input_type -> stock.v1.ListCategoriesRequest
-	4,  // 25: stock.v1.CatalogService.CreateCategory:input_type -> stock.v1.CreateCategoryRequest
-	6,  // 26: stock.v1.CatalogService.UpdateCategory:input_type -> stock.v1.UpdateCategoryRequest
-	9,  // 27: stock.v1.CatalogService.ListProducts:input_type -> stock.v1.ListProductsRequest
-	11, // 28: stock.v1.CatalogService.GetProduct:input_type -> stock.v1.GetProductRequest
-	13, // 29: stock.v1.CatalogService.CreateProduct:input_type -> stock.v1.CreateProductRequest
-	15, // 30: stock.v1.CatalogService.UpdateProduct:input_type -> stock.v1.UpdateProductRequest
-	17, // 31: stock.v1.CatalogService.SetProductPrice:input_type -> stock.v1.SetProductPriceRequest
-	19, // 32: stock.v1.CatalogService.DeactivateProduct:input_type -> stock.v1.DeactivateProductRequest
-	22, // 33: stock.v1.CatalogService.PreviewCatalogCsvImport:input_type -> stock.v1.PreviewCatalogCsvImportRequest
-	24, // 34: stock.v1.CatalogService.CommitCatalogCsvImport:input_type -> stock.v1.CommitCatalogCsvImportRequest
-	27, // 35: stock.v1.CatalogService.ListCatalogRequests:input_type -> stock.v1.ListCatalogRequestsRequest
-	29, // 36: stock.v1.CatalogService.UpdateCatalogRequest:input_type -> stock.v1.UpdateCatalogRequestRequest
-	3,  // 37: stock.v1.CatalogService.ListCategories:output_type -> stock.v1.ListCategoriesResponse
-	5,  // 38: stock.v1.CatalogService.CreateCategory:output_type -> stock.v1.CreateCategoryResponse
-	7,  // 39: stock.v1.CatalogService.UpdateCategory:output_type -> stock.v1.UpdateCategoryResponse
-	10, // 40: stock.v1.CatalogService.ListProducts:output_type -> stock.v1.ListProductsResponse
-	12, // 41: stock.v1.CatalogService.GetProduct:output_type -> stock.v1.GetProductResponse
-	14, // 42: stock.v1.CatalogService.CreateProduct:output_type -> stock.v1.CreateProductResponse
-	16, // 43: stock.v1.CatalogService.UpdateProduct:output_type -> stock.v1.UpdateProductResponse
-	18, // 44: stock.v1.CatalogService.SetProductPrice:output_type -> stock.v1.SetProductPriceResponse
-	20, // 45: stock.v1.CatalogService.DeactivateProduct:output_type -> stock.v1.DeactivateProductResponse
-	23, // 46: stock.v1.CatalogService.PreviewCatalogCsvImport:output_type -> stock.v1.PreviewCatalogCsvImportResponse
-	25, // 47: stock.v1.CatalogService.CommitCatalogCsvImport:output_type -> stock.v1.CommitCatalogCsvImportResponse
-	28, // 48: stock.v1.CatalogService.ListCatalogRequests:output_type -> stock.v1.ListCatalogRequestsResponse
-	30, // 49: stock.v1.CatalogService.UpdateCatalogRequest:output_type -> stock.v1.UpdateCatalogRequestResponse
-	37, // [37:50] is the sub-list for method output_type
-	24, // [24:37] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	31, // 21: stock.v1.ListCatalogRequestsRequest.created_at_start:type_name -> google.protobuf.Timestamp
+	31, // 22: stock.v1.ListCatalogRequestsRequest.created_at_end:type_name -> google.protobuf.Timestamp
+	26, // 23: stock.v1.ListCatalogRequestsResponse.requests:type_name -> stock.v1.CatalogRequest
+	0,  // 24: stock.v1.UpdateCatalogRequestRequest.status:type_name -> stock.v1.CatalogRequestStatus
+	26, // 25: stock.v1.UpdateCatalogRequestResponse.request:type_name -> stock.v1.CatalogRequest
+	2,  // 26: stock.v1.CatalogService.ListCategories:input_type -> stock.v1.ListCategoriesRequest
+	4,  // 27: stock.v1.CatalogService.CreateCategory:input_type -> stock.v1.CreateCategoryRequest
+	6,  // 28: stock.v1.CatalogService.UpdateCategory:input_type -> stock.v1.UpdateCategoryRequest
+	9,  // 29: stock.v1.CatalogService.ListProducts:input_type -> stock.v1.ListProductsRequest
+	11, // 30: stock.v1.CatalogService.GetProduct:input_type -> stock.v1.GetProductRequest
+	13, // 31: stock.v1.CatalogService.CreateProduct:input_type -> stock.v1.CreateProductRequest
+	15, // 32: stock.v1.CatalogService.UpdateProduct:input_type -> stock.v1.UpdateProductRequest
+	17, // 33: stock.v1.CatalogService.SetProductPrice:input_type -> stock.v1.SetProductPriceRequest
+	19, // 34: stock.v1.CatalogService.DeactivateProduct:input_type -> stock.v1.DeactivateProductRequest
+	22, // 35: stock.v1.CatalogService.PreviewCatalogCsvImport:input_type -> stock.v1.PreviewCatalogCsvImportRequest
+	24, // 36: stock.v1.CatalogService.CommitCatalogCsvImport:input_type -> stock.v1.CommitCatalogCsvImportRequest
+	27, // 37: stock.v1.CatalogService.ListCatalogRequests:input_type -> stock.v1.ListCatalogRequestsRequest
+	29, // 38: stock.v1.CatalogService.UpdateCatalogRequest:input_type -> stock.v1.UpdateCatalogRequestRequest
+	3,  // 39: stock.v1.CatalogService.ListCategories:output_type -> stock.v1.ListCategoriesResponse
+	5,  // 40: stock.v1.CatalogService.CreateCategory:output_type -> stock.v1.CreateCategoryResponse
+	7,  // 41: stock.v1.CatalogService.UpdateCategory:output_type -> stock.v1.UpdateCategoryResponse
+	10, // 42: stock.v1.CatalogService.ListProducts:output_type -> stock.v1.ListProductsResponse
+	12, // 43: stock.v1.CatalogService.GetProduct:output_type -> stock.v1.GetProductResponse
+	14, // 44: stock.v1.CatalogService.CreateProduct:output_type -> stock.v1.CreateProductResponse
+	16, // 45: stock.v1.CatalogService.UpdateProduct:output_type -> stock.v1.UpdateProductResponse
+	18, // 46: stock.v1.CatalogService.SetProductPrice:output_type -> stock.v1.SetProductPriceResponse
+	20, // 47: stock.v1.CatalogService.DeactivateProduct:output_type -> stock.v1.DeactivateProductResponse
+	23, // 48: stock.v1.CatalogService.PreviewCatalogCsvImport:output_type -> stock.v1.PreviewCatalogCsvImportResponse
+	25, // 49: stock.v1.CatalogService.CommitCatalogCsvImport:output_type -> stock.v1.CommitCatalogCsvImportResponse
+	28, // 50: stock.v1.CatalogService.ListCatalogRequests:output_type -> stock.v1.ListCatalogRequestsResponse
+	30, // 51: stock.v1.CatalogService.UpdateCatalogRequest:output_type -> stock.v1.UpdateCatalogRequestResponse
+	39, // [39:52] is the sub-list for method output_type
+	26, // [26:39] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_stock_v1_catalog_proto_init() }
@@ -2399,6 +2451,7 @@ func file_stock_v1_catalog_proto_init() {
 	file_stock_v1_catalog_proto_msgTypes[7].OneofWrappers = []any{}
 	file_stock_v1_catalog_proto_msgTypes[12].OneofWrappers = []any{}
 	file_stock_v1_catalog_proto_msgTypes[14].OneofWrappers = []any{}
+	file_stock_v1_catalog_proto_msgTypes[28].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

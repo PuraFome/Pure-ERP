@@ -25,7 +25,7 @@ describe('ReportsPage', () => {
       getDailySummary: vi.fn().mockResolvedValue(create(GetDailySummaryResponseSchema, {
         currencyCode: 'BRL', currencyScale: 2, grossMinor: 12345n, refundedMinor: 2345n, netMinor: 10000n,
         completedSaleCount: 3n, payments: [{ method: 'pix', amountMinor: 10000n }],
-        openCashSessionCount: 1n, lowStockCount: 1n,
+        openCashSessionCount: 1n, lowStockCount: 1n, newCatalogRequestCount: 2n,
         lowStockProducts: [{ productId: 'p-1', sku: 'CAF-1', name: 'Café', balance: 1n, threshold: 2n }],
       })),
     };
@@ -57,6 +57,8 @@ describe('ReportsPage', () => {
     expect(root.textContent).toContain('R$');
     expect(root.textContent).toContain('123,45');
     expect(root.textContent).toContain('Café');
+    expect(root.textContent).toContain('Novas solicitações do catálogo');
+    expect(root.textContent).toContain('2');
     expect(root.textContent).toContain('Produtos (CSV)');
     expect(root.textContent).toContain('Vendas (CSV)');
   });

@@ -31,6 +31,16 @@ services:
       db:
         condition: service_healthy
 
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    working_dir: /workspace/web
+    command: sleep infinity
+    volumes:
+      - .:/workspace
+      - web-node-modules:/workspace/web/node_modules
+    environment:
+      TZ: UTC
+
   db:
     image: cockroachdb/cockroach:v26.2.0
     entrypoint: ["/bin/sh", "/docker/cockroach-entrypoint.sh"]
@@ -101,3 +111,4 @@ volumes:
   cockroach-runtime-certs:
   go-mod-cache:
   go-build-cache:
+  web-node-modules:

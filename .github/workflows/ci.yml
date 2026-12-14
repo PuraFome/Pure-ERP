@@ -59,8 +59,8 @@ jobs:
       - name: Run Angular unit tests
         run: npm --prefix web test -- --watch=false
 
-      - name: Install Playwright Chromium
-        run: npm exec --prefix web -- playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        run: npm exec --prefix web -- playwright install --with-deps chromium firefox webkit
 
       - name: Run Playwright end-to-end tests
         run: npm --prefix web run test:e2e

@@ -205,6 +205,9 @@ func dailySummary(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, now time.T
 	if err := tx.QueryRow(ctx, `SELECT count(*) FROM products p LEFT JOIN stock_balances b ON b.tenant_id=p.tenant_id AND b.product_id=p.id WHERE p.tenant_id=$1 AND p.active AND p.low_stock_threshold IS NOT NULL AND COALESCE(b.quantity,0) <= p.low_stock_threshold`, string(tenantID)).Scan(&result.LowStockCount); err != nil {
 		return nil, err
 	}
+	if err := tx.QueryRow(ctx, `SELECT count(*) FROM catalog_requests WHERE tenant_id=$1 AND status='new'`, string(tenantID)).Scan(&result.NewCatalogRequestCount); err != nil {
+		return nil, err
+	}
 	rows, err = tx.Query(ctx, `SELECT p.id::STRING,p.sku,p.name,COALESCE(b.quantity,0),p.low_stock_threshold FROM products p LEFT JOIN stock_balances b ON b.tenant_id=p.tenant_id AND b.product_id=p.id WHERE p.tenant_id=$1 AND p.active AND p.low_stock_threshold IS NOT NULL AND COALESCE(b.quantity,0) <= p.low_stock_threshold ORDER BY lower(p.name),p.id LIMIT 20`, string(tenantID))
 	if err != nil {
 		return nil, err

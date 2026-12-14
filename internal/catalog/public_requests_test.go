@@ -4,6 +4,8 @@ import (
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
 )
 
 func TestValidatePublicCatalogRequest(t *testing.T) {
@@ -56,7 +58,7 @@ func TestRequestStatusTransitions(t *testing.T) {
 		from, to string
 		ok       bool
 	}{
-		{"new", "in_progress", true}, {"new", "canceled", true}, {"in_progress", "closed", true}, {"in_progress", "canceled", true},
+		{"new", "in_progress", true}, {"new", "canceled", true}, {"in_progress", "closed", true}, {"in_progress", "canceled", true}, {"in_progress", "no_forecast", true},
 		{"new", "closed", false}, {"closed", "in_progress", false}, {"canceled", "closed", false}, {"closed", "closed", false},
 	} {
 		t.Run(test.from+"_to_"+test.to, func(t *testing.T) {
@@ -64,6 +66,16 @@ func TestRequestStatusTransitions(t *testing.T) {
 				t.Fatalf("validRequestTransition(%q,%q)=%v", test.from, test.to, got)
 			}
 		})
+	}
+}
+
+func TestRequestNoForecastStatusRoundTrip(t *testing.T) {
+	status := stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_NO_FORECAST
+	if got := requestStatusName(status); got != "no_forecast" {
+		t.Fatalf("status name=%q, want no_forecast", got)
+	}
+	if got := requestStatusEnum("no_forecast"); got != status {
+		t.Fatalf("status enum=%v, want %v", got, status)
 	}
 }
 

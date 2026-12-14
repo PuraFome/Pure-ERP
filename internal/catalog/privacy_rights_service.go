@@ -171,7 +171,7 @@ func (s *PrivacyService) SearchCatalogRequestsForPrivacy(ctx context.Context, re
 		if err := expireRequestsForTenant(ctx, tx, principal.TenantID); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT r.id::STRING,r.product_id::STRING,p.name,r.quantity,COALESCE(r.customer_name,''),COALESCE(r.contact,''),r.status,r.notice_version,r.created_at,r.retention_until,r.personal_data_expired_at FROM catalog_requests r JOIN products p ON p.tenant_id=r.tenant_id AND p.id=r.product_id WHERE r.tenant_id=$1 AND r.contact=$2 AND r.customer_name IS NOT NULL AND r.retention_until>now() ORDER BY r.created_at DESC,r.id LIMIT $3`, string(principal.TenantID), contact, limit)
+		rows, err := tx.Query(ctx, `SELECT r.id::STRING,r.product_id::STRING,p.name,r.quantity,COALESCE(r.customer_name,''),COALESCE(r.contact,''),r.status,r.notice_version,r.created_at,r.retention_until,r.personal_data_expired_at,''::STRING FROM catalog_requests r JOIN products p ON p.tenant_id=r.tenant_id AND p.id=r.product_id WHERE r.tenant_id=$1 AND r.contact=$2 AND r.customer_name IS NOT NULL AND r.retention_until>now() ORDER BY r.created_at DESC,r.id LIMIT $3`, string(principal.TenantID), contact, limit)
 		if err != nil {
 			return err
 		}
@@ -428,7 +428,7 @@ func loadLinkedPrivacyRequests(ctx context.Context, tx pgx.Tx, tenantID tenant.I
 }
 
 func loadCatalogRequest(ctx context.Context, tx pgx.Tx, tenantID tenant.ID, id string) (*stockv1.CatalogRequest, error) {
-	query := `SELECT r.id::STRING,r.product_id::STRING,p.name,r.quantity,COALESCE(r.customer_name,''),COALESCE(r.contact,''),r.status,r.notice_version,r.created_at,r.retention_until,r.personal_data_expired_at FROM catalog_requests r JOIN products p ON p.tenant_id=r.tenant_id AND p.id=r.product_id WHERE r.tenant_id=$1 AND r.id=$2`
+	query := `SELECT r.id::STRING,r.product_id::STRING,p.name,r.quantity,COALESCE(r.customer_name,''),COALESCE(r.contact,''),r.status,r.notice_version,r.created_at,r.retention_until,r.personal_data_expired_at,''::STRING FROM catalog_requests r JOIN products p ON p.tenant_id=r.tenant_id AND p.id=r.product_id WHERE r.tenant_id=$1 AND r.id=$2`
 	return scanCatalogRequest(tx.QueryRow(ctx, query, string(tenantID), id))
 }
 

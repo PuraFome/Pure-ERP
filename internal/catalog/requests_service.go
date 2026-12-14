@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"connectrpc.com/connect"
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
@@ -30,12 +32,35 @@ func (s *Service) ListCatalogRequests(ctx context.Context, req *connect.Request[
 	if status == "invalid" {
 		return nil, invalidArgument("estado de solicitação inválido")
 	}
+	productQuery := strings.ToLower(strings.TrimSpace(req.Msg.GetProductQuery()))
+	if utf8.RuneCountInString(productQuery) > 120 {
+		return nil, invalidArgument("filtro de produto muito longo")
+	}
+	productQuery = strings.NewReplacer("\\", "\\\\", "%", "\\%", "_", "\\_").Replace(productQuery)
+	var startAt, endAt *time.Time
+	if timestamp := req.Msg.GetCreatedAtStart(); timestamp != nil {
+		if err := timestamp.CheckValid(); err != nil {
+			return nil, invalidArgument("data inicial inválida")
+		}
+		value := timestamp.AsTime().UTC()
+		startAt = &value
+	}
+	if timestamp := req.Msg.GetCreatedAtEnd(); timestamp != nil {
+		if err := timestamp.CheckValid(); err != nil {
+			return nil, invalidArgument("data final inválida")
+		}
+		value := timestamp.AsTime().UTC()
+		endAt = &value
+	}
+	if startAt != nil && endAt != nil && !startAt.Before(*endAt) {
+		return nil, invalidArgument("a data inicial deve ser anterior à data final")
+	}
 	response := &stockv1.ListCatalogRequestsResponse{Requests: make([]*stockv1.CatalogRequest, 0)}
 	err = s.tenantDB.WithTenant(ctx, principal.TenantID, func(tx pgx.Tx) error {
 		if err := expireRequestsForTenant(ctx, tx, principal.TenantID); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT r.id::STRING,r.product_id::STRING,p.name,r.quantity,COALESCE(r.customer_name,''),COALESCE(r.contact,''),r.status,r.notice_version,r.created_at,r.retention_until,r.personal_data_expired_at FROM catalog_requests r JOIN products p ON p.tenant_id=r.tenant_id AND p.id=r.product_id WHERE r.tenant_id=$1 AND ($2='' OR r.status=$2) ORDER BY (r.status IN ('new','in_progress')) DESC,r.created_at DESC,r.id LIMIT $3 OFFSET $4`, string(principal.TenantID), status, limit, offset)
+		rows, err := tx.Query(ctx, `SELECT r.id::STRING,r.product_id::STRING,p.name,r.quantity,COALESCE(r.customer_name,''),COALESCE(r.contact,''),r.status,r.notice_version,r.created_at,r.retention_until,r.personal_data_expired_at,COALESCE(r.internal_note,'') FROM catalog_requests r JOIN products p ON p.tenant_id=r.tenant_id AND p.id=r.product_id WHERE r.tenant_id=$1 AND ($2='' OR r.status=$2) AND ($3='' OR lower(p.name) LIKE $3 ESCAPE E'\\' OR lower(p.sku) LIKE $3 ESCAPE E'\\') AND ($4::TIMESTAMPTZ IS NULL OR r.created_at >= $4) AND ($5::TIMESTAMPTZ IS NULL OR r.created_at < $5) ORDER BY (r.status IN ('new','in_progress')) DESC,r.created_at DESC,r.id LIMIT $6 OFFSET $7`, string(principal.TenantID), status, searchPattern(productQuery), startAt, endAt, limit, offset)
 		if err != nil {
 			return err
 		}
@@ -45,7 +70,7 @@ func (s *Service) ListCatalogRequests(ctx context.Context, req *connect.Request[
 			var created time.Time
 			var retention *time.Time
 			var expiredAt *time.Time
-			if err := rows.Scan(&item.Id, &item.ProductId, &item.ProductName, &item.Quantity, &item.CustomerName, &item.Contact, &status, &item.NoticeVersion, &created, &retention, &expiredAt); err != nil {
+			if err := rows.Scan(&item.Id, &item.ProductId, &item.ProductName, &item.Quantity, &item.CustomerName, &item.Contact, &status, &item.NoticeVersion, &created, &retention, &expiredAt, &item.InternalNote); err != nil {
 				return err
 			}
 			item.Status = requestStatusEnum(status)
@@ -74,7 +99,15 @@ func (s *Service) UpdateCatalogRequest(ctx context.Context, req *connect.Request
 		return nil, invalidArgument("solicitação inválida")
 	}
 	next := requestStatusName(req.Msg.GetStatus())
-	if next == "" {
+	noteProvided := req.Msg.InternalNote != nil
+	note := req.Msg.GetInternalNote()
+	if noteProvided && utf8.RuneCountInString(note) > 1000 {
+		return nil, invalidArgument("nota interna excede 1000 caracteres")
+	}
+	if next == "" && !noteProvided {
+		return nil, invalidArgument("estado de solicitação inválido")
+	}
+	if next == "invalid" {
 		return nil, invalidArgument("estado de solicitação inválido")
 	}
 	var result *stockv1.CatalogRequest
@@ -82,20 +115,30 @@ func (s *Service) UpdateCatalogRequest(ctx context.Context, req *connect.Request
 		if err := expireRequestsForTenant(ctx, tx, principal.TenantID); err != nil {
 			return err
 		}
-		var previous string
-		if err := tx.QueryRow(ctx, `SELECT status FROM catalog_requests WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, string(principal.TenantID), string(id)).Scan(&previous); err != nil {
+		var previous, previousNote string
+		if err := tx.QueryRow(ctx, `SELECT status,COALESCE(internal_note,'') FROM catalog_requests WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, string(principal.TenantID), string(id)).Scan(&previous, &previousNote); err != nil {
 			return err
 		}
-		if !validRequestTransition(previous, next) {
+		if next != "" && !validRequestTransition(previous, next) {
 			return errInvalidRequestTransition
 		}
-		if _, err := tx.Exec(ctx, `UPDATE catalog_requests SET status=$3,closed_at=CASE WHEN $3 IN ('closed','canceled') THEN now() ELSE NULL END,retention_until=CASE WHEN $3 IN ('closed','canceled') THEN now()+(request_retention_days::INT8*INTERVAL '1 day') ELSE retention_until END,updated_at=now() WHERE tenant_id=$1 AND id=$2`, string(principal.TenantID), string(id), next); err != nil {
+		if next == "" {
+			next = previous
+		}
+		if _, err := tx.Exec(ctx, `UPDATE catalog_requests SET status=$3,closed_at=CASE WHEN $3 IN ('closed','canceled','no_forecast') THEN COALESCE(closed_at,now()) ELSE NULL END,retention_until=CASE WHEN $3 IN ('closed','canceled','no_forecast') THEN now()+(request_retention_days::INT8*INTERVAL '1 day') ELSE retention_until END,internal_note=CASE WHEN $4 THEN NULLIF($5,'') ELSE internal_note END,updated_at=now() WHERE tenant_id=$1 AND id=$2`, string(principal.TenantID), string(id), next, noteProvided, note); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id,id,actor_type,actor_user_id,entity_type,entity_id,action,correlation_id) VALUES ($1,gen_random_uuid(),'user',$2,'catalog_request',$3,$4,gen_random_uuid()::STRING)`, string(principal.TenantID), principal.UserID, string(id), "catalog_request.status."+previous+"_to_"+next); err != nil {
-			return err
+		if previous != next {
+			if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id,id,actor_type,actor_user_id,entity_type,entity_id,action,correlation_id) VALUES ($1,gen_random_uuid(),'user',$2,'catalog_request',$3,$4,gen_random_uuid()::STRING)`, string(principal.TenantID), principal.UserID, string(id), "catalog_request.status."+previous+"_to_"+next); err != nil {
+				return err
+			}
 		}
-		row := tx.QueryRow(ctx, `SELECT r.id::STRING,r.product_id::STRING,p.name,r.quantity,COALESCE(r.customer_name,''),COALESCE(r.contact,''),r.status,r.notice_version,r.created_at,r.retention_until,r.personal_data_expired_at FROM catalog_requests r JOIN products p ON p.tenant_id=r.tenant_id AND p.id=r.product_id WHERE r.tenant_id=$1 AND r.id=$2`, string(principal.TenantID), string(id))
+		if noteProvided && previousNote != note {
+			if _, err := tx.Exec(ctx, `INSERT INTO audit_events (tenant_id,id,actor_type,actor_user_id,entity_type,entity_id,action,correlation_id) VALUES ($1,gen_random_uuid(),'user',$2,'catalog_request',$3,'catalog_request.note.updated',gen_random_uuid()::STRING)`, string(principal.TenantID), principal.UserID, string(id)); err != nil {
+				return err
+			}
+		}
+		row := tx.QueryRow(ctx, `SELECT r.id::STRING,r.product_id::STRING,p.name,r.quantity,COALESCE(r.customer_name,''),COALESCE(r.contact,''),r.status,r.notice_version,r.created_at,r.retention_until,r.personal_data_expired_at,COALESCE(r.internal_note,'') FROM catalog_requests r JOIN products p ON p.tenant_id=r.tenant_id AND p.id=r.product_id WHERE r.tenant_id=$1 AND r.id=$2`, string(principal.TenantID), string(id))
 		result, err = scanCatalogRequest(row)
 		return err
 	})
@@ -115,7 +158,7 @@ func validRequestTransition(from, to string) bool {
 	case "new":
 		return to == "in_progress" || to == "canceled"
 	case "in_progress":
-		return to == "closed" || to == "canceled"
+		return to == "closed" || to == "canceled" || to == "no_forecast"
 	default:
 		return false
 	}
@@ -131,6 +174,8 @@ func requestStatusName(status stockv1.CatalogRequestStatus) string {
 		return "closed"
 	case stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_CANCELED:
 		return "canceled"
+	case stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_NO_FORECAST:
+		return "no_forecast"
 	case stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_UNSPECIFIED:
 		return ""
 	default:
@@ -147,6 +192,8 @@ func requestStatusEnum(status string) stockv1.CatalogRequestStatus {
 		return stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_CLOSED
 	case "canceled":
 		return stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_CANCELED
+	case "no_forecast":
+		return stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_NO_FORECAST
 	default:
 		return stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_UNSPECIFIED
 	}
@@ -157,7 +204,7 @@ func scanCatalogRequest(row interface{ Scan(...any) error }) (*stockv1.CatalogRe
 	var status string
 	var created time.Time
 	var retention, expiredAt *time.Time
-	if err := row.Scan(&item.Id, &item.ProductId, &item.ProductName, &item.Quantity, &item.CustomerName, &item.Contact, &status, &item.NoticeVersion, &created, &retention, &expiredAt); err != nil {
+	if err := row.Scan(&item.Id, &item.ProductId, &item.ProductName, &item.Quantity, &item.CustomerName, &item.Contact, &status, &item.NoticeVersion, &created, &retention, &expiredAt, &item.InternalNote); err != nil {
 		return nil, err
 	}
 	item.Status = requestStatusEnum(status)
@@ -167,6 +214,13 @@ func scanCatalogRequest(row interface{ Scan(...any) error }) (*stockv1.CatalogRe
 	}
 	item.PersonalDataExpired = expiredAt != nil
 	return item, nil
+}
+
+func searchPattern(query string) string {
+	if query == "" {
+		return ""
+	}
+	return "%" + query + "%"
 }
 
 func expireRequestsForTenant(ctx context.Context, tx pgx.Tx, id tenant.ID) error {

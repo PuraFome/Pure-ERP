@@ -74,7 +74,7 @@ func TestReportsDB(t *testing.T) {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cleanupCancel()
 		if err := tenant.Wrap(migrator).WithTenant(cleanupCtx, tenant.ID(foreignTenantID), func(tx pgx.Tx) error {
-			for _, table := range []string{"payment_records", "sale_return_items", "sale_returns", "sale_items", "sale_payments", "sales", "cash_sessions", "cash_registers", "stock_movements", "stock_balances", "products", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
+			for _, table := range []string{"catalog_requests", "payment_records", "sale_return_items", "sale_returns", "sale_items", "sale_payments", "sales", "cash_sessions", "cash_registers", "stock_movements", "stock_balances", "products", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
 				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", foreignTenantID); err != nil {
 					return fmt.Errorf("cleanup foreign %s: %w", table, err)
 				}
@@ -91,7 +91,7 @@ func TestReportsDB(t *testing.T) {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cleanupCancel()
 		if err := tenant.Wrap(migrator).WithTenant(cleanupCtx, tenant.ID(tenantID), func(tx pgx.Tx) error {
-			for _, table := range []string{"payment_records", "sale_return_items", "sale_returns", "sale_items", "sale_payments", "sales", "cash_sessions", "cash_registers", "stock_movements", "stock_balances", "products", "categories", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
+			for _, table := range []string{"catalog_requests", "payment_records", "sale_return_items", "sale_returns", "sale_items", "sale_payments", "sales", "cash_sessions", "cash_registers", "stock_movements", "stock_balances", "products", "categories", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships"} {
 				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", tenantID); err != nil {
 					return fmt.Errorf("cleanup %s: %w", table, err)
 				}
@@ -135,6 +135,9 @@ func TestReportsDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := tx.Exec(ctx, `INSERT INTO stock_movements (tenant_id,location_id,product_id,movement_type,quantity_delta,reason,idempotency_key,actor_user_id) VALUES ($1,$2,$3,'manual_receipt',2,'Manual movement',gen_random_uuid(),$4)`, tenantID, locationID, productID, userID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO catalog_requests (tenant_id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash) VALUES ($1,$2,1,'Report customer','report@example.test','v1',90,now()+INTERVAL '90 days',$3)`, tenantID, productID, []byte("report-request-primary")); err != nil {
 		t.Fatal(err)
 	}
 	if err := tx.QueryRow(ctx, `INSERT INTO cash_registers (tenant_id,id,code,name,created_by,updated_by) VALUES ($1,gen_random_uuid(),'CX-01','Principal',$2,$2) RETURNING id::STRING`, tenantID, userID).Scan(&registerID); err != nil {
@@ -191,6 +194,9 @@ func TestReportsDB(t *testing.T) {
 	if _, err := foreignTx.Exec(ctx, `INSERT INTO stock_movements (tenant_id,location_id,product_id,movement_type,quantity_delta,reason,idempotency_key,actor_user_id) VALUES ($1,$2,$3,'manual_receipt',9,'Foreign tenant movement',gen_random_uuid(),$4)`, foreignTenantID, foreignLocationID, foreignProductID, userID); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := foreignTx.Exec(ctx, `INSERT INTO catalog_requests (tenant_id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash) VALUES ($1,$2,1,'Other customer','other-report@example.test','v1',90,now()+INTERVAL '90 days',$3)`, foreignTenantID, foreignProductID, []byte("report-request-foreign")); err != nil {
+		t.Fatal(err)
+	}
 	var foreignRegisterID string
 	if err := foreignTx.QueryRow(ctx, `INSERT INTO cash_registers (tenant_id,id,code,name,created_by,updated_by) VALUES ($1,gen_random_uuid(),'OTHER','Other register',$2,$2) RETURNING id::STRING`, foreignTenantID, userID).Scan(&foreignRegisterID); err != nil {
 		t.Fatal(err)
@@ -235,8 +241,19 @@ func TestReportsDB(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if summary.CurrencyCode != "BRL" || summary.CurrencyScale != 2 || summary.GrossMinor != 10000 || summary.RefundedMinor != 2000 || summary.NetMinor != 8000 || summary.CompletedSaleCount != 1 || summary.OpenCashSessionCount != 1 || summary.LowStockCount != 1 || len(summary.LowStockProducts) != 1 || len(summary.Payments) != 1 || summary.Payments[0].Method != "pix" || summary.Payments[0].AmountMinor != 10000 {
+	if summary.CurrencyCode != "BRL" || summary.CurrencyScale != 2 || summary.GrossMinor != 10000 || summary.RefundedMinor != 2000 || summary.NetMinor != 8000 || summary.CompletedSaleCount != 1 || summary.OpenCashSessionCount != 1 || summary.LowStockCount != 1 || summary.NewCatalogRequestCount != 1 || len(summary.LowStockProducts) != 1 || len(summary.Payments) != 1 || summary.Payments[0].Method != "pix" || summary.Payments[0].AmountMinor != 10000 {
 		t.Fatalf("unexpected summary: %#v", summary)
+	}
+	var foreignSummary *stockv1.GetDailySummaryResponse
+	if err := runtime.WithTenant(ctx, tenant.ID(foreignTenantID), func(reportTx pgx.Tx) error {
+		var err error
+		foreignSummary, err = dailySummary(ctx, reportTx, tenant.ID(foreignTenantID), time.Now().UTC())
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if foreignSummary.NewCatalogRequestCount != 1 {
+		t.Fatalf("foreign tenant new request count=%d, want 1", foreignSummary.NewCatalogRequestCount)
 	}
 
 	response := httptest.NewRecorder()

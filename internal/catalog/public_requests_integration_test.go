@@ -216,6 +216,22 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 			t.Fatal("foreign tenant request leaked into queue")
 		}
 	}
+	start := timestamppb.New(time.Now().Add(-time.Hour))
+	end := timestamppb.New(time.Now().Add(time.Hour))
+	filtered := connect.NewRequest(&stockv1.ListCatalogRequestsRequest{
+		Status: stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_NEW,
+		ProductQuery: "indisponível", CreatedAtStart: start, CreatedAtEnd: end,
+	})
+	filtered.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["stock"])
+	filteredResult, err := requestsService.ListCatalogRequests(ctx, filtered)
+	if err != nil || len(filteredResult.Msg.Requests) != 5 {
+		t.Fatalf("combined status/product/date filter results=%v err=%v", filteredResult, err)
+	}
+	invalidDates := connect.NewRequest(&stockv1.ListCatalogRequestsRequest{CreatedAtStart: end, CreatedAtEnd: start})
+	invalidDates.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["stock"])
+	if _, err := requestsService.ListCatalogRequests(ctx, invalidDates); connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Fatalf("invalid date range error=%v", err)
+	}
 	updateAsStock := func(id string, status stockv1.CatalogRequestStatus) error {
 		req := connect.NewRequest(&stockv1.UpdateCatalogRequestRequest{Id: id, Status: status})
 		req.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["stock"])
@@ -244,6 +260,39 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	}
 	if err := updateAsStock(openID, stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_IN_PROGRESS); err != nil {
 		t.Fatal(err)
+	}
+	internalNote := "Atender na próxima remessa"
+	updateNote := connect.NewRequest(&stockv1.UpdateCatalogRequestRequest{Id: openID, InternalNote: &internalNote})
+	updateNote.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["stock"])
+	noteResult, err := requestsService.UpdateCatalogRequest(ctx, updateNote)
+	if err != nil || noteResult.Msg.Request.InternalNote != internalNote || noteResult.Msg.Request.Status != stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_IN_PROGRESS {
+		t.Fatalf("internal note update=%v err=%v", noteResult, err)
+	}
+	updatedList, err := requestsService.ListCatalogRequests(ctx, listAsStock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var noteVisible bool
+	for _, item := range updatedList.Msg.Requests {
+		if item.Id == openID && item.InternalNote == internalNote {
+			noteVisible = true
+		}
+	}
+	if !noteVisible {
+		t.Fatal("updated internal note was not returned in the authorized queue")
+	}
+	forecastID := ""
+	for _, item := range listed.Msg.Requests {
+		if item.Id != openID {
+			forecastID = item.Id
+			break
+		}
+	}
+	if err := updateAsStock(forecastID, stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_IN_PROGRESS); err != nil {
+		t.Fatal(err)
+	}
+	if err := updateAsStock(forecastID, stockv1.CatalogRequestStatus_CATALOG_REQUEST_STATUS_NO_FORECAST); err != nil {
+		t.Fatalf("set no-forecast status: %v", err)
 	}
 	var retentionUntil, openRetentionUntil time.Time
 	if err := runtimeDB.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
@@ -317,8 +366,8 @@ func TestPublicCatalogRequestsDB(t *testing.T) {
 	var eventCount int
 	if err := runtimeDB.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
 		return tx.QueryRow(ctx, `SELECT count(*) FROM audit_events WHERE tenant_id=$1 AND entity_type='catalog_request' AND entity_id=$2`, tenantID, openID).Scan(&eventCount)
-	}); err != nil || eventCount != 2 {
-		t.Fatalf("audit transition count=%d err=%v", eventCount, err)
+	}); err != nil || eventCount != 3 {
+		t.Fatalf("audit transition/note event count=%d err=%v", eventCount, err)
 	}
 	testPrivacyRightsFlow(t, ctx, runtimeDB, privacy, tenantID, productID, foreignRequestID, tokens)
 }
@@ -327,7 +376,7 @@ func testPrivacyRightsFlow(t *testing.T, ctx context.Context, db *tenant.DB, ser
 	t.Helper()
 	var requestID string
 	if err := db.WithTenant(ctx, tenant.ID(tenantID), func(tx pgx.Tx) error {
-		return tx.QueryRow(ctx, `INSERT INTO catalog_requests (tenant_id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash,request_fingerprint) VALUES ($1,$2,1,'Titular original','direitos@example.test','v1',90,now()+INTERVAL '90 days',$3,$4) RETURNING id::STRING`, tenantID, productID, []byte("rights-test-key"), []byte("rights-test-fingerprint")).Scan(&requestID)
+		return tx.QueryRow(ctx, `INSERT INTO catalog_requests (tenant_id,product_id,quantity,customer_name,contact,notice_version,request_retention_days,retention_until,idempotency_key_hash,request_fingerprint,internal_note) VALUES ($1,$2,1,'Titular original','direitos@example.test','v1',90,now()+INTERVAL '90 days',$3,$4,'internal-only note') RETURNING id::STRING`, tenantID, productID, []byte("rights-test-key"), []byte("rights-test-fingerprint")).Scan(&requestID)
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -421,7 +470,7 @@ func testPrivacyRightsFlow(t *testing.T, ctx context.Context, db *tenant.DB, ser
 	exportReq := connect.NewRequest(&stockv1.ExportCatalogRequestsForPrivacyRequest{CaseId: caseID, RequestIds: []string{requestID}})
 	exportReq.Header().Set("Cookie", "__Host-pure-erp-session="+tokens["admin"])
 	exported, err := service.ExportCatalogRequestsForPrivacy(ctx, exportReq)
-	if err != nil || len(exported.Msg.JsonContent) == 0 || !strings.Contains(string(exported.Msg.JsonContent), "corrigido@example.test") {
+	if err != nil || len(exported.Msg.JsonContent) == 0 || !strings.Contains(string(exported.Msg.JsonContent), "corrigido@example.test") || strings.Contains(string(exported.Msg.JsonContent), "internal-only note") {
 		t.Fatalf("export=%v err=%v", exported, err)
 	}
 	anonymize := connect.NewRequest(&stockv1.AnonymizeCatalogRequestPersonalDataRequest{CaseId: caseID, RequestId: requestID})

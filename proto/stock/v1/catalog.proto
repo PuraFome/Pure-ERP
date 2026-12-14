@@ -204,6 +204,7 @@ enum CatalogRequestStatus {
   CATALOG_REQUEST_STATUS_IN_PROGRESS = 2;
   CATALOG_REQUEST_STATUS_CLOSED = 3;
   CATALOG_REQUEST_STATUS_CANCELED = 4;
+  CATALOG_REQUEST_STATUS_NO_FORECAST = 5;
 }
 
 message CatalogRequest {
@@ -218,16 +219,21 @@ message CatalogRequest {
   google.protobuf.Timestamp created_at = 9;
   google.protobuf.Timestamp retention_until = 10;
   bool personal_data_expired = 11;
+  string internal_note = 12;
 }
 
 message ListCatalogRequestsRequest {
   CatalogRequestStatus status = 1;
   int32 limit = 2;
   int32 offset = 3;
+  string product_query = 4;
+  google.protobuf.Timestamp created_at_start = 5;
+  google.protobuf.Timestamp created_at_end = 6;
 }
 message ListCatalogRequestsResponse { repeated CatalogRequest requests = 1; }
 message UpdateCatalogRequestRequest {
   string id = 1;
   CatalogRequestStatus status = 2;
+  optional string internal_note = 3;
 }
 message UpdateCatalogRequestResponse { CatalogRequest request = 1; }
