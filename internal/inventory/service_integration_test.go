@@ -15,6 +15,7 @@ import (
 	stockv1 "github.com/PuraFome/Pure-ERP/gen/go/stock/v1"
 	"github.com/PuraFome/Pure-ERP/internal/auth"
 	"github.com/PuraFome/Pure-ERP/internal/tenant"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -54,37 +55,26 @@ func TestRecordMovementConcurrentDB(t *testing.T) {
 	t.Cleanup(func() {
 		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cleanupCancel()
-		tx, err := migrator.Begin(cleanupCtx)
-		if err != nil {
-			t.Errorf("begin cleanup: %v", err)
-			return
-		}
-		defer tx.Rollback(cleanupCtx)
-		if _, err := tx.Exec(cleanupCtx, "SET LOCAL application_name = 'estoque."+tenantID+"'"); err != nil {
-			t.Errorf("bind cleanup tenant: %v", err)
-			return
-		}
-		for _, table := range []string{"auth_sessions", "audit_events", "stock_movements", "stock_balances", "products", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships", "auth_user_tenant_index"} {
-			if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", tenantID); err != nil {
-				t.Errorf("cleanup %s: %v", table, err)
-				return
+		if err := tenant.Wrap(migrator).WithTenant(cleanupCtx, tenant.ID(tenantID), func(tx pgx.Tx) error {
+			for _, table := range []string{"auth_sessions", "audit_events", "stock_movements", "stock_balances", "products", "stock_locations", "company_settings", "tenant_membership_roles", "tenant_memberships", "auth_user_tenant_index"} {
+				if _, err := tx.Exec(cleanupCtx, "DELETE FROM "+table+" WHERE tenant_id=$1", tenantID); err != nil {
+					return fmt.Errorf("cleanup %s: %w", table, err)
+				}
 			}
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
+				return fmt.Errorf("cleanup tenant: %w", err)
+			}
+			return nil
+		}); err != nil {
+			t.Errorf("cleanup tenant transaction: %v", err)
 		}
 		for _, id := range []string{userID, adminUserID} {
 			if id == "" {
 				continue
 			}
-			if _, err := tx.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, id); err != nil {
+			if _, err := migrator.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, id); err != nil {
 				t.Errorf("cleanup user: %v", err)
-				return
 			}
-		}
-		if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
-			t.Errorf("cleanup tenant: %v", err)
-			return
-		}
-		if err := tx.Commit(cleanupCtx); err != nil {
-			t.Errorf("commit cleanup: %v", err)
 		}
 	})
 
