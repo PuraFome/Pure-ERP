@@ -531,3 +531,118 @@ func TestFinishLoginDoesNotCreateSessionAfterTenantClosureDB(t *testing.T) {
 		t.Fatalf("closing tenant received %d new authentication sessions", sessionCount)
 	}
 }
+
+func TestFinishLoginAndTenantClosureSerializeDB(t *testing.T) {
+	runtimeURL, migratorURL := os.Getenv("DATABASE_URL"), os.Getenv("MIGRATOR_DATABASE_URL")
+	if runtimeURL == "" || migratorURL == "" {
+		t.Skip("DATABASE_URL and MIGRATOR_DATABASE_URL required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	runtimeConfig, err := pgxpool.ParseConfig(runtimeURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runtime, err := pgxpool.NewWithConfig(ctx, runtimeConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(runtime.Close)
+	migratorConfig, err := pgxpool.ParseConfig(migratorURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	migrator, err := pgxpool.NewWithConfig(ctx, migratorConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(migrator.Close)
+
+	slug := "finish-login-close-race-" + time.Now().UTC().Format("20060102150405.000000000")
+	var tenantID, userID string
+	if err := migrator.QueryRow(ctx, `INSERT INTO tenants (id,slug,status) VALUES (gen_random_uuid(),$1,'active') RETURNING id::STRING`, slug).Scan(&tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if err := migrator.QueryRow(ctx, `INSERT INTO users (id,name,email,password_hash) VALUES (gen_random_uuid(),'Login close race test',$1,'test-only') RETURNING id::STRING`, slug+"@example.invalid").Scan(&userID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cleanupCancel()
+		if err := withAuthIntegrationCleanup(cleanupCtx, migrator, tenantID, func(tx pgx.Tx) error {
+			for _, table := range []string{"auth_sessions", "auth_login_challenges", "audit_events"} {
+				query := "DELETE FROM " + table + " WHERE tenant_id=$1"
+				if table == "auth_login_challenges" {
+					query = "DELETE FROM auth_login_challenges WHERE user_id=$1"
+				}
+				if table == "auth_sessions" {
+					query = "DELETE FROM auth_sessions WHERE user_id=$1"
+				}
+				arg := tenantID
+				if table != "audit_events" {
+					arg = userID
+				}
+				if _, err := tx.Exec(cleanupCtx, query, arg); err != nil {
+					return fmt.Errorf("cleanup %s: %w", table, err)
+				}
+			}
+			if _, err := tx.Exec(cleanupCtx, `DELETE FROM tenants WHERE id=$1`, tenantID); err != nil {
+				return fmt.Errorf("cleanup tenant: %w", err)
+			}
+			return nil
+		}); err != nil {
+			t.Errorf("cleanup tenant: %v", err)
+		}
+		if _, err := migrator.Exec(cleanupCtx, `DELETE FROM users WHERE id=$1`, userID); err != nil {
+			t.Errorf("cleanup user: %v", err)
+		}
+	})
+
+	service, err := newIdentityService(runtime, nil, SessionConfig{Idle: time.Hour, Absolute: 24 * time.Hour}, log.New(io.Discard, "", 0), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for attempt := range 10 {
+		if attempt > 0 {
+			if _, err := migrator.Exec(ctx, `UPDATE tenants SET status='active' WHERE id=$1`, tenantID); err != nil {
+				t.Fatal(err)
+			}
+		}
+		challengeToken, challengeHash, err := NewOpaqueToken()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := migrator.Exec(ctx, `INSERT INTO auth_login_challenges (id,user_id,token_hash,expires_at,selected_tenant_id) VALUES (gen_random_uuid(),$1,$2,now()+INTERVAL '10 minutes',$3)`, userID, challengeHash[:], tenantID); err != nil {
+			t.Fatal(err)
+		}
+		challengeValue := challenge{tokenHash: challengeHash[:], userID: userID, selectedTenant: tenantID}
+		start := make(chan struct{})
+		loginResult := make(chan error, 1)
+		closureResult := make(chan error, 1)
+		go func() {
+			<-start
+			_, err := service.finishLogin(ctx, challengeValue, tenant.ID(tenantID), "password", nil)
+			loginResult <- err
+		}()
+		go func() {
+			<-start
+			closureResult <- tenant.Close(ctx, migrator, tenant.ID(tenantID))
+		}()
+		close(start)
+		loginErr, closureErr := <-loginResult, <-closureResult
+		if closureErr != nil {
+			t.Fatalf("race attempt %d: close tenant: %v (login: %v; challenge: %s)", attempt, closureErr, loginErr, challengeToken)
+		}
+		var status string
+		var activeSessionCount int
+		if err := migrator.QueryRow(ctx, `SELECT status FROM tenants WHERE id=$1`, tenantID).Scan(&status); err != nil {
+			t.Fatal(err)
+		}
+		if err := migrator.QueryRow(ctx, `SELECT count(*) FROM auth_sessions WHERE tenant_id=$1 AND user_id=$2 AND revoked_at IS NULL`, tenantID, userID).Scan(&activeSessionCount); err != nil {
+			t.Fatal(err)
+		}
+		if status != "closing" || activeSessionCount != 0 {
+			t.Fatalf("race attempt %d: tenant status=%q active sessions=%d; login error=%v", attempt, status, activeSessionCount, loginErr)
+		}
+	}
+}
