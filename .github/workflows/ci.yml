@@ -85,6 +85,7 @@ jobs:
           docker compose run --rm \
             -e 'DATABASE_URL=postgres://runtime@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/certs/ca.crt&sslcert=/cockroach/certs/client.runtime.crt&sslkey=/cockroach/certs/client.runtime.key' \
             -e 'MIGRATOR_DATABASE_URL=postgres://migrator@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/certs/ca.crt&sslcert=/cockroach/certs/client.migrator.crt&sslkey=/cockroach/certs/client.migrator.key' \
+            -e 'AUDIT_DATABASE_URL=postgres://root@db:26257/pure_erp?sslmode=verify-full&sslrootcert=/cockroach/certs/ca.crt&sslcert=/cockroach/certs/client.root.crt&sslkey=/cockroach/certs/client.root.key' \
             migrate sh -c '
               go test -v ./... -count=1 > /tmp/go-integration.log 2>&1 || { cat /tmp/go-integration.log; exit 1; }
               cat /tmp/go-integration.log

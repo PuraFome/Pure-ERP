@@ -114,6 +114,141 @@ func TestTenantTableRLSPoliciesDB(t *testing.T) {
 	}
 }
 
+func TestRuntimeRoleCannotBypassTenantRLSDB(t *testing.T) {
+	auditURL := os.Getenv("AUDIT_DATABASE_URL")
+	if auditURL == "" {
+		t.Skip("AUDIT_DATABASE_URL required for CockroachDB role audit")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	config, err := pgxpool.ParseConfig(auditURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	config.MaxConns = 1
+	db, err := pgxpool.NewWithConfig(ctx, config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if err := db.Ping(ctx); err != nil {
+		t.Fatalf("connect with the role-audit identity: %v", err)
+	}
+
+	type roleInfo struct {
+		options  string
+		memberOf []string
+	}
+	roles := make(map[string]roleInfo)
+	rows, err := db.Query(ctx, `SELECT username, options::STRING, member_of::STRING FROM [SHOW ROLES]`)
+	if err != nil {
+		t.Fatalf("inspect CockroachDB roles: %v", err)
+	}
+	for rows.Next() {
+		var username, options, memberOf string
+		if err := rows.Scan(&username, &options, &memberOf); err != nil {
+			rows.Close()
+			t.Fatalf("read CockroachDB role: %v", err)
+		}
+		roles[strings.ToLower(username)] = roleInfo{
+			options:  options,
+			memberOf: parseCockroachStringArray(memberOf),
+		}
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		t.Fatalf("iterate CockroachDB roles: %v", err)
+	}
+	rows.Close()
+	runtimeRole, exists := roles["runtime"]
+	if !exists {
+		t.Fatal("CockroachDB role runtime does not exist")
+	}
+	for _, option := range parseCockroachStringArray(runtimeRole.options) {
+		for _, privilegedOption := range []string{"ADMIN", "SUPERUSER", "BYPASSRLS"} {
+			if strings.EqualFold(option, privilegedOption) {
+				t.Errorf("runtime has privileged role option %q", option)
+			}
+		}
+	}
+
+	var reachesAdmin func(string, map[string]bool) bool
+	reachesAdmin = func(role string, visited map[string]bool) bool {
+		role = strings.ToLower(role)
+		if role == "admin" || role == "root" {
+			return true
+		}
+		if visited[role] {
+			return false
+		}
+		visited[role] = true
+		for _, parent := range roles[role].memberOf {
+			if reachesAdmin(parent, visited) {
+				return true
+			}
+		}
+		return false
+	}
+	if reachesAdmin("runtime", make(map[string]bool)) {
+		t.Errorf("runtime inherits CockroachDB administrative role through memberships: %+v", runtimeRole.memberOf)
+	}
+
+	rows, err = db.Query(ctx, `SELECT table_name, owner FROM [SHOW TABLES FROM pure_erp.public] WHERE type = 'table'`)
+	if err != nil {
+		t.Fatalf("inspect public table owners: %v", err)
+	}
+	tableCount := 0
+	for rows.Next() {
+		var tableName, owner string
+		if err := rows.Scan(&tableName, &owner); err != nil {
+			rows.Close()
+			t.Fatalf("read public table owner: %v", err)
+		}
+		tableCount++
+		if strings.EqualFold(owner, "runtime") {
+			t.Errorf("runtime owns public table %s and could bypass row policies", tableName)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		t.Fatalf("iterate public table owners: %v", err)
+	}
+	rows.Close()
+	if tableCount == 0 {
+		t.Fatal("role audit found no public tables to check")
+	}
+
+	for _, query := range []struct {
+		name string
+		stmt string
+	}{
+		{name: "database pure_erp", stmt: `SELECT owner FROM [SHOW DATABASES] WHERE database_name = 'pure_erp'`},
+		{name: "public schema", stmt: `SELECT owner FROM [SHOW SCHEMAS FROM pure_erp] WHERE schema_name = 'public'`},
+	} {
+		var owner string
+		if err := db.QueryRow(ctx, query.stmt).Scan(&owner); err != nil {
+			t.Fatalf("inspect %s owner: %v", query.name, err)
+		}
+		if strings.EqualFold(owner, "runtime") {
+			t.Errorf("runtime owns %s", query.name)
+		}
+	}
+}
+
+func parseCockroachStringArray(value string) []string {
+	value = strings.TrimSpace(value)
+	value = strings.TrimPrefix(value, "{")
+	value = strings.TrimSuffix(value, "}")
+	if value == "" {
+		return nil
+	}
+	parts := strings.Split(value, ",")
+	for i := range parts {
+		parts[i] = strings.Trim(strings.TrimSpace(parts[i]), `"`)
+	}
+	return parts
+}
+
 func TestCoreTenantIsolationDB(t *testing.T) {
 	runtimeURL, migratorURL := os.Getenv("DATABASE_URL"), os.Getenv("MIGRATOR_DATABASE_URL")
 	if runtimeURL == "" || migratorURL == "" {
