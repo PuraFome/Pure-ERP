@@ -6,7 +6,6 @@ import { GetDailySummaryResponseSchema } from '../src/app/gen/stock/v1/reports_p
 import { mockIdentityApi, testCredentials } from './identity-api';
 import { getAccountShellMessage } from '../src/app/auth/account-shell-translations';
 import { supportedInterfaceLocales } from '../src/app/locale-translations';
-import { tabTo } from './keyboard';
 
 const authenticatedRoutes = [
   '/catalog/categories',
@@ -53,59 +52,89 @@ test('keyboard users can skip the global navigation to the main content', async 
 });
 
 test('keyboard reaches and names visible controls on authenticated routes', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(900_000);
   await signIn(page);
 
-  const skipLink = page.getByRole('link', {
-    name: getAccountShellMessage('pt-BR', 'skipToContent'),
-    exact: true,
-  });
-  for (const route of authenticatedRoutes) {
-    await page.goto(route);
-    await expect(page.locator('#main-content')).toBeVisible();
-    await page.keyboard.press('Tab');
-    await expect(skipLink).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#main-content')).toBeFocused();
-
-    const controls = page.locator(
-      'a[href]:visible:not(.skip-link), button:not([disabled]):visible, input:not([disabled]):not([type="hidden"]):visible, select:not([disabled]):visible, textarea:not([disabled]):visible, [tabindex="0"]:visible',
-    );
-    const count = await controls.count();
-    expect(count, `${route} should expose keyboard-operable controls`).toBeGreaterThan(0);
-
-    for (let index = 0; index < count; index += 1) {
-      const control = controls.nth(index);
-      await tabTo(page, control);
-      const accessibleName = await control.evaluate((element) => {
-        const ariaLabel = element.getAttribute('aria-label')?.trim();
-        if (ariaLabel) return ariaLabel;
-
-        const labelledBy = element.getAttribute('aria-labelledby');
-        if (labelledBy) {
-          const label = labelledBy
-            .split(/\s+/)
-            .map((id) => document.getElementById(id)?.textContent?.trim())
-            .filter(Boolean)
-            .join(' ');
-          if (label) return label;
-        }
-
-        const formLabels =
-          'labels' in element
-            ? Array.from((element as HTMLInputElement).labels ?? [])
-                .map((label) => label.textContent?.trim())
-                .filter(Boolean)
-                .join(' ')
-            : '';
-        return (
-          formLabels || element.getAttribute('title')?.trim() || element.textContent?.trim() || ''
-        );
+  for (const locale of supportedInterfaceLocales) {
+    for (const route of authenticatedRoutes) {
+      await page.goto(`${route}?locale=${locale}`);
+      await expect(page.locator('#main-content')).toBeVisible();
+      const skipLink = page.getByRole('link', {
+        name: getAccountShellMessage(locale, 'skipToContent'),
+        exact: true,
       });
+      await page.keyboard.press('Tab');
+      await expect(skipLink).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page.locator('#main-content')).toBeFocused();
+
+      const controls = page.locator(
+        'a[href]:visible:not(.skip-link), button:not([disabled]):visible, input:not([disabled]):not([type="hidden"]):visible, select:not([disabled]):visible, textarea:not([disabled]):visible, [tabindex="0"]:visible:not(.skip-link)',
+      );
+      const expectedControls = await controls.evaluateAll((elements) =>
+        elements.map((element, index) => {
+          const auditId = String(index);
+          element.setAttribute('data-keyboard-audit-id', auditId);
+
+          const ariaLabel = element.getAttribute('aria-label')?.trim();
+          if (ariaLabel) return { auditId, accessibleName: ariaLabel };
+
+          const labelledBy = element.getAttribute('aria-labelledby');
+          if (labelledBy) {
+            const label = labelledBy
+              .split(/\s+/)
+              .map((id) => document.getElementById(id)?.textContent?.trim())
+              .filter(Boolean)
+              .join(' ');
+            if (label) return { auditId, accessibleName: label };
+          }
+
+          const formLabels =
+            'labels' in element
+              ? Array.from((element as HTMLInputElement).labels ?? [])
+                  .map((label) => label.textContent?.trim())
+                  .filter(Boolean)
+                  .join(' ')
+              : '';
+          return {
+            auditId,
+            accessibleName:
+              formLabels ||
+              element.getAttribute('title')?.trim() ||
+              element.textContent?.trim() ||
+              '',
+          };
+        }),
+      );
       expect(
-        accessibleName,
-        `${route} control ${index + 1} should have an accessible name`,
-      ).not.toBe('');
+        expectedControls.length,
+        `${route} (${locale}) should expose operable controls`,
+      ).toBeGreaterThan(0);
+      for (const [index, control] of expectedControls.entries()) {
+        expect(
+          control.accessibleName,
+          `${route} (${locale}) control ${index + 1} should have an accessible name`,
+        ).not.toBe('');
+      }
+
+      const reachedControls = new Set<string>();
+      const maxTabs = Math.max(expectedControls.length * 3, 80);
+      for (
+        let attempt = 0;
+        attempt < maxTabs && reachedControls.size < expectedControls.length;
+        attempt += 1
+      ) {
+        await page.keyboard.press('Tab');
+        const auditId = await page.evaluate(() =>
+          document.activeElement?.getAttribute('data-keyboard-audit-id'),
+        );
+        if (auditId !== null) reachedControls.add(auditId);
+      }
+
+      expect(
+        [...reachedControls].sort(),
+        `${route} (${locale}) should reach every visible operable control by keyboard`,
+      ).toEqual(expectedControls.map((control) => control.auditId).sort());
     }
   }
 });
