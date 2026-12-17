@@ -6,15 +6,22 @@ import { GetDailySummaryResponseSchema } from '../src/app/gen/stock/v1/reports_p
 import { mockIdentityApi, testCredentials } from './identity-api';
 import { getAccountShellMessage } from '../src/app/auth/account-shell-translations';
 import { supportedInterfaceLocales } from '../src/app/locale-translations';
+import { tabTo } from './keyboard';
 
 const authenticatedRoutes = [
   '/catalog/categories',
   '/catalog/products',
   '/inventory',
   '/cash',
+  '/settings/cash-registers',
   '/sales',
   '/fiscal-demo',
+  '/reports',
   '/settings/access',
+  '/settings/fiscal-profile',
+  '/settings/privacy',
+  '/settings/privacy/rights',
+  '/catalog/requests',
 ];
 
 async function signIn(page: Page): Promise<void> {
@@ -41,6 +48,64 @@ test('keyboard users can skip the global navigation to the main content', async 
     if (locale === 'pt-BR') {
       await page.keyboard.press('Enter');
       await expect(page.locator('#main-content')).toBeFocused();
+    }
+  }
+});
+
+test('keyboard reaches and names visible controls on authenticated routes', async ({ page }) => {
+  test.setTimeout(240_000);
+  await signIn(page);
+
+  const skipLink = page.getByRole('link', {
+    name: getAccountShellMessage('pt-BR', 'skipToContent'),
+    exact: true,
+  });
+  for (const route of authenticatedRoutes) {
+    await page.goto(route);
+    await expect(page.locator('#main-content')).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(skipLink).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#main-content')).toBeFocused();
+
+    const controls = page.locator(
+      'a[href]:visible:not(.skip-link), button:not([disabled]):visible, input:not([disabled]):not([type="hidden"]):visible, select:not([disabled]):visible, textarea:not([disabled]):visible, [tabindex="0"]:visible',
+    );
+    const count = await controls.count();
+    expect(count, `${route} should expose keyboard-operable controls`).toBeGreaterThan(0);
+
+    for (let index = 0; index < count; index += 1) {
+      const control = controls.nth(index);
+      await tabTo(page, control);
+      const accessibleName = await control.evaluate((element) => {
+        const ariaLabel = element.getAttribute('aria-label')?.trim();
+        if (ariaLabel) return ariaLabel;
+
+        const labelledBy = element.getAttribute('aria-labelledby');
+        if (labelledBy) {
+          const label = labelledBy
+            .split(/\s+/)
+            .map((id) => document.getElementById(id)?.textContent?.trim())
+            .filter(Boolean)
+            .join(' ');
+          if (label) return label;
+        }
+
+        const formLabels =
+          'labels' in element
+            ? Array.from((element as HTMLInputElement).labels ?? [])
+                .map((label) => label.textContent?.trim())
+                .filter(Boolean)
+                .join(' ')
+            : '';
+        return (
+          formLabels || element.getAttribute('title')?.trim() || element.textContent?.trim() || ''
+        );
+      });
+      expect(
+        accessibleName,
+        `${route} control ${index + 1} should have an accessible name`,
+      ).not.toBe('');
     }
   }
 });
