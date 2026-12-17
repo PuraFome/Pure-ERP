@@ -29,6 +29,18 @@ A interface administrativa fica em `/settings/privacy/rights`; somente Admin pod
 - Cada operação exige protocolo e cria auditoria sem contato, nome ou documento. Todas as consultas e mutações são tenant-scoped, Admin-only e protegidas por RLS.
 - As ações automatizadas cobrem solicitações do catálogo. Outros dados, fundamentos de retenção legal e backups continuam sob avaliação do controlador em seu procedimento externo.
 
+## Atendimento fora do catálogo
+
+O fluxo abaixo é uma proposta operacional para aprovação do controlador. A implementação mais simples mantém esses pedidos fora da automação do ERP e não copia dados pessoais adicionais para o sistema.
+
+1. Admin abre um protocolo genérico e registra somente o tipo do pedido. A verificação é feita pelo responsável do controlador fora do ERP, sem anexar documentos ou inserir nome, contato ou conteúdo do pedido no protocolo.
+2. Admin encaminha o protocolo ao controlador e registra o prazo interno que o controlador informar.
+3. O controlador localiza e avalia os dados nos sistemas sob sua responsabilidade, usando os meios e registros externos já aprovados pela organização.
+4. O controlador executa e comunica a resposta fora do ERP. Contas de equipe, vínculos entre tenants, registros de negócio e auditoria só são alterados conforme a política aprovada para cada classe.
+5. Admin atualiza o estado do protocolo após receber a orientação do controlador. O ERP mantém apenas estado, tipo, timestamps, atores e prazo interno. Evidências e eventual conteúdo pessoal permanecem no repositório externo aprovado pelo controlador, conforme a retenção que ele definir.
+
+Esta proposta não define base legal, prazo legal, política de retenção ou autorização para excluir registros comerciais, de segurança ou auditoria. O controlador precisa revisar o fluxo e indicar onde as evidências externas serão mantidas antes do piloto.
+
 ## Retenção
 
 O caso armazena protocolo, categoria do direito, estado, IDs de ator, timestamps e referências de solicitações; não duplica o contato. Registros de contato seguem a política configurada de 90 dias. Uma referência técnica ao registro não amplia a retenção de nome/contato. Exclusão antecipada por pedido verificado é possível.
@@ -44,4 +56,4 @@ O caso armazena protocolo, categoria do direito, estado, IDs de ator, timestamps
 
 ## Limites de lançamento
 
-O controlador ainda precisa aprovar procedimento externo, verificação proporcional, encaminhamento, prazos internos, atendimento fora do catálogo, retenção de outras classes e tratamento de incidentes. Este software não fornece aconselhamento jurídico. A automação de dados cobre somente solicitações do catálogo; contas de equipe e registros de negócio/auditoria não têm busca, exportação, correção ou anonimização automatizadas por este fluxo. O critério 21 permanece parcial até definir o tratamento dessas classes e o aceite do controlador.
+O controlador ainda precisa aprovar a proposta de atendimento externo, verificação proporcional, encaminhamento, prazos internos, retenção de outras classes e tratamento de incidentes. Este software não fornece aconselhamento jurídico. A automação de dados cobre somente solicitações do catálogo; contas de equipe e registros de negócio/auditoria não têm busca, exportação, correção ou anonimização automatizadas por este fluxo. O critério 21 permanece parcial até o controlador definir e aceitar o tratamento dessas classes.
