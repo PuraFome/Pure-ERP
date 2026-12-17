@@ -41,7 +41,8 @@ Na rota de login, a navegação manual por Tab alcançou primeiro a marca, depoi
 3. [x] Corrigir as violações A/AA encontradas e executar novamente os scans.
 4. [x] Verificar por Playwright os fluxos críticos de venda e caixa com Tab/Enter, foco após mudança de estado, ordem dos próximos controles e contraste do indicador; corrigir as perdas encontradas.
 5. [x] Executar Playwright nas rotas de estoque, vendas e catálogo em 390×844, 768×1024, 1440×900 e largura de reflow equivalente a 200%; verificar overflow e acesso aos controles essenciais.
-6. [ ] Concluir a revisão manual nas rotas autenticadas com teclado, leitor de tela e conteúdo traduzido; expandir outras combinações de idioma/tema/viewport conforme necessidade do piloto. O link de salto para o conteúdo principal já tem teste Playwright de Tab/Enter e rótulos nos 25 locales.
+6. [x] Percorrer por teclado os controles visíveis das 13 rotas autenticadas nos 25 locales com Playwright; o teste confirma foco por Tab, ativação do link de salto por Enter e nome acessível em cada controle.
+7. [ ] Concluir a revisão manual nas rotas autenticadas com teclado e leitor de tela e revisar o conteúdo traduzido com avaliadores humanos do locale do piloto. O teste automatizado não substitui essa etapa.
 
 ## Capturas de tela
 
